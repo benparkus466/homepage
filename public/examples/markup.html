@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Markup reference — PARKUS</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#e6e6e8">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/xml" href="../catalog.xml" title="PARKUS catalogue">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="../index.html">PARKUS</a>
+  <nav class="nav" aria-label="Main">
+    <a href="../index.html">Works</a>
+    <a href="../concepts.html">Concepts</a>
+    <a href="../index.html#contact">Contact</a>
+  </nav>
+</header>
+<main class="page">
+  <p class="kicker">REFERENCE &middot; MARKUP</p>
+  <h1>Markup</h1>
+  <article class="work__body">
+    <p>Inline concept link, Korean label: the argument turns on <pv-term ref="semiotic-density">기호 밀도</pv-term>. Hover it, or Tab to it.</p>
+    <p>Same concept, English label: <pv-term ref="semiotic-density">semiotic density</pv-term>.</p>
+    <p>A concept that is not in catalog.xml yet renders grey and dashed: <pv-term ref="signal-economy">signal economy</pv-term>.</p>
+  </article>
+  <pre class="placeholder" style="font-family:var(--mono);font-size:13px;white-space:pre-wrap">&lt;!-- in a work page's text --&gt;
+&lt;pv-term ref="semiotic-density"&gt;기호 밀도&lt;/pv-term&gt;
+
+&lt;!-- spec sheet, filled from catalog.xml --&gt;
+&lt;pv-work id="PROJECTS-VPMS-20261129"&gt;&lt;/pv-work&gt;</pre>
+  <div style="margin-top:72px">
+    <pv-work id="PROJECTS-VPMS-20261129"></pv-work>
+  </div>
+</main>
+<footer class="foot">
+  <span class="logo">PARKUS</span>
+  <nav aria-label="More">
+    <a href="../archive/index.html">Archive</a>
+    <a href="../catalog.xml">catalog.xml</a>
+    <a href="../letters/index.html">Letters &rarr;</a>
+  </nav>
+</footer>
+<script src="../js/catalog.js"></script>
+</body>
+</html>
