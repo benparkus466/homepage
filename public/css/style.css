@@ -228,27 +228,32 @@ pv-term { color: var(--blue); }               /* before catalog.js upgrades it *
   transition: transform 0.6s cubic-bezier(.2,.8,.2,1), box-shadow 0.4s ease;   /* calm ease, no jelly overshoot */
   -webkit-tap-highlight-color: transparent;
 }
-.panel:focus-visible { outline-offset: 6px; border-radius: 40px; }
-.panel--essays {
-  background: var(--paper);
-  box-shadow: inset 0 3px 0 #ffffff, inset 0 calc(-1 * var(--lip)) 0 #d3d3da, inset 0 0 0 2px #ececf0,
-    0 var(--drop) 0 #b9b9c2, 0 var(--blur) 48px rgba(10,10,30,0.18);
+.panel__hit { position: absolute; inset: 0; z-index: 3; border-radius: inherit; }
+.panel__hit:focus-visible { outline-offset: 4px; border-radius: inherit; }
+.panel__top, .panel__title { pointer-events: none; }
+.panel__top { opacity: var(--top-op, 1); }
+/* after scrolling: the slab opens onto its works — in the left part, so the shape and the line stay fully visible */
+.panel__open {
+  position: absolute; inset: 26px 47% 24px 40px; z-index: 4;
+  display: flex; flex-direction: column; justify-content: space-between;
+  opacity: var(--open-op, 0); pointer-events: none;
 }
-.panel--projects {
-  background: var(--coal);
-  box-shadow: inset 0 3px 0 rgba(255,255,255,0.22), inset 0 calc(-1 * var(--lip)) 0 #050506, inset 0 0 0 2px #1f1f22,
-    0 var(--drop) 0 #000000, 0 var(--blur) 48px rgba(0,0,0,0.35);
-}
-.panel--misc {
-  background: var(--steel);
-  box-shadow: inset 0 3px 0 rgba(255,255,255,0.45), inset 0 calc(-1 * var(--lip)) 0 #86868c, inset 0 0 0 2px #acacb1,
-    0 var(--drop) 0 #77777d, 0 var(--blur) 48px rgba(10,10,30,0.22);
-}
+.gate-open .panel__open a { pointer-events: auto; }
+.panel__list { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 40px; }
+.panel__list li { break-inside: avoid; }
+.panel__list a { display: grid; grid-template-columns: 7px 1fr; column-gap: 12px; align-items: baseline; padding: 6px 0; font-size: 15px; line-height: 1.3; }
+.panel__list a::before { content: ''; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid currentColor; box-sizing: border-box; transform: translateY(-1px); }
+.panel__list small { grid-column: 2; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.02em; opacity: 0.55; }
+.panel__list a:hover span, .panel__list a:focus-visible span { text-decoration: underline; text-underline-offset: 3px; }
+.panel__label { margin: 0; font-family: var(--display); font-weight: 700; font-size: clamp(18px, 2vw, 24px); letter-spacing: -0.02em; }
+.panel--projects .panel__open { color: #f4f4f5; }
+.panel--essays .panel__open, .panel--misc .panel__open { color: var(--ink); }
+.panel--essays { background: var(--paper); box-shadow: none; }   /* flat: no lip, no drop shadow */
+.panel--projects { background: var(--coal); box-shadow: none; }  /* flat: no lip, no drop shadow */
+.panel--misc { background: var(--steel); box-shadow: none; }      /* flat: no lip, no drop shadow */
 .tiles { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .sheen, .glow { position: absolute; inset: 0; pointer-events: none; }
-.panel--essays   .sheen { background: linear-gradient(180deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 30%); }
-.panel--projects .sheen { background: linear-gradient(180deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0) 30%); }
-.panel--misc     .sheen { background: linear-gradient(180deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0) 30%); }
+.sheen { display: none; }   /* all three slabs are flat */
 /* Hover = a sheet of liquid glass over the slab: bright top rim, faint all-round edge, a soft specular that
    follows the cursor, edge light that slides along the rim toward the cursor, and a slight lift of what's beneath. */
 .glow {
@@ -269,7 +274,7 @@ pv-term { color: var(--blue); }               /* before catalog.js upgrades it *
 }
 .panel--essays .glow { --rim: rgba(90,96,130,0.45); --spec: rgba(255,255,255,0.7); --edge: rgba(10,10,40,0.07); --top: rgba(255,255,255,1); }
 .panel--misc   .glow { --spec: rgba(255,255,255,0.16); --edge: rgba(255,255,255,0.22); --top: rgba(255,255,255,0.7); }
-.panel__top { position: relative; display: flex; justify-content: space-between; align-items: flex-start; }
+.panel__top { position: relative; display: flex; justify-content: flex-end; align-items: flex-start; }
 .idx { font-family: var(--display); font-size: 14px; font-weight: 500; letter-spacing: 0.2em; padding: 4px 8px; border-radius: 8px; }
 .panel--essays   .idx { color: var(--blue); background: var(--paper); }
 .panel--projects .idx { color: var(--teal-text); background: var(--coal); }
@@ -297,6 +302,7 @@ pv-term { color: var(--blue); }               /* before catalog.js upgrades it *
 
 /* ===== Narrow screens ===== */
 @media (max-width: 1180px) { .readout { display: none; } }
+@media (max-width: 1100px) { .panel__list { columns: 1; } }
 @media (max-width: 1000px) {
   .cat__head { display: none; }
   .row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "id status" "title title" "date date"; gap: 6px 12px; }
@@ -308,9 +314,10 @@ pv-term { color: var(--blue); }               /* before catalog.js upgrades it *
 @media (max-width: 700px) {
   .panels { gap: 14px; padding: 4px 16px 36px; }
   .panel { border-radius: 28px; padding: 16px 20px 18px; }
-  .panel:focus-visible { border-radius: 28px; }
-  .panel .arrow { width: 28px; height: 28px; opacity: var(--sub-op, 1); }   /* would sit on the line at the end */
-  .panel__sub { font-size: 12px; margin-bottom: 6px; }
+  .panel .arrow { width: 28px; height: 28px; }
+  .panel__open { inset: 16px 48% 16px 20px; }
+  .panel__list a { padding: 5px 0; font-size: 14px; }
+  .panel__list small { display: none; }
   .panel .bar { margin-top: 10px; width: 56px; height: 5px; }
 }
 @media (max-width: 480px) {

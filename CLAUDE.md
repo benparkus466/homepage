@@ -68,7 +68,7 @@ ID = [최상위 카테고리]-[하위 카테고리]-YYYYMMDD      예) PROJECTS-
 ```
 index.html              첫 화면 = 인터랙티브 대문(3패널 세로 + 스크롤 타일 연출) → 끝까지 스크롤하면 작품 카탈로그(#catalogue) + Contact.
                         패널: Projects → #c-PROJECTS, Essays → #c-ESSAYS (카탈로그로 이동 + 필터), Miscellany → letters/
-js/tiles.js, js/main.js 대문 타일 엔진·패널 물리 (보관본 ARCHIVE-LANDING-20261129와 같은 코드에서 출발, 이제 살아있는 사본)
+js/tiles.js, js/main.js 대문 타일 엔진·패널 반응 (아래 '현재 대문' 참고. 보관본의 코드와는 이제 다름)
 concepts.html           용어집
 catalog.xml             색인(위 참고). 공개 파일 — 외부에서도 기계가 읽을 수 있음
 w/<ID>.html             main 작품 페이지(현재 전부 planned 자리표시자)
@@ -114,6 +114,17 @@ examples/markup.html    태그 사용 예시(noindex, 배포는 됨)
 - [ ] 목록·스펙 시트는 JS로 그림. JS가 꺼지면 작품 페이지엔 ID와 제목만(정적 대체 텍스트), 카탈로그 목록은 비어 보임. 검색엔진 대응이 중요해지면 catalog.xml → HTML 정적 생성 단계 고려(빌드 도입 = 사용자 동의 필요).
 - [ ] Letters를 별도 도메인으로 옮길 시점·이름 미정. 임프린트 이름 "Letters"는 임시.
 - [ ] 폰트는 Google Fonts CDN(Space Grotesk, Inter, IBM Plex Mono, Newsreader). 셀프호스팅 여부 미정.
+
+## 현재 대문 (2026-11-29 사용자 확정)
+
+- 세 판(Projects 검정 / Essays 흰색 / Miscellany 회색) 모두 **평평함**: 그림자·턱·광택 없음. 01/02/03 번호 없음. SCROLL 안내 없음.
+- 마우스 반응은 작게: 기울기 1.6°, 떠오름 4px, 눌림 5px (`js/main.js` 맨 위 TILT/LIFT/PRESS). 젤리 튕김 없음. hover = 무색 리퀴드 글래스(윗 테두리 하이라이트 + 커서 따라 테두리 빛).
+- 스크롤 전: 판마다 큰 제목만. 스크롤 끝: **도형 + 세로선 + 큰 제목 세 개만** (판 안 목록 계획은 취소됨).
+- 타일 연출(`js/tiles.js`): **판마다 도형에 맞는 격자**, 칸 크기 고정(합쳐지며 커지는 단계 없음).
+  Projects = 삼각형 격자(변 7px), Essays = 원형(극좌표) 격자(고리 5px), Miscellany = 사각 격자(4px).
+  각 격자는 도형에 정렬돼 테두리가 격자선과 일치. 세로선은 세 격자를 관통하므로 자체 4px 블록으로 따로 그림.
+  노이즈 색은 판 바탕색 쪽으로 40% 섞음(눈 피로 줄이기, `CONFIG.soften`).
+- 렌더링: 픽셀→칸 지도(해석적으로 한 번 계산) + 매 프레임 칸 색만 갱신. 1440×900 기준 약 5만 칸, 프레임당 ~7ms, 첫 계산 ~0.3s.
 
 ## 보관된 스크롤 연출 (ARCHIVE-LANDING-20261129) 메모
 

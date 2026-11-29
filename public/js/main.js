@@ -3,9 +3,9 @@
   'use strict';
 
   // Motion is deliberately tiny: the edge of a full-width panel moves ~1–2 mm on a desktop monitor.
-  var TILT = 0.8;   // max tilt in degrees on hover (was 7)
-  var LIFT = 2;     // px the panel rises on hover (was 6)
-  var PRESS = 3;    // px it sinks when pressed (was 12)
+  var TILT = 1.6;   // max tilt in degrees on hover (original 7)
+  var LIFT = 4;     // px the panel rises on hover (original 6)
+  var PRESS = 5;    // px it sinks when pressed (original 12)
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var TF = window.TileField, sm = TF.sm;
 
@@ -55,12 +55,13 @@
     raf = 0;
     var p = progress();
     for (var k in canvases) TF.paint(fields, k, canvases[k], p);
-    var txt = TF.readout(fields.e, p);
+    var txt = TF.readout(fields, p);
     if (txt !== lastText) { readoutEl.textContent = txt; lastText = txt; }
     readoutEl.style.opacity = sm(0.04, 0.10, p).toFixed(3);
     if (hintEl) hintEl.style.opacity = (1 - sm(0, 0.04, p)).toFixed(3);
-    document.documentElement.style.setProperty('--title-op', (1 - sm(0.05, 0.14, p) + sm(0.88, 0.96, p)).toFixed(3));
-    document.documentElement.style.setProperty('--sub-op', (1 - sm(0.05, 0.14, p)).toFixed(3));   // item lines don't come back
+    var R = document.documentElement, rs = R.style;
+    rs.setProperty('--title-op', (1 - sm(0.05, 0.14, p) + sm(0.88, 0.96, p)).toFixed(3));   // big title: before scrolling, and back at the end
+    rs.setProperty('--top-op', (1 - sm(0.88, 0.94, p)).toFixed(3));                            // arrow: gone at the end (shape + title only)
   }
   function queue() { if (!raf) raf = requestAnimationFrame(frame); }
 

@@ -216,8 +216,11 @@
       // front-page panels: small line listing what each category holds on a shelf
       each(document.querySelectorAll('[data-sub]'), function (el) {
         var code = el.getAttribute('data-sub'), shelf = el.getAttribute('data-shelf');
-        el.textContent = M.works.filter(function (w) { return w.cat.code === code && (!shelf || w.shelf === shelf); })
-                                .map(function (w) { return w.title; }).join(' · ');
+        var ws = M.works.filter(function (w) { return w.cat.code === code && (!shelf || w.shelf === shelf); });
+        if (el.tagName === 'UL') el.innerHTML = ws.map(function (w) {
+          return '<li><a href="' + w.href + '"><span>' + esc(w.title) + '</span><small>' + w.id + '</small></a></li>';
+        }).join('');
+        else el.textContent = ws.map(function (w) { return w.title; }).join(' · ');
       });
       upgradeTerms(M);
       // "#c-PROJECTS" → filter the catalogue to that category and scroll to it
