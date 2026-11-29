@@ -45,6 +45,11 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .nav a { padding: 10px 10px; border-radius: 10px; white-space: nowrap; }
 .nav a:hover, .nav a[aria-current] { color: var(--ink); }
 .nav > a[aria-current], .nav__top[aria-current] { box-shadow: inset 0 -2px 0 var(--ink); border-radius: 0; }
+.nav .nav__cv {
+  margin-left: 8px; padding: 8px 15px; border-radius: 999px;
+  color: var(--paper); background: var(--ink); letter-spacing: 0.14em;
+}
+.nav .nav__cv:hover, .nav .nav__cv[aria-current] { color: var(--paper); box-shadow: none; background: #2a2a2e; }
 .nav__sep { flex: none; width: 1px; height: 16px; margin: 0 8px; background: var(--rule); }
 .nav__group { position: relative; }
 .nav__top { display: inline-flex; align-items: center; gap: 7px; }
@@ -225,11 +230,22 @@ pv-term { color: var(--blue); }               /* before catalog.js upgrades it *
   font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; color: var(--muted); opacity: 0;
 }
 .runway { position: relative; height: var(--runway); }
-.pixel-mode { position: fixed; inset: 0; z-index: 35; pointer-events: none; touch-action: pan-y pinch-zoom; }
-.pixel-mode.is-active { pointer-events: auto; }
-.playing-pixels { scrollbar-color: #323235 #000; }
+.playing-pixels { overflow: hidden; scrollbar-gutter: stable; background: #000; }
+.pixel-mode {
+  position: fixed; inset: 0 auto 0 0; width: 100vw; z-index: 35; overflow: auto; overscroll-behavior: contain;
+  scrollbar-color: #424247 #000; background: #000; color: var(--paper); touch-action: pan-y pinch-zoom;
+}
+.pixel-mode:focus { outline: none; }
+.pixel-mode__stage { position: sticky; top: 0; height: 100%; }
+.pixel-mode__track { height: 140vh; height: 140dvh; }
 .pixel-mode canvas { display: block; width: 100%; height: 100%; }
-.pixel-mode button { position: absolute; border: 0; background: transparent; padding: 0; cursor: pointer; transform: translate(-50%, -50%); }
+.pixel-mode__repel { position: absolute; border: 0; background: transparent; padding: 0; cursor: pointer; transform: translate(-50%, -50%); }
+.pixel-mode__exit {
+  position: absolute; top: 16px; right: 16px; min-height: 44px; padding: 8px 15px;
+  border: 1px solid #55555b; border-radius: 999px; background: #141416; color: inherit;
+  font: inherit; font-size: 13px; cursor: pointer;
+}
+.pixel-mode__exit:hover { background: #303035; }
 .pixel-mode button:focus-visible { outline: 1px dotted white; outline-offset: 4px; }
 .stage {
   position: sticky; top: var(--header-h);
@@ -308,7 +324,16 @@ pv-term { color: var(--blue); }               /* before catalog.js upgrades it *
 .panel--projects .bar { background: var(--teal); }
 .panel--misc     .bar { background: var(--ink); }
 /* ===== Welcome (right after the gate) ===== */
-.welcome { padding-top: 112px; }
+.welcome { padding-top: 112px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, 30%); gap: clamp(28px, 5vw, 72px); align-items: start; }
+.welcome__audiences { list-style: none; margin: 32px 0 0; padding: 0; display: grid; gap: 13px; font-size: 16px; line-height: 1.6; }
+.welcome__label { font: 500 0.78em var(--mono); letter-spacing: 0.04em; }
+.welcome__audiences a { color: var(--ink); font-weight: 700; white-space: nowrap; }
+.welcome__audiences a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.welcome__shape { display: inline-block; font-family: system-ui, sans-serif; line-height: 1; }
+.welcome__shape--triangle { color: var(--teal); }
+.welcome__shape--circle { color: var(--blue); }
+.welcome__shape--square { color: var(--paper); -webkit-text-stroke: 1px var(--ink); }
+.welcome__portrait { width: min(100%, 320px); aspect-ratio: 1; background: var(--paper); border: 1px solid var(--rule); border-radius: 14px; }
 .page .lede a { color: var(--blue); }
 .welcome__line {
   margin: 48px 0 0; max-width: 34ch;
@@ -368,7 +393,7 @@ pv-term { color: var(--blue); }               /* before catalog.js upgrades it *
 @media (max-width: 640px) {
   .top { padding: 0 16px; }
   .page { padding: 40px 16px 96px; }
-  .welcome { padding-top: 72px; }
+  .welcome { padding-top: 72px; grid-template-columns: 1fr; }
   .foot { padding: 24px 16px 32px; }
   .logo { font-size: 16px; letter-spacing: 0.24em; }
   .nav a { padding: 10px 8px; }

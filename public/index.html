@@ -19,6 +19,7 @@
   <nav class="nav" aria-label="Main">
     <a href="index/index.html">Index</a>
     <a href="contact/index.html">Contact</a>
+    <a class="nav__cv" href="recruiters/index.html">CV</a>
   </nav>
 </header>
 <!-- ===== The gate =====
@@ -58,17 +59,29 @@
   </div>
 </div>
 
-<div class="pixel-mode" hidden aria-label="Pixel playground" role="group" inert>
-  <canvas aria-hidden="true"></canvas>
-  <button type="button" aria-label="Repel triangle pixels"></button>
-  <button type="button" aria-label="Repel circle pixels"></button>
-  <button type="button" aria-label="Repel square pixels"></button>
+<div class="pixel-mode" hidden aria-label="Pixel playground" role="dialog" aria-modal="true" tabindex="-1" inert>
+  <div class="pixel-mode__stage">
+    <canvas aria-hidden="true"></canvas>
+    <button class="pixel-mode__repel" type="button" aria-label="Repel triangle pixels"></button>
+    <button class="pixel-mode__repel" type="button" aria-label="Repel circle pixels"></button>
+    <button class="pixel-mode__repel" type="button" aria-label="Repel square pixels"></button>
+    <button class="pixel-mode__exit" type="button">Back to site</button>
+  </div>
+  <div class="pixel-mode__track" aria-hidden="true"></div>
 </div>
 <!-- ===== Welcome ===== -->
 <main class="page welcome" id="welcome">
-  <h1>Welcome</h1>
-  <div class="bar"></div>
-  <p class="welcome__line"><span class="welcome__who">Hiring?</span> <a href="recruiters/index.html">Start here</a>.</p>
+  <div>
+    <h1>Welcome</h1>
+    <div class="bar"></div>
+    <ul class="welcome__audiences">
+      <li><span class="welcome__label">RECRUITERS</span> — Start with the <a href="recruiters/index.html">CV</a> &amp; <a href="index/index.html#PROJECTS"><span class="welcome__shape welcome__shape--triangle" aria-hidden="true">▲</span> Projects</a></li>
+      <li><span class="welcome__label">RESEARCH</span> — Quantitative finance &amp; industry reports in <a href="index/index.html#PROJECTS"><span class="welcome__shape welcome__shape--triangle" aria-hidden="true">▲</span> Projects</a></li>
+      <li><span class="welcome__label">PHILOSOPHY</span> — Analytic philosophy &amp; political thought in <a href="index/index.html#ESSAYS"><span class="welcome__shape welcome__shape--circle" aria-hidden="true">●</span> Essays</a></li>
+      <li><span class="welcome__label">MISCELLANY</span> — Monthly fiction, critiques &amp; working notes in <a href="letters/index.html"><span class="welcome__shape welcome__shape--square" aria-hidden="true">■</span> Miscellany</a></li>
+    </ul>
+  </div>
+  <div class="welcome__portrait" aria-hidden="true"></div>
 </main>
 <footer class="foot">
   <span class="logo">PARKUS</span>
