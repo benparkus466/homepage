@@ -279,6 +279,13 @@
     return grain;
   }
 
+  function centerNoteLine(x, text, width, baseline, maxWidth) {
+    x.textAlign = 'center';
+    var bounds = x.measureText(text);
+    var correction = (bounds.actualBoundingBoxLeft - bounds.actualBoundingBoxRight) / 2;
+    x.fillText(text, width / 2 + correction * Math.min(1, maxWidth / bounds.width), baseline, maxWidth);
+  }
+
   function noteArt(x, box, motion) {
     var lift = sm(0, 1, motion);
     var size = Math.min(1.35, box.w / 255, box.h / 132), cut = 26 * size;
@@ -330,17 +337,11 @@
     titleInk.addColorStop(0, '#103d88'); titleInk.addColorStop(0.7, '#0044a5'); titleInk.addColorStop(1, '#133b78');
     x.fillStyle = titleInk;
     x.font = '700 ' + type + 'px "Times New Roman", Times, serif';
-    x.textAlign = 'center';
-    var bounds = x.measureText(heading);
-    var correction = (bounds.actualBoundingBoxLeft - bounds.actualBoundingBoxRight) / 2;
-    x.fillText(heading, width / 2 + correction * Math.min(1, maxText / bounds.width), titleBaseline, maxText);
-    x.textAlign = 'left';
+    centerNoteLine(x, heading, width, titleBaseline, maxText);
     var subSize = Math.min(31, box.h * 0.18, maxText / 11.6);
     x.fillStyle = '#141416';
-    x.font = '700 ' + subSize + 'px "Space Grotesk", system-ui, sans-serif';
-    x.translate(gutter, baseline + subSize * 1.3 + 5);
-    x.transform(1, 0, -0.22, 1, 0, 0);
-    x.fillText(subhead, 0, 0, maxText - subSize * 0.22);
+    x.font = 'italic 700 ' + subSize + 'px "Space Grotesk", system-ui, sans-serif';
+    centerNoteLine(x, subhead, width, baseline + subSize * 1.3 + 5, maxText);
     x.restore();
     // Only the part in front of the paper disappears behind it as the sheet lifts.
     var clipFront = 1 - sm(0.14, 0.52, motion);
