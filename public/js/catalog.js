@@ -4,6 +4,8 @@
  *   [data-concepts]                         the glossary
  *   [data-meta="updated"]                   catalogue date
  *   [data-meta="count" data-shelf="…"]      number of works on a shelf
+ *   [data-sub="CATEGORY" data-shelf="…"]    titles of that category's works (front-page panels)
+ *   #c-CATEGORY in the URL                  filters the catalogue to that category and scrolls to it
  *   <pv-work id="ID"></pv-work>             a work's spec sheet: ID, title, category, kind, date, version, status,
  *                                           scope, concepts and a ready-to-copy citation
  *   <pv-term ref="concept-id">text</pv-term>
@@ -211,7 +213,23 @@
         if (k === 'updated') el.textContent = M.updated ? ymd(M.updated) : '';
         if (k === 'count') { var s = el.getAttribute('data-shelf') || 'work'; el.textContent = M.works.filter(function (w) { return w.shelf === s; }).length; }
       });
+      // front-page panels: small line listing what each category holds on a shelf
+      each(document.querySelectorAll('[data-sub]'), function (el) {
+        var code = el.getAttribute('data-sub'), shelf = el.getAttribute('data-shelf');
+        el.textContent = M.works.filter(function (w) { return w.cat.code === code && (!shelf || w.shelf === shelf); })
+                                .map(function (w) { return w.title; }).join(' · ');
+      });
       upgradeTerms(M);
+      // "#c-PROJECTS" → filter the catalogue to that category and scroll to it
+      function applyHash() {
+        var m = /^#c-([A-Z0-9]+)$/.exec(location.hash), list = document.querySelector('[data-catalog][data-filters]');
+        if (!m || !list) return;
+        var chip = list.querySelector('.chip[data-f="' + m[1] + '"]');
+        if (chip) chip.click();
+        (document.getElementById('catalogue') || list).scrollIntoView();
+      }
+      window.addEventListener('hashchange', applyHash);
+      applyHash();
       window.PARKUS = { catalog: M };
     })
     .catch(function (err) {

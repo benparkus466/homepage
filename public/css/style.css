@@ -14,6 +14,9 @@
   --rule: #c7c7cc;
   --header-h: 64px;
   --c: var(--ink);              /* category accent, set per category below */
+  --teal-text: #12b3b3;         /* teal on black, readable at small size */
+  --runway: 600vh;              /* scroll length of the front-page gate */
+  --title-op: 1;                /* driven by main.js */
   --mono: 'IBM Plex Mono', ui-monospace, monospace;
   --display: 'Space Grotesk', system-ui, sans-serif;
   --text: Inter, system-ui, sans-serif;
@@ -195,7 +198,89 @@ pv-term { color: var(--blue); }               /* before catalog.js upgrades it *
 .letters .lede { font-size: 20px; }
 .letters .work__body { font-size: 20px; }
 
+/* ===== Front page: the interactive gate (scroll-driven tile field), then the catalogue =====
+   main.js writes the panel custom properties on pointer move / press and drives tiles.js by scroll. */
+.readout {
+  min-width: 0; overflow: hidden; white-space: nowrap; pointer-events: none;
+  font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; color: var(--muted); opacity: 0;
+}
+.runway { position: relative; height: var(--runway); }
+.stage {
+  position: sticky; top: var(--header-h);
+  height: calc(100vh - var(--header-h)); height: calc(100dvh - var(--header-h)); min-height: 500px;
+  display: flex; flex-direction: column;
+}
+.panels { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 20px; padding: 4px 32px 44px; }
+.hint {
+  position: absolute; left: 0; right: 0; bottom: 14px; text-align: center;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.24em; color: #55555a;
+}
+.panel {
+  --rx: 0deg; --ry: 0deg; --ty: 0px; --s: 1;
+  --lip: 16px; --drop: 16px; --blur: 28px;
+  --mx: 50%; --my: 50%; --glow: 0;
+  flex: 1 1 0; min-height: 0;
+  position: relative; overflow: hidden;
+  border-radius: 40px; padding: 26px 40px 28px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  cursor: pointer;
+  transform: perspective(1400px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--ty)) scale(var(--s));
+  transition: transform 0.35s cubic-bezier(.2,.9,.3,1.5), box-shadow 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.panel:focus-visible { outline-offset: 6px; border-radius: 40px; }
+.panel--essays {
+  background: var(--paper);
+  box-shadow: inset 0 3px 0 #ffffff, inset 0 calc(-1 * var(--lip)) 0 #d3d3da, inset 0 0 0 2px #ececf0,
+    0 var(--drop) 0 #b9b9c2, 0 var(--blur) 48px rgba(10,10,30,0.18);
+}
+.panel--projects {
+  background: var(--coal);
+  box-shadow: inset 0 3px 0 rgba(255,255,255,0.22), inset 0 calc(-1 * var(--lip)) 0 #050506, inset 0 0 0 2px #1f1f22,
+    0 var(--drop) 0 #000000, 0 var(--blur) 48px rgba(0,0,0,0.35);
+}
+.panel--misc {
+  background: var(--steel);
+  box-shadow: inset 0 3px 0 rgba(255,255,255,0.45), inset 0 calc(-1 * var(--lip)) 0 #86868c, inset 0 0 0 2px #acacb1,
+    0 var(--drop) 0 #77777d, 0 var(--blur) 48px rgba(10,10,30,0.22);
+}
+.tiles { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.sheen, .glow { position: absolute; inset: 0; pointer-events: none; }
+.panel--essays   .sheen { background: linear-gradient(180deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 30%); }
+.panel--projects .sheen { background: linear-gradient(180deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0) 30%); }
+.panel--misc     .sheen { background: linear-gradient(180deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0) 30%); }
+.glow { opacity: var(--glow); transition: opacity 0.3s ease; }
+.panel--essays   .glow { background: radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.45) 10%, rgba(0,0,255,0.10) 34%, rgba(0,0,255,0) 60%); }
+.panel--projects .glow { background: radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,0.5) 0%, rgba(8,143,143,0.42) 12%, rgba(8,143,143,0.12) 36%, rgba(8,143,143,0) 62%); }
+.panel--misc     .glow { background: radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.35) 12%, rgba(255,255,255,0.08) 36%, rgba(255,255,255,0) 60%); }
+.panel__top { position: relative; display: flex; justify-content: space-between; align-items: flex-start; }
+.idx { font-family: var(--display); font-size: 14px; font-weight: 500; letter-spacing: 0.2em; padding: 4px 8px; border-radius: 8px; }
+.panel--essays   .idx { color: var(--blue); background: var(--paper); }
+.panel--projects .idx { color: var(--teal-text); background: var(--coal); }
+.panel--misc     .idx { color: var(--ink); background: var(--steel); }
+.panel .arrow { width: 36px; height: 36px; }
+.panel--essays   .arrow { stroke: var(--blue); }
+.panel--projects .arrow { stroke: var(--teal); }
+.panel--misc     .arrow { stroke: var(--ink); }
+.panel__title { position: relative; opacity: var(--title-op); }
+.panel__sub { margin: 0 0 10px; max-width: 60ch; font-size: 13px; line-height: 1.5; }
+.panel--essays   .panel__sub { color: var(--muted); }
+.panel--projects .panel__sub { color: #a1a1a6; }
+.panel--misc     .panel__sub { color: #1f1f22; }
+.panel__title h2 {
+  margin: 0; font-family: var(--display); font-weight: 700;
+  font-size: clamp(28px, min(5vw, 8vh), 80px); line-height: 0.9; letter-spacing: -0.04em;
+}
+.panel--essays   h2, .panel--misc h2 { color: var(--ink); }
+.panel--projects h2 { color: #f4f4f5; }
+.panel .bar { margin-top: 14px; }
+.panel--essays   .bar { background: var(--blue); }
+.panel--projects .bar { background: var(--teal); }
+.panel--misc     .bar { background: var(--ink); }
+.home #catalogue { padding-top: 96px; }
+
 /* ===== Narrow screens ===== */
+@media (max-width: 1180px) { .readout { display: none; } }
 @media (max-width: 1000px) {
   .cat__head { display: none; }
   .row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "id status" "title title" "date date"; gap: 6px 12px; }
@@ -211,5 +296,5 @@ pv-term { color: var(--blue); }               /* before catalog.js upgrades it *
   .nav a { padding: 10px 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .chip, .btn, .row { transition: none; }
+  .chip, .btn, .row, .panel { transition: none; }
 }
