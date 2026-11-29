@@ -17,7 +17,7 @@
   'use strict';
 
   var me = document.currentScript;
-  var ROOT = new URL('../', me ? me.src : location.href);   // js/ sits at the site root
+  var ROOT = me && me.src ? new URL('../', me.src) : new URL('./', location.href);
   function url(p) { return new URL(p, ROOT).href; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function txt(el, tag) { var n = el.getElementsByTagName(tag)[0]; return n ? n.textContent.trim() : ''; }

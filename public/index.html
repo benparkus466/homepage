@@ -19,12 +19,11 @@
   <nav class="nav" aria-label="Main">
     <a href="index/index.html">Index</a>
     <a href="contact/index.html">Contact</a>
-    <a class="nav__cv" href="cv/index.html">CV</a>
   </nav>
 </header>
 <!-- ===== The gate =====
      Each slab shows its title; scrolling fills it with cells that settle, at one fixed size, into a shape and one line.
-     At the end only the shapes, the line and the three titles remain. Then Welcome. -->
+     The recruiters' note dissolves into the Projects field. Then Welcome. -->
 <div class="runway" id="runway">
   <div class="stage">
     <div class="panels">
@@ -35,6 +34,9 @@
         <div class="glow" aria-hidden="true"></div>
         <div class="panel__top" aria-hidden="true"><svg class="arrow" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></div>
         <div class="panel__title" aria-hidden="true"><h2>Projects</h2><div class="bar"></div></div>
+        <a class="panel__note" href="recruiters/index.html" aria-label="HIRING? Start here — CV &amp; Portfolio" hidden>
+          <canvas class="panel__note-art" aria-hidden="true"></canvas>
+        </a>
       </div>
       <div class="panel panel--essays" data-panel="e">
         <a class="panel__hit" href="index/index.html#ESSAYS" aria-label="Essays — in the Index"></a>
@@ -56,13 +58,17 @@
   </div>
 </div>
 
+<div class="pixel-mode" hidden aria-label="Pixel playground" role="group" inert>
+  <canvas aria-hidden="true"></canvas>
+  <button type="button" aria-label="Repel triangle pixels"></button>
+  <button type="button" aria-label="Repel circle pixels"></button>
+  <button type="button" aria-label="Repel square pixels"></button>
+</div>
 <!-- ===== Welcome ===== -->
 <main class="page welcome" id="welcome">
   <h1>Welcome</h1>
   <div class="bar"></div>
-  <p class="welcome__line"><span class="welcome__who">For recruiters</span> &mdash; read the
-    <a href="cv/cv.pdf" download>CV<svg class="welcome__icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 2v9M4 7.5 8 11.5 12 7.5M3 14h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-    and <a href="index/index.html#PROJECTS"><svg class="welcome__tri" viewBox="0 0 20 18" width="20" height="18" aria-hidden="true"><path d="M10 0 20 18H0Z"/></svg>Projects</a>.</p>
+  <p class="welcome__line"><span class="welcome__who">Hiring?</span> <a href="recruiters/index.html">Start here</a>.</p>
 </main>
 <footer class="foot">
   <span class="logo">PARKUS</span>
@@ -75,6 +81,7 @@
 </footer>
 <script src="js/catalog.js"></script>
 <script src="js/tiles.js"></script>
+<script src="js/pixel-mode.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

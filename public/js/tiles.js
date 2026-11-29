@@ -83,6 +83,11 @@
       var S = g.D[0] - g.B[0], n = Math.max(2, Math.round(S / CONFIG.size.tri)), s = S / n, h = s * Math.sqrt(3) / 2, ax = g.A[0], ay = g.A[1];
       return {
         size: s,
+        path: function (key) {
+          var direction = key % 2 === 0 ? 1 : -1, path = new Path2D();
+          path.moveTo(0, -direction * 2 * h / 3); path.lineTo(s / 2, direction * h / 3);
+          path.lineTo(-s / 2, direction * h / 3); path.closePath(); return path;
+        },
         key: function (x, y) {
           var t = (y - ay) / h, j = Math.floor(t), v = t - j, u = (x - ax) / s + j / 2, i = Math.round(u);
           var c = Math.abs(u - i) <= v / 2 ? 2 * i : 2 * Math.floor(u) + 1;    // upward : downward triangle
@@ -99,6 +104,15 @@
       var nk = function (k) { return Math.max(3, Math.round(TAU * (k + 0.5) * dr / cell)); };
       return {
         size: dr,
+        path: function (key, center) {
+          var ring = Math.floor(key / 65536), sectors = nk(ring);
+          var start = ((key % 65536) - ring * 0.618) * TAU / sectors, end = start + TAU / sectors;
+          var x = cx - center[0], y = cy - center[1], path = new Path2D();
+          path.arc(x, y, (ring + 1) * dr, start, end);
+          if (ring) path.arc(x, y, ring * dr, end, start, true);
+          else path.lineTo(x, y);
+          path.closePath(); return path;
+        },
         key: function (x, y) {
           var dx = x - cx, dy = y - cy, k = Math.floor(Math.sqrt(dx * dx + dy * dy) / dr), n = nk(k), th = Math.atan2(dy, dx);
           if (th < 0) th += TAU;
@@ -117,6 +131,7 @@
     var ox = ((g.cx - g.h) % q + q) % q, oy = ((g.cy - g.h) % q + q) % q;
     return {
       size: q,
+      path: function () { var path = new Path2D(); path.rect(-q / 2, -q / 2, q, q); return path; },
       key: function (x, y) { return (Math.floor((y - oy) / q) + 2) * 65536 + (Math.floor((x - ox) / q) + 2); },
       cen: function (k) { return [ox + ((k % 65536) - 2 + 0.5) * q, oy + (Math.floor(k / 65536) - 2 + 0.5) * q]; }
     };
@@ -185,6 +200,190 @@
     M.ctx.putImageData(M.img, 0, 0);
   }
 
+  /* ---------- Projects note, sampled on the very same triangles as the panel ---------- */
+  function drawPaperclip(x, left, top, scale, lift) {
+    x.save();
+    x.translate(left, top); x.rotate(-0.23); x.scale(scale, scale);
+    var open = 6 * lift; // The inside arm springs away while the outer loop stays on the card.
+    x.beginPath(); x.moveTo(7, 14);
+    x.lineTo(7, -8); x.bezierCurveTo(7, -19, -8, -19, -8, -8);
+    x.lineTo(-8, 19); x.bezierCurveTo(-8, 27, 3, 27, 3, 19);
+    x.lineTo(3, -6); x.bezierCurveTo(3, -11, -4, -11, -4, -6);
+    x.quadraticCurveTo(-4 - open * 0.2, 3, -4 - open, 16 - open * 0.6);
+    x.lineCap = 'round'; x.lineJoin = 'round';
+    x.shadowColor = '#000b'; x.shadowBlur = 3.2; x.shadowOffsetX = 0.9; x.shadowOffsetY = 1.6 + lift;
+    x.lineWidth = 3.1; x.strokeStyle = '#363b3d'; x.stroke();
+    x.shadowColor = 'transparent';
+    var steel = x.createLinearGradient(-10, -15, 8, 25);
+    steel.addColorStop(0, '#e9eef0'); steel.addColorStop(0.33, '#a1a8ad');
+    steel.addColorStop(0.54, '#f2f5f4'); steel.addColorStop(1, '#80888f');
+    x.lineWidth = 1.65; x.strokeStyle = steel; x.stroke();
+    x.restore();
+  }
+
+  function drawSlit(x, centerX, centerY, angle, cut, size) {
+    x.save(); x.translate(centerX, centerY); x.rotate(angle);
+    var half = cut / Math.SQRT2 + 11 * size;
+    var shade = x.createLinearGradient(0, 0, 0, 5 * size);
+    shade.addColorStop(0, '#1716148c'); shade.addColorStop(1, '#17161400');
+    x.beginPath(); x.moveTo(-half, 0); x.lineTo(half, 0);
+    x.quadraticCurveTo(0, 9 * size, -half, 0); x.fillStyle = shade; x.fill();
+
+    var lip = x.createLinearGradient(0, -2 * size, 0, 2.6 * size);
+    lip.addColorStop(0, '#141416'); lip.addColorStop(0.28, '#3a3a3d');
+    lip.addColorStop(0.52, '#08080a'); lip.addColorStop(1, '#101012');
+    x.beginPath(); x.moveTo(-half, 0);
+    x.quadraticCurveTo(0, -3 * size, half, 0); x.quadraticCurveTo(0, 4.5 * size, -half, 0);
+    x.fillStyle = lip; x.fill();
+    var edge = x.createLinearGradient(-half, 0, half, 0);
+    edge.addColorStop(0, '#6e6e7300'); edge.addColorStop(0.24, '#6e6e7390');
+    edge.addColorStop(0.78, '#6e6e736a'); edge.addColorStop(1, '#6e6e7300');
+    x.beginPath(); x.moveTo(-half, 0); x.quadraticCurveTo(0, -3.15 * size, half, 0);
+    x.lineWidth = 0.78 * size; x.strokeStyle = edge; x.stroke(); x.restore();
+  }
+
+  var grain;
+  function paperGrain() {
+    if (grain) return grain;
+    grain = document.createElement('canvas'); grain.width = grain.height = 192;
+    var x = grain.getContext('2d'), img = x.createImageData(192, 192);
+    for (var row = 0; row < 192; row++) {
+      for (var col = 0; col < 192; col++) {
+        var p = (row * 192 + col) * 4, fleck = hash(col, row, 82), v = fleck > 0.53 ? 255 : 72;
+        img.data[p] = v; img.data[p + 1] = v; img.data[p + 2] = v;
+        img.data[p + 3] = Math.round(Math.abs(fleck - 0.53) * 34 + 4 * hash(col >> 1, row >> 1, 47));
+      }
+    }
+    x.putImageData(img, 0, 0);
+    x.strokeStyle = '#77695025'; x.lineWidth = 0.42;
+    for (var i = 0; i < 380; i++) {
+      var a = hash(i, 7, 38) * 192, b = hash(i, 3, 57) * 192;
+      x.beginPath(); x.moveTo(a, b); x.lineTo(a + 0.7 + hash(i, 8, 41) * 2.8, b + (hash(i, 6, 88) - 0.5) * 1.5); x.stroke();
+    }
+    return grain;
+  }
+
+  function noteArt(x, box, lift) {
+    var size = Math.min(1.35, box.w / 255, box.h / 132), cut = 26 * size;
+    var spread = 4 * size * lift, shift = 10 * size * lift, rise = 11 * size * lift;
+    var corner = cut * (1 - lift);
+    var left = box.left + shift - spread, right = box.left + box.w + shift + spread;
+    var top = box.top - rise - spread * 0.4, bottom = box.top + box.h - 2 - rise + spread * 0.4;
+    var slitRight = box.left + box.w, slitBottom = box.top + box.h - 2;
+    var gutter = Math.max(9, 23 * size), clipScale = Math.max(0.55, Math.min(1.25, size));
+    function slits() {
+      drawSlit(x, box.left + cut / 2, box.top + cut / 2, -Math.PI / 4, cut, size);
+      drawSlit(x, slitRight - cut / 2, slitBottom - cut / 2, 3 * Math.PI / 4, cut, size);
+    }
+    if (lift > 0) slits();
+    x.save();
+    x.beginPath();
+    x.moveTo(left + corner, top); x.lineTo(right, top);
+    x.lineTo(right, bottom - corner); x.lineTo(right - corner, bottom);
+    x.lineTo(left, bottom); x.lineTo(left, top + corner); x.closePath();
+
+    var paper = x.createLinearGradient(left, top, right, bottom);
+    paper.addColorStop(0, '#f8f5ec'); paper.addColorStop(0.35, '#f4f0e5');
+    paper.addColorStop(0.68, '#ede9de'); paper.addColorStop(1, '#e1dbcc');
+    x.fillStyle = paper; x.shadowColor = '#000c'; x.shadowOffsetY = 3 + lift * 7; x.shadowBlur = 7 + lift * 8;
+    x.fill(); x.shadowColor = 'transparent'; x.clip();
+    x.translate(left, top);
+    var width = right - left, height = bottom - top;
+    x.fillStyle = x.createPattern(paperGrain(), 'repeat'); x.fillRect(0, 0, width, height);
+    x.fillStyle = '#426d732b';
+    var step = Math.max(12, 22 * size);
+    for (var row = step * 1.2; row < height; row += step) x.fillRect(0, row, width, 0.65);
+
+    var split = box.copy.indexOf(' ');
+    var heading = box.copy.slice(0, split), subhead = box.copy.slice(split + 1);
+    var maxText = box.w - gutter * 2, type = Math.min(84, box.h * 0.40, maxText / 4.28);
+    var baseline = (box.top + box.h * 0.56 - rise) - top;
+    var titleInk = x.createLinearGradient(0, baseline - type, 0, baseline);
+    titleInk.addColorStop(0, '#103d88'); titleInk.addColorStop(0.7, '#0044a5'); titleInk.addColorStop(1, '#133b78');
+    x.fillStyle = titleInk;
+    x.font = '700 ' + type + 'px "Times New Roman", Times, serif';
+    x.fillText(heading, gutter + spread, baseline, maxText);
+    var subSize = Math.min(31, box.h * 0.18, maxText / 11.6);
+    x.fillStyle = '#141416';
+    x.font = '700 ' + subSize + 'px "Space Grotesk", system-ui, sans-serif';
+    x.translate(gutter + spread, baseline + subSize * 1.3 + 5);
+    x.transform(1, 0, -0.22, 1, 0, 0);
+    x.fillText(subhead, 0, 0, maxText - subSize * 0.22);
+    x.restore();
+    if (lift < 0.65) {
+      x.save(); x.globalAlpha = 1 - sm(0.12, 0.65, lift); slits(); x.restore();
+    }
+    drawPaperclip(x, box.left + Math.max(cut + 12, 49 * size), box.top - 1, clipScale, lift);
+  }
+
+  function buildNote(F, left, top, w, h, box) {
+    var start = document.createElement('canvas'), ids = new Int32Array(w * h), M = F.lo;
+    start.width = Math.round(w * F.dpr); start.height = Math.round(h * F.dpr);
+    var art = start.getContext('2d');
+    art.scale(start.width / w, start.height / h); noteArt(art, box, 0);
+    var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    var ctx = cv.getContext('2d'); ctx.drawImage(start, 0, 0, w, h);
+    var a = ctx.getImageData(0, 0, w, h);
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        var px = left + x, py = top + y, p = y * w + x;
+        if (px >= 0 && px < M.w && py >= 0 && py < M.h) ids[p] = M.idx[py * M.w + px];
+        else {  // the note's overhang continues the same lattice
+          var key = F.L.key(px + 0.5, py + 0.5), id = F.index.get(key);
+          ids[p] = id === undefined ? addCell(F, key) : id;
+        }
+      }
+    }
+    var counts = new Uint16Array(F.T.length), sums = new Float32Array(F.T.length * 4), used = [];
+    for (var p = 0; p < ids.length; p++) {
+      var id = ids[p]; if (!counts[id]++) used.push(id);
+      var j = p * 4, k = id * 4, alpha = a.data[j + 3] / 255;
+      for (var c = 0; c < 3; c++) sums[k + c] += a.data[j + c] * alpha;
+      sums[k + 3] += alpha;
+    }
+    var noise = new Uint32Array(F.T.length);
+    used.forEach(function (id) {
+      var k = id * 4, alpha = sums[k + 3]; if (!alpha) return;
+      var shade = (hash(id, 17, F.seed) - 0.48) * 74;
+      var tint = function (v) { return Math.max(0, Math.min(255, Math.round(v + shade))); };
+      noise[id] = pack(tint(sums[k] / alpha), tint(sums[k + 1] / alpha), tint(sums[k + 2] / alpha), Math.round(255 * alpha / counts[id]));
+    });
+    var img = ctx.createImageData(w, h);
+    return { x: left, y: top, w: w, h: h, start: start, cv: cv, ctx: ctx, img: img, ids: ids,
+      original: new Uint32Array(a.data.buffer), noise: noise, buf: new Uint32Array(img.data.buffer), last: '' };
+  }
+
+  function drawNote(F, el, f, q, lift) {
+    if (!el) return;
+    if (q >= 1) { if (!el.hidden) el.hidden = true; return; }
+    if (el.hidden) el.hidden = false;
+    if (el.inert !== (f >= 1)) el.inert = f >= 1;
+    var art = el.querySelector('.panel__note-art'), w = art.clientWidth, h = art.clientHeight;
+    if (!w || !h) return;
+    var box = { left: -art.offsetLeft, top: -art.offsetTop, w: el.clientWidth, h: el.clientHeight, copy: el.getAttribute('aria-label') };
+    var left = el.offsetLeft - box.left, top = el.offsetTop - box.top, N = F.note;
+    if (!N || N.x !== left || N.y !== top || N.w !== w || N.h !== h) N = F.note = buildNote(F, left, top, w, h, box);
+    if (art.width !== N.start.width || art.height !== N.start.height) { art.width = N.start.width; art.height = N.start.height; }
+    var x = art.getContext('2d');
+    x.clearRect(0, 0, art.width, art.height); x.imageSmoothingEnabled = false;
+    if (f <= 0 && lift > 0) {
+      x.save(); x.scale(art.width / w, art.height / h); noteArt(x, box, lift); x.restore();
+      return;
+    }
+    if (f <= 0) { x.drawImage(N.start, 0, 0); return; }
+    var key = f.toFixed(4) + '/' + q.toFixed(4);
+    if (key !== N.last) {
+      N.last = key;
+      for (var p = 0; p < N.ids.length; p++) {
+        var id = N.ids[p];
+        // A converged cell shows the panel's settled colour through the note.
+        N.buf[p] = F.cv[id] < q ? 0 : F.rv[id] < f ? N.noise[id] : N.original[p];
+      }
+      N.ctx.putImageData(N.img, 0, 0);
+    }
+    x.drawImage(N.cv, 0, 0, art.width, art.height);
+  }
+
   // The shared vertical line has its own fine square grid (it crosses three different lattices, so it can't follow
   // any of them). Its 4px blocks appear at random moments during the convergence, like the cells, and end solid.
   var LINE = { w: 10, block: 4 };
@@ -202,7 +401,7 @@
   }
 
   /** Paint one panel's canvas for scroll progress p (0..1). Rebuilds itself when the canvas size changes. */
-  function paint(state, k, canvas, p) {
+  function paint(state, k, canvas, p, note, lift) {
     var W = canvas.clientWidth, H = canvas.clientHeight; if (!W || !H) return;
     var dpr = Math.min(2, window.devicePixelRatio || 1), F = state[k];
     if (!F || F.W !== W || F.H !== H || F.dpr !== dpr) F = state[k] = build(k, W, H, dpr);
@@ -211,7 +410,9 @@
 
     var x = canvas.getContext('2d');
     x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.clearRect(0, 0, dw, dh);
-    var gA = sm(CONFIG.gridIn[0], CONFIG.gridIn[1], p); if (gA <= 0) return;
+    drawNote(F, note, sm(0.045, 0.145, p), sm(0.12, 0.22, p), lift);
+    var gA = sm(CONFIG.gridIn[0], CONFIG.gridIn[1], p);
+    if (gA <= 0) return;
     var f = Math.max(0, Math.min(1, (p - CONFIG.reveal[0]) / (CONFIG.reveal[1] - CONFIG.reveal[0])));
     var q = sm(CONFIG.converge[0], CONFIG.converge[1], p);
     var M = F.lo;
@@ -231,5 +432,5 @@
     return 'TRIANGULAR · POLAR · SQUARE GRID · ' + n.toLocaleString('en') + ' CELLS';
   }
 
-  window.TileField = { CONFIG: CONFIG, paint: paint, readout: readout, sm: sm };
+  window.TileField = { CONFIG: CONFIG, paint: paint, readout: readout, sm: sm, hash: hash, lineWidth: LINE.w };
 })();
