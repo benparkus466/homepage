@@ -71,7 +71,7 @@
       noteLift = targetLift ? Math.min(1, noteLift + step) : Math.max(0, noteLift - step);
     }
     noteFrame = noteLift === targetLift ? 0 : now;
-    for (var k in canvases) TF.paint(fields, k, canvases[k], p, k === 'p' ? note : null, sm(0, 1, noteLift));
+    for (var k in canvases) TF.paint(fields, k, canvases[k], p, k === 'p' ? note : null, noteLift);
     if (playground) playground.update(p, fields);
     if (readoutEl) {   // optional progress caption (removed from the page by user request; kept here if it returns)
       var txt = TF.readout(fields, p);

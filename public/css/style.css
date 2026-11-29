@@ -252,14 +252,14 @@ pv-term { color: var(--blue); }               /* before catalog.js upgrades it *
 }
 .panel__hit { position: absolute; inset: 0; z-index: 3; border-radius: inherit; }
 .panel__hit:focus-visible { outline-offset: 4px; border-radius: inherit; }
-/* Leave room for the clip and for the corners to lift out of their slits. */
+/* Leave room for the fixed clip above the card and for the corners to lift. */
 .stage:has(.panel__note:not([hidden])) { z-index: 21; }
 .panel__note {
   position: absolute; z-index: 4; left: 39.3%; top: 12%; width: 45.6%; height: 78%;
 }
 .panel__note-art {
-  position: absolute; left: -24px; top: -34px;
-  width: calc(100% + 48px); height: calc(100% + 54px); pointer-events: none;
+  position: absolute; left: -34px; top: -72px;
+  width: calc(100% + 58px); height: calc(100% + 92px); pointer-events: none;
 }
 .panel__note:focus-visible { outline-color: var(--teal-text); outline-offset: 1px; }
 .panel__top, .panel__title { pointer-events: none; }

@@ -201,23 +201,39 @@
   }
 
   /* ---------- Projects note, sampled on the very same triangles as the panel ---------- */
-  function drawPaperclip(x, left, top, scale, lift) {
+  function drawPaperclip(x, left, cardTop, paperTop, scale) {
+    var wire = Math.max(0.8, 1.28 * scale);
+    var length = (paperTop - cardTop + 35 * scale) * Math.SQRT2;
+    var half = (length / 6.5 - wire) / 2, end = half * 0.56;
+    var crown = cardTop - half * 1.5, angle = Math.PI / 4;
+    var steel = x.createLinearGradient(left - length, crown + length, left + half, crown);
+    steel.addColorStop(0, '#a6afb4'); steel.addColorStop(0.55, '#e8edef'); steel.addColorStop(1, '#bac1c4');
+    function strokeWire() {
+      x.lineCap = 'butt'; x.lineJoin = 'round';
+      x.shadowColor = '#0006'; x.shadowBlur = 1.15; x.shadowOffsetX = 0.45; x.shadowOffsetY = 0.7;
+      x.lineWidth = wire; x.strokeStyle = '#555b60'; x.stroke();
+      x.shadowColor = 'transparent';
+      x.lineWidth = wire * 0.51; x.strokeStyle = steel; x.stroke();
+    }
+
+    // The back of the clip stays fixed behind the card.
     x.save();
-    x.translate(left, top); x.rotate(-0.23); x.scale(scale, scale);
-    var open = 6 * lift; // The inside arm springs away while the outer loop stays on the card.
-    x.beginPath(); x.moveTo(7, 14);
-    x.lineTo(7, -8); x.bezierCurveTo(7, -19, -8, -19, -8, -8);
-    x.lineTo(-8, 19); x.bezierCurveTo(-8, 27, 3, 27, 3, 19);
-    x.lineTo(3, -6); x.bezierCurveTo(3, -11, -4, -11, -4, -6);
-    x.quadraticCurveTo(-4 - open * 0.2, 3, -4 - open, 16 - open * 0.6);
-    x.lineCap = 'round'; x.lineJoin = 'round';
-    x.shadowColor = '#000b'; x.shadowBlur = 3.2; x.shadowOffsetX = 0.9; x.shadowOffsetY = 1.6 + lift;
-    x.lineWidth = 3.1; x.strokeStyle = '#363b3d'; x.stroke();
-    x.shadowColor = 'transparent';
-    var steel = x.createLinearGradient(-10, -15, 8, 25);
-    steel.addColorStop(0, '#e9eef0'); steel.addColorStop(0.33, '#a1a8ad');
-    steel.addColorStop(0.54, '#f2f5f4'); steel.addColorStop(1, '#80888f');
-    x.lineWidth = 1.65; x.strokeStyle = steel; x.stroke();
+    x.beginPath(); x.rect(left - length - 8, -4, length * 2 + 16, cardTop + 4); x.clip();
+    x.translate(left, crown); x.rotate(angle);
+    x.beginPath(); x.moveTo(half, length * 0.78); x.lineTo(half, half); strokeWire();
+    x.restore();
+
+    x.save();
+    x.translate(left, crown); x.rotate(angle);
+    var lower = length - (half + end) / 2, neck = length * 0.30;
+    x.beginPath(); x.moveTo(half, half);
+    x.bezierCurveTo(half, -half / 3, -half, -half / 3, -half, half);
+    x.lineTo(-half, lower);
+    x.bezierCurveTo(-half, length + half / 4, end, length + half / 4, end, lower);
+    x.lineTo(end, neck);
+    x.bezierCurveTo(end, neck - end * 1.3, -end, neck - end * 1.3, -end, neck);
+    x.lineTo(-end, length * 0.72);
+    strokeWire();
     x.restore();
   }
 
@@ -263,30 +279,41 @@
     return grain;
   }
 
-  function noteArt(x, box, lift) {
+  function noteArt(x, box, motion) {
+    var lift = sm(0, 1, motion);
     var size = Math.min(1.35, box.w / 255, box.h / 132), cut = 26 * size;
-    var spread = 4 * size * lift, shift = 10 * size * lift, rise = 11 * size * lift;
-    var corner = cut * (1 - lift);
-    var left = box.left + shift - spread, right = box.left + box.w + shift + spread;
-    var top = box.top - rise - spread * 0.4, bottom = box.top + box.h - 2 - rise + spread * 0.4;
+    var shift = 4 * size * sm(0.06, 0.90, motion), rise = 15 * size * sm(0.06, 1, motion);
+    var upperFree = sm(0.10, 0.79, motion), lowerFree = sm(0.22, 0.95, motion);
+    // The paper slides across the fixed slits and flexes out of each one in turn.
+    var upperCut = Math.max(0, cut * (1 - 1.56 * upperFree) - shift + rise);
+    var lowerCut = Math.max(0, cut * (1 - 1.22 * lowerFree) + shift - rise);
+    var left = box.left + shift, right = left + box.w;
+    var top = box.top - rise, bottom = top + box.h - 2;
     var slitRight = box.left + box.w, slitBottom = box.top + box.h - 2;
     var gutter = Math.max(9, 23 * size), clipScale = Math.max(0.55, Math.min(1.25, size));
-    function slits() {
+    var clipX = box.left + Math.max(cut + 12, 49 * size) + box.top - box.cardTop + 12 * size;
+    function upperSlit() {
       drawSlit(x, box.left + cut / 2, box.top + cut / 2, -Math.PI / 4, cut, size);
+    }
+    function lowerSlit() {
       drawSlit(x, slitRight - cut / 2, slitBottom - cut / 2, 3 * Math.PI / 4, cut, size);
     }
-    if (lift > 0) slits();
+    if (lift > 0) { upperSlit(); lowerSlit(); }
+    drawPaperclip(x, clipX, box.cardTop, box.top, clipScale);
     x.save();
     x.beginPath();
-    x.moveTo(left + corner, top); x.lineTo(right, top);
-    x.lineTo(right, bottom - corner); x.lineTo(right - corner, bottom);
-    x.lineTo(left, bottom); x.lineTo(left, top + corner); x.closePath();
+    x.moveTo(left + upperCut, top);
+    x.quadraticCurveTo(left + box.w * 0.38, top - Math.sin(Math.PI * upperFree) * 3 * size, right, top);
+    x.lineTo(right, bottom - lowerCut); x.lineTo(right - lowerCut, bottom);
+    x.quadraticCurveTo(right - box.w * 0.38, bottom + Math.sin(Math.PI * lowerFree) * 2 * size, left, bottom);
+    x.lineTo(left, top + upperCut); x.closePath();
 
     var paper = x.createLinearGradient(left, top, right, bottom);
     paper.addColorStop(0, '#f8f5ec'); paper.addColorStop(0.35, '#f4f0e5');
     paper.addColorStop(0.68, '#ede9de'); paper.addColorStop(1, '#e1dbcc');
     x.fillStyle = paper; x.shadowColor = '#000c'; x.shadowOffsetY = 3 + lift * 7; x.shadowBlur = 7 + lift * 8;
     x.fill(); x.shadowColor = 'transparent'; x.clip();
+    x.save();
     x.translate(left, top);
     var width = right - left, height = bottom - top;
     x.fillStyle = x.createPattern(paperGrain(), 'repeat'); x.fillRect(0, 0, width, height);
@@ -297,23 +324,35 @@
     var split = box.copy.indexOf(' ');
     var heading = box.copy.slice(0, split), subhead = box.copy.slice(split + 1);
     var maxText = box.w - gutter * 2, type = Math.min(84, box.h * 0.40, maxText / 4.28);
-    var baseline = (box.top + box.h * 0.56 - rise) - top;
-    var titleInk = x.createLinearGradient(0, baseline - type, 0, baseline);
+    var baseline = box.h * 0.56;
+    var titleBaseline = baseline - 4;
+    var titleInk = x.createLinearGradient(0, titleBaseline - type, 0, titleBaseline);
     titleInk.addColorStop(0, '#103d88'); titleInk.addColorStop(0.7, '#0044a5'); titleInk.addColorStop(1, '#133b78');
     x.fillStyle = titleInk;
     x.font = '700 ' + type + 'px "Times New Roman", Times, serif';
-    x.fillText(heading, gutter + spread, baseline, maxText);
+    x.textAlign = 'center';
+    var bounds = x.measureText(heading);
+    var correction = (bounds.actualBoundingBoxLeft - bounds.actualBoundingBoxRight) / 2;
+    x.fillText(heading, width / 2 + correction * Math.min(1, maxText / bounds.width), titleBaseline, maxText);
+    x.textAlign = 'left';
     var subSize = Math.min(31, box.h * 0.18, maxText / 11.6);
     x.fillStyle = '#141416';
     x.font = '700 ' + subSize + 'px "Space Grotesk", system-ui, sans-serif';
-    x.translate(gutter + spread, baseline + subSize * 1.3 + 5);
+    x.translate(gutter, baseline + subSize * 1.3 + 5);
     x.transform(1, 0, -0.22, 1, 0, 0);
     x.fillText(subhead, 0, 0, maxText - subSize * 0.22);
     x.restore();
-    if (lift < 0.65) {
-      x.save(); x.globalAlpha = 1 - sm(0.12, 0.65, lift); slits(); x.restore();
+    // Only the part in front of the paper disappears behind it as the sheet lifts.
+    var clipFront = 1 - sm(0.14, 0.52, motion);
+    if (clipFront > 0) {
+      x.globalAlpha = clipFront;
+      drawPaperclip(x, clipX, box.cardTop, box.top, clipScale);
     }
-    drawPaperclip(x, box.left + Math.max(cut + 12, 49 * size), box.top - 1, clipScale, lift);
+    x.restore();
+    x.save();
+    if (upperCut > 0) { x.globalAlpha = 1 - upperFree; upperSlit(); }
+    if (lowerCut > 0) { x.globalAlpha = 1 - lowerFree; lowerSlit(); }
+    x.restore();
   }
 
   function buildNote(F, left, top, w, h, box) {
@@ -360,7 +399,8 @@
     if (el.inert !== (f >= 1)) el.inert = f >= 1;
     var art = el.querySelector('.panel__note-art'), w = art.clientWidth, h = art.clientHeight;
     if (!w || !h) return;
-    var box = { left: -art.offsetLeft, top: -art.offsetTop, w: el.clientWidth, h: el.clientHeight, copy: el.getAttribute('aria-label') };
+    var box = { left: -art.offsetLeft, top: -art.offsetTop, cardTop: -art.offsetTop - el.offsetTop,
+      w: el.clientWidth, h: el.clientHeight, copy: el.getAttribute('aria-label') };
     var left = el.offsetLeft - box.left, top = el.offsetTop - box.top, N = F.note;
     if (!N || N.x !== left || N.y !== top || N.w !== w || N.h !== h) N = F.note = buildNote(F, left, top, w, h, box);
     if (art.width !== N.start.width || art.height !== N.start.height) { art.width = N.start.width; art.height = N.start.height; }
