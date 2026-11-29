@@ -225,7 +225,7 @@ pv-term { color: var(--blue); }               /* before catalog.js upgrades it *
   display: flex; flex-direction: column; justify-content: space-between;
   cursor: pointer;
   transform: perspective(1400px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--ty)) scale(var(--s));
-  transition: transform 0.35s cubic-bezier(.2,.9,.3,1.5), box-shadow 0.18s ease;
+  transition: transform 0.6s cubic-bezier(.2,.8,.2,1), box-shadow 0.4s ease;   /* calm ease, no jelly overshoot */
   -webkit-tap-highlight-color: transparent;
 }
 .panel:focus-visible { outline-offset: 6px; border-radius: 40px; }
@@ -249,10 +249,26 @@ pv-term { color: var(--blue); }               /* before catalog.js upgrades it *
 .panel--essays   .sheen { background: linear-gradient(180deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 30%); }
 .panel--projects .sheen { background: linear-gradient(180deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0) 30%); }
 .panel--misc     .sheen { background: linear-gradient(180deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0) 30%); }
-.glow { opacity: var(--glow); transition: opacity 0.3s ease; }
-.panel--essays   .glow { background: radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.45) 10%, rgba(0,0,255,0.10) 34%, rgba(0,0,255,0) 60%); }
-.panel--projects .glow { background: radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,0.5) 0%, rgba(8,143,143,0.42) 12%, rgba(8,143,143,0.12) 36%, rgba(8,143,143,0) 62%); }
-.panel--misc     .glow { background: radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.35) 12%, rgba(255,255,255,0.08) 36%, rgba(255,255,255,0) 60%); }
+/* Hover = a sheet of liquid glass over the slab: bright top rim, faint all-round edge, a soft specular that
+   follows the cursor, edge light that slides along the rim toward the cursor, and a slight lift of what's beneath. */
+.glow {
+  --rim: rgba(255,255,255,0.9); --spec: rgba(255,255,255,0.10); --edge: rgba(255,255,255,0.16); --top: rgba(255,255,255,0.5);
+  opacity: var(--glow); transition: opacity 0.5s ease; border-radius: inherit;
+  background:
+    radial-gradient(120% 160% at var(--mx) var(--my), var(--spec) 0%, rgba(255,255,255,0) 55%),
+    linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 24%, rgba(255,255,255,0) 80%, rgba(255,255,255,0.05) 100%);
+  box-shadow: inset 0 1px 0 var(--top), inset 0 0 0 1px var(--edge), inset 0 -1px 0 var(--edge), inset 0 0 36px rgba(255,255,255,0.05);
+  -webkit-backdrop-filter: saturate(1.25) brightness(1.03);
+  backdrop-filter: saturate(1.25) brightness(1.03);
+}
+.glow::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px;
+  background: radial-gradient(circle at var(--mx) var(--my), var(--rim) 0%, rgba(255,255,255,0) 26%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.panel--essays .glow { --rim: rgba(90,96,130,0.45); --spec: rgba(255,255,255,0.7); --edge: rgba(10,10,40,0.07); --top: rgba(255,255,255,1); }
+.panel--misc   .glow { --spec: rgba(255,255,255,0.16); --edge: rgba(255,255,255,0.22); --top: rgba(255,255,255,0.7); }
 .panel__top { position: relative; display: flex; justify-content: space-between; align-items: flex-start; }
 .idx { font-family: var(--display); font-size: 14px; font-weight: 500; letter-spacing: 0.2em; padding: 4px 8px; border-radius: 8px; }
 .panel--essays   .idx { color: var(--blue); background: var(--paper); }
@@ -263,7 +279,7 @@ pv-term { color: var(--blue); }               /* before catalog.js upgrades it *
 .panel--projects .arrow { stroke: var(--teal); }
 .panel--misc     .arrow { stroke: var(--ink); }
 .panel__title { position: relative; opacity: var(--title-op); }
-.panel__sub { margin: 0 0 10px; max-width: 60ch; font-size: 13px; line-height: 1.5; }
+.panel__sub { margin: 0 0 10px; max-width: 60ch; font-size: 13px; line-height: 1.5; opacity: var(--sub-op, 1); }
 .panel--essays   .panel__sub { color: var(--muted); }
 .panel--projects .panel__sub { color: #a1a1a6; }
 .panel--misc     .panel__sub { color: #1f1f22; }
@@ -288,6 +304,19 @@ pv-term { color: var(--blue); }               /* before catalog.js upgrades it *
   .row__kind, .row__ver { display: none; }
   .spec { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .spec__cell--wide { grid-template-columns: 1fr; gap: 6px; }
+}
+@media (max-width: 700px) {
+  .panels { gap: 14px; padding: 4px 16px 36px; }
+  .panel { border-radius: 28px; padding: 16px 20px 18px; }
+  .panel:focus-visible { border-radius: 28px; }
+  .panel .arrow { width: 28px; height: 28px; opacity: var(--sub-op, 1); }   /* would sit on the line at the end */
+  .panel__sub { font-size: 12px; margin-bottom: 6px; }
+  .panel .bar { margin-top: 10px; width: 56px; height: 5px; }
+}
+@media (max-width: 480px) {
+  .logo { font-size: 16px; letter-spacing: 0.24em; }
+  .nav { font-size: 11px; letter-spacing: 0.06em; gap: 0; }
+  .nav a { padding: 10px 6px; }
 }
 @media (max-width: 640px) {
   .top { padding: 0 16px; }

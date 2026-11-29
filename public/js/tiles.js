@@ -23,6 +23,7 @@
     crisp: [0.78, 0.88],
     lineX: 0.82,        // shared vertical line, as a fraction of panel width (panels are stacked and equal, so it runs through all three)
     shapeX: 0.62,       // shape centre, as a fraction of panel width (title sits on the left)
+    narrow: { aspect: 2.6, shapeX: 0.68, lineX: 0.88 },   // panels narrower than 2.6:1 (tablet portrait, phones)
     seeds: { p: 13, e: 7, m: 29 }
   };
 
@@ -47,11 +48,13 @@
   }
 
   function geometry(k, W, H) {
-    var P = PANELS[k], mn = Math.min(W, H), g = { lx: CONFIG.lineX * W, cx: CONFIG.shapeX * W, cy: 0.5 * H };
-    if (P.kind === 'circle') g.r = 0.32 * mn;
-    else if (P.kind === 'square') g.h = 0.28 * mn;
+    var P = PANELS[k], mn = Math.min(W, H), N = W / H < CONFIG.narrow.aspect ? CONFIG.narrow : CONFIG;
+    var g = { lx: N.lineX * W, cx: N.shapeX * W, cy: 0.5 * H };
+    var room = g.lx - g.cx - 12;   // shape never reaches the line (and so stays clear of the title on the left)
+    if (P.kind === 'circle') g.r = Math.min(0.32 * mn, room);
+    else if (P.kind === 'square') g.h = Math.min(0.28 * mn, room);
     else {
-      g.cy = 0.56 * H; var s = 0.80 * mn, th = s * 0.866;
+      g.cy = 0.56 * H; var s = Math.min(0.80 * mn, 2 * room), th = s * 0.866;
       g.A = [g.cx, g.cy - 2 * th / 3]; g.B = [g.cx - s / 2, g.cy + th / 3]; g.D = [g.cx + s / 2, g.cy + th / 3];
     }
     return g;

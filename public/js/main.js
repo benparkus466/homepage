@@ -2,7 +2,10 @@
 (function () {
   'use strict';
 
-  var TILT = 7; // max tilt in degrees on hover
+  // Motion is deliberately tiny: the edge of a full-width panel moves ~1–2 mm on a desktop monitor.
+  var TILT = 0.8;   // max tilt in degrees on hover (was 7)
+  var LIFT = 2;     // px the panel rises on hover (was 6)
+  var PRESS = 3;    // px it sinks when pressed (was 12)
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var TF = window.TileField, sm = TF.sm;
 
@@ -14,14 +17,14 @@
       var s = el.style;
       s.setProperty('--rx', ((0.5 - st.y) * a).toFixed(2) + 'deg');
       s.setProperty('--ry', ((st.x - 0.5) * a).toFixed(2) + 'deg');
-      s.setProperty('--ty', (st.d ? 12 : (st.h ? -6 : 0)) + 'px');
-      s.setProperty('--s', st.d ? 0.985 : 1);
+      s.setProperty('--ty', (st.d ? PRESS : (st.h ? -LIFT : 0)) + 'px');
+      s.setProperty('--s', st.d ? 0.998 : 1);
       s.setProperty('--mx', (st.x * 100).toFixed(1) + '%');
       s.setProperty('--my', (st.y * 100).toFixed(1) + '%');
       s.setProperty('--glow', st.h ? 1 : 0);
-      s.setProperty('--lip', (st.d ? 6 : 16) + 'px');
-      s.setProperty('--drop', (st.d ? 4 : (st.h ? 22 : 16)) + 'px');
-      s.setProperty('--blur', (st.d ? 10 : (st.h ? 40 : 28)) + 'px');
+      s.setProperty('--lip', (st.d ? 12 : 16) + 'px');
+      s.setProperty('--drop', (st.d ? 13 : (st.h ? 18 : 16)) + 'px');
+      s.setProperty('--blur', (st.d ? 22 : (st.h ? 32 : 28)) + 'px');
     }
     el.addEventListener('pointermove', function (e) {
       var r = el.getBoundingClientRect();
@@ -55,8 +58,9 @@
     var txt = TF.readout(fields.e, p);
     if (txt !== lastText) { readoutEl.textContent = txt; lastText = txt; }
     readoutEl.style.opacity = sm(0.04, 0.10, p).toFixed(3);
-    hintEl.style.opacity = (1 - sm(0, 0.04, p)).toFixed(3);
+    if (hintEl) hintEl.style.opacity = (1 - sm(0, 0.04, p)).toFixed(3);
     document.documentElement.style.setProperty('--title-op', (1 - sm(0.05, 0.14, p) + sm(0.88, 0.96, p)).toFixed(3));
+    document.documentElement.style.setProperty('--sub-op', (1 - sm(0.05, 0.14, p)).toFixed(3));   // item lines don't come back
   }
   function queue() { if (!raf) raf = requestAnimationFrame(frame); }
 
