@@ -1,95 +1,71 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   PARKUS catalogue — the one index of the site.
-  Every list, spec sheet, citation and concept link on the site is read from this file (js/catalog.js).
+  Every menu, list, spec sheet, citation and concept link on the site is read from this file (js/catalog.js).
 
   ID      CATEGORY-SUBCATEGORY-YYYYMMDD
           CATEGORY, SUBCATEGORY  codes declared below (A–Z and 0–9 only, no hyphens)
           YYYYMMDD               the work's date
           The ID is also the page's file name, so once a work is issued its ID never changes.
 
-  Elements
-    <category code title shelf>    shelf = which front page lists it:
-                                     work    → main site (/)
-                                     letters → the Letters imprint (/letters/)
-                                     archive → /archive/
-      <sub code title [shelf]>     a subcategory may override its category's shelf
-    <work id status [version]>     status = planned | draft | issued | revised | archived
-      <title/>                     name of the work
-      <kind/>                      project, proposal, paper, essay, prose, criticism, fiction …
-      <scope/>                     what the work covers and what it leaves out
-      <note/>                      optional, one line
-      <uses ref="concept-id"/>     concepts the work relies on (repeatable)
-    <concept id>                   id = lowercase-with-hyphens; linked from text as <pv-term ref="id">…</pv-term>
+  Structure (three levels; only the first two are part of the ID)
+    <category code title shelf>      shelf = where its works live:
+                                       work    → main site (/w/…)
+                                       letters → the Miscellany imprint (/letters/w/…)
+                                       archive → /archive/…
+      <sub code title [shelf]>       the ID level; may override its category's shelf
+        <topic code title/>          a third level shown in menus and the Index only (not in the ID)
+
+  Works
+    <work id status [version] [topic]>   status = planned | draft | issued | revised | archived
+                                         topic  = code of a <topic> inside the work's own sub (optional)
+      <title/>                       name of the work
+      <kind/>                        project, proposal, paper, essay, manifesto, prose, poem, novel …
+      <scope/>                       what the work covers and what it leaves out
+      <note/>                        optional, one line
+      <listed in="CAT.SUB[.TOPIC]"/> also list the work in another place; it links back to its own page (repeatable)
+      <uses ref="concept-id"/>       concepts the work relies on (repeatable)
+
+  Concepts (the Wiki)
+    <concept id>                     id = lowercase-with-hyphens; linked from text as <pv-term ref="id">…</pv-term>
       <term lang="en"/> <term lang="ko"/>
-      <gloss/>                     one or two sentences, shown on hover and in the glossary
+      <gloss/>                       one or two sentences, shown on hover and in the Wiki
 -->
 <catalog updated="20261129" author="PARKUS">
 
   <!-- ===== Categories ===== -->
   <category code="PROJECTS" title="Projects" shelf="work">
-    <sub code="VPMS" title="VPMS Project"/>
-    <sub code="NARRATIVE" title="Narrative AI Idea Proposal"/>
-    <sub code="ECONOMICS" title="Economics Papers"/>
+    <sub code="ECONOMICS" title="Economics">
+      <topic code="PROPOSALS" title="Research Proposals"/>
+    </sub>
+    <sub code="APPLIEDAI" title="Applicative AI">
+      <topic code="VPMS" title="VPMS"/>
+      <topic code="NARRATIVE" title="Narrative"/>
+    </sub>
+    <sub code="STRATEGY" title="Business Strategies"/>
   </category>
   <category code="ESSAYS" title="Essays" shelf="work">
-    <sub code="PHILOSOPHY" title="Philosophical Groundings on Projects"/>
-    <sub code="AESTHETICS" title="Aesthetics" shelf="letters"/>
+    <sub code="POSTAGI" title="Post-AGI World"/>
+    <sub code="PHILOSOPHY" title="Philosophy"/>
   </category>
   <category code="MISC" title="Miscellany" shelf="letters">
-    <sub code="PROSE" title="Literary Prose"/>
-    <sub code="MUSIC" title="Music Critiques"/>
-    <sub code="NOVEL" title="Serialized Novel"/>
+    <sub code="PROSE" title="Prose"/>
+    <sub code="POEMS" title="Poems"/>
+    <sub code="NOVELS" title="Novels"/>
   </category>
-  <category code="ARCHIVE" title="Archive" shelf="archive">
+  <category code="ARCHIVE" title="Archives" shelf="archive">
     <sub code="LANDING" title="Front pages"/>
   </category>
 
-  <!-- ===== Works: main site ===== -->
-  <work id="PROJECTS-VPMS-20261129" status="planned">
-    <title>VPMS Project</title>
-    <kind>project</kind>
+  <!-- ===== Works ===== -->
+  <work id="ESSAYS-POSTAGI-20261129" status="planned">
+    <title>The XVI Manifesto</title>
+    <kind>manifesto</kind>
     <scope>Scope to be defined.</scope>
-  </work>
-  <work id="PROJECTS-NARRATIVE-20261129" status="planned">
-    <title>Narrative AI Idea Proposal</title>
-    <kind>proposal</kind>
-    <scope>Scope to be defined.</scope>
-  </work>
-  <work id="PROJECTS-ECONOMICS-20261129" status="planned">
-    <title>Economics Papers</title>
-    <kind>papers</kind>
-    <scope>Scope to be defined.</scope>
-  </work>
-  <work id="ESSAYS-PHILOSOPHY-20261129" status="planned">
-    <title>Philosophical Groundings on Projects</title>
-    <kind>essay</kind>
-    <scope>Scope to be defined.</scope>
+    <listed in="PROJECTS.APPLIEDAI.NARRATIVE"/>
   </work>
 
-  <!-- ===== Works: Letters imprint ===== -->
-  <work id="ESSAYS-AESTHETICS-20261129" status="planned">
-    <title>Aesthetics</title>
-    <kind>essay</kind>
-    <scope>Scope to be defined.</scope>
-  </work>
-  <work id="MISC-PROSE-20261129" status="planned">
-    <title>Literary Prose</title>
-    <kind>prose</kind>
-    <scope>Scope to be defined.</scope>
-  </work>
-  <work id="MISC-MUSIC-20261129" status="planned">
-    <title>Music Critiques</title>
-    <kind>criticism</kind>
-    <scope>Scope to be defined.</scope>
-  </work>
-  <work id="MISC-NOVEL-20261129" status="planned">
-    <title>Serialized Novel</title>
-    <kind>fiction</kind>
-    <scope>Scope to be defined.</scope>
-  </work>
-
-  <!-- ===== Archive ===== -->
+  <!-- ===== Archives ===== -->
   <work id="ARCHIVE-LANDING-20261029" status="archived">
     <title>Front page — PARKUS LABS card</title>
     <kind>front page</kind>
@@ -109,7 +85,7 @@
     <note>First published front page.</note>
   </work>
 
-  <!-- ===== Concepts ===== -->
+  <!-- ===== Concepts (the Wiki) ===== -->
   <concept id="semiotic-density">
     <term lang="en">Semiotic density</term>
     <term lang="ko">기호 밀도</term>

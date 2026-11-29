@@ -55,9 +55,11 @@
     raf = 0;
     var p = progress();
     for (var k in canvases) TF.paint(fields, k, canvases[k], p);
-    var txt = TF.readout(fields, p);
-    if (txt !== lastText) { readoutEl.textContent = txt; lastText = txt; }
-    readoutEl.style.opacity = sm(0.04, 0.10, p).toFixed(3);
+    if (readoutEl) {   // optional progress caption (removed from the page by user request; kept here if it returns)
+      var txt = TF.readout(fields, p);
+      if (txt !== lastText) { readoutEl.textContent = txt; lastText = txt; }
+      readoutEl.style.opacity = (sm(0.04, 0.10, p) - sm(0.90, 0.96, p)).toFixed(3);
+    }
     if (hintEl) hintEl.style.opacity = (1 - sm(0, 0.04, p)).toFixed(3);
     var R = document.documentElement, rs = R.style;
     rs.setProperty('--title-op', (1 - sm(0.05, 0.14, p) + sm(0.88, 0.96, p)).toFixed(3));   // big title: before scrolling, and back at the end

@@ -33,17 +33,39 @@ a { color: inherit; text-decoration: none; }
 a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
 [hidden] { display: none !important; }
 
-/* ===== Header ===== */
+/* ===== Header: the site map as one horizontal bar (two rows on narrow screens) =====
+   catalog.js measures it into --header-h, which the front-page gate uses. */
 .top {
-  position: sticky; top: 0; z-index: 20; height: var(--header-h);
-  display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  position: sticky; top: 0; z-index: 20; min-height: 64px;
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 16px;
   padding: 0 32px; background: var(--bg);
 }
 .logo { font-family: var(--display); font-weight: 700; font-size: 20px; letter-spacing: 0.32em; }
-.nav { display: flex; gap: 4px; font-size: 13px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-.nav a { padding: 10px 12px; border-radius: 10px; }
+.nav { display: flex; align-items: center; gap: 2px; font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.nav a { padding: 10px 10px; border-radius: 10px; white-space: nowrap; }
 .nav a:hover, .nav a[aria-current] { color: var(--ink); }
-.nav a[aria-current] { box-shadow: inset 0 -2px 0 var(--ink); border-radius: 0; }
+.nav > a[aria-current], .nav__top[aria-current] { box-shadow: inset 0 -2px 0 var(--ink); border-radius: 0; }
+.nav__sep { flex: none; width: 1px; height: 16px; margin: 0 8px; background: var(--rule); }
+.nav .nav__cv { margin-left: 10px; padding: 8px 15px; border-radius: 999px; background: var(--ink); color: var(--paper); letter-spacing: 0.14em; }
+.nav .nav__cv:hover, .nav .nav__cv[aria-current] { background: #2a2a2e; color: var(--paper); box-shadow: none; border-radius: 999px; }
+.nav__group { position: relative; }
+.nav__top { display: inline-flex; align-items: center; gap: 7px; }
+.nav__caret { width: 5px; height: 5px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform 0.25s ease; }
+.nav__group:hover .nav__caret, .nav__group:focus-within .nav__caret { transform: translateY(1px) rotate(225deg); }
+.nav__menu {
+  position: absolute; top: 100%; left: 0; min-width: 250px; padding-top: 6px;
+  opacity: 0; visibility: hidden; transform: translateY(-4px);
+  transition: opacity 0.18s ease, transform 0.25s ease, visibility 0s linear 0.25s;
+}
+.nav__group:hover .nav__menu, .nav__group:focus-within .nav__menu { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.nav__menu > ul {
+  list-style: none; margin: 0; padding: 10px; background: var(--paper); border-radius: 14px;
+  box-shadow: 0 0 0 1px #e4e4e8, 0 18px 40px rgba(10,10,30,0.14); text-transform: none; letter-spacing: 0;
+}
+.nav__menu a { display: block; padding: 8px 10px; border-radius: 8px; font-size: 14px; color: var(--ink); }
+.nav__menu a:hover, .nav__menu a:focus-visible { background: #ededf0; }
+.nav__menu ul ul { list-style: none; margin: 0 0 4px 12px; padding: 0 0 0 8px; border-left: 1px solid var(--rule); }
+.nav__menu ul ul a { padding: 6px 10px; font-size: 13px; color: var(--muted); }
 
 /* ===== Page shell ===== */
 .page { max-width: 1240px; margin: 0 auto; padding: 56px 32px 120px; }
@@ -198,11 +220,11 @@ pv-term { color: var(--blue); }               /* before catalog.js upgrades it *
 .letters .lede { font-size: 20px; }
 .letters .work__body { font-size: 20px; }
 
-/* ===== Front page: the interactive gate (scroll-driven tile field), then the catalogue =====
+/* ===== Front page: the interactive gate (scroll-driven tile field), then Welcome =====
    main.js writes the panel custom properties on pointer move / press and drives tiles.js by scroll. */
 .readout {
-  min-width: 0; overflow: hidden; white-space: nowrap; pointer-events: none;
-  font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; color: var(--muted); opacity: 0;
+  position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; overflow: hidden; white-space: nowrap; pointer-events: none;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; color: var(--muted); opacity: 0;
 }
 .runway { position: relative; height: var(--runway); }
 .stage {
@@ -211,10 +233,6 @@ pv-term { color: var(--blue); }               /* before catalog.js upgrades it *
   display: flex; flex-direction: column;
 }
 .panels { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 20px; padding: 4px 32px 44px; }
-.hint {
-  position: absolute; left: 0; right: 0; bottom: 14px; text-align: center;
-  font-family: var(--mono); font-size: 11px; letter-spacing: 0.24em; color: #55555a;
-}
 .panel {
   --rx: 0deg; --ry: 0deg; --ty: 0px; --s: 1;
   --lip: 16px; --drop: 16px; --blur: 28px;
@@ -232,22 +250,6 @@ pv-term { color: var(--blue); }               /* before catalog.js upgrades it *
 .panel__hit:focus-visible { outline-offset: 4px; border-radius: inherit; }
 .panel__top, .panel__title { pointer-events: none; }
 .panel__top { opacity: var(--top-op, 1); }
-/* after scrolling: the slab opens onto its works — in the left part, so the shape and the line stay fully visible */
-.panel__open {
-  position: absolute; inset: 26px 47% 24px 40px; z-index: 4;
-  display: flex; flex-direction: column; justify-content: space-between;
-  opacity: var(--open-op, 0); pointer-events: none;
-}
-.gate-open .panel__open a { pointer-events: auto; }
-.panel__list { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 40px; }
-.panel__list li { break-inside: avoid; }
-.panel__list a { display: grid; grid-template-columns: 7px 1fr; column-gap: 12px; align-items: baseline; padding: 6px 0; font-size: 15px; line-height: 1.3; }
-.panel__list a::before { content: ''; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid currentColor; box-sizing: border-box; transform: translateY(-1px); }
-.panel__list small { grid-column: 2; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.02em; opacity: 0.55; }
-.panel__list a:hover span, .panel__list a:focus-visible span { text-decoration: underline; text-underline-offset: 3px; }
-.panel__label { margin: 0; font-family: var(--display); font-weight: 700; font-size: clamp(18px, 2vw, 24px); letter-spacing: -0.02em; }
-.panel--projects .panel__open { color: #f4f4f5; }
-.panel--essays .panel__open, .panel--misc .panel__open { color: var(--ink); }
 .panel--essays { background: var(--paper); box-shadow: none; }   /* flat: no lip, no drop shadow */
 .panel--projects { background: var(--coal); box-shadow: none; }  /* flat: no lip, no drop shadow */
 .panel--misc { background: var(--steel); box-shadow: none; }      /* flat: no lip, no drop shadow */
@@ -275,19 +277,11 @@ pv-term { color: var(--blue); }               /* before catalog.js upgrades it *
 .panel--essays .glow { --rim: rgba(90,96,130,0.45); --spec: rgba(255,255,255,0.7); --edge: rgba(10,10,40,0.07); --top: rgba(255,255,255,1); }
 .panel--misc   .glow { --spec: rgba(255,255,255,0.16); --edge: rgba(255,255,255,0.22); --top: rgba(255,255,255,0.7); }
 .panel__top { position: relative; display: flex; justify-content: flex-end; align-items: flex-start; }
-.idx { font-family: var(--display); font-size: 14px; font-weight: 500; letter-spacing: 0.2em; padding: 4px 8px; border-radius: 8px; }
-.panel--essays   .idx { color: var(--blue); background: var(--paper); }
-.panel--projects .idx { color: var(--teal-text); background: var(--coal); }
-.panel--misc     .idx { color: var(--ink); background: var(--steel); }
 .panel .arrow { width: 36px; height: 36px; }
 .panel--essays   .arrow { stroke: var(--blue); }
 .panel--projects .arrow { stroke: var(--teal); }
 .panel--misc     .arrow { stroke: var(--ink); }
 .panel__title { position: relative; opacity: var(--title-op); }
-.panel__sub { margin: 0 0 10px; max-width: 60ch; font-size: 13px; line-height: 1.5; opacity: var(--sub-op, 1); }
-.panel--essays   .panel__sub { color: var(--muted); }
-.panel--projects .panel__sub { color: #a1a1a6; }
-.panel--misc     .panel__sub { color: #1f1f22; }
 .panel__title h2 {
   margin: 0; font-family: var(--display); font-weight: 700;
   font-size: clamp(28px, min(5vw, 8vh), 80px); line-height: 0.9; letter-spacing: -0.04em;
@@ -298,11 +292,48 @@ pv-term { color: var(--blue); }               /* before catalog.js upgrades it *
 .panel--essays   .bar { background: var(--blue); }
 .panel--projects .bar { background: var(--teal); }
 .panel--misc     .bar { background: var(--ink); }
-.home #catalogue { padding-top: 96px; }
+/* ===== Welcome (right after the gate) ===== */
+.welcome { padding-top: 112px; }
+.page .lede a { color: var(--blue); }
+.welcome__line {
+  margin: 48px 0 0; max-width: 34ch;
+  font-family: var(--display); font-size: clamp(24px, 2.6vw, 36px); font-weight: 500; line-height: 1.35; letter-spacing: -0.02em; color: var(--muted);
+}
+.welcome__who { color: var(--ink); font-weight: 700; }
+.welcome__line a {
+  display: inline-flex; align-items: baseline; gap: 8px; color: var(--ink); font-weight: 700;
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px;
+}
+.welcome__line a:hover { color: var(--blue); }
+.welcome__icon { align-self: center; width: 0.6em; height: 0.6em; }
+.welcome__tri { align-self: center; width: 0.72em; height: 0.65em; fill: var(--teal); }
+
+/* ===== The Index tree: category › subcategory (ID level) › topic ===== */
+.tree__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; margin: 40px 0 8px; }
+.tree__tools .chips { margin: 0; }
+.search {
+  display: flex; align-items: center; gap: 10px; flex: 1 1 320px; max-width: 520px;
+  padding: 2px 6px 2px 18px; background: var(--paper); border-radius: 999px; box-shadow: 0 0 0 1px #d6d6db;
+}
+.search:focus-within { box-shadow: 0 0 0 2px var(--blue); }
+.search__label { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); }
+.search input { flex: 1; min-width: 0; padding: 11px 8px; border: 0; background: transparent; font: inherit; font-size: 15px; color: var(--ink); outline: none; }
+.tree__none { margin: 32px 0 0; color: var(--muted); }
+.tree__cat { margin-top: 44px; }
+.tree__sub { margin-top: 20px; }
+.tree__subtitle { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin: 0 0 6px; padding: 0 14px; font-family: var(--display); font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+.tree__subtitle code { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: 0.04em; color: var(--faint); }
+.tree__topic { margin: 12px 0 0 14px; padding-left: 14px; border-left: 1px solid var(--rule); }
+.tree__topictitle { margin: 0 0 4px; padding: 0 14px; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; color: var(--muted); }
+.tree__empty { margin: 0; padding: 10px 14px 12px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--faint); }
+.is-target > .cat__title, .is-target > .tree__subtitle, .is-target > .tree__topictitle { color: var(--blue); }
+.row__via { display: inline-block; margin-left: 10px; font-family: var(--mono); font-size: 11px; font-style: normal; font-weight: 500; letter-spacing: 0.02em; color: var(--blue); vertical-align: middle; }
+
+/* ===== Simple pages (Contact, CV) ===== */
+.sheet { margin-top: 48px; max-width: 62ch; }
+.sheet h2 { margin: 40px 0 12px; font-family: var(--display); font-size: 20px; letter-spacing: -0.01em; }
 
 /* ===== Narrow screens ===== */
-@media (max-width: 1180px) { .readout { display: none; } }
-@media (max-width: 1100px) { .panel__list { columns: 1; } }
 @media (max-width: 1000px) {
   .cat__head { display: none; }
   .row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "id status" "title title" "date date"; gap: 6px 12px; }
@@ -315,20 +346,15 @@ pv-term { color: var(--blue); }               /* before catalog.js upgrades it *
   .panels { gap: 14px; padding: 4px 16px 36px; }
   .panel { border-radius: 28px; padding: 16px 20px 18px; }
   .panel .arrow { width: 28px; height: 28px; }
-  .panel__open { inset: 16px 48% 16px 20px; }
-  .panel__list a { padding: 5px 0; font-size: 14px; }
-  .panel__list small { display: none; }
   .panel .bar { margin-top: 10px; width: 56px; height: 5px; }
-}
-@media (max-width: 480px) {
-  .logo { font-size: 16px; letter-spacing: 0.24em; }
-  .nav { font-size: 11px; letter-spacing: 0.06em; gap: 0; }
-  .nav a { padding: 10px 6px; }
+  .readout { font-size: 10px; letter-spacing: 0.08em; }
 }
 @media (max-width: 640px) {
   .top { padding: 0 16px; }
   .page { padding: 40px 16px 96px; }
+  .welcome { padding-top: 72px; }
   .foot { padding: 24px 16px 32px; }
+  .logo { font-size: 16px; letter-spacing: 0.24em; }
   .nav a { padding: 10px 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
