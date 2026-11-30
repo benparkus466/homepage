@@ -1,0 +1,30 @@
+{
+  "en": {
+    "index": "Index", "contact": "Contact", "cv": "CV", "wiki": "Wiki", "menu": "Menu",
+    "site": "Site", "elsewhere": "Elsewhere", "top": "Back to top", "sitemap": "Site map",
+    "lang_name": "English", "other_lang": "한국어", "other_lang_short": "KO", "other_lang_label": "Korean version", "switch_aria": "Korean (한국어) — switch to the Korean version",
+    "find": "Find", "find_placeholder": "Title, ID, question…", "find_label": "Find articles",
+    "filter_label": "Filter by category", "all": "All", "no_entries": "No entries yet.", "no_match": "Nothing matches.",
+    "col_id": "ID", "col_title": "Title", "col_kind": "Kind", "col_date": "Date", "col_ver": "Ver.", "col_status": "Status",
+    "place": "Place", "kind": "Kind", "date": "Date", "version": "Version", "status": "Status", "scope": "Scope",
+    "also": "Also listed in", "concepts": "Concepts", "cite": "Cite as", "copy": "Copy", "copy_id": "Copy ID",
+    "question": "Question", "answer": "Answer", "use": "Use", "file": "File", "open_pdf": "Open the PDF",
+    "def_pending": "Definition pending.", "appears_in": "Appears in", "not_cited": "Not yet cited in any work.",
+    "not_in_catalog": "This ID is not in the catalogue.", "link_to": "Link to",
+    "shelf_label": "Portfolio", "shelf_empty": "Selected work will be shelved here.", "by": "PARKUS"
+  },
+  "ko": {
+    "index": "색인", "contact": "연락", "cv": "CV", "wiki": "위키", "menu": "메뉴",
+    "site": "사이트", "elsewhere": "다른 곳", "top": "맨 위로", "sitemap": "사이트 지도",
+    "lang_name": "한국어", "other_lang": "English", "other_lang_short": "EN", "other_lang_label": "English version", "switch_aria": "한국어 끄기 — 영어판으로",
+    "find": "찾기", "find_placeholder": "제목, ID, 질문…", "find_label": "글 찾기",
+    "filter_label": "분류로 거르기", "all": "전체", "no_entries": "아직 없음.", "no_match": "맞는 글이 없습니다.",
+    "col_id": "ID", "col_title": "제목", "col_kind": "종류", "col_date": "날짜", "col_ver": "판", "col_status": "상태",
+    "place": "위치", "kind": "종류", "date": "날짜", "version": "판", "status": "상태", "scope": "범위",
+    "also": "함께 실린 곳", "concepts": "개념", "cite": "인용", "copy": "복사", "copy_id": "ID 복사",
+    "question": "질문", "answer": "답", "use": "쓸모", "file": "파일", "open_pdf": "PDF 열기",
+    "def_pending": "정의 준비 중.", "appears_in": "나오는 글", "not_cited": "아직 인용한 글이 없습니다.",
+    "not_in_catalog": "카탈로그에 없는 ID입니다.", "link_to": "링크:",
+    "shelf_label": "포트폴리오", "shelf_empty": "고른 작업이 이 책장에 꽂힙니다.", "by": "PARKUS"
+  }
+}

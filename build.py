@@ -1,0 +1,640 @@
+#!/usr/bin/env python3
+"""build.py — compiles the site's pages into plain static HTML in public/.
+
+    python build.py           build every page in src/pages/ into public/
+    python build.py --check   build in memory only; exit 1 if public/ is out of date (or catalog.xml has errors)
+
+Python 3.8+, standard library only. What it does, per page:
+  1. Wraps the page's content (src/pages/<path>) in the shared <head>, header and footer (src/partials/), in the
+     page's language (UI words from src/i18n.json; pages under src/pages/ko/ are Korean).
+  2. Pre-renders everything that comes from public/catalog.xml — Index trees, the Wiki, spec sheets, the recruiters'
+     bookshelf, concept links, the site map in the menu and footer, small facts — so the published HTML is complete
+     without JavaScript and crawlable.
+  3. Writes <title>, description, canonical URL, hreflang alternates and Open Graph tags. A work page takes them from
+     its catalogue entry: og:title = <title>, og:description = <answer> (falls back to <scope>).
+
+Only HTML pages are generated. Everything else in public/ (css/, js/, catalog.xml, archive/ARCHIVE-…/, images, PDFs)
+is published as is. Generated pages start with a "Built by build.py" comment: edit their source, not the output.
+
+Page source format (src/pages/<same path as in public/>):
+
+    ---
+    title: Index — PARKUS
+    description: Every PARKUS work in one searchable list.
+    ---
+    <main class="page"> … </main>
+
+Front-matter keys (all optional):
+    title, description     <title> and <meta name="description">; og:title/og:description default to these
+    og_title, og_description
+    work                   a catalogue ID: title, description, OG tags and body data-cat come from catalog.xml
+    lang                   en | ko; default ko under src/pages/ko/, else en
+    body_class, cat        <body class> and <body data-cat>
+    current                which top-bar link is the current page: index | contact | cv
+    scripts                space-separated names in public/js/, default "catalog"
+    fonts                  extra font families, space-separated keys of FONTS below (e.g. "newsreader")
+    robots                 e.g. "noindex" (also drops the canonical URL)
+    absolute               "true" → links start at the site root (/css/…), for pages served at any depth (404)
+
+Markup that the build fills in (inside a page's content):
+    <div data-tree [data-shelf="work letters"] [data-search] [data-filters]></div>   the Index; data-shelf = "all"
+                           or a space-separated list of shelves (work, letters, archive)
+    <div data-concepts></div>               the Wiki
+    <div data-bookshelf></div>              works with portfolio="yes", as book covers on a shelf
+    <pv-work id="ID"></pv-work>             a work's spec sheet
+    <pv-term ref="concept-id">text</pv-term>  concept link
+    <b data-meta="updated|count" [data-shelf]></b>
+"""
+import html
+import json
+import pathlib
+import re
+import sys
+import xml.etree.ElementTree as ET
+
+ROOT = pathlib.Path(__file__).resolve().parent
+SRC = ROOT / 'src'
+PAGES = SRC / 'pages'
+PARTIALS = SRC / 'partials'
+OUT = ROOT / 'public'
+CATALOG = OUT / 'catalog.xml'
+MARK = '<!-- Built by build.py from src/pages/{src}. Edit the source, then run: python build.py -->'
+MARK_RE = re.compile(r'<!-- Built by build\.py from src/pages/(\S+)\.')
+
+FONT_BASE = 'family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500'
+FONTS = {
+    'newsreader': 'family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400',
+}
+ID_RE = re.compile(r'^([A-Z0-9]+)-([A-Z0-9]+)-(\d{8})$')   # CATEGORY-SUBCATEGORY-YYYYMMDD
+NAV = ('index', 'contact', 'cv')
+LANGS = ('en', 'ko')
+SHAPES = {'PROJECTS': '▲', 'ESSAYS': '●', 'MISC': '■', 'ARCHIVE': '◆'}
+
+errors, warnings = [], []
+
+
+def esc(s):
+    return html.escape('' if s is None else str(s), quote=True)
+
+
+def ymd(s):
+    return s[0:4] + '-' + s[4:6] + '-' + s[6:8]
+
+
+# ---------------------------------------------------------------- catalog.xml → model
+
+def text(el, tag):
+    n = el.find(tag)
+    return ' '.join((''.join(n.itertext())).split()) if n is not None else ''
+
+
+def load_catalog():
+    try:
+        root = ET.parse(CATALOG).getroot()
+    except ET.ParseError as e:
+        errors.append('catalog.xml is not well-formed XML: %s' % e)
+        return None
+    M = {'updated': root.get('updated', ''), 'author': root.get('author', 'PARKUS'),
+         'cats': [], 'cat': {}, 'works': [], 'work': {}, 'concepts': {}, 'concept_list': []}
+
+    for i, c in enumerate(root.findall('category')):
+        cat = {'code': c.get('code'), 'title': c.get('title'), 'shelf': c.get('shelf', 'work'),
+               'idx': '%02d' % (i + 1), 'subs': [], 'sub': {}}
+        for s in c.findall('sub'):
+            sub = {'code': s.get('code'), 'title': s.get('title'), 'shelf': s.get('shelf', cat['shelf']),
+                   'cat': cat, 'topics': [], 'topic': {}}
+            for t in s.findall('topic'):
+                top = {'code': t.get('code'), 'title': t.get('title'), 'sub': sub}
+                sub['topics'].append(top)
+                sub['topic'][top['code']] = top
+            cat['subs'].append(sub)
+            cat['sub'][sub['code']] = sub
+        M['cats'].append(cat)
+        M['cat'][cat['code']] = cat
+
+    def place(p):   # "CAT.SUB[.TOPIC]" → (cat, sub, topic)
+        p = (p or '').split('.')
+        cat = M['cat'].get(p[0])
+        sub = cat and cat['sub'].get(p[1] if len(p) > 1 else '')
+        if not sub:
+            return None
+        topic = sub['topic'].get(p[2]) if len(p) > 2 else None
+        if len(p) > 2 and not topic:
+            return None
+        return (cat, sub, topic)
+
+    for w in root.findall('work'):
+        wid = w.get('id', '')
+        m = ID_RE.match(wid)
+        cat = m and M['cat'].get(m.group(1))
+        sub = cat and cat['sub'].get(m.group(2))
+        if not sub:
+            errors.append('catalog.xml: ID does not match CATEGORY-SUBCATEGORY-YYYYMMDD or uses an undeclared code: %s' % wid)
+            continue
+        if wid in M['work']:
+            errors.append('catalog.xml: duplicate ID %s' % wid)
+            continue
+        topic = sub['topic'].get(w.get('topic')) if w.get('topic') else None
+        if w.get('topic') and not topic:
+            errors.append('catalog.xml: %s: topic="%s" is not declared in %s.%s' % (wid, w.get('topic'), cat['code'], sub['code']))
+        f = w.find('file')
+        o = {'id': wid, 'cat': cat, 'sub': sub, 'topic': topic, 'shelf': sub['shelf'], 'date': ymd(m.group(3)),
+             'status': w.get('status', 'planned'), 'version': w.get('version', ''), 'lang': w.get('lang', 'en'),
+             'portfolio': w.get('portfolio') == 'yes',
+             'title': text(w, 'title'), 'kind': text(w, 'kind'), 'scope': text(w, 'scope'), 'note': text(w, 'note'),
+             'question': text(w, 'question'), 'answer': text(w, 'answer'), 'use': text(w, 'use'),
+             'file': f.get('href') if f is not None else '',
+             'uses': [u.get('ref') for u in w.findall('uses')], 'listed': []}
+        for l in w.findall('listed'):
+            pl = place(l.get('in'))
+            if pl:
+                o['listed'].append(pl)
+            else:
+                errors.append('catalog.xml: %s: unknown place in <listed in="%s">' % (wid, l.get('in')))
+        o['path'] = ('letters/w/%s.html' % wid if o['shelf'] == 'letters'
+                     else 'archive/%s/index.html' % wid if o['shelf'] == 'archive'
+                     else 'w/%s.html' % wid)
+        if o['status'] in ('draft', 'issued', 'revised') and not (o['question'] and o['answer'] and o['use']):
+            warnings.append('catalog.xml: %s is %s but lacks <question>, <answer> or <use>' % (wid, o['status']))
+        if o['file'] and not re.match(r'https?://', o['file']) and not (OUT / o['file']).exists():
+            warnings.append('catalog.xml: %s: <file href="%s"> is not in public/' % (wid, o['file']))
+        M['works'].append(o)
+        M['work'][wid] = o
+
+    for c in root.findall('concept'):
+        o = {'id': c.get('id'), 'terms': {}, 'gloss': text(c, 'gloss'), 'used_by': []}
+        for t in c.findall('term'):
+            o['terms'][t.get('lang', 'en')] = ' '.join(''.join(t.itertext()).split())
+        M['concepts'][o['id']] = o
+        M['concept_list'].append(o)
+    for w in M['works']:
+        for r in w['uses']:
+            if r in M['concepts']:
+                M['concepts'][r]['used_by'].append(w)
+            else:
+                warnings.append('catalog.xml: %s uses concept "%s", which is not declared' % (w['id'], r))
+    M['concept_list'].sort(key=lambda c: label(c).lower())
+    return M
+
+
+def label(c):
+    return c['terms'].get('en') or c['terms'].get('ko') or c['id']
+
+
+def canonical(site, path):
+    """Public URL of a site path, in the form the host serves it (no index.html, no .html)."""
+    p = re.sub(r'(^|/)index\.html$', r'\1', path)
+    p = re.sub(r'\.html$', '', p)
+    return site['base_url'].rstrip('/') + '/' + p
+
+
+def shelf_ok(shelves, shelf):
+    return 'all' in shelves or shelf in shelves
+
+
+# ---------------------------------------------------------------- rendering
+
+class Renderer:
+    def __init__(self, M, site, root, lang, T):
+        self.M, self.site, self.root, self.lang, self.T = M, site, root, lang, T
+        self.P = '' if lang == 'en' else lang + '/'   # where this language's own pages live
+
+    def url(self, path):
+        return self.root + path
+
+    def page(self, path):   # a page that exists in every language (index/, wiki/, contact/, recruiters/)
+        return self.url(self.P + path)
+
+    def badge(self, s):
+        return '<span class="status status--%s">%s</span>' % (esc(s), esc(s))
+
+    @staticmethod
+    def place_path(c, s=None, t=None):
+        return '.'.join(x['code'] for x in (c, s, t) if x)
+
+    def section_href(self, c, s=None, t=None):
+        base = self.url('letters/index.html') if c['shelf'] == 'letters' else self.page('index/index.html')
+        return base + '#' + self.place_path(c, s, t)
+
+    # ----- Index tree
+    def row(self, w, via):
+        hay = ' '.join([w['id'], w['title'], w['kind'], w['scope'], w['cat']['title'], w['sub']['title'],
+                        w['topic']['title'] if w['topic'] else '', w['question'], w['answer']]).lower()
+        return ('<li data-text="%s"><a class="row" href="%s">' % (esc(hay), self.url(w['path'])) +
+                '<span class="row__id">%s</span>' % w['id'] +
+                '<span class="row__title">%s' % esc(w['title']) +
+                ('<em class="row__via">→ %s › %s</em>' % (esc(w['cat']['title']), esc(w['sub']['title'])) if via else '') +
+                ('<small class="row__q"><b>Q.</b> %s</small>' % esc(w['question']) if w['question'] else '') +
+                ('<small>%s</small>' % esc(w['note']) if w['note'] else '') + '</span>' +
+                '<span class="row__kind">%s</span>' % esc(w['kind']) +
+                '<span class="row__date">%s</span>' % w['date'] +
+                '<span class="row__ver">%s</span>' % ('v' + esc(w['version']) if w['version'] else '—') +
+                '<span class="row__status">%s</span></a></li>' % self.badge(w['status']))
+
+    def rows_at(self, c, s, t):
+        own = [w for w in self.M['works'] if w['cat'] is c and w['sub'] is s and w['topic'] is t]
+        via = [w for w in self.M['works'] if any(l[0] is c and l[1] is s and l[2] is t for l in w['listed'])]
+        return [self.row(w, False) for w in own] + [self.row(w, True) for w in via]
+
+    def rows_list(self, rows):
+        return '<ol class="cat__rows">%s</ol>' % ''.join(rows) if rows else '<p class="tree__empty">%s</p>' % self.T['no_entries']
+
+    def tree(self, attrs):
+        shelves = (attrs.get('data-shelf') or 'all').split()
+        T = self.T
+        cats = [(c, [s for s in c['subs'] if shelf_ok(shelves, s['shelf'])]) for c in self.M['cats']]
+        cats = [x for x in cats if x[1]]
+        h = ''
+        if 'data-search' in attrs:
+            h += ('<div class="tree__tools"><label class="search"><span class="search__label">%s</span>'
+                  '<input type="search" placeholder="%s" autocomplete="off" spellcheck="false" aria-label="%s"></label>'
+                  % (T['find'], esc(T['find_placeholder']), esc(T['find_label'])))
+            if 'data-filters' in attrs and len(cats) > 1:
+                h += ('<div class="chips" role="group" aria-label="%s">' % esc(T['filter_label']) +
+                      '<button type="button" class="chip" aria-pressed="true" data-f="*">%s</button>' % T['all'] +
+                      ''.join('<button type="button" class="chip" aria-pressed="false" data-f="%s">%s</button>' % (c['code'], esc(c['title'])) for c, _ in cats) +
+                      '</div>')
+            h += '</div><p class="tree__none" hidden>%s</p>' % T['no_match']
+        h += '<div class="cat__head" aria-hidden="true">%s</div>' % ''.join(
+            '<span>%s</span>' % T[k] for k in ('col_id', 'col_title', 'col_kind', 'col_date', 'col_ver', 'col_status'))
+        for c, subs in cats:
+            h += '<section class="tree__cat" id="%s" data-cat="%s"><h2 class="cat__title"><span class="cat__idx">%s</span>%s</h2>' % (
+                self.place_path(c), c['code'], c['idx'], esc(c['title']))
+            for s in subs:
+                own = self.rows_at(c, s, None)
+                h += '<section class="tree__sub" id="%s"><h3 class="tree__subtitle">%s<code>%s-%s</code></h3>' % (
+                    self.place_path(c, s), esc(s['title']), c['code'], s['code'])
+                if own or not s['topics']:
+                    h += self.rows_list(own)
+                for t in s['topics']:
+                    h += '<section class="tree__topic" id="%s"><h4 class="tree__topictitle">%s</h4>%s</section>' % (
+                        self.place_path(c, s, t), esc(t['title']), self.rows_list(self.rows_at(c, s, t)))
+                h += '</section>'
+            h += '</section>'
+        return h
+
+    # ----- spec sheet
+    @staticmethod
+    def cell(k, v, wide=False):
+        return '<div class="spec__cell%s"><dt>%s</dt><dd>%s</dd></div>' % (' spec__cell--wide' if wide else '', k, v)
+
+    def citation(self, w):
+        return '%s. “%s.” %s%s, %s. %s' % (self.M['author'], w['title'], w['id'],
+                                           ', v' + w['version'] if w['version'] else '', w['date'], canonical(self.site, w['path']))
+
+    def file_href(self, w):
+        return w['file'] if re.match(r'https?://', w['file']) else self.url(w['file'])
+
+    def whats(self, w):
+        items = [(k, w[k]) for k in ('question', 'answer', 'use') if w[k]]
+        if not items:
+            return ''
+        return '<dl class="whats">%s</dl>' % ''.join(
+            '<div class="whats__item whats__item--%s"><dt>%s</dt><dd>%s</dd></div>' % (k, self.T[k], esc(v)) for k, v in items)
+
+    def work(self, wid):
+        T = self.T
+        w = self.M['work'].get(wid)
+        if not w:
+            errors.append('<pv-work id="%s">: this ID is not in catalog.xml' % wid)
+            return '<p class="spec__id"><span>%s</span></p><p class="empty">%s</p>' % (esc(wid), T['not_in_catalog'])
+        home = (('Miscellany', self.url('letters/index.html')) if w['shelf'] == 'letters'
+                else ('Archives', self.url('archive/index.html')) if w['shelf'] == 'archive'
+                else (T['index'], self.page('index/index.html')))
+        c, s, t = w['cat'], w['sub'], w['topic']
+        where = esc(c['title']) + ' › ' + esc(s['title']) + (' › ' + esc(t['title']) if t else '')
+        also = ', '.join('<a href="%s">%s › %s%s</a>' % (self.section_href(*l), esc(l[0]['title']), esc(l[1]['title']),
+                                                         ' › ' + esc(l[2]['title']) if l[2] else '') for l in w['listed'])
+        cite = self.citation(w)
+        sep = '<span aria-hidden="true">/</span>'
+        return ('<nav class="crumb" aria-label="Breadcrumb"><a href="%s">%s</a>' % (home[1], home[0]) + sep +
+                '<a href="%s">%s</a>' % (self.section_href(c), esc(c['title'])) + sep +
+                '<a href="%s">%s</a>' % (self.section_href(c, s), esc(s['title'])) +
+                (sep + '<a href="%s">%s</a>' % (self.section_href(c, s, t), esc(t['title'])) if t else '') + '</nav>' +
+                '<p class="spec__id"><span>%s</span><button type="button" class="btn" data-copy="%s">%s</button></p>' % (w['id'], w['id'], T['copy_id']) +
+                '<h1>%s</h1><div class="bar"></div>' % esc(w['title']) +
+                self.whats(w) +
+                '<dl class="spec">' +
+                self.cell(T['place'], where) +
+                self.cell(T['kind'], esc(w['kind']) or '—') +
+                self.cell(T['date'], w['date']) +
+                self.cell(T['version'], 'v' + esc(w['version']) if w['version'] else '—') +
+                self.cell(T['status'], self.badge(w['status'])) +
+                self.cell(T['scope'], esc(w['scope']) or '—', True) +
+                (self.cell(T['file'], '<a class="spec__file" href="%s">%s</a>' % (esc(self.file_href(w)), T['open_pdf']), True) if w['file'] else '') +
+                (self.cell(T['also'], also, True) if also else '') +
+                (self.cell(T['concepts'], ', '.join('<pv-term ref="%s">%s</pv-term>' % (
+                    esc(r), esc(label(self.M['concepts'][r]) if r in self.M['concepts'] else r)) for r in w['uses']), True)
+                 if w['uses'] else '') +
+                self.cell(T['cite'], '<code class="cite">%s</code><button type="button" class="btn" data-copy="%s">%s</button>' % (esc(cite), esc(cite), T['copy']), True) +
+                '</dl>')
+
+    # ----- the recruiters' bookshelf: works with portfolio="yes", newest first
+    def bookshelf(self):
+        books = sorted((w for w in self.M['works'] if w['portfolio']), key=lambda w: w['date'], reverse=True)
+        if not books:
+            return '<p class="shelf__empty">%s</p>' % self.T['shelf_empty']
+        out = []
+        for w in books:
+            out.append(
+                '<li class="book" data-cat="%s"><a class="book__link" href="%s">'
+                '<span class="book__cover" aria-hidden="true">'
+                '<span class="book__id">%s</span><span class="book__shape">%s</span>'
+                '<span class="book__title">%s</span><span class="book__by">%s</span>'
+                '<span class="book__gloss"></span></span>'
+                '<span class="book__caption"><span class="book__name">%s</span><span class="book__meta">%s · %s</span></span>'
+                '</a></li>' % (
+                    w['cat']['code'], self.url(w['path']), w['id'], SHAPES.get(w['cat']['code'], '■'),
+                    esc(w['title']), esc(self.T['by']), esc(w['title']), esc(w['kind']), w['date'][:4]))
+        return '<ul class="shelf__row">%s</ul>' % ''.join(out)
+
+    # ----- the Wiki
+    def concepts(self):
+        T = self.T
+        if not self.M['concept_list']:
+            return '<p class="empty">%s</p>' % T['no_entries']
+        out = []
+        for c in self.M['concept_list']:
+            uses = (T['appears_in'] + ' ' + ', '.join('<a href="%s">%s</a>' % (self.url(w['path']), w['id']) for w in c['used_by'])
+                    if c['used_by'] else T['not_cited'])
+            out.append('<div class="concept" id="%s"><dt><span class="concept__en">%s</span>%s'
+                       '<a class="concept__anchor" href="#%s" aria-label="%s %s">#</a></dt>'
+                       '<dd class="concept__gloss">%s</dd><dd class="concept__uses">%s</dd></div>' % (
+                           esc(c['id']), esc(c['terms'].get('en') or c['id']),
+                           '<span class="concept__ko" lang="ko">%s</span>' % esc(c['terms']['ko']) if c['terms'].get('ko') else '',
+                           esc(c['id']), esc(T['link_to']), esc(label(c)), esc(c['gloss'] or T['def_pending']), uses))
+        return '<dl class="glossary">%s</dl>' % ''.join(out)
+
+    # ----- inline concept link: the hover card reads its data-* attributes, so no page needs catalog.xml at runtime
+    def term(self, ref, inner):
+        c = self.M['concepts'].get(ref)
+        href = self.page('wiki/index.html') + '#' + esc(ref)
+        if not c:
+            return '<pv-term ref="%s"><a class="term term--missing" href="%s" title="Not in the Wiki yet: %s">%s</a></pv-term>' % (
+                esc(ref), href, esc(ref), inner)
+        return ('<pv-term ref="%s"><a class="term" href="%s" data-en="%s" data-ko="%s" data-gloss="%s" data-n="%d">%s</a></pv-term>' % (
+            esc(ref), href, esc(c['terms'].get('en') or c['id']), esc(c['terms'].get('ko', '')),
+            esc(c['gloss'] or self.T['def_pending']), len(c['used_by']), inner))
+
+    def meta(self, key, attrs):
+        if key == 'updated':
+            return ymd(self.M['updated']) if self.M['updated'] else ''
+        shelves = (attrs.get('data-shelf') or 'all').split()
+        return str(sum(1 for w in self.M['works'] if shelf_ok(shelves, w['shelf'])))
+
+    # ----- site map: the menu in the header and the columns in the footer (archives left out on purpose)
+    def map_cats(self):
+        return [c for c in self.M['cats'] if c['shelf'] != 'archive']
+
+    def site_links(self):
+        T = self.T
+        return [(T['index'], self.page('index/index.html')), (T['wiki'], self.page('wiki/index.html')),
+                (T['contact'], self.page('contact/index.html')), (T['cv'], self.page('recruiters/index.html'))]
+
+    def social(self):
+        names = {'github': 'GitHub', 'linkedin': 'LinkedIn', 'youtube': 'YouTube'}
+        return [(names.get(k, k), v) for k, v in self.site.get('social', {}).items() if v]
+
+    def menu_map(self):
+        h = '<ul class="map">'
+        for c in self.map_cats():
+            h += '<li class="map__cat" data-cat="%s"><a class="map__head" href="%s">%s</a><ul>' % (
+                c['code'], self.section_href(c), esc(c['title']))
+            for s in c['subs']:
+                h += '<li><a href="%s">%s</a>' % (self.section_href(c, s), esc(s['title']))
+                if s['topics']:
+                    h += '<ul>%s</ul>' % ''.join('<li><a href="%s">%s</a></li>' % (self.section_href(c, s, t), esc(t['title'])) for t in s['topics'])
+                h += '</li>'
+            h += '</ul></li>'
+        h += '</ul><ul class="map__site">%s</ul>' % ''.join('<li><a href="%s">%s</a></li>' % (u, esc(n)) for n, u in self.site_links())
+        soc = self.social()
+        if soc:
+            h += '<ul class="map__social">%s</ul>' % ''.join(
+                '<li><a href="%s" rel="me noopener">%s <span aria-hidden="true">↗</span></a></li>' % (esc(u), esc(n)) for n, u in soc)
+        return h
+
+    def footer_map(self):
+        T = self.T
+        h = ''
+        for c in self.map_cats():
+            h += '<div class="foot__col" data-cat="%s"><h2><a href="%s">%s</a></h2><ul>%s</ul></div>' % (
+                c['code'], self.section_href(c), esc(c['title']),
+                ''.join('<li><a href="%s">%s</a></li>' % (self.section_href(c, s), esc(s['title'])) for s in c['subs']))
+        h += '<div class="foot__col"><h2>%s</h2><ul>%s</ul></div>' % (
+            T['site'], ''.join('<li><a href="%s">%s</a></li>' % (u, esc(n)) for n, u in self.site_links()))
+        soc = self.social()
+        if soc:
+            h += '<div class="foot__col"><h2>%s</h2><ul>%s</ul></div>' % (T['elsewhere'], ''.join(
+                '<li><a href="%s" rel="me noopener">%s <span aria-hidden="true">↗</span></a></li>' % (esc(u), esc(n)) for n, u in soc))
+        return h
+
+
+ATTR_RE = re.compile(r'([\w:-]+)(?:\s*=\s*"([^"]*)")?')
+
+
+def attrs_of(s):
+    return {k: v for k, v in ATTR_RE.findall(s)}
+
+
+def prerender(content, R):
+    content = re.sub(r'<pv-work id="([^"]+)"([^>]*)>.*?</pv-work>',
+                     lambda m: '<pv-work id="%s"%s>%s</pv-work>' % (m.group(1), m.group(2), R.work(m.group(1))), content, flags=re.S)
+    content = re.sub(r'<div([^>]*\bdata-tree\b[^>]*)>\s*</div>',
+                     lambda m: '<div%s>%s</div>' % (m.group(1), R.tree(attrs_of(m.group(1)))), content)
+    content = re.sub(r'<div([^>]*\bdata-concepts\b[^>]*)>\s*</div>',
+                     lambda m: '<div%s>%s</div>' % (m.group(1), R.concepts()), content)
+    content = re.sub(r'<div([^>]*\bdata-bookshelf\b[^>]*)>\s*</div>',
+                     lambda m: '<div%s>%s</div>' % (m.group(1), R.bookshelf()), content)
+    content = re.sub(r'<(\w+)([^>]*\bdata-meta="(updated|count)"[^>]*)>\s*</\1>',
+                     lambda m: '<%s%s>%s</%s>' % (m.group(1), m.group(2), R.meta(m.group(3), attrs_of(m.group(2))), m.group(1)), content)
+    content = re.sub(r'<pv-term ref="([^"]*)">(.*?)</pv-term>', lambda m: R.term(html.unescape(m.group(1)), m.group(2)), content, flags=re.S)
+    return content
+
+
+# ---------------------------------------------------------------- pages
+
+def read_page(path):
+    raw = path.read_text(encoding='utf-8')
+    fm = {}
+    if raw.startswith('---\n'):
+        head, _, raw = raw[4:].partition('\n---\n')
+        for line in head.splitlines():
+            if line.strip() and not line.lstrip().startswith('#'):
+                k, _, v = line.partition(':')
+                fm[k.strip()] = v.strip()
+    return fm, raw
+
+
+def fill(template, values, name):
+    def sub(m):
+        if m.group(1) not in values:
+            errors.append('%s: unknown placeholder {{%s}}' % (name, m.group(1)))
+            return ''
+        return values[m.group(1)]
+    return re.sub(r'\{\{(\w+)\}\}', sub, template)
+
+
+def counterpart(rel, lang, rels):
+    """The same page in the other language, or that language's front page."""
+    if lang == 'en':
+        return 'ko/' + rel if 'ko/' + rel in rels else 'ko/index.html'
+    return rel[3:] if rel[3:] in rels else 'index.html'
+
+
+def build_page(src, M, site, partials, strings, rels):
+    rel = src.relative_to(PAGES).as_posix()
+    fm, content = read_page(src)
+    lang = fm.get('lang') or ('ko' if rel.startswith('ko/') else 'en')
+    if lang not in LANGS:
+        errors.append('%s: lang must be one of %s' % (rel, ', '.join(LANGS)))
+        lang = 'en'
+    T = strings[lang]
+    absolute = fm.get('absolute') == 'true'
+    root = '/' if absolute else '../' * rel.count('/')
+    R = Renderer(M, site, root, lang, T)
+
+    doc_lang = fm.get('lang') or lang   # the language of the page's text; a work keeps its own (catalog lang="…")
+    title, desc = fm.get('title', ''), fm.get('description', '')
+    og_title, og_desc, og_type, cat = fm.get('og_title'), fm.get('og_description'), 'website', fm.get('cat', '')
+    if fm.get('work'):
+        w = M['work'].get(fm['work'])
+        if not w:
+            errors.append('%s: work: %s is not in catalog.xml' % (rel, fm['work']))
+        else:
+            if w['path'] != rel:
+                warnings.append('%s: work %s belongs at public/%s' % (rel, w['id'], w['path']))
+            title = title or '%s — %s' % (w['title'], w['id'])
+            desc = desc or w['answer'] or w['scope']
+            og_title, og_desc, og_type = og_title or w['title'], og_desc or w['answer'] or w['scope'], 'article'
+            cat = cat or w['cat']['code']
+            doc_lang = fm.get('lang') or w['lang']
+    if not title:
+        errors.append('%s: no title' % rel)
+    robots = fm.get('robots', '')
+    if not desc and 'noindex' not in robots:
+        warnings.append('%s: no description' % rel)
+
+    url = canonical(site, rel)
+    other = counterpart(rel, lang, rels)
+    meta = []
+    if desc:
+        meta.append('<meta name="description" content="%s">' % esc(desc))
+    if robots:
+        meta.append('<meta name="robots" content="%s">' % esc(robots))
+    else:
+        meta.append('<link rel="canonical" href="%s">' % esc(url))
+        en_rel = rel[3:] if rel.startswith('ko/') else rel
+        if 'ko/' + en_rel in rels and en_rel in rels:   # the page exists in both languages
+            meta += ['<link rel="alternate" hreflang="en" href="%s">' % esc(canonical(site, en_rel)),
+                     '<link rel="alternate" hreflang="ko" href="%s">' % esc(canonical(site, 'ko/' + en_rel)),
+                     '<link rel="alternate" hreflang="x-default" href="%s">' % esc(canonical(site, en_rel))]
+    meta += ['<meta property="og:type" content="%s">' % og_type,
+             '<meta property="og:site_name" content="%s">' % esc(site['name']),
+             '<meta property="og:locale" content="%s">' % ('ko_KR' if doc_lang == 'ko' else 'en_US'),
+             '<meta property="og:title" content="%s">' % esc(og_title or title),
+             '<meta property="og:description" content="%s">' % esc(og_desc or desc)]
+    if not robots:
+        meta.append('<meta property="og:url" content="%s">' % esc(url))
+    meta.append('<meta name="twitter:card" content="summary">')
+
+    fonts = FONT_BASE + ''.join('&' + FONTS[f] for f in fm.get('fonts', '').split() if f in FONTS)
+    for f in fm.get('fonts', '').split():
+        if f not in FONTS:
+            errors.append('%s: unknown font "%s"' % (rel, f))
+    extra = []
+    if 'ko' in (lang, doc_lang):   # Korean fonts: chosen in src/site.json → fonts_ko (empty = the reader's system fonts)
+        ko = site.get('fonts_ko', {})
+        extra += ['<link href="%s" rel="stylesheet">' % esc(u) for u in ko.get('stylesheets', [])]
+        fallback = {'sans': "'Apple SD Gothic Neo', 'Malgun Gothic'", 'serif': "'AppleMyungjo', Batang"}
+        decl = ''.join('--font-ko-%s: "%s", %s;' % (k, ko[k].strip('"\' '), fallback[k]) for k in ('sans', 'serif') if ko.get(k))
+        if decl:
+            extra.append('<style>:root { %s }</style>' % decl)
+
+    body = ''
+    if fm.get('body_class'):
+        body += ' class="%s"' % esc(fm['body_class'])
+    if cat:
+        body += ' data-cat="%s"' % esc(cat)
+
+    values = {'root': root, 'lang': esc(doc_lang), 'title': esc(title), 'meta': '\n'.join(meta),
+              'fonts': 'https://fonts.googleapis.com/css2?%s&display=swap' % fonts, 'body_attrs': body,
+              'extra_head': '\n'.join(extra), 'mark': MARK.format(src=rel),
+              'href_home': R.page('index.html'), 'href_index': R.page('index/index.html'),
+              'href_contact': R.page('contact/index.html'), 'href_cv': R.page('recruiters/index.html'),
+              'href_wiki': R.page('wiki/index.html'), 'href_other_lang': R.url(other), 'other_lang_code': 'ko' if lang == 'en' else 'en',
+              'ko_on': 'true' if lang == 'ko' else 'false',
+              'menu_map': R.menu_map(), 'footer_map': R.footer_map()}
+    for k, v in T.items():
+        values['t_' + k] = esc(v)
+    for k in NAV:
+        values['current_' + k] = ' aria-current="page"' if fm.get('current') == k else ''
+    if fm.get('current') and fm['current'] not in NAV:
+        errors.append('%s: current: must be one of %s' % (rel, ', '.join(NAV)))
+
+    scripts = ''.join('<script src="%sjs/%s.js"></script>\n' % (root, s) for s in fm.get('scripts', 'catalog').split())
+    page = (fill(partials['head'], values, 'head.html') +
+            fill(partials['header'], values, 'header.html') +
+            prerender(content.strip('\n'), R) + '\n' +
+            fill(partials['footer'], values, 'footer.html') +
+            scripts + '</body>\n</html>\n')
+    return rel, page
+
+
+def main():
+    check = '--check' in sys.argv[1:]
+    site = json.loads((SRC / 'site.json').read_text(encoding='utf-8'))
+    strings = json.loads((SRC / 'i18n.json').read_text(encoding='utf-8'))
+    for lang in LANGS:
+        missing = set(strings['en']) - set(strings.get(lang, {}))
+        if missing:
+            errors.append('src/i18n.json: "%s" lacks %s' % (lang, ', '.join(sorted(missing))))
+    partials = {k: (PARTIALS / (k + '.html')).read_text(encoding='utf-8') for k in ('head', 'header', 'footer')}
+    M = load_catalog()
+    if M is None or errors:
+        print('\n'.join('error: ' + e for e in errors), file=sys.stderr)
+        return 1
+
+    sources = sorted(PAGES.rglob('*.html'))
+    rels = {p.relative_to(PAGES).as_posix() for p in sources}
+    built = dict(build_page(p, M, site, partials, strings, rels) for p in sources)
+    for w in M['works']:
+        if w['shelf'] != 'archive' and w['path'] not in built:
+            warnings.append('catalog.xml: %s has no page (src/pages/%s)' % (w['id'], w['path']))
+
+    # generated pages whose source is gone
+    stale = []
+    for f in OUT.rglob('*.html'):
+        rel = f.relative_to(OUT).as_posix()
+        if rel not in built:
+            head = f.read_text(encoding='utf-8', errors='replace')[:400]
+            if MARK_RE.search(head):
+                stale.append(rel)
+
+    for w in warnings:
+        print('warning: ' + w, file=sys.stderr)
+    if errors:
+        print('\n'.join('error: ' + e for e in errors), file=sys.stderr)
+        return 1
+
+    changed = [rel for rel, page in built.items()
+               if not (OUT / rel).exists() or (OUT / rel).read_text(encoding='utf-8') != page]
+    if check:
+        for rel in changed:
+            print('out of date: public/' + rel)
+        for rel in stale:
+            print('no source:   public/' + rel)
+        return 1 if changed or stale else 0
+    for rel in changed:
+        out = OUT / rel
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(built[rel], encoding='utf-8', newline='\n')
+        print('built   public/' + rel)
+    for rel in stale:
+        (OUT / rel).unlink()
+        print('removed public/' + rel + ' (its source is gone)')
+    print('%d pages, %d changed.' % (len(built), len(changed)))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

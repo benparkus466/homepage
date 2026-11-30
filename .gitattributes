@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary
+*.woff2 binary
+# frozen archives and the design source keep their bytes exactly as published
+public/archive/ARCHIVE-*/** -text
+design-source/** -text

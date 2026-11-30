@@ -1,0 +1,68 @@
+---
+title: PARKUS
+description: PARKUS — 프로젝트, 에세이, 잡문. 모든 글은 CATEGORY-SUBCATEGORY-YYYYMMDD 형식의 ID로 색인됩니다.
+body_class: home
+scripts: catalog tiles pixel-mode main
+---
+<!-- ===== The gate =====
+     Each slab shows its title; scrolling fills it with cells that settle, at one fixed size, into a shape and one line.
+     The recruiters' note dissolves into the Projects field. Then Welcome. -->
+<div class="runway" id="runway">
+  <div class="stage">
+    <div class="panels">
+      <div class="panel panel--projects" data-panel="p">
+        <a class="panel__hit" href="index/index.html#PROJECTS" aria-label="Projects — 색인에서 보기"></a>
+        <canvas class="tiles" aria-hidden="true"></canvas>
+        <div class="sheen" aria-hidden="true"></div>
+        <div class="glow" aria-hidden="true"></div>
+        <div class="panel__top" aria-hidden="true"><svg class="arrow" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></div>
+        <div class="panel__title" aria-hidden="true"><h2>Projects</h2><div class="bar"></div></div>
+        <a class="panel__note" href="recruiters/index.html" aria-label="HIRING? Start here — CV &amp; Portfolio" lang="en" hidden>
+          <canvas class="panel__note-art" aria-hidden="true"></canvas>
+        </a>
+      </div>
+      <div class="panel panel--essays" data-panel="e">
+        <a class="panel__hit" href="index/index.html#ESSAYS" aria-label="Essays — 색인에서 보기"></a>
+        <canvas class="tiles" aria-hidden="true"></canvas>
+        <div class="sheen" aria-hidden="true"></div>
+        <div class="glow" aria-hidden="true"></div>
+        <div class="panel__top" aria-hidden="true"><svg class="arrow" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></div>
+        <div class="panel__title" aria-hidden="true"><h2>Essays</h2><div class="bar"></div></div>
+      </div>
+      <div class="panel panel--misc" data-panel="m">
+        <a class="panel__hit" href="../letters/index.html" aria-label="Miscellany (영어)"></a>
+        <canvas class="tiles" aria-hidden="true"></canvas>
+        <div class="sheen" aria-hidden="true"></div>
+        <div class="glow" aria-hidden="true"></div>
+        <div class="panel__top" aria-hidden="true"><svg class="arrow" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></div>
+        <div class="panel__title" aria-hidden="true"><h2>Miscellany</h2><div class="bar"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="pixel-mode" hidden aria-label="픽셀 놀이터" role="dialog" aria-modal="true" tabindex="-1" inert>
+  <div class="pixel-mode__stage">
+    <canvas aria-hidden="true"></canvas>
+    <button class="pixel-mode__repel" type="button" aria-label="삼각형 픽셀 흩뜨리기"></button>
+    <button class="pixel-mode__repel" type="button" aria-label="원 픽셀 흩뜨리기"></button>
+    <button class="pixel-mode__repel" type="button" aria-label="사각형 픽셀 흩뜨리기"></button>
+    <button class="pixel-mode__tilt" type="button" aria-pressed="false" hidden>기울여서 픽셀 움직이기</button>
+    <button class="pixel-mode__exit" type="button">사이트로 돌아가기</button>
+  </div>
+  <div class="pixel-mode__track" aria-hidden="true"></div>
+</div>
+<!-- ===== Welcome ===== -->
+<main class="page welcome" id="welcome">
+  <div>
+    <h1>어서 오세요</h1>
+    <div class="bar"></div>
+    <ul class="welcome__audiences">
+      <li><span class="welcome__label">채용 담당자</span> — <a href="recruiters/index.html">CV</a>와 <a href="index/index.html#PROJECTS"><span class="welcome__shape welcome__shape--triangle" aria-hidden="true">▲</span> Projects</a>부터 보세요</li>
+      <li><span class="welcome__label">리서치</span> — 계량 금융과 산업 리포트는 <a href="index/index.html#PROJECTS"><span class="welcome__shape welcome__shape--triangle" aria-hidden="true">▲</span> Projects</a>에</li>
+      <li><span class="welcome__label">철학</span> — 분석철학과 정치사상은 <a href="index/index.html#ESSAYS"><span class="welcome__shape welcome__shape--circle" aria-hidden="true">●</span> Essays</a>에</li>
+      <li><span class="welcome__label">잡문</span> — 매달 쓰는 소설, 비평, 작업 노트는 <a href="../letters/index.html"><span class="welcome__shape welcome__shape--square" aria-hidden="true">■</span> Miscellany</a>에</li>
+    </ul>
+  </div>
+  <div class="welcome__portrait" aria-hidden="true"></div>
+</main>

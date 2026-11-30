@@ -1,0 +1,20 @@
+<header class="top" id="top">
+  <a class="logo" href="{{href_home}}">PARKUS</a>
+  <a class="langswitch" href="{{href_other_lang}}" hreflang="{{other_lang_code}}" role="switch" aria-checked="{{ko_on}}" aria-label="{{t_switch_aria}}">
+    <span class="langswitch__track" aria-hidden="true">
+      <span class="langswitch__hint langswitch__hint--en">EN</span><span class="langswitch__hint langswitch__hint--ko" lang="ko">한</span>
+      <span class="langswitch__knob"><span class="langswitch__en">EN</span><span class="langswitch__ko" lang="ko">한</span></span>
+    </span>
+  </a>
+  <nav class="nav" aria-label="Main">
+    <a href="{{href_index}}"{{current_index}}>{{t_index}}</a>
+    <a href="{{href_contact}}"{{current_contact}}>{{t_contact}}</a>
+    <a class="nav__cv" href="{{href_cv}}"{{current_cv}}>{{t_cv}}</a>
+    <details class="menu">
+      <summary class="menu__btn" aria-label="{{t_menu}}"><span class="menu__icon" aria-hidden="true"></span></summary>
+      <div class="menu__panel">
+        <nav aria-label="{{t_sitemap}}">{{menu_map}}</nav>
+      </div>
+    </details>
+  </nav>
+</header>

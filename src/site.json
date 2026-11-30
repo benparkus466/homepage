@@ -1,0 +1,14 @@
+{
+  "name": "PARKUS",
+  "base_url": "https://parkuslabs.com",
+  "social": {
+    "github": "https://github.com/benparkus466",
+    "linkedin": "https://www.linkedin.com/in/junyoung-park-4a58133b1",
+    "youtube": ""
+  },
+  "fonts_ko": {
+    "sans": "",
+    "serif": "",
+    "stylesheets": []
+  }
+}

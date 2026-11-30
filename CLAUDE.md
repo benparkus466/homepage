@@ -1,6 +1,6 @@
 # PARKUS — 개인 사이트 (handoff)
 
-**의존성 0개의 정적 사이트(static site)**. 빌드 도구 없음, 프레임워크 없음. 이 문서를 먼저 읽고 작업할 것.
+**의존성 0개의 정적 사이트(static site)**. 프레임워크 없음. 빌드는 표준 라이브러리만 쓰는 `build.py` 하나(아래 '빌드와 실행'). 이 문서를 먼저 읽고 작업할 것.
 
 목적: 인사담당자·기술 쪽 독자가 작업물을 빨리 파악하고, 모든 작품이 **이름·날짜·범위가 정해진 규격 단위**로 색인되어 인용·평론 대상이 되게 함.
 
@@ -23,28 +23,43 @@ FRONT PAGE (front matter)  parkuslabs.com          → 인터랙티브 대문(3�
   WELCOME                 (대문 바로 아래 #welcome. 큰 제목 하나 + "For recruiters — read the CV ↓ and ▲ Projects" 한 줄.
                            'readme'는 사용자 비유일 뿐 — 사이트에 쓰지 말 것. philosophy 등 다른 독자용 줄은 사용자가 나중에 씀)
 WIKI       /wiki/      개념 용어집 (예전 concepts.html → _redirects로 /wiki/ 301)
-INDEX      /index/     모든 작품 트리 + 검색 + 카테고리 필터 ("find articles")
-ARCHIVES   /archive/   사이트의 예전 버전들
-CONTACT    /contact/
-CV         /cv/        상단 바 맨 오른쪽 검은 버튼 (사용자 요청: 반드시 상단 바에)
+INDEX      /index/     모든 작품 트리 + 검색 + 카테고리 필터 ("find articles"). 보관본은 빠짐
+ARCHIVES   /archive/   사이트의 예전 버전들 — 일부러 숨김: 어디서도 링크 안 함, noindex(_headers + meta). 주소를 알아야 들어감
+CONTACT    /contact/   이메일·LinkedIn·GitHub
+CV         /recruiters/  상단 바 맨 오른쪽 검은 버튼. 맨 위 "CV PDF" 원클릭 버튼(cv/cv.pdf) + 포트폴리오 책장. /cv/ → /recruiters/ 301
+KO         /ko/        한국어판: 대문·색인·위키·연락·채용 페이지만. 작품은 원문 그대로(번역 안 함). 카테고리 이름도 영어 고유명사로 둠
 ```
 
-상단 바 = `Index · Contact · [CV]` 세 개만 (사용자 결정: 전체 사이트맵을 넣으니 난잡함). Wiki·Archives는 푸터에.
-(`data-menu` 드롭다운 코드는 catalog.js·CSS에 남아 있음 — 상단 바에 섹션을 다시 넣을 때 재사용 가능)
+상단 바 = `Index · Contact · KO/EN · [CV] · ☰`. ☰(`<details class="menu">`, JS 없이도 열림)는 사이트 지도 전체(섹션·하위·topic + 사이트 링크 + 소셜).
+푸터 = 사이트 지도 열(Projects/Essays/Miscellany/사이트/다른 곳) + 맨 아래 줄(로고·catalog.xml·언어 전환·↑ 맨 위로). 둘 다 build.py가 catalog.xml에서 만듦.
 
-## 실행
+## 빌드와 실행 (2026-11-30 도입, 사용자 승인)
 
 ```bash
-python3 -m http.server 8000 --directory public   # 저장소 최상위에서 → http://localhost:8000
+python build.py                                   # src/pages → public/ HTML 생성 (표준 라이브러리만, 의존성 0)
+python build.py --check                           # public/이 최신인지 확인만 (다르면 exit 1)
+python -m http.server 8000 --directory public     # → http://localhost:8000
 ```
-서버 필수(`catalog.xml`을 fetch로 읽음). 파일 더블클릭(file://)으로는 목록이 안 뜸.
+- **HTML 페이지는 손으로 고치지 말 것.** `src/pages/<경로>`(public/과 같은 경로)를 고치고 `python build.py`. 생성된 파일 맨 위에 "Built by build.py" 주석이 있음. GitHub 웹 편집기로 public/의 HTML을 고치면 다음 빌드에 덮어써짐.
+- 빌드가 하는 일: ① `src/partials/`(head·header·footer)를 모든 페이지에 넣음 ② `catalog.xml` → Index 트리·Wiki·스펙 시트·개념 링크·숫자를 **정적 HTML로 미리 그림**(JS 없이도 내용이 다 있음, 검색엔진 대응, 깜빡임 없음) ③ `<title>`·description·canonical·Open Graph 태그(작품 페이지는 `<title>`과 `<answer>`, 없으면 `<scope>`).
+- 페이지 맨 위 front matter(`---` 사이)로 title·description·work·current·scripts 등을 지정. 키 목록은 `build.py` 맨 위 주석.
+- 생성 대상은 HTML 페이지뿐. css/·js/·catalog.xml·archive/ARCHIVE-…/·이미지·PDF는 public/에서 직접 고침.
+- catalog.xml 오류(ID 형식, 없는 코드, 중복 ID, 없는 `<listed>` 자리)는 빌드 실패. 경고: 없는 개념, 페이지 없는 작품, draft 이상인데 `<question>/<answer>/<use>` 빠짐.
+- 이후 feed.xml(뉴스레터, Phase 5)도 build.py에 함수 하나로 추가할 것.
+- 줄바꿈은 LF(`.gitattributes`).
 
 ## 저장소 구조 (GitHub = 유일한 원본)
 
 ```
 public/          사이트 그 자체. 공개되는 건 이 폴더뿐 (아래 '파일 구조'의 경로는 전부 public/ 기준)
+src/pages/       HTML 페이지 원본(내용만 + front matter). public/과 같은 경로
+src/partials/    head.html, header.html, footer.html — 모든 페이지 공통
+src/site.json    사이트 이름, 주소(base_url), 소셜 링크(빈 값이면 안 보임), 한국어 글꼴(fonts_ko)
+src/i18n.json    상단 바·푸터·색인·스펙 시트의 UI 낱말, en/ko (한쪽에 빠진 키가 있으면 빌드 실패)
+src/pages/ko/    한국어 페이지 원본. ko 페이지의 링크는 자동으로 /ko/ 쪽을 가리킴(없는 페이지는 영어판)
+build.py         위 '빌드와 실행'
 wrangler.jsonc   Cloudflare 설정: public/만 배포, 없는 주소 → 404.html
-CLAUDE.md  README.md  design-source/  docs/   내부용, 배포 안 됨
+CLAUDE.md  README.md  design-source/  docs/  .claude/   내부용, 배포 안 됨
 ```
 
 ## 색인 체계 (사용자가 정함 — 바꾸지 말 것)
@@ -60,7 +75,7 @@ ID = [최상위 카테고리]-[하위 카테고리]-YYYYMMDD      예) ESSAYS-PO
 
 ## catalog.xml (유사 XML 문법)
 
-사이트의 유일한 색인. 메뉴, Index, 스펙 시트, 인용문, 개념 링크가 전부 여기서 나옴(`js/catalog.js`가 브라우저에서 DOMParser로 읽음). 문법 설명은 파일 맨 위 주석. 요약:
+사이트의 유일한 색인. Index, 스펙 시트, 인용문, 개념 링크가 전부 여기서 나옴(`build.py`가 빌드할 때 읽어 HTML로 미리 그림. 브라우저는 catalog.xml을 읽지 않음). 문법 설명은 파일 맨 위 주석. 요약:
 
 ```xml
 <category code="PROJECTS" title="Projects" shelf="work">     <!-- shelf: work(/w/) | letters(/letters/w/) | archive(/archive/) -->
@@ -70,6 +85,10 @@ ID = [최상위 카테고리]-[하위 카테고리]-YYYYMMDD      예) ESSAYS-PO
 </category>
 <work id="ESSAYS-POSTAGI-20261129" status="planned" [version] [topic="…"]>   <!-- status: planned|draft|issued|revised|archived -->
   <title/> <kind/> <scope/> <note/>
+  <question/> <answer/> <use/>                               <!-- 세 가지 what: 어떤 질문에 답하나 / 한 줄 결론 / 누구에게 어디에 쓸모.
+                                                                  작품 페이지 제목 아래 상자로, Index 행에 "Q." 줄로 나옴 -->
+  <file href="files/X.pdf"/>                                 <!-- 선택: 작품 파일. 스펙 시트에 "Open the PDF" -->
+  <!-- <work portfolio="yes"> → /recruiters/ 책장에 표지로 꽂힘(최신순). <work lang="ko"> → 한국어로 쓴 작품 -->
   <listed in="PROJECTS.APPLIEDAI.NARRATIVE"/>                <!-- 다른 자리에도 교차 등재 (원래 페이지로 연결) -->
   <uses ref="semiotic-density"/>
 </work>
@@ -78,24 +97,28 @@ ID = [최상위 카테고리]-[하위 카테고리]-YYYYMMDD      예) ESSAYS-PO
 </concept>
 ```
 
-페이지 안에서 쓰는 태그·속성(`js/catalog.js`가 렌더링):
+src/pages 안에서 쓰는 태그·속성(`build.py`가 내용을 채우고, `js/catalog.js`는 검색·필터·hover 카드·복사 버튼만 담당):
 
 | 태그 | 하는 일 |
 |---|---|
 | `<pv-term ref="semiotic-density">기호 밀도</pv-term>` | 위키백과식 파란 개념 링크. 마우스 올리거나 Tab → 정의 카드, 클릭 → `wiki/#id`. catalog에 없는 ref는 회색 점선 |
 | `<pv-work id="…"></pv-work>` | 작품 스펙 시트: ID(복사), 제목, 위치(카테고리›하위›topic), 종류, 날짜, 버전, 상태, 범위, 교차 등재, 개념, **인용문(복사)** |
-| `data-menu="PROJECTS"` | 상단 바 드롭다운 |
-| `data-tree` (+`data-shelf`, `data-search`, `data-filters`) | Index 트리. URL `#PROJECTS`, `#PROJECTS.APPLIEDAI`, `#PROJECTS.APPLIEDAI.NARRATIVE`로 해당 위치에 이동·필터 |
-| `data-concepts` | Wiki |
+| `<div data-tree></div>` (+`data-shelf`, `data-search`, `data-filters`) | Index 트리. URL `#PROJECTS`, `#PROJECTS.APPLIEDAI`, `#PROJECTS.APPLIEDAI.NARRATIVE`로 해당 위치에 이동·필터 |
+| `<div data-concepts></div>` | Wiki |
+| `<b data-meta="updated|count"></b>` | 갱신일, 작품 수(`data-shelf`로 한정 가능) |
+| `<div data-bookshelf></div>` | `portfolio="yes"` 작품을 책 표지로(사이트에서 유일한 입체 표면: 책등 홈, 광택, 그림자, 마우스 hover 시 들림+기울기) |
 
-사용 예시는 `examples/markup.html`(noindex).
+`data-shelf`는 `all` 또는 공백으로 나눈 목록(`work letters archive`). Index는 `work letters`(보관본 제외).
+
+사용 예시는 `examples/markup.html`, 긴 글 타이포그래피 견본은 `examples/typography.html`(둘 다 noindex).
 
 ## 새 작품 추가법
 
 1. `catalog.xml`에 `<work>` 추가(필요하면 `<sub>`/`<topic>` 선언). 다른 자리에도 보이게 하려면 `<listed in="…"/>`.
-2. 같은 shelf의 작품 페이지를 복사: main은 `w/<ID>.html`(예: `w/ESSAYS-POSTAGI-20261129.html`), Miscellany는 `letters/w/<ID>.html`(`../../` 경로, `class="letters"`). `<title>`과 `<pv-work id>`·대체 텍스트만 바꾸고 `.work__body`에 본문 작성.
+   draft 이상이면 `<question>`·`<answer>`·`<use>` 세 가지를 채울 것(빠지면 빌드 경고). `<answer>`가 공유 미리보기(og:description)가 됨.
+2. 같은 shelf의 작품 페이지 원본을 복사: main은 `src/pages/w/<ID>.html`, Miscellany는 `src/pages/letters/w/<ID>.html`(front matter에 `body_class: letters`, `fonts: newsreader`). front matter의 `work: <ID>`와 `<pv-work id>`만 바꾸고 `.work__body`에 본문 작성(제목·설명·OG는 catalog에서 자동).
 3. 본문의 개념은 `<pv-term ref>`로 감싸고, 새 개념이면 `<concept>` 추가. 작품의 `<uses>`에도 넣으면 Wiki에 "Appears in"으로 역링크됨.
-4. 커밋 → GitHub push(아래 '배포').
+4. `python build.py` → 로컬 확인 → 커밋 → GitHub push(아래 '배포').
 
 ## 파일 구조
 
@@ -106,18 +129,25 @@ index/index.html        INDEX: 검색 + 카테고리 칩 + 트리(카테고리�
 wiki/index.html         WIKI: 개념 용어집
 archive/index.html      ARCHIVES: 보관본 목록
 contact/index.html      CONTACT (자리표시자)
-cv/index.html           CV 페이지: cv/cv.pdf 다운로드 링크
-cv/cv.pdf               ← 아직 없음. 사용자의 CV PDF를 이 이름으로 넣을 것 (Welcome·CV 페이지가 여기로 연결)
+recruiters/index.html   채용 담당자 페이지: CV PDF 원클릭 버튼 + 포트폴리오 책장
+cv/cv.pdf               CV (2026-11-30 "Resume demo" 판을 넣음 — "[Month Year]" 자리표시자가 남아 있으니 배포 전 교체)
+ko/…                    한국어판 (위 '사이트 구성')
+examples/fonts-ko.html  한국어 글꼴 비교 견본(noindex). 사용자가 직접 고를 것
 letters/index.html      MISCELLANY 임프린트(세리프 Newsreader, 종이색 배경)
 letters/w/<ID>.html     Miscellany 작품 페이지 (현재 없음)
 w/<ID>.html             main 작품 페이지 (현재 ESSAYS-POSTAGI-20261129 하나, planned)
 archive/ARCHIVE-LANDING-20261029/   parkuslabs.com에 있던 PARKUS LABS 카드 페이지 — 동결
 archive/ARCHIVE-LANDING-20261128/   원본 2패널 첫 화면(Essays/Technologies, 디자인 handoff, 미공개) — 동결, 자체 CSS/JS
 archive/ARCHIVE-LANDING-20261129/   3패널 세로 첫 화면(처음 공개된 버전) — 동결, 자체 CSS/JS
+archive/ARCHIVE-SITE-20261129/      빌드 도입 전 사이트 전체(커밋 d150eb6) — 동결. 자체 catalog.xml·CSS·JS, 목록은 브라우저가 그림.
+                                    _headers·_redirects·404.html은 뺌. 같은 날짜의 대문 ID가 이미 있어 하위 코드 SITE를 새로 씀
 404.html                없는 주소용. 어느 깊이에서도 뜨므로 절대경로(/css/...) 사용
 css/style.css           공용 스타일. body.letters = Miscellany 테마, body.home = 대문
-js/catalog.js           catalog.xml 읽기 + 메뉴·Index·스펙 시트·Wiki 렌더링 + 개념 hover 카드 + 복사 버튼 + 헤더 높이(--header-h)
+js/catalog.js           미리 그려진 HTML에 동작만 붙임: Index 검색·칩·#위치, Wiki #강조, 개념 hover 카드(data-* 속성), 복사 버튼, 헤더 높이(--header-h)
 js/tiles.js, js/main.js 대문 타일 엔진·판 반응 (아래 '현재 대문')
+js/pixel-mode.js        픽셀 놀이터: 대문에서 2.5초 멈추면 열림(PAUSE_MS). 마우스=커서 피함, 터치=손가락 피함(스크롤 중에도),
+                        탭/클릭=폭발+고리, 폰 기울이기=픽셀이 기울어짐(iOS 등은 아래 "Tilt" 버튼으로 권한 요청).
+                        "Back to site"는 위 가운데 흰 버튼. reduced-motion이면 기울이기 끔
 _headers                Cloudflare 보안 헤더(외부에 노출 안 됨)
 _redirects              /concepts.html → /wiki/
 favicon.svg
@@ -126,9 +156,9 @@ examples/markup.html    태그 사용 예시(noindex)
 (저장소 최상위) docs/                   원본 스크롤 연출 미리보기 이미지. 배포 안 함
 ```
 
-페이지들의 상단 바·푸터는 같은 마크업을 복사해 둔 것. 메뉴 항목을 바꾸려면 모든 HTML의 `<header class="top">`을 같이 고칠 것.
+상단 바·푸터는 `src/partials/header.html`·`footer.html` 한 곳에만 있음. 고친 뒤 `python build.py`.
 
-보관본(`archive/ARCHIVE-…/`)은 **수정 금지**. 공개 당시 그대로 동결한 것이고, 왼쪽 아래 "ALL VERSIONS" 배지만 추가함. 보관본 안의 메뉴 링크는 당시 주소라 지금은 404로 감(보관본의 성격상 의도된 것).
+보관본(`archive/ARCHIVE-…/`)은 **수정 금지**. 공개 당시 그대로 동결한 것이고, 왼쪽 아래 "ALL VERSIONS" 배지만 추가함. 보관본 안의 메뉴 링크는 당시 주소라 지금은 404로 감(보관본의 성격상 의도된 것). 사이트 전체 보관본(ARCHIVE-SITE-…)은 안쪽 링크가 상대 경로라 보관본 안에서 돌아다닐 수 있음. `.gitattributes`가 보관본 폴더의 줄바꿈 변환을 막음(-text).
 
 ## 디자인 의도 (사용자가 정한 것 — 바꾸지 말 것)
 
@@ -138,6 +168,17 @@ examples/markup.html    태그 사용 예시(noindex)
 - 범위 기본값은 한국이 아니라 **글로벌** — 카피는 영어. 개념은 en/ko 두 표기.
 - 섹션 이름: Projects / Essays / Miscellany (Miscellany 확정, "Others" 아님. "Essays & Ideas" 아님).
 - CV는 상단 바에 반드시 있음.
+
+## 디자인 규칙 (Phase 0, 2026-11-30) — 새 스타일은 `css/style.css` 맨 위 토큰에서 고를 것
+
+- **글자 크기**: 1.25 비율 단계 `--fs-xs 12 / sm 14 / base 16 / read 18 / h4 20 / h3 25 / h2 31`. 긴 글 본문 18px, 줄 간격 `--lh-read 1.7`(한국어 1.8).
+- **한 줄 길이**: 영문 `--measure 65ch`(45~75자), 한국어 `--measure-ko 36em`(약 36자). `:lang(ko)`는 `word-break: keep-all`.
+- **세로 리듬**: `.work__body` 안의 모든 간격 = 본문 한 줄(`--rhythm`)의 배수. 제목 위 2줄·아래 0.5줄, 문단 사이 1줄.
+- **모션**: 곡선 `--ease-out`(기본: 빠르게 나가서 부드럽게 안착) / `--ease-in-out` / `--ease-spring`(약 6% 넘침, `linear()` 스프링). 시간 `--dur-fast 150 / base 250 / slow 400 / calm 600ms`. 새 transition은 이 토큰만 씀.
+- **마우스 vs 터치**: `:hover` 규칙은 CSS 맨 아래 `@media (hover: hover) and (pointer: fine)` 블록에만. 터치는 각 규칙 옆의 `:active`. JS 쪽은 `pointerType`으로 구분(main.js).
+- **상호작용 상태 4종**: 기본 / hover(마우스만) / active(누름) / focus-visible(키보드, 파란 3px 외곽선)을 세트로 만들 것.
+- **명도 대비(WCAG AA 4.5:1)**: `--faint #646469`(4.7:1). 작은 청록 글씨는 `--teal-ink #056b6b`(`--teal #088F8F`은 3.2:1이라 도형·막대·큰 글씨에만). 카테고리 글씨색은 `--c-ink`, 장식색은 `--c`.
+- **prefers-reduced-motion**: CSS는 모든 transition/animation을 끔. JS 모션(판 기울기, 메모 들림, 픽셀 놀이터)은 각자 같은 미디어 쿼리를 확인. 대문 타일은 스크롤을 따라서만 바뀌므로(스스로 움직이지 않음) 그대로 둠.
 
 ## 배포 (GitHub → Cloudflare Workers 자동 배포)
 
@@ -150,8 +191,13 @@ examples/markup.html    태그 사용 예시(noindex)
 ## 알려진 한계 / TODO
 
 - [ ] 작품은 The XVI Manifesto 하나(planned, scope 미정). 나머지 분류는 비어 있음("No entries yet.").
-- [ ] **CV PDF 없음** → `public/cv/cv.pdf`가 생길 때까지 CV 다운로드 링크는 404. Contact 자리표시자. 개념은 `semiotic-density` 하나, 정의 미작성.
-- [ ] 목록·스펙 시트·드롭다운은 JS로 그림. JS가 꺼지면 상단 바의 기본 링크만 남음. 검색엔진 대응이 중요해지면 catalog.xml → HTML 정적 생성 단계 고려(빌드 도입 = 사용자 동의 필요).
+- [ ] CV는 "Resume demo" 판: "[Month Year] – Present" 자리표시자가 남음 → 확정본으로 교체 후 배포. 개념은 `semiotic-density` 하나, 정의 미작성.
+- [ ] 책장에는 데모로 The XVI Manifesto(planned)에 `portfolio="yes"`를 달아 둠 — 실제 작품이 생기면 옮길 것.
+- [ ] 한국어 글꼴: 사용자가 `examples/fonts-ko.html`에서 고른 뒤 `src/site.json` → `fonts_ko`(sans=고딕, serif=명조·바탕)에 적고 빌드. 비어 있으면 시스템 글꼴.
+- [ ] YouTube 링크 없음(site.json의 youtube가 비어 있으면 안 보임).
+- [ ] Phase 5 뉴스레터(Buttondown + feed.xml) 보류 — build.py에 feed 함수만 추가하면 됨.
+- [x] 목록·스펙 시트를 JS로 그리던 문제 → build.py가 정적 HTML로 미리 그림(2026-11-30). JS가 꺼지면 검색·필터·hover 카드만 안 됨.
+- [ ] og:image 없음(공유 미리보기에 그림 없음). 필요하면 작품별 표지 이미지 규칙을 정할 것.
 - [ ] 폰트는 Google Fonts CDN(Space Grotesk, Inter, IBM Plex Mono, Newsreader). 셀프호스팅 여부 미정.
 
 ## 현재 대문 (2026-11-29 사용자 확정)
