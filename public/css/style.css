@@ -498,6 +498,7 @@ pv-term { color: var(--blue); }               /* before catalog.js upgrades it *
 .panel__hit:focus-visible { outline-offset: 4px; border-radius: inherit; }
 /* Leave room for the fixed clip above the card and for the corners to lift. */
 .stage:has(.panel__note:not([hidden])) { z-index: 21; }
+.top:has(.menu[open]) { z-index: 30; }   /* an open menu goes over the gate (and its note) */
 .panel__note {
   position: absolute; z-index: 4; left: 39.3%; top: 12%; width: 45.6%; height: 78%;
 }
