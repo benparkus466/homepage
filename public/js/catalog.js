@@ -7,6 +7,7 @@
  *   a.term            concept link: hover or focus shows a card built from its data-en / data-ko / data-gloss / data-n
  *   [data-copy]       copy-to-clipboard buttons (IDs, citations)
  *   details.menu      the header menu: closes on Escape, on a click outside it, and after a link is chosen
+ *   a[href="#top"]    back to top: scrolls the page to 0 (the sticky header can't be a jump target)
  *   --header-h        the header's real height (it wraps on narrow screens)
  */
 (function () {
@@ -117,6 +118,15 @@
       setTimeout(function () { location.href = sw.href; }, still ? 0 : 260);
     });
     sw.addEventListener('keydown', function (e) { if (e.key === ' ') { e.preventDefault(); sw.click(); } });
+  });
+
+  /* ---------- back to top: the header is sticky (always "in view"), so scroll the page itself ---------- */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href="#top"]'); if (!a) return;
+    e.preventDefault();
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
+    var logo = document.querySelector('.top .logo'); if (logo) logo.focus({ preventScroll: true });
   });
 
   /* ---------- copy buttons ---------- */

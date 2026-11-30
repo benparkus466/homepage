@@ -194,7 +194,8 @@
     }, { passive: true });
 
     function cancelIdle() { clearTimeout(idle); idle = 0; }
-    function canPlay() { return armed && fields && gateProgress > 0 && gateProgress < 1 && !document.hidden; }
+    function menuOpen() { return !!document.querySelector('details.menu[open]'); }
+    function canPlay() { return armed && fields && gateProgress > 0 && gateProgress < 1 && !document.hidden && !menuOpen(); }
     function show(next) {
       if (next === active) return;
       active = next; armed = false;
@@ -227,6 +228,11 @@
       } else if (!event.shiftKey && focused === exit) {
         event.preventDefault(); buttons[0].focus({ preventScroll: true });
       }
+    });
+    // The header menu (☰): no playground while it is open, and opening or closing it starts over;
+    // the pause only counts again after the next scroll.
+    Array.prototype.forEach.call(document.querySelectorAll('details.menu'), function (menu) {
+      menu.addEventListener('toggle', function () { cancelIdle(); armed = false; });
     });
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) {
