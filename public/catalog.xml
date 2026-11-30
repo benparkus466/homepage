@@ -73,6 +73,12 @@
     <listed in="PROJECTS.APPLIEDAI.NARRATIVE"/>
   </work>
 
+  <work id="ESSAYS-PHILOSOPHY-20261130" status="draft">
+    <title>The Good and the World of Ideas</title>
+    <kind>essay</kind>
+    <scope>Fourteen propositions on the good, physicalism, and the world of ideas.</scope>
+  </work>
+
   <!-- ===== Archives ===== -->
   <work id="ARCHIVE-LANDING-20261029" status="archived">
     <title>Front page — PARKUS LABS card</title>

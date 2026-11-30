@@ -1,0 +1,180 @@
+/* propositions.css — the "Proposition Browser": a work page whose text is a numbered list of propositions, shown in
+   its own window (white sheet, black rules, monospace interface type, Arial text). Loaded with "styles: propositions"
+   in the page's front matter. Everything is scoped to .pb so the site's own styles stay as they are. */
+.pb {
+  --paper: #fff;
+  --ink: #000;
+  --interface: 'Lucida Console', Consolas, 'Courier New', monospace;
+  font-family: Arial, Helvetica, sans-serif;
+  color: var(--ink);
+}
+.pb a { color: inherit; text-decoration: none; }
+.pb a:focus-visible { outline: 2px dashed currentColor; outline-offset: -3px; border-radius: 0; }
+.pb h2, .pb p, .pb ol { margin: 0; }
+
+.pb .sheet {
+  max-width: none;
+  margin: clamp(32px, 5vw, 56px) 0 0;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.pb .window-bar {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--ink);
+  background: repeating-conic-gradient(var(--ink) 0% 25%, var(--paper) 0% 50%) 0 0 / 4px 4px;
+}
+.pb .window-bar p {
+  padding: 9px 15px 8px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 700 .82rem/1.2 var(--interface);
+}
+
+.pb .window-panes {
+  display: grid;
+  grid-template-columns: minmax(216px, 242px) minmax(0, 1fr);
+}
+
+.pb .contents {
+  position: sticky;
+  top: calc(var(--header-h, 64px) + 16px);   /* below the site's sticky header */
+  align-self: start;
+  min-width: 0;
+  background: var(--paper);
+}
+.pb .contents h2 {
+  border-bottom: 1px solid var(--ink);
+  padding: 12px;
+  font: 700 .82rem/1.2 var(--interface);
+  letter-spacing: 0;
+}
+.pb .contents ol {
+  border-bottom: 1px solid var(--ink);
+  padding: 5px 0;
+  list-style: none;
+}
+.pb .contents a {
+  display: grid;
+  grid-template-columns: 2.2rem minmax(0, 1fr);
+  align-items: baseline;
+  min-height: 30px;
+  padding: 7px 10px 6px 12px;
+  font: .78rem/1.25 var(--interface);
+}
+.pb .contents a:active { text-decoration: underline; text-underline-offset: .2em; }
+.pb .contents [aria-current] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.pb .reader {
+  min-width: 0;
+  border-left: 1px solid var(--ink);
+}
+
+.pb .title-page {
+  border-bottom: 1px solid var(--ink);
+  padding: clamp(24px, 4.6vw, 54px) clamp(20px, 4.3vw, 50px);
+}
+.pb .subtitle { font: .8rem/1.3 var(--interface); }
+.pb .essay-title {
+  margin-top: 12px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(2.55rem, 5.35vw, 4.55rem);
+  font-weight: 700;
+  line-height: .99;
+  letter-spacing: -.068em;
+}
+.pb .essay-title span { display: block; }
+
+.pb .propositions {
+  padding: clamp(23px, 3.8vw, 47px) clamp(20px, 4.3vw, 50px);
+  list-style: none;
+}
+.pb .proposition {
+  display: grid;
+  grid-template-columns: 2.65rem minmax(0, 1fr);
+  gap: clamp(10px, 2.05vw, 22px);
+  align-items: baseline;
+  margin-bottom: 1.32rem;
+}
+.pb .proposition:last-child { margin-bottom: 0; }
+.pb .roman {
+  padding: 2px 4px;
+  font: 700 .78rem/1.3 var(--interface);
+  text-align: center;
+  white-space: nowrap;
+}
+.pb .proposition:target .roman {
+  background: var(--ink);
+  color: var(--paper);
+}
+.pb .proposition p {
+  max-width: 69ch;
+  font-size: clamp(1rem, 1.5vw, 1.09rem);
+  line-height: 1.58;
+  overflow-wrap: break-word;
+}
+
+.pb .colophon {
+  display: flex;
+  border-top: 1px solid var(--ink);
+  padding: 0 clamp(20px, 4.3vw, 50px);
+}
+.pb .colophon a {
+  display: grid;
+  min-height: 44px;
+  align-items: center;
+  font: .8rem/1.3 var(--interface);
+  text-decoration: underline;
+  text-underline-offset: .24em;
+}
+
+@media (max-width: 760px) {
+  .pb .window-panes { display: block; }
+  .pb .contents { position: static; }
+  .pb .contents ol {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    padding: 0;
+  }
+  .pb .contents li + li { border-left: 1px solid var(--ink); }
+  .pb .contents li:nth-child(8) { border-left: 0; }
+  .pb .contents li:nth-child(n + 8) { border-top: 1px solid var(--ink); }
+  .pb .contents a { min-height: 44px; grid-template-columns: none; place-items: center; padding: 2px; }
+  .pb .topic { display: none; }
+  .pb .reader { border-left: 0; }
+}
+
+@media (max-width: 540px) {
+  .pb .sheet { margin-top: 32px; }
+  .pb .title-page, .pb .propositions, .pb .colophon { padding-inline: 14px; }
+  .pb .essay-title { font-size: clamp(2rem, 8.8vw, 3rem); }
+  .pb .proposition { grid-template-columns: 2.35rem minmax(0, 1fr); }
+}
+
+/* mouse only (site rule: hover lives in this block) */
+@media (hover: hover) and (pointer: fine) {
+  .pb .contents a:hover { text-decoration: underline; text-underline-offset: .2em; }
+  .pb .contents [aria-current]:hover { text-decoration: none; }
+}
+
+@page { size: A4; margin: 18mm 22mm; }
+
+@media print {
+  .top, .foot, .crumb, .btn { display: none; }
+  .pb .sheet { margin: 24pt 0 0; border: 0; box-shadow: none; background: transparent; }
+  .pb .window-panes { display: block; }
+  .pb .window-bar, .pb .contents, .pb .colophon { display: none; }
+  .pb .reader { border: 0; }
+  .pb .title-page { padding: 0 0 13pt; }
+  .pb .essay-title { font-size: 28pt; }
+  .pb .essay-title span { display: inline; }
+  .pb .propositions { padding: 12pt 0 0; }
+  .pb .proposition { gap: 13pt; margin-bottom: 9pt; break-inside: avoid; }
+  .pb .proposition:target .roman { color: var(--ink); background: transparent; }
+  .pb .proposition p { max-width: none; font-size: 11pt; line-height: 1.42; }
+}

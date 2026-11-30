@@ -46,7 +46,8 @@ python -m http.server 8000 --directory public     # → http://localhost:8000
 ```
 - **HTML 페이지는 손으로 고치지 말 것.** `src/pages/<경로>`(public/과 같은 경로)를 고치고 `python build.py`. 생성된 파일 맨 위에 "Built by build.py" 주석이 있음. GitHub 웹 편집기로 public/의 HTML을 고치면 다음 빌드에 덮어써짐.
 - 빌드가 하는 일: ① `src/partials/`(head·header·footer)를 모든 페이지에 넣음 ② `catalog.xml` → Index 트리·Wiki·스펙 시트·개념 링크·숫자를 **정적 HTML로 미리 그림**(JS 없이도 내용이 다 있음, 검색엔진 대응, 깜빡임 없음) ③ `<title>`·description·canonical·Open Graph 태그(작품 페이지는 `<title>`과 `<answer>`, 없으면 `<scope>`).
-- 페이지 맨 위 front matter(`---` 사이)로 title·description·work·current·scripts 등을 지정. 키 목록은 `build.py` 맨 위 주석.
+- 페이지 맨 위 front matter(`---` 사이)로 title·description·work·current·scripts·styles 등을 지정. 키 목록은 `build.py` 맨 위 주석.
+  `styles: propositions` = 그 페이지만 `css/propositions.css`를 style.css 뒤에 더 읽음(자체 디자인이 있는 작품용).
 - 생성 대상은 HTML 페이지뿐. css/·js/·catalog.xml·archive/ARCHIVE-…/·이미지·PDF는 public/에서 직접 고침.
 - catalog.xml 오류(ID 형식, 없는 코드, 중복 ID, 없는 `<listed>` 자리)는 빌드 실패. 경고: 없는 개념, 페이지 없는 작품, draft 이상인데 `<question>/<answer>/<use>` 빠짐.
 - 이후 feed.xml(뉴스레터, Phase 5)도 build.py에 함수 하나로 추가할 것.
@@ -139,7 +140,7 @@ ko/…                    한국어판 (위 '사이트 구성')
 examples/fonts-ko.html  한국어 글꼴 비교 견본(noindex). 사용자가 직접 고를 것
 letters/index.html      MISCELLANY 임프린트(세리프 Newsreader, 종이색 배경)
 letters/w/<ID>.html     Miscellany 작품 페이지 (현재 없음)
-w/<ID>.html             main 작품 페이지 (현재 ESSAYS-POSTAGI-20261129 하나, planned)
+w/<ID>.html             main 작품 페이지: ESSAYS-POSTAGI-20261129(planned), ESSAYS-PHILOSOPHY-20261130(draft, 아래)
 archive/ARCHIVE-LANDING-20261029/   parkuslabs.com에 있던 PARKUS LABS 카드 페이지 — 동결
 archive/ARCHIVE-LANDING-20261128/   원본 2패널 첫 화면(Essays/Technologies, 디자인 handoff, 미공개) — 동결, 자체 CSS/JS
 archive/ARCHIVE-LANDING-20261129/   3패널 세로 첫 화면(처음 공개된 버전) — 동결, 자체 CSS/JS
@@ -147,6 +148,8 @@ archive/ARCHIVE-SITE-20261129/      빌드 도입 전 사이트 전체(커밋 d1
                                     _headers·_redirects·404.html은 뺌. 같은 날짜의 대문 ID가 이미 있어 하위 코드 SITE를 새로 씀
 404.html                없는 주소용. 어느 깊이에서도 뜨므로 절대경로(/css/...) 사용
 css/style.css           공용 스타일. body.letters = Miscellany 테마, body.home = 대문
+css/propositions.css    "Proposition Browser" 창 디자인(흰 종이·검은 선·고정폭 목차·Arial 본문). .pb 안에만 적용.
+js/propositions.js      그 창의 목차에서 URL #proposition-… 항목을 현재 위치로 표시
 js/catalog.js           미리 그려진 HTML에 동작만 붙임: Index 검색·칩·#위치, Wiki #강조, 개념 hover 카드(data-* 속성), 복사 버튼, 헤더 높이(--header-h)
 js/tiles.js, js/main.js 대문 타일 엔진·판 반응 (아래 '현재 대문')
 js/pixel-mode.js        픽셀 놀이터: 대문에서 2.5초 멈추면 열림(PAUSE_MS). 마우스=커서 피함, 터치=손가락 피함(스크롤 중에도),
@@ -194,7 +197,9 @@ examples/markup.html    태그 사용 예시(noindex)
 
 ## 알려진 한계 / TODO
 
-- [ ] 작품은 The XVI Manifesto 하나(planned, scope 미정). 나머지 분류는 비어 있음("No entries yet.").
+- [ ] 작품: The XVI Manifesto(planned, scope 미정), The Good and the World of Ideas(ESSAYS-PHILOSOPHY-20261130, draft —
+      2026-11-30 시험 배포. 사용자의 CODEX 파일 "The Good and the World of Ideas.html"을 그대로 옮김. <question>/<answer>/<use>는
+      사용자가 쓸 것(빌드 경고). ID 날짜는 임시로 배포일 → issued 전에 실제 날짜로). 나머지 분류는 비어 있음("No entries yet.").
 - [ ] CV는 "Resume demo" 판: "[Month Year] – Present" 자리표시자가 남음 → 확정본으로 교체 후 배포. 개념은 `semiotic-density` 하나, 정의 미작성.
 - [ ] 책장에는 데모로 The XVI Manifesto(planned)에 `portfolio="yes"`를 달아 둠 — 실제 작품이 생기면 옮길 것.
 - [ ] 한국어 글꼴: 사용자가 `examples/fonts-ko.html`에서 고른 뒤 `src/site.json` → `fonts_ko`(sans=고딕, serif=명조·바탕)에 적고 빌드. 비어 있으면 시스템 글꼴.

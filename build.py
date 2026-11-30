@@ -32,6 +32,8 @@ Front-matter keys (all optional):
     body_class, cat        <body class> and <body data-cat>
     current                which top-bar link is the current page: index | contact | cv
     scripts                space-separated names in public/js/, default "catalog"
+    styles                 extra stylesheets, space-separated names in public/css/, loaded after style.css
+                           (a work with its own design, e.g. "propositions")
     fonts                  extra font families, space-separated keys of FONTS below (e.g. "newsreader")
     robots                 e.g. "noindex" (also drops the canonical URL)
     absolute               "true" → links start at the site root (/css/…), for pages served at any depth (404)
@@ -553,6 +555,10 @@ def build_page(src, M, site, partials, strings, rels):
         if f not in FONTS:
             errors.append('%s: unknown font "%s"' % (rel, f))
     extra = []
+    for s in fm.get('styles', '').split():
+        if not (OUT / 'css' / (s + '.css')).is_file():
+            errors.append('%s: styles: public/css/%s.css does not exist' % (rel, s))
+        extra.append('<link rel="stylesheet" href="%scss/%s.css">' % (root, esc(s)))
     if 'ko' in (lang, doc_lang):   # Korean fonts: chosen in src/site.json → fonts_ko (empty = the reader's system fonts)
         ko = site.get('fonts_ko', {})
         extra += ['<link href="%s" rel="stylesheet">' % esc(u) for u in ko.get('stylesheets', [])]
