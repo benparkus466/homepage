@@ -286,6 +286,43 @@
     x.fillText(text, width / 2 + correction * Math.min(1, maxWidth / bounds.width), baseline, maxWidth);
   }
 
+  /* Copy given as data-head / data-sub (the Korean note): each line is sized to fit the paper instead of being
+     squeezed, and a long subhead breaks at the space nearest its middle. Fonts follow the page's Korean stacks. */
+  function noteFonts() {
+    var css = getComputedStyle(document.documentElement);
+    var ko = function (name, fallback) { return (css.getPropertyValue(name) || '').trim() || fallback; };
+    return { serif: '"Times New Roman", ' + ko('--font-ko-serif', 'AppleMyungjo, Batang') + ', serif',
+             sans: '"Space Grotesk", ' + ko('--font-ko-sans', '"Apple SD Gothic Neo", "Malgun Gothic"') + ', system-ui, sans-serif' };
+  }
+  function fitSize(x, font, lines, cap, maxWidth) {
+    x.font = font(100);
+    var widest = Math.max.apply(null, lines.map(function (l) { return x.measureText(l).width; }));
+    return Math.min(cap, 100 * maxWidth / Math.max(1, widest));
+  }
+  function noteCopyFitted(x, box, width, maxText, type) {
+    var F = noteFonts();
+    var head = function (px) { return '700 ' + px + 'px ' + F.serif; };
+    var sub = function (px) { return '700 ' + px + 'px ' + F.sans; };
+    var headSize = fitSize(x, head, [box.head], type * 0.62, maxText);
+    var subCap = Math.min(31, box.h * 0.16, headSize * 0.8), lines = [box.sub];
+    var subSize = fitSize(x, sub, lines, subCap, maxText);
+    if (subSize < subCap * 0.85 && box.sub.indexOf(' ') > 0) {   // too small on one line: two lines
+      var mid = box.sub.length / 2, at = -1;
+      for (var i = 0; i < box.sub.length; i++) if (box.sub[i] === ' ' && (at < 0 || Math.abs(i - mid) < Math.abs(at - mid))) at = i;
+      lines = [box.sub.slice(0, at), box.sub.slice(at + 1)];
+      subSize = fitSize(x, sub, lines, subCap, maxText);
+    }
+    var gap = headSize * 0.42, lead = subSize * 1.32;
+    var total = headSize + gap + subSize + lead * (lines.length - 1);
+    var headBase = (box.h - total) / 2 + headSize * 0.9 + box.h * 0.03;
+    var ink = x.createLinearGradient(0, headBase - headSize, 0, headBase);
+    ink.addColorStop(0, '#103d88'); ink.addColorStop(0.7, '#0044a5'); ink.addColorStop(1, '#133b78');
+    x.fillStyle = ink; x.font = head(headSize);
+    centerNoteLine(x, box.head, width, headBase, maxText);
+    x.fillStyle = '#141416'; x.font = sub(subSize);
+    lines.forEach(function (l, i) { centerNoteLine(x, l, width, headBase + gap + subSize + lead * i, maxText); });
+  }
+
   function noteArt(x, box, motion) {
     var lift = sm(0, 1, motion);
     var size = Math.min(1.35, box.w / 255, box.h / 132), cut = 26 * size;
@@ -328,9 +365,11 @@
     var step = Math.max(12, 22 * size);
     for (var row = step * 1.2; row < height; row += step) x.fillRect(0, row, width, 0.65);
 
+    var maxText = box.w - gutter * 2, type = Math.min(84, box.h * 0.40, maxText / 4.28);
+    if (box.head) { noteCopyFitted(x, box, width, maxText, type); x.restore(); }
+    else {
     var split = box.copy.indexOf(' ');
     var heading = box.copy.slice(0, split), subhead = box.copy.slice(split + 1);
-    var maxText = box.w - gutter * 2, type = Math.min(84, box.h * 0.40, maxText / 4.28);
     var baseline = box.h * 0.56;
     var titleBaseline = baseline - 4;
     var titleInk = x.createLinearGradient(0, titleBaseline - type, 0, titleBaseline);
@@ -343,6 +382,7 @@
     x.font = 'italic 700 ' + subSize + 'px "Space Grotesk", system-ui, sans-serif';
     centerNoteLine(x, subhead, width, baseline + subSize * 1.3 + 5, maxText);
     x.restore();
+    }
     // Only the part in front of the paper disappears behind it as the sheet lifts.
     var clipFront = 1 - sm(0.14, 0.52, motion);
     if (clipFront > 0) {
@@ -401,7 +441,8 @@
     var art = el.querySelector('.panel__note-art'), w = art.clientWidth, h = art.clientHeight;
     if (!w || !h) return;
     var box = { left: -art.offsetLeft, top: -art.offsetTop, cardTop: -art.offsetTop - el.offsetTop,
-      w: el.clientWidth, h: el.clientHeight, copy: el.getAttribute('aria-label') };
+      w: el.clientWidth, h: el.clientHeight, copy: el.getAttribute('aria-label'),
+      head: el.getAttribute('data-head') || '', sub: el.getAttribute('data-sub') || '' };
     var left = el.offsetLeft - box.left, top = el.offsetTop - box.top, N = F.note;
     if (!N || N.x !== left || N.y !== top || N.w !== w || N.h !== h) N = F.note = buildNote(F, left, top, w, h, box);
     if (art.width !== N.start.width || art.height !== N.start.height) { art.width = N.start.width; art.height = N.start.height; }

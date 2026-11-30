@@ -222,6 +222,12 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible, summary:focus-v
   font-family: var(--display); font-size: 15px; font-weight: 700; letter-spacing: 0.02em;
 }
 .cat__title::before { content: ''; width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
+/* Category markers follow the gate's shapes: Projects ▲, Essays ●, Miscellany ■ (Index, footer, menu). */
+[data-cat="PROJECTS"] > .cat__title::before, .foot .foot__col[data-cat="PROJECTS"] h2::before, .map__cat[data-cat="PROJECTS"] > .map__head::before {
+  width: 12px; height: 11px; border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.foot .foot__col[data-cat="PROJECTS"] h2::before { width: 10px; height: 9px; }
+[data-cat="ESSAYS"] > .cat__title::before, .foot .foot__col[data-cat="ESSAYS"] h2::before, .map__cat[data-cat="ESSAYS"] > .map__head::before { border-radius: 50%; }
 .cat__idx { font-family: var(--mono); font-size: 11px; font-weight: 500; color: var(--faint); letter-spacing: 0.1em; }
 .cat__rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
 .cat__rows li { border-bottom: 1px solid var(--rule); }
@@ -407,13 +413,13 @@ pv-term { color: var(--blue); }               /* before catalog.js upgrades it *
 .contact { margin-top: 112px; }
 .contact h2 { margin: 0 0 20px; font-family: var(--display); font-size: 32px; letter-spacing: -0.02em; }
 .foot { padding: 48px 32px 28px; border-top: 1px solid var(--rule); font-size: var(--fs-sm); color: var(--muted); }
-.foot__map { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 32px 24px; max-width: 1240px; }
+.foot__map { display: flex; flex-wrap: wrap; justify-content: center; gap: 32px 72px; max-width: 1240px; margin: 0 auto; text-align: center; }
 .foot__col h2 {
-  display: flex; align-items: center; gap: 8px; margin: 0 0 10px;
+  display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 10px;
   font-family: var(--display); font-size: 15px; font-weight: 700; letter-spacing: 0.01em; color: var(--ink);
 }
 .foot__col[data-cat] h2::before { content: ''; width: 8px; height: 8px; border-radius: 2px; background: var(--c); }
-.foot__col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.foot__col ul { list-style: none; margin: 0; padding: 0; display: grid; justify-items: center; gap: 2px; }
 .foot__col a { display: inline-block; padding: 4px 0; }
 .foot__bar {
   display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 28px; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--rule);
@@ -558,6 +564,12 @@ pv-term { color: var(--blue); }               /* before catalog.js upgrades it *
 .welcome__label { font: 500 0.78em var(--mono); letter-spacing: 0.04em; }
 .welcome__audiences a { color: var(--ink); font-weight: 700; white-space: nowrap; }
 .welcome__audiences a:active { text-decoration: underline; text-underline-offset: 3px; }
+/* Label | dash | text as three columns (the Korean Welcome), so every dash sits on one vertical line. */
+.welcome__audiences--cols .welcome__dash { margin: 0 0.6em; }
+@supports (grid-template-columns: subgrid) {
+  .welcome__audiences--cols { grid-template-columns: max-content max-content minmax(0, 1fr); }
+  .welcome__audiences--cols li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; }
+}
 .welcome__shape { display: inline-block; font-family: system-ui, sans-serif; line-height: 1; }
 .welcome__shape--triangle { color: var(--teal); }
 .welcome__shape--circle { color: var(--blue); }
@@ -630,7 +642,8 @@ pv-term { color: var(--blue); }               /* before catalog.js upgrades it *
   .nav .nav__cv { margin-left: 4px; padding: 8px 13px; }
   .menu { margin-left: 2px; }
   .menu__panel { position: fixed; left: 0; right: 0; top: var(--header-h); width: auto; max-height: calc(100dvh - var(--header-h)); border-radius: 0 0 18px 18px; }
-  .foot__map { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .foot__map { gap: 28px 16px; }
+  .foot__col { flex: 0 0 calc(50% - 8px); }   /* two per row, the odd one centred */
   .contacts > div, .whats__item { grid-template-columns: 1fr; gap: 4px; }
   .cvbtn { font-size: 24px; min-height: 56px; }
   .shelf__row { gap: 24px; padding: 28px 20px 0; scroll-padding: 0 20px; }

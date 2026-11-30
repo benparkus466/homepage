@@ -13,6 +13,7 @@
                                        work    → main site (/w/…)
                                        letters → the Miscellany imprint (/letters/w/…)
                                        archive → /archive/…
+                                     title-ko (optional) = the name on Korean pages; sub and topic names stay English
       <sub code title [shelf]>       the ID level; may override its category's shelf
         <topic code title/>          a third level shown in menus and the Index only (not in the ID)
 
@@ -40,7 +41,7 @@
 <catalog updated="20261130" author="PARKUS">
 
   <!-- ===== Categories ===== -->
-  <category code="PROJECTS" title="Projects" shelf="work">
+  <category code="PROJECTS" title="Projects" title-ko="실증" shelf="work">
     <sub code="ECONOMICS" title="Economics">
       <topic code="PROPOSALS" title="Research Proposals"/>
     </sub>
@@ -50,11 +51,11 @@
     </sub>
     <sub code="STRATEGY" title="Business Strategies"/>
   </category>
-  <category code="ESSAYS" title="Essays" shelf="work">
+  <category code="ESSAYS" title="Essays" title-ko="이론들" shelf="work">
     <sub code="POSTAGI" title="Post-AGI World"/>
     <sub code="PHILOSOPHY" title="Philosophy"/>
   </category>
-  <category code="MISC" title="Miscellany" shelf="letters">
+  <category code="MISC" title="Miscellany" title-ko="문학" shelf="letters">
     <sub code="PROSE" title="Prose"/>
     <sub code="POEMS" title="Poems"/>
     <sub code="NOVELS" title="Novels"/>

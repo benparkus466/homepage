@@ -24,14 +24,16 @@ FRONT PAGE (front matter)  parkuslabs.com          → 인터랙티브 대문(3�
                            'readme'는 사용자 비유일 뿐 — 사이트에 쓰지 말 것. philosophy 등 다른 독자용 줄은 사용자가 나중에 씀)
 WIKI       /wiki/      개념 용어집 (예전 concepts.html → _redirects로 /wiki/ 301)
 INDEX      /index/     모든 작품 트리 + 검색 + 카테고리 필터 ("find articles"). 보관본은 빠짐
-ARCHIVES   /archive/   사이트의 예전 버전들 — 일부러 숨김: 어디서도 링크 안 함, noindex(_headers + meta). 주소를 알아야 들어감
+ARCHIVES   /archive/   사이트의 예전 버전들 — 푸터 '사이트' 열에만 링크(2026-11-30 사용자 결정. 상단 메뉴·Index에는 없음). noindex(_headers + meta)는 유지
 CONTACT    /contact/   이메일·LinkedIn·GitHub
 CV         /recruiters/  상단 바 맨 오른쪽 검은 버튼. 맨 위 "CV PDF" 원클릭 버튼(cv/cv.pdf) + 포트폴리오 책장. /cv/ → /recruiters/ 301
-KO         /ko/        한국어판: 대문·색인·위키·연락·채용 페이지만. 작품은 원문 그대로(번역 안 함). 카테고리 이름도 영어 고유명사로 둠
+KO         /ko/        한국어판: 대문·색인·위키·연락처·채용 페이지만. 작품은 원문 그대로(번역 안 함).
+                       최상위 카테고리만 한국어 이름(2026-11-30 사용자 결정): Projects=실증, Essays=이론들, Miscellany=문학
+                       (catalog.xml의 title-ko). 하위·topic 이름은 영어. UI: 연락처, 이력서, 갱신일, 대문 쪽지는 data-head/data-sub
 ```
 
 상단 바 = `Index · Contact · KO/EN · [CV] · ☰`. ☰(`<details class="menu">`, JS 없이도 열림)는 사이트 지도 전체(섹션·하위·topic + 사이트 링크 + 소셜).
-푸터 = 사이트 지도 열(Projects/Essays/Miscellany/사이트/다른 곳) + 맨 아래 줄(로고·catalog.xml·언어 전환·↑ 맨 위로). 둘 다 build.py가 catalog.xml에서 만듦.
+푸터 = 사이트 지도 열(Projects/Essays/Miscellany/사이트/다른 곳) + 맨 아래 줄(로고·↑ 맨 위로, 가운데 정렬). 둘 다 build.py가 catalog.xml에서 만듦.
 
 ## 빌드와 실행 (2026-11-30 도입, 사용자 승인)
 
@@ -78,7 +80,7 @@ ID = [최상위 카테고리]-[하위 카테고리]-YYYYMMDD      예) ESSAYS-PO
 사이트의 유일한 색인. Index, 스펙 시트, 인용문, 개념 링크가 전부 여기서 나옴(`build.py`가 빌드할 때 읽어 HTML로 미리 그림. 브라우저는 catalog.xml을 읽지 않음). 문법 설명은 파일 맨 위 주석. 요약:
 
 ```xml
-<category code="PROJECTS" title="Projects" shelf="work">     <!-- shelf: work(/w/) | letters(/letters/w/) | archive(/archive/) -->
+<category code="PROJECTS" title="Projects" title-ko="실증" shelf="work">     <!-- shelf: work(/w/) | letters(/letters/w/) | archive(/archive/); title-ko = 한국어 페이지의 이름 -->
   <sub code="APPLIEDAI" title="Applicative AI">              <!-- ID 단계. sub에 shelf를 주면 카테고리 값을 덮어씀 -->
     <topic code="NARRATIVE" title="Narrative"/>              <!-- 3단계: 메뉴·Index에만 -->
   </sub>

@@ -1,7 +1,7 @@
 {
   "en": {
     "index": "Index", "contact": "Contact", "cv": "CV", "wiki": "Wiki", "menu": "Menu",
-    "site": "Site", "elsewhere": "Elsewhere", "top": "Back to top", "sitemap": "Site map",
+    "site": "Site", "archive": "Archives", "elsewhere": "Elsewhere", "top": "Back to top", "sitemap": "Site map",
     "lang_name": "English", "other_lang": "한국어", "other_lang_short": "KO", "other_lang_label": "Korean version", "switch_aria": "Korean (한국어) — switch to the Korean version",
     "find": "Find", "find_placeholder": "Title, ID, question…", "find_label": "Find articles",
     "filter_label": "Filter by category", "all": "All", "no_entries": "No entries yet.", "no_match": "Nothing matches.",
@@ -14,8 +14,8 @@
     "shelf_label": "Portfolio", "shelf_empty": "Selected work will be shelved here.", "by": "PARKUS"
   },
   "ko": {
-    "index": "색인", "contact": "연락", "cv": "CV", "wiki": "위키", "menu": "메뉴",
-    "site": "사이트", "elsewhere": "다른 곳", "top": "맨 위로", "sitemap": "사이트 지도",
+    "index": "색인", "contact": "연락처", "cv": "이력서", "wiki": "위키", "menu": "메뉴",
+    "site": "사이트", "archive": "아카이브", "elsewhere": "다른 곳", "top": "맨 위로", "sitemap": "사이트 지도",
     "lang_name": "한국어", "other_lang": "English", "other_lang_short": "EN", "other_lang_label": "English version", "switch_aria": "한국어 끄기 — 영어판으로",
     "find": "찾기", "find_placeholder": "제목, ID, 질문…", "find_label": "글 찾기",
     "filter_label": "분류로 거르기", "all": "전체", "no_entries": "아직 없음.", "no_match": "맞는 글이 없습니다.",

@@ -98,7 +98,7 @@ def load_catalog():
          'cats': [], 'cat': {}, 'works': [], 'work': {}, 'concepts': {}, 'concept_list': []}
 
     for i, c in enumerate(root.findall('category')):
-        cat = {'code': c.get('code'), 'title': c.get('title'), 'shelf': c.get('shelf', 'work'),
+        cat = {'code': c.get('code'), 'title': c.get('title'), 'title_ko': c.get('title-ko', ''), 'shelf': c.get('shelf', 'work'),
                'idx': '%02d' % (i + 1), 'subs': [], 'sub': {}}
         for s in c.findall('sub'):
             sub = {'code': s.get('code'), 'title': s.get('title'), 'shelf': s.get('shelf', cat['shelf']),
@@ -202,6 +202,9 @@ class Renderer:
     def url(self, path):
         return self.root + path
 
+    def ct(self, c):   # a category's name in this page's language (title-ko on Korean pages; sub-levels stay English)
+        return esc(c['title_ko'] if self.lang == 'ko' and c.get('title_ko') else c['title'])
+
     def page(self, path):   # a page that exists in every language (index/, wiki/, contact/, recruiters/)
         return self.url(self.P + path)
 
@@ -218,12 +221,12 @@ class Renderer:
 
     # ----- Index tree
     def row(self, w, via):
-        hay = ' '.join([w['id'], w['title'], w['kind'], w['scope'], w['cat']['title'], w['sub']['title'],
+        hay = ' '.join([w['id'], w['title'], w['kind'], w['scope'], w['cat']['title'], w['cat']['title_ko'], w['sub']['title'],
                         w['topic']['title'] if w['topic'] else '', w['question'], w['answer']]).lower()
         return ('<li data-text="%s"><a class="row" href="%s">' % (esc(hay), self.url(w['path'])) +
                 '<span class="row__id">%s</span>' % w['id'] +
                 '<span class="row__title">%s' % esc(w['title']) +
-                ('<em class="row__via">→ %s › %s</em>' % (esc(w['cat']['title']), esc(w['sub']['title'])) if via else '') +
+                ('<em class="row__via">→ %s › %s</em>' % (self.ct(w['cat']), esc(w['sub']['title'])) if via else '') +
                 ('<small class="row__q"><b>Q.</b> %s</small>' % esc(w['question']) if w['question'] else '') +
                 ('<small>%s</small>' % esc(w['note']) if w['note'] else '') + '</span>' +
                 '<span class="row__kind">%s</span>' % esc(w['kind']) +
@@ -252,14 +255,14 @@ class Renderer:
             if 'data-filters' in attrs and len(cats) > 1:
                 h += ('<div class="chips" role="group" aria-label="%s">' % esc(T['filter_label']) +
                       '<button type="button" class="chip" aria-pressed="true" data-f="*">%s</button>' % T['all'] +
-                      ''.join('<button type="button" class="chip" aria-pressed="false" data-f="%s">%s</button>' % (c['code'], esc(c['title'])) for c, _ in cats) +
+                      ''.join('<button type="button" class="chip" aria-pressed="false" data-f="%s">%s</button>' % (c['code'], self.ct(c)) for c, _ in cats) +
                       '</div>')
             h += '</div><p class="tree__none" hidden>%s</p>' % T['no_match']
         h += '<div class="cat__head" aria-hidden="true">%s</div>' % ''.join(
             '<span>%s</span>' % T[k] for k in ('col_id', 'col_title', 'col_kind', 'col_date', 'col_ver', 'col_status'))
         for c, subs in cats:
             h += '<section class="tree__cat" id="%s" data-cat="%s"><h2 class="cat__title"><span class="cat__idx">%s</span>%s</h2>' % (
-                self.place_path(c), c['code'], c['idx'], esc(c['title']))
+                self.place_path(c), c['code'], c['idx'], self.ct(c))
             for s in subs:
                 own = self.rows_at(c, s, None)
                 h += '<section class="tree__sub" id="%s"><h3 class="tree__subtitle">%s<code>%s-%s</code></h3>' % (
@@ -302,13 +305,13 @@ class Renderer:
                 else ('Archives', self.url('archive/index.html')) if w['shelf'] == 'archive'
                 else (T['index'], self.page('index/index.html')))
         c, s, t = w['cat'], w['sub'], w['topic']
-        where = esc(c['title']) + ' › ' + esc(s['title']) + (' › ' + esc(t['title']) if t else '')
-        also = ', '.join('<a href="%s">%s › %s%s</a>' % (self.section_href(*l), esc(l[0]['title']), esc(l[1]['title']),
+        where = self.ct(c) + ' › ' + esc(s['title']) + (' › ' + esc(t['title']) if t else '')
+        also = ', '.join('<a href="%s">%s › %s%s</a>' % (self.section_href(*l), self.ct(l[0]), esc(l[1]['title']),
                                                          ' › ' + esc(l[2]['title']) if l[2] else '') for l in w['listed'])
         cite = self.citation(w)
         sep = '<span aria-hidden="true">/</span>'
         return ('<nav class="crumb" aria-label="Breadcrumb"><a href="%s">%s</a>' % (home[1], home[0]) + sep +
-                '<a href="%s">%s</a>' % (self.section_href(c), esc(c['title'])) + sep +
+                '<a href="%s">%s</a>' % (self.section_href(c), self.ct(c)) + sep +
                 '<a href="%s">%s</a>' % (self.section_href(c, s), esc(s['title'])) +
                 (sep + '<a href="%s">%s</a>' % (self.section_href(c, s, t), esc(t['title'])) if t else '') + '</nav>' +
                 '<p class="spec__id"><span>%s</span><button type="button" class="btn" data-copy="%s">%s</button></p>' % (w['id'], w['id'], T['copy_id']) +
@@ -382,7 +385,7 @@ class Renderer:
         shelves = (attrs.get('data-shelf') or 'all').split()
         return str(sum(1 for w in self.M['works'] if shelf_ok(shelves, w['shelf'])))
 
-    # ----- site map: the menu in the header and the columns in the footer (archives left out on purpose)
+    # ----- site map: the menu in the header and the columns in the footer (the archive is linked from the footer's Site column only)
     def map_cats(self):
         return [c for c in self.M['cats'] if c['shelf'] != 'archive']
 
@@ -399,7 +402,7 @@ class Renderer:
         h = '<ul class="map">'
         for c in self.map_cats():
             h += '<li class="map__cat" data-cat="%s"><a class="map__head" href="%s">%s</a><ul>' % (
-                c['code'], self.section_href(c), esc(c['title']))
+                c['code'], self.section_href(c), self.ct(c))
             for s in c['subs']:
                 h += '<li><a href="%s">%s</a>' % (self.section_href(c, s), esc(s['title']))
                 if s['topics']:
@@ -418,10 +421,11 @@ class Renderer:
         h = ''
         for c in self.map_cats():
             h += '<div class="foot__col" data-cat="%s"><h2><a href="%s">%s</a></h2><ul>%s</ul></div>' % (
-                c['code'], self.section_href(c), esc(c['title']),
+                c['code'], self.section_href(c), self.ct(c),
                 ''.join('<li><a href="%s">%s</a></li>' % (self.section_href(c, s), esc(s['title'])) for s in c['subs']))
         h += '<div class="foot__col"><h2>%s</h2><ul>%s</ul></div>' % (
-            T['site'], ''.join('<li><a href="%s">%s</a></li>' % (u, esc(n)) for n, u in self.site_links()))
+            T['site'], ''.join('<li><a href="%s">%s</a></li>' % (u, esc(n))
+                               for n, u in self.site_links() + [(T['archive'], self.url('archive/index.html'))]))
         soc = self.social()
         if soc:
             h += '<div class="foot__col"><h2>%s</h2><ul>%s</ul></div>' % (T['elsewhere'], ''.join(
