@@ -420,18 +420,25 @@ class Renderer:
         T = self.T
         h = ''
         for c in self.map_cats():
-            h += '<div class="foot__col" data-cat="%s"><h2><a href="%s">%s</a></h2><ul>%s</ul></div>' % (
-                c['code'], self.section_href(c), self.ct(c),
+            h += '<div class="foot__col" data-cat="%s"><h2><a href="%s" data-name="%s">%s%s</a></h2><ul>%s</ul></div>' % (
+                c['code'], self.section_href(c), self.ct(c), FOOT_SHAPES.get(c['code'], ''), self.ct(c),
                 ''.join('<li><a href="%s">%s</a></li>' % (self.section_href(c, s), esc(s['title'])) for s in c['subs']))
-        h += '<div class="foot__col"><h2>%s</h2><ul>%s</ul></div>' % (
+        h += '<div class="foot__col foot__col--site"><h2>%s</h2><ul>%s</ul></div>' % (
             T['site'], ''.join('<li><a href="%s">%s</a></li>' % (u, esc(n))
                                for n, u in self.site_links() + [(T['archive'], self.url('archive/index.html'))]))
         soc = self.social()
         if soc:
-            h += '<div class="foot__col"><h2>%s</h2><ul>%s</ul></div>' % (T['elsewhere'], ''.join(
+            h += '<div class="foot__col foot__col--elsewhere"><h2>%s</h2><ul>%s</ul></div>' % (T['elsewhere'], ''.join(
                 '<li><a href="%s" rel="me noopener">%s <span aria-hidden="true">↗</span></a></li>' % (esc(u), esc(n)) for n, u in soc))
         return h
 
+
+# The gate's shapes behind the footer's category names (exact: equilateral triangle, circle, square); CSS strokes and fills them.
+FOOT_SHAPES = {
+    'PROJECTS': '<svg class="foot__shape" viewBox="0 0 100 86.6025" aria-hidden="true" focusable="false"><polygon points="50,0 100,86.6025 0,86.6025"/></svg>',
+    'ESSAYS': '<svg class="foot__shape" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="50"/></svg>',
+    'MISC': '<svg class="foot__shape" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect width="100" height="100"/></svg>',
+}
 
 ATTR_RE = re.compile(r'([\w:-]+)(?:\s*=\s*"([^"]*)")?')
 

@@ -287,12 +287,13 @@
   }
 
   /* Copy given as data-head / data-sub (the Korean note): each line is sized to fit the paper instead of being
-     squeezed, and a long subhead breaks at the space nearest its middle. Fonts follow the page's Korean stacks. */
+     squeezed, and a long subhead breaks at the space nearest its middle. Heading in Apple's Korean type, subhead in the page's. */
   function noteFonts() {
     var css = getComputedStyle(document.documentElement);
     var ko = function (name, fallback) { return (css.getPropertyValue(name) || '').trim() || fallback; };
-    return { serif: '"Times New Roman", ' + ko('--font-ko-serif', 'AppleMyungjo, Batang') + ', serif',
-             sans: '"Space Grotesk", ' + ko('--font-ko-sans', '"Apple SD Gothic Neo", "Malgun Gothic"') + ', system-ui, sans-serif' };
+    return { sans: '"Space Grotesk", ' + ko('--font-ko-sans', '"Apple SD Gothic Neo", "Malgun Gothic"') + ', system-ui, sans-serif',
+             // the heading in Apple's Korean web type: SF Pro KR (Apple's own site font), else Apple's system font, else Malgun Gothic
+             apple: '"SF Pro KR", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Apple Gothic", "Malgun Gothic", sans-serif' };
   }
   function fitSize(x, font, lines, cap, maxWidth) {
     x.font = font(100);
@@ -301,7 +302,7 @@
   }
   function noteCopyFitted(x, box, width, maxText, type) {
     var F = noteFonts();
-    var head = function (px) { return '700 ' + px + 'px ' + F.serif; };
+    var head = function (px) { return '600 ' + px + 'px ' + F.apple; };
     var sub = function (px) { return '700 ' + px + 'px ' + F.sans; };
     var headSize = fitSize(x, head, [box.head], type * 0.62, maxText);
     var subCap = Math.min(31, box.h * 0.16, headSize * 0.8), lines = [box.sub];

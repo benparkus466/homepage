@@ -222,12 +222,11 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible, summary:focus-v
   font-family: var(--display); font-size: 15px; font-weight: 700; letter-spacing: 0.02em;
 }
 .cat__title::before { content: ''; width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
-/* Category markers follow the gate's shapes: Projects ▲, Essays ●, Miscellany ■ (Index, footer, menu). */
-[data-cat="PROJECTS"] > .cat__title::before, .foot .foot__col[data-cat="PROJECTS"] h2::before, .map__cat[data-cat="PROJECTS"] > .map__head::before {
+/* Category markers follow the gate's shapes: Projects ▲, Essays ●, Miscellany ■ (Index, menu; the footer draws outlines). */
+[data-cat="PROJECTS"] > .cat__title::before, .map__cat[data-cat="PROJECTS"] > .map__head::before {
   width: 12px; height: 11px; border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%);
 }
-.foot .foot__col[data-cat="PROJECTS"] h2::before { width: 10px; height: 9px; }
-[data-cat="ESSAYS"] > .cat__title::before, .foot .foot__col[data-cat="ESSAYS"] h2::before, .map__cat[data-cat="ESSAYS"] > .map__head::before { border-radius: 50%; }
+[data-cat="ESSAYS"] > .cat__title::before, .map__cat[data-cat="ESSAYS"] > .map__head::before { border-radius: 50%; }
 .cat__idx { font-family: var(--mono); font-size: 11px; font-weight: 500; color: var(--faint); letter-spacing: 0.1em; }
 .cat__rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
 .cat__rows li { border-bottom: 1px solid var(--rule); }
@@ -418,9 +417,32 @@ pv-term { color: var(--blue); }               /* before catalog.js upgrades it *
   display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 10px;
   font-family: var(--display); font-size: 15px; font-weight: 700; letter-spacing: 0.01em; color: var(--ink);
 }
-.foot__col[data-cat] h2::before { content: ''; width: 8px; height: 8px; border-radius: 2px; background: var(--c); }
 .foot__col ul { list-style: none; margin: 0; padding: 0; display: grid; justify-items: center; gap: 2px; }
 .foot__col a { display: inline-block; padding: 4px 0; }
+/* Category names with the gate's shapes, small and centred behind the word (user's design, 2026-11-30).
+   At rest the shape is an outline in the front page's colour. With the pointer within 10px of the word (the link's padding),
+   a press, or keyboard focus, it fills and the letters inside it turn white. */
+.foot__col h2 { margin: 3px 0 17px; }   /* Site, Elsewhere: same baseline as the category names */
+.foot__col[data-cat] h2 { margin: 0 0 14px; font-size: 22px; line-height: 1.1; letter-spacing: -0.01em; }
+.foot__col[data-cat] h2 a { position: relative; isolation: isolate; padding: 12px 10px; margin: -12px -10px; }   /* about 10px around the letters */
+.foot__shape {
+  position: absolute; left: 50%; top: 50%; z-index: -1; transform: translate(-50%, -50%); overflow: visible; pointer-events: none;
+  fill: transparent; stroke: var(--c); stroke-width: 1.5; transition: fill var(--dur-base) var(--ease-out);
+}
+.foot__shape * { vector-effect: non-scaling-stroke; }
+[data-cat="PROJECTS"] .foot__shape { width: 1.44em; aspect-ratio: 100 / 86.6025; }   /* equilateral: height = width × √3/2 */
+[data-cat="ESSAYS"] .foot__shape { width: 1.2em; aspect-ratio: 1; }
+[data-cat="MISC"] .foot__shape { width: 1.1em; aspect-ratio: 1; }
+/* The inverted letters: a white copy of the name (data-name) clipped to the same shape, shown when it fills. */
+.foot__col[data-cat] h2 a::before {
+  content: attr(data-name); content: attr(data-name) / ""; position: absolute; inset: 12px 10px; white-space: nowrap; color: var(--paper);
+  pointer-events: none; opacity: 0; transition: opacity var(--dur-base) var(--ease-out);
+}
+.foot__col[data-cat="PROJECTS"] h2 a::before { clip-path: polygon(50% calc(50% - 0.6235em), calc(50% + 0.72em) calc(50% + 0.6235em), calc(50% - 0.72em) calc(50% + 0.6235em)); }
+.foot__col[data-cat="ESSAYS"] h2 a::before { clip-path: circle(0.6em at 50% 50%); }
+.foot__col[data-cat="MISC"] h2 a::before { clip-path: inset(calc(50% - 0.55em)); }
+.foot__col[data-cat] h2 a:is(:active, :focus-visible) .foot__shape { fill: var(--c); }
+.foot__col[data-cat] h2 a:is(:active, :focus-visible)::before { opacity: 1; }
 .foot__bar {
   display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 28px; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--rule);
   font-family: var(--mono); font-size: var(--fs-xs); letter-spacing: 0.08em;
@@ -643,6 +665,8 @@ pv-term { color: var(--blue); }               /* before catalog.js upgrades it *
   .menu { margin-left: 2px; }
   .menu__panel { position: fixed; left: 0; right: 0; top: var(--header-h); width: auto; max-height: calc(100dvh - var(--header-h)); border-radius: 0 0 18px 18px; }
   .foot__map { gap: 28px 16px; }
+  .foot__col h2 { margin-top: 2px; }
+  .foot__col[data-cat] h2 { margin-top: 0; font-size: 20px; }
   .foot__col { flex: 0 0 calc(50% - 8px); }   /* two per row, the odd one centred */
   .contacts > div, .whats__item { grid-template-columns: 1fr; gap: 4px; }
   .cvbtn { font-size: 24px; min-height: 56px; }
@@ -673,6 +697,9 @@ pv-term { color: var(--blue); }               /* before catalog.js upgrades it *
   .pixel-mode__tilt:hover { border-color: #8a8a90; }
   .menu > summary:hover { background: #d9d9dd; }
   .foot__col a:hover, .foot__bar a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .foot__col[data-cat] h2 a:hover { text-decoration: none; }
+  .foot__col[data-cat] h2 a:hover .foot__shape { fill: var(--c); }
+  .foot__col[data-cat] h2 a:hover::before { opacity: 1; }
   .nav .menu__panel a:hover { color: var(--blue); }
   .contacts a:hover, .recruit__more a:hover { color: var(--blue); }
   .cvbtn:hover { background: #2a2a2e; transform: translateY(-2px); }
