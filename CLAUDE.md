@@ -28,6 +28,9 @@ ARCHIVES   /archive/   사이트의 예전 버전들 — 푸터 '사이트' 열�
 CONTACT    /contact/   이메일·LinkedIn·GitHub
 CV         /recruiters/  상단 바 맨 오른쪽 검은 버튼. 맨 위 "CV PDF" 원클릭 버튼(cv/cv.pdf) + 포트폴리오 책장. /cv/ → /recruiters/ 301
 KO         /ko/        한국어판: 대문·색인·위키·연락처·채용 페이지만. 작품은 원문 그대로(번역 안 함).
+                       자동 언어 선택(2026-12-01 사용자 결정: IP 국가 기반): worker/index.js가 한국(cf.country=KR) 접속자를
+                       한국어 짝이 있는 영어 페이지에서 /ko/로 302. EN/한 스위치는 ?lang=en|ko → 쿠키 lang(1년)으로 기억, 쿠키가 IP보다 우선.
+                       /ko/ → 영어로 자동 이동은 없음.
                        최상위 카테고리만 한국어 이름(2026-11-30 사용자 결정): Projects=실증, Essays=이론, Miscellany=문학
                        (catalog.xml의 title-ko). 하위·topic 이름은 영어. UI: 연락처, 이력서, 갱신일, 대문 쪽지는 data-head/data-sub
 ```
@@ -63,7 +66,8 @@ src/site.json    사이트 이름, 주소(base_url), 소셜 링크(빈 값이면
 src/i18n.json    상단 바·푸터·색인·스펙 시트의 UI 낱말, en/ko (한쪽에 빠진 키가 있으면 빌드 실패)
 src/pages/ko/    한국어 페이지 원본. ko 페이지의 링크는 자동으로 /ko/ 쪽을 가리킴(없는 페이지는 영어판)
 build.py         위 '빌드와 실행'
-wrangler.jsonc   Cloudflare 설정: public/만 배포, 없는 주소 → 404.html
+wrangler.jsonc   Cloudflare 설정: public/만 배포, 없는 주소 → 404.html, worker/index.js를 먼저 실행(run_worker_first)
+worker/index.js  언어 라우팅만 하는 Worker(의존성 0). 나머지 요청은 그대로 정적 파일로 넘김
 CLAUDE.md  README.md  design-source/  docs/  .claude/   내부용, 배포 안 됨
 ```
 
