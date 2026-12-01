@@ -102,6 +102,12 @@
   margin-bottom: 1.32rem;
 }
 .pb .proposition:last-child { margin-bottom: 0; }
+.pb .divider {
+  border-block: 1px solid var(--ink);
+  padding: 6px clamp(20px, 4.3vw, 50px) 5px;
+  font: 700 .78rem/1.3 var(--interface);
+  letter-spacing: .04em;
+}
 .pb .roman {
   padding: 2px 4px;
   font: 700 .78rem/1.3 var(--interface);
@@ -138,12 +144,12 @@
   .pb .contents { position: static; }
   .pb .contents ol {
     display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-columns: repeat(8, minmax(0, 1fr));
     padding: 0;
   }
   .pb .contents li + li { border-left: 1px solid var(--ink); }
-  .pb .contents li:nth-child(8) { border-left: 0; }
-  .pb .contents li:nth-child(n + 8) { border-top: 1px solid var(--ink); }
+  .pb .contents li:nth-child(9) { border-left: 0; }
+  .pb .contents li:nth-child(n + 9) { border-top: 1px solid var(--ink); }
   .pb .contents a { min-height: 44px; grid-template-columns: none; place-items: center; padding: 2px; }
   .pb .topic { display: none; }
   .pb .reader { border-left: 0; }
@@ -151,7 +157,7 @@
 
 @media (max-width: 540px) {
   .pb .sheet { margin-top: 32px; }
-  .pb .title-page, .pb .propositions, .pb .colophon { padding-inline: 14px; }
+  .pb .title-page, .pb .propositions, .pb .divider, .pb .colophon { padding-inline: 14px; }
   .pb .essay-title { font-size: clamp(2rem, 8.8vw, 3rem); }
   .pb .proposition { grid-template-columns: 2.35rem minmax(0, 1fr); }
 }
@@ -176,5 +182,6 @@
   .pb .propositions { padding: 12pt 0 0; }
   .pb .proposition { gap: 13pt; margin-bottom: 9pt; break-inside: avoid; }
   .pb .proposition:target .roman { color: var(--ink); background: transparent; }
+  .pb .divider { border: 0; padding: 6pt 0; }
   .pb .proposition p { max-width: none; font-size: 11pt; line-height: 1.42; }
 }

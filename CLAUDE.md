@@ -13,10 +13,10 @@ FRONT PAGE (front matter)  parkuslabs.com          → 인터랙티브 대문(3�
       Research Proposals    (topic, ID에는 안 들어감)
     Applicative AI        (ID: PROJECTS-APPLIEDAI-…)
       VPMS                  (topic)
-      Narrative             (topic) — the XVI Manifesto가 여기 교차 등재(→ Essays로 연결)
+      Narrative             (topic)
     Business Strategies   (ID: PROJECTS-STRATEGY-…)
   ESSAYS                  ("Essays & Ideas" 아님 — 사용자 결정으로 Essays 유지)
-    Post-AGI World        (ID: ESSAYS-POSTAGI-…)   ← The XVI Manifesto 본 위치
+    Post-AGI World        (ID: ESSAYS-POSTAGI-…)   (The XVI Manifesto는 2026-12-01 사용자 요청으로 삭제)
     Philosophy            (ID: ESSAYS-PHILOSOPHY-…)
   MISCELLANY              (/letters/ 임프린트, 세리프 테마)
     Prose · Poems · Novels  (ID: MISC-PROSE / MISC-POEMS / MISC-NOVELS)
@@ -75,7 +75,7 @@ ID = [최상위 카테고리]-[하위 카테고리]-YYYYMMDD      예) ESSAYS-PO
 
 - 3단 구조에서 ID의 '하위' 자리는 **중간 단계**(Economics / Applicative AI / Business Strategies …). 그 아래 topic(VPMS, Narrative, Research Proposals)은 메뉴·Index에만 표시(사용자 결정).
 - 코드는 `catalog.xml`의 `<category code>` / `<sub code>`에 선언(대문자·숫자만, 하이픈 금지). 코드 이름(APPLIEDAI, STRATEGY, POSTAGI …)은 Claude가 고른 것 — 바꿔도 됨(바꾸면 해당 ID·파일 이름도 같이).
-- 날짜 = 작품의 날짜. The XVI Manifesto는 등록일(20261129)을 임시로 씀 → 실제 발행일로 바꿀 것.
+- 날짜 = 작품의 날짜.
 - **ID = 파일 이름**(`w/<ID>.html`). 발행(issued) 후에는 ID를 바꾸지 말 것(링크·인용이 깨짐).
 
 ## catalog.xml (유사 XML 문법)
@@ -140,7 +140,7 @@ ko/…                    한국어판 (위 '사이트 구성')
 examples/fonts-ko.html  한국어 글꼴 비교 견본(noindex). 사용자가 직접 고를 것
 letters/index.html      MISCELLANY 임프린트(세리프 Newsreader, 종이색 배경)
 letters/w/<ID>.html     Miscellany 작품 페이지 (현재 없음)
-w/<ID>.html             main 작품 페이지: ESSAYS-POSTAGI-20261129(planned), ESSAYS-PHILOSOPHY-20261130(draft, 아래)
+w/<ID>.html             main 작품 페이지: ESSAYS-PHILOSOPHY-20261130(draft, 아래)
 archive/ARCHIVE-LANDING-20261029/   parkuslabs.com에 있던 PARKUS LABS 카드 페이지 — 동결
 archive/ARCHIVE-LANDING-20261128/   원본 2패널 첫 화면(Essays/Technologies, 디자인 handoff, 미공개) — 동결, 자체 CSS/JS
 archive/ARCHIVE-LANDING-20261129/   3패널 세로 첫 화면(처음 공개된 버전) — 동결, 자체 CSS/JS
@@ -197,11 +197,11 @@ examples/markup.html    태그 사용 예시(noindex)
 
 ## 알려진 한계 / TODO
 
-- [ ] 작품: The XVI Manifesto(planned, scope 미정), The Good and the World of Ideas(ESSAYS-PHILOSOPHY-20261130, draft —
-      2026-11-30 시험 배포. 사용자의 CODEX 파일 "The Good and the World of Ideas.html"을 그대로 옮김. <question>/<answer>/<use>는
+- [ ] 작품: The Good and the World of Ideas(ESSAYS-PHILOSOPHY-20261130, draft —
+      2026-12-01 본문을 사용자의 16명제 새 판(오타·문법만 교정)으로 교체, 구분선 "— —"·"—TELOS—" 포함. 이전 14명제 판은 git 기록에. <question>/<answer>/<use>는
       사용자가 쓸 것(빌드 경고). ID 날짜는 임시로 배포일 → issued 전에 실제 날짜로). 나머지 분류는 비어 있음("No entries yet.").
 - [ ] CV는 "Resume demo" 판: "[Month Year] – Present" 자리표시자가 남음 → 확정본으로 교체 후 배포. 개념은 `semiotic-density` 하나, 정의 미작성.
-- [ ] 책장에는 데모로 The XVI Manifesto(planned)에 `portfolio="yes"`를 달아 둠 — 실제 작품이 생기면 옮길 것.
+- [ ] 채용 책장(portfolio="yes")은 비어 있음 — The XVI Manifesto 삭제(2026-12-01)로 데모 표지가 빠짐.
 - [ ] 한국어 글꼴: 사용자가 `examples/fonts-ko.html`에서 고른 뒤 `src/site.json` → `fonts_ko`(sans=고딕, serif=명조·바탕)에 적고 빌드. 비어 있으면 시스템 글꼴.
 - [ ] YouTube 링크 없음(site.json의 youtube가 비어 있으면 안 보임).
 - [ ] Phase 5 뉴스레터(Buttondown + feed.xml) 보류 — build.py에 feed 함수만 추가하면 됨.

@@ -66,17 +66,11 @@
   </category>
 
   <!-- ===== Works ===== -->
-  <work id="ESSAYS-POSTAGI-20261129" status="planned" portfolio="yes">
-    <title>The XVI Manifesto</title>
-    <kind>manifesto</kind>
-    <scope>Scope to be defined.</scope>
-    <listed in="PROJECTS.APPLIEDAI.NARRATIVE"/>
-  </work>
 
   <work id="ESSAYS-PHILOSOPHY-20261130" status="draft">
     <title>The Good and the World of Ideas</title>
     <kind>essay</kind>
-    <scope>Fourteen propositions on the good, physicalism, and the world of ideas.</scope>
+    <scope>Sixteen propositions on the good, physicalism, and the world of ideas.</scope>
   </work>
 
   <!-- ===== Archives ===== -->
