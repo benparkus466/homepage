@@ -258,25 +258,36 @@
     x.lineWidth = 0.78 * size; x.strokeStyle = edge; x.stroke(); x.restore();
   }
 
-  var grain;
-  function paperGrain() {
-    if (grain) return grain;
-    grain = document.createElement('canvas'); grain.width = grain.height = 192;
-    var x = grain.getContext('2d'), img = x.createImageData(192, 192);
-    for (var row = 0; row < 192; row++) {
-      for (var col = 0; col < 192; col++) {
-        var p = (row * 192 + col) * 4, fleck = hash(col, row, 82), v = fleck > 0.53 ? 255 : 72;
-        img.data[p] = v; img.data[p + 1] = v; img.data[p + 2] = v;
-        img.data[p + 3] = Math.round(Math.abs(fleck - 0.53) * 34 + 4 * hash(col >> 1, row >> 1, 47));
+  var vellumTexture;
+  function vellumGrain() {
+    if (vellumTexture) return vellumTexture;
+    var tileSize = 192, cloudSize = 24, cloudCount = tileSize / cloudSize;
+    vellumTexture = document.createElement('canvas'); vellumTexture.width = vellumTexture.height = tileSize;
+    var x = vellumTexture.getContext('2d'), img = x.createImageData(tileSize, tileSize);
+    // Wrap the soft mottling across the texture edges so it repeats seamlessly.
+    for (var row = 0; row < tileSize; row++) {
+      var cy = Math.floor(row / cloudSize), nextY = (cy + 1) % cloudCount;
+      var ty = sm(0, 1, (row % cloudSize) / cloudSize);
+      for (var col = 0; col < tileSize; col++) {
+        var cx = Math.floor(col / cloudSize), nextX = (cx + 1) % cloudCount;
+        var tx = sm(0, 1, (col % cloudSize) / cloudSize);
+        var upper = hash(cx, cy, 47) * (1 - tx) + hash(nextX, cy, 47) * tx;
+        var lower = hash(cx, nextY, 47) * (1 - tx) + hash(nextX, nextY, 47) * tx;
+        var cloud = upper * (1 - ty) + lower * ty;
+        var p = (row * tileSize + col) * 4, fleck = hash(col, row, 82);
+        var grey = fleck > 0.58 ? 255 : 142;
+        img.data[p] = grey; img.data[p + 1] = grey; img.data[p + 2] = grey;
+        img.data[p + 3] = Math.round(3 + cloud * 18 + Math.abs(fleck - 0.58) * 22);
       }
     }
     x.putImageData(img, 0, 0);
-    x.strokeStyle = '#77695025'; x.lineWidth = 0.42;
-    for (var i = 0; i < 380; i++) {
-      var a = hash(i, 7, 38) * 192, b = hash(i, 3, 57) * 192;
-      x.beginPath(); x.moveTo(a, b); x.lineTo(a + 0.7 + hash(i, 8, 41) * 2.8, b + (hash(i, 6, 88) - 0.5) * 1.5); x.stroke();
+    x.strokeStyle = '#7d7e8128'; x.lineWidth = 0.5; x.lineCap = 'round';
+    for (var i = 0; i < 260; i++) {
+      var a = hash(i, 7, 38) * tileSize, b = hash(i, 3, 57) * tileSize;
+      var angle = hash(i, 6, 88) * Math.PI * 2, length = 0.8 + hash(i, 8, 41) * 2.3;
+      x.beginPath(); x.moveTo(a, b); x.lineTo(a + Math.cos(angle) * length, b + Math.sin(angle) * length); x.stroke();
     }
-    return grain;
+    return vellumTexture;
   }
 
   function centerNoteLine(x, text, width, baseline, maxWidth) {
@@ -354,17 +365,13 @@
     x.lineTo(left, top + upperCut); x.closePath();
 
     var paper = x.createLinearGradient(left, top, right, bottom);
-    paper.addColorStop(0, '#f8f5ec'); paper.addColorStop(0.35, '#f4f0e5');
-    paper.addColorStop(0.68, '#ede9de'); paper.addColorStop(1, '#e1dbcc');
+    paper.addColorStop(0, '#fffffffe'); paper.addColorStop(0.54, '#fffffffa'); paper.addColorStop(1, '#fffffff3');
     x.fillStyle = paper; x.shadowColor = '#000c'; x.shadowOffsetY = 3 + lift * 7; x.shadowBlur = 7 + lift * 8;
     x.fill(); x.shadowColor = 'transparent'; x.clip();
     x.save();
     x.translate(left, top);
     var width = right - left, height = bottom - top;
-    x.fillStyle = x.createPattern(paperGrain(), 'repeat'); x.fillRect(0, 0, width, height);
-    x.fillStyle = '#426d732b';
-    var step = Math.max(12, 22 * size);
-    for (var row = step * 1.2; row < height; row += step) x.fillRect(0, row, width, 0.65);
+    x.fillStyle = x.createPattern(vellumGrain(), 'repeat'); x.fillRect(0, 0, width, height);
 
     var maxText = box.w - gutter * 2, type = Math.min(84, box.h * 0.40, maxText / 4.28);
     if (box.head) { noteCopyFitted(x, box, width, maxText, type); x.restore(); }
@@ -439,12 +446,16 @@
     if (q >= 1) { if (!el.hidden) el.hidden = true; return; }
     if (el.hidden) el.hidden = false;
     if (el.inert !== (f >= 1)) el.inert = f >= 1;
-    var art = el.querySelector('.panel__note-art'), w = art.clientWidth, h = art.clientHeight;
+    var art = el.querySelector('.panel__note-art'), noteTop = el.offsetTop;
+    // The loop rises above the panel by up to a third of the paper inset, plus the wire and its shadow.
+    var artTop = Math.max(72, Math.ceil(noteTop * 4 / 3 + 24)) + 'px';
+    if (art.style.getPropertyValue('--note-art-top') !== artTop) art.style.setProperty('--note-art-top', artTop);
+    var w = art.clientWidth, h = art.clientHeight;
     if (!w || !h) return;
-    var box = { left: -art.offsetLeft, top: -art.offsetTop, cardTop: -art.offsetTop - el.offsetTop,
+    var box = { left: -art.offsetLeft, top: -art.offsetTop, cardTop: -art.offsetTop - noteTop,
       w: el.clientWidth, h: el.clientHeight, copy: el.getAttribute('aria-label'),
       head: el.getAttribute('data-head') || '', sub: el.getAttribute('data-sub') || '' };
-    var left = el.offsetLeft - box.left, top = el.offsetTop - box.top, N = F.note;
+    var left = el.offsetLeft - box.left, top = noteTop - box.top, N = F.note;
     if (!N || N.x !== left || N.y !== top || N.w !== w || N.h !== h) N = F.note = buildNote(F, left, top, w, h, box);
     if (art.width !== N.start.width || art.height !== N.start.height) { art.width = N.start.width; art.height = N.start.height; }
     var x = art.getContext('2d');

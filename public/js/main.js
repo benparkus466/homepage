@@ -40,6 +40,7 @@
   /* ---------- scroll-driven tile field ---------- */
   var runway = document.getElementById('runway');
   var note = runway.querySelector('.panel__note');
+  var readingLists = runway.querySelectorAll('.panel-reads');
   var readoutEl = document.getElementById('readout');
   var hintEl = document.getElementById('hint');
   var canvases = {};   // one tile canvas per panel, keyed by data-panel (p / e / m)
@@ -80,6 +81,9 @@
     }
     if (hintEl) hintEl.style.opacity = (1 - sm(0, 0.04, p)).toFixed(3);
     var R = document.documentElement, rs = R.style;
+    var readsOpacity = 1 - sm(0.004, 0.058, p);
+    rs.setProperty('--reads-op', readsOpacity.toFixed(3));
+    readingLists.forEach(function (list) { list.inert = readsOpacity <= 0; });
     rs.setProperty('--title-op', (1 - sm(0.05, 0.14, p) + sm(0.88, 0.96, p)).toFixed(3));   // big title: before scrolling, and back at the end
     rs.setProperty('--top-op', (1 - sm(0.88, 0.94, p)).toFixed(3));                            // arrow: gone at the end (shape + title only)
     if (noteFrame) queue();

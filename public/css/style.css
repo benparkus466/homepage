@@ -192,18 +192,30 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible, summary:focus-v
   font-size: 16px; line-height: 1.6; color: var(--muted);
 }
 
-/* ===== Plastic buttons (the one place the old "squishy slab" feel survives) ===== */
+/* ===== Buttons ===== */
 .chip, .btn {
   font: inherit; cursor: pointer; border: 0; color: var(--ink);
-  background: var(--paper); border-radius: 999px;
+  background: var(--paper);
+}
+.btn {
+  border-radius: 999px;
   box-shadow: inset 0 -3px 0 #d3d3da, inset 0 0 0 1px #e4e4e8, 0 3px 0 #b9b9c2;
   transition: transform var(--dur-base) var(--ease-spring), box-shadow var(--dur-fast) var(--ease-out);
 }
-.chip:active, .btn:active { transform: translateY(2px); box-shadow: inset 0 -1px 0 #d3d3da, inset 0 0 0 1px #e4e4e8, 0 1px 0 #b9b9c2; }
-.chip { padding: 9px 16px 11px; font-size: 13px; font-weight: 500; letter-spacing: 0.04em; }
+.btn:active { transform: translateY(2px); box-shadow: inset 0 -1px 0 #d3d3da, inset 0 0 0 1px #e4e4e8, 0 1px 0 #b9b9c2; }
+.chip {
+  border: 1px solid var(--steel);
+  padding: 8px 15px 10px; font-size: 13px; font-weight: 500; letter-spacing: 0.04em;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.chip, .chip:focus-visible { border-radius: 0; }
+.chip:active { transform: translateY(1px); }
 .chip span { font-family: var(--mono); font-size: 11px; color: var(--faint); margin-left: 4px; }
-.chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); box-shadow: inset 0 -3px 0 #000, 0 3px 0 #000; }
+.chip[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
 .chip[aria-pressed="true"] span { color: var(--steel); }
+@media (forced-colors: active) {
+  .chip[aria-pressed="true"] { border-color: Highlight; color: Highlight; }
+}
 .btn { padding: 6px 12px 8px; font-size: 11px; font-family: var(--mono); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
 
 /* ===== Catalogue list ===== */
@@ -506,7 +518,7 @@ pv-term { color: var(--blue); }               /* before catalog.js upgrades it *
 .stage {
   position: sticky; top: var(--header-h);
   height: calc(100vh - var(--header-h)); height: calc(100dvh - var(--header-h)); min-height: 500px;
-  display: flex; flex-direction: column;
+  display: flex; flex-direction: column; pointer-events: none;
 }
 .panels { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 20px; padding: 4px 32px 44px; }
 .panel {
@@ -515,24 +527,25 @@ pv-term { color: var(--blue); }               /* before catalog.js upgrades it *
   --mx: 50%; --my: 50%; --glow: 0;
   flex: 1 1 0; min-height: 0;
   position: relative; overflow: hidden;
-  border-radius: 40px; padding: 26px 40px 28px;
+  border-radius: 0; padding: 26px 40px 28px;
   display: flex; flex-direction: column; justify-content: space-between;
   cursor: pointer;
   transform: perspective(1400px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--ty)) scale(var(--s));
   transition: transform var(--dur-calm) var(--ease-out), box-shadow var(--dur-slow) var(--ease-out);   /* calm ease, no jelly overshoot */
   -webkit-tap-highlight-color: transparent;
 }
-.panel__hit { position: absolute; inset: 0; z-index: 3; border-radius: inherit; }
+.panel__hit { position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: auto; }
 .panel__hit:focus-visible { outline-offset: 4px; border-radius: inherit; }
-/* Leave room for the fixed clip above the card and for the corners to lift. */
+/* The paperclip can paint above the header without taking its pointer events. */
 .stage:has(.panel__note:not([hidden])) { z-index: 21; }
 .top:has(.menu[open]) { z-index: 30; }   /* an open menu goes over the gate (and its note) */
 .panel__note {
-  position: absolute; z-index: 4; left: 39.3%; top: 12%; width: 45.6%; height: 78%;
+  position: absolute; z-index: 4; left: 39.3%; top: 12%; width: 45.6%; height: 78%; pointer-events: auto;
 }
 .panel__note-art {
-  position: absolute; left: -34px; top: -72px;
-  width: calc(100% + 58px); height: calc(100% + 92px); pointer-events: none;
+  --note-art-top: 72px;
+  position: absolute; left: -34px; top: calc(-1 * var(--note-art-top));
+  width: calc(100% + 58px); height: calc(100% + var(--note-art-top) + 20px); pointer-events: none;
 }
 .panel__note:focus-visible { outline-color: var(--teal-text); outline-offset: 1px; }
 .panel__top, .panel__title { pointer-events: none; }
@@ -580,6 +593,36 @@ pv-term { color: var(--blue); }               /* before catalog.js upgrades it *
 .panel--essays   .bar { background: var(--blue); }
 .panel--projects .bar { background: var(--teal); }
 .panel--misc     .bar { background: var(--ink); }
+/* ===== Recommended reading on the front page ===== */
+.panel-reads {
+  --reading-height: clamp(72px, 13vh, 116px);
+  position: absolute; top: 50%; left: 39.3%; right: max(76px, 9%); z-index: 4;
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px;
+  padding: 0; margin: 0; list-style: none;
+  transform: translateY(-50%); opacity: var(--reads-op, 1);
+}
+.panel-reads[inert] { visibility: hidden; }
+.reading-card {
+  display: grid; grid-template-columns: minmax(0, 1fr) min(35%, var(--reading-height));
+  min-height: var(--reading-height); height: 100%;
+  color: var(--ink); background: var(--paper); border: 1px solid var(--rule);
+  text-decoration: none; pointer-events: auto;
+}
+.reading-card:hover .reading-card__title, .reading-card:focus-visible .reading-card__title {
+  text-decoration: underline; text-underline-offset: 0.16em;
+}
+.reading-card__copy { display: grid; align-content: center; gap: 6px; min-width: 0; padding: 10px 14px; }
+.reading-card__byline { font: 500 11px/1.25 var(--mono); letter-spacing: 0.04em; color: var(--muted); }
+.reading-card__title { font: 700 clamp(15px, 1.5vw, 22px)/1.12 var(--display); letter-spacing: -0.025em; }
+.reading-card--ideas .reading-card__title { font-size: clamp(18px, 2vw, 31px); }
+.reading-card__description { font: 14px/1.3 var(--text); color: var(--muted); }
+.reading-card__art {
+  background: var(--reading-tint, var(--steel)) url('../images/recommended-reading.jpg') var(--reading-art-x, 0%) center / auto 100% no-repeat;
+}
+.reading-card--ideas { --reading-tint: #2039a0; }
+.reading-card--house { --reading-tint: #17283d; --reading-art-x: 50%; }
+.reading-card--prince { --reading-tint: #645036; --reading-art-x: 100%; }
+
 /* ===== Welcome (right after the gate) ===== */
 .welcome { padding-top: 112px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, 30%); gap: clamp(28px, 5vw, 72px); align-items: start; }
 .welcome__audiences { list-style: none; margin: 32px 0 0; padding: 0; display: grid; gap: 13px; font-size: 16px; line-height: 1.6; }
@@ -645,9 +688,20 @@ pv-term { color: var(--blue); }               /* before catalog.js upgrades it *
   .spec { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .spec__cell--wide { grid-template-columns: 1fr; gap: 6px; }
 }
+@media (max-width: 800px) {
+  .panel--essays .panel__top, .panel--misc .panel__top { justify-content: flex-start; }
+  .panel-reads {
+    --reading-height: clamp(44px, 8vh, 56px);
+    left: max(43%, 8rem); right: 14px; grid-auto-flow: row; gap: 5px;
+  }
+  .reading-card__copy { gap: 3px; padding: 6px 8px; }
+  .reading-card__title, .reading-card--ideas .reading-card__title { font-size: clamp(13px, 2.3vw, 18px); }
+  .reading-card__byline { font-size: 9px; }
+  .reading-card__description { display: none; }
+}
 @media (max-width: 700px) {
   .panels { gap: 14px; padding: 4px 16px 36px; }
-  .panel { border-radius: 28px; padding: 16px 20px 18px; }
+  .panel { padding: 16px 20px 18px; }
   .panel__note { top: 14%; height: 59%; }
   .panel .arrow { width: 28px; height: 28px; }
   .panel .bar { margin-top: 10px; width: 56px; height: 5px; }

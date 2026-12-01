@@ -39,8 +39,8 @@ Front-matter keys (all optional):
     absolute               "true" → links start at the site root (/css/…), for pages served at any depth (404)
 
 Markup that the build fills in (inside a page's content):
-    <div data-tree [data-shelf="work letters"] [data-search] [data-filters]></div>   the Index; data-shelf = "all"
-                           or a space-separated list of shelves (work, letters, archive)
+    <div data-tree [data-shelf="work letters"] [data-search] [data-filters] [data-no-column-headings]></div>
+                           the Index; data-shelf = "all" or a space-separated list of shelves (work, letters, archive)
     <div data-concepts></div>               the Wiki
     <div data-bookshelf></div>              works with portfolio="yes", as book covers on a shelf
     <pv-work id="ID"></pv-work>             a work's spec sheet
@@ -260,8 +260,9 @@ class Renderer:
                       ''.join('<button type="button" class="chip" aria-pressed="false" data-f="%s">%s</button>' % (c['code'], self.ct(c)) for c, _ in cats) +
                       '</div>')
             h += '</div><p class="tree__none" hidden>%s</p>' % T['no_match']
-        h += '<div class="cat__head" aria-hidden="true">%s</div>' % ''.join(
-            '<span>%s</span>' % T[k] for k in ('col_id', 'col_title', 'col_kind', 'col_date', 'col_ver', 'col_status'))
+        if 'data-no-column-headings' not in attrs:
+            h += '<div class="cat__head" aria-hidden="true">%s</div>' % ''.join(
+                '<span>%s</span>' % T[k] for k in ('col_id', 'col_title', 'col_kind', 'col_date', 'col_ver', 'col_status'))
         for c, subs in cats:
             h += '<section class="tree__cat" id="%s" data-cat="%s"><h2 class="cat__title"><span class="cat__idx">%s</span>%s</h2>' % (
                 self.place_path(c), c['code'], c['idx'], self.ct(c))
