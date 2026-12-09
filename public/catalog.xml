@@ -38,7 +38,7 @@
       <term lang="en"/> <term lang="ko"/>
       <gloss/>                       one or two sentences, shown on hover and in the Wiki
 -->
-<catalog updated="20261130" author="PARKUS">
+<catalog updated="20261210" author="PARKUS">
 
   <!-- ===== Categories ===== -->
   <category code="PROJECTS" title="Projects" title-ko="실증" shelf="work">
@@ -98,6 +98,18 @@
     <kind>site</kind>
     <scope>Every page as published: the interactive gate with three flat panels and the recruiters' note, the pixel playground, Welcome, Index, Wiki, Miscellany, Contact, CV and For Recruiters, with the catalogue drawn in the browser from its own frozen catalog.xml.</scope>
     <note>Commit d150eb6, live until the 2026-11-30 rebuild (build script, site-map menu, Korean pages).</note>
+  </work>
+  <work id="ARCHIVE-SITE-20261208" status="archived">
+    <title>Whole site — 8 December 2026</title>
+    <kind>site</kind>
+    <scope>Complete published site with the three-panel front page, reading recommendations, and simplified Index.</scope>
+    <note>Snapshot of commit 27d3c0d.</note>
+  </work>
+  <work id="ARCHIVE-SITE-20261210" status="archived">
+    <title>Whole site — 10 December 2026</title>
+    <kind>site</kind>
+    <scope>Complete bilingual reading catalogue with the notebook notation and Proposition Browser.</scope>
+    <note>Snapshot of commit bc63660, before the footer was restored.</note>
   </work>
 
   <!-- ===== Concepts (the Wiki) ===== -->

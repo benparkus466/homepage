@@ -700,6 +700,8 @@ def main():
     stale = []
     for f in OUT.rglob('*.html'):
         rel = f.relative_to(OUT).as_posix()
+        if rel.startswith('archive/ARCHIVE-'):
+            continue  # Frozen releases contain generated pages of their own.
         if rel not in built:
             head = f.read_text(encoding='utf-8', errors='replace')[:400]
             if MARK_RE.search(head):

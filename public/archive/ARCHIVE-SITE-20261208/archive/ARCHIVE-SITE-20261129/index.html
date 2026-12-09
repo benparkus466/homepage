@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PARKUS</title>
+<meta name="description" content="PARKUS — projects, essays and miscellany, each indexed as CATEGORY-SUBCATEGORY-YYYYMMDD.">
+<meta name="theme-color" content="#e6e6e8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/xml" href="catalog.xml" title="PARKUS catalogue">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="home">
+<header class="top">
+  <a class="logo" href="index.html">PARKUS</a>
+  <nav class="nav" aria-label="Main">
+    <a href="index/index.html">Index</a>
+    <a href="contact/index.html">Contact</a>
+    <a class="nav__cv" href="recruiters/index.html">CV</a>
+  </nav>
+</header>
+<!-- ===== The gate =====
+     Each slab shows its title; scrolling fills it with cells that settle, at one fixed size, into a shape and one line.
+     The recruiters' note dissolves into the Projects field. Then Welcome. -->
+<div class="runway" id="runway">
+  <div class="stage">
+    <div class="panels">
+      <div class="panel panel--projects" data-panel="p">
+        <a class="panel__hit" href="index/index.html#PROJECTS" aria-label="Projects — in the Index"></a>
+        <canvas class="tiles" aria-hidden="true"></canvas>
+        <div class="sheen" aria-hidden="true"></div>
+        <div class="glow" aria-hidden="true"></div>
+        <div class="panel__top" aria-hidden="true"><svg class="arrow" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></div>
+        <div class="panel__title" aria-hidden="true"><h2>Projects</h2><div class="bar"></div></div>
+        <a class="panel__note" href="recruiters/index.html" aria-label="HIRING? Start here — CV &amp; Portfolio" hidden>
+          <canvas class="panel__note-art" aria-hidden="true"></canvas>
+        </a>
+      </div>
+      <div class="panel panel--essays" data-panel="e">
+        <a class="panel__hit" href="index/index.html#ESSAYS" aria-label="Essays — in the Index"></a>
+        <canvas class="tiles" aria-hidden="true"></canvas>
+        <div class="sheen" aria-hidden="true"></div>
+        <div class="glow" aria-hidden="true"></div>
+        <div class="panel__top" aria-hidden="true"><svg class="arrow" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></div>
+        <div class="panel__title" aria-hidden="true"><h2>Essays</h2><div class="bar"></div></div>
+      </div>
+      <div class="panel panel--misc" data-panel="m">
+        <a class="panel__hit" href="letters/index.html" aria-label="Miscellany"></a>
+        <canvas class="tiles" aria-hidden="true"></canvas>
+        <div class="sheen" aria-hidden="true"></div>
+        <div class="glow" aria-hidden="true"></div>
+        <div class="panel__top" aria-hidden="true"><svg class="arrow" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></div>
+        <div class="panel__title" aria-hidden="true"><h2>Miscellany</h2><div class="bar"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="pixel-mode" hidden aria-label="Pixel playground" role="dialog" aria-modal="true" tabindex="-1" inert>
+  <div class="pixel-mode__stage">
+    <canvas aria-hidden="true"></canvas>
+    <button class="pixel-mode__repel" type="button" aria-label="Repel triangle pixels"></button>
+    <button class="pixel-mode__repel" type="button" aria-label="Repel circle pixels"></button>
+    <button class="pixel-mode__repel" type="button" aria-label="Repel square pixels"></button>
+    <button class="pixel-mode__exit" type="button">Back to site</button>
+  </div>
+  <div class="pixel-mode__track" aria-hidden="true"></div>
+</div>
+<!-- ===== Welcome ===== -->
+<main class="page welcome" id="welcome">
+  <div>
+    <h1>Welcome</h1>
+    <div class="bar"></div>
+    <ul class="welcome__audiences">
+      <li><span class="welcome__label">RECRUITERS</span> — Start with the <a href="recruiters/index.html">CV</a> &amp; <a href="index/index.html#PROJECTS"><span class="welcome__shape welcome__shape--triangle" aria-hidden="true">▲</span> Projects</a></li>
+      <li><span class="welcome__label">RESEARCH</span> — Quantitative finance &amp; industry reports in <a href="index/index.html#PROJECTS"><span class="welcome__shape welcome__shape--triangle" aria-hidden="true">▲</span> Projects</a></li>
+      <li><span class="welcome__label">PHILOSOPHY</span> — Analytic philosophy &amp; political thought in <a href="index/index.html#ESSAYS"><span class="welcome__shape welcome__shape--circle" aria-hidden="true">●</span> Essays</a></li>
+      <li><span class="welcome__label">MISCELLANY</span> — Monthly fiction, critiques &amp; working notes in <a href="letters/index.html"><span class="welcome__shape welcome__shape--square" aria-hidden="true">■</span> Miscellany</a></li>
+    </ul>
+  </div>
+  <div class="welcome__portrait" aria-hidden="true"></div>
+</main>
+<footer class="foot">
+  <span class="logo">PARKUS</span>
+  <nav aria-label="More">
+    <a href="index/index.html">Index</a>
+    <a href="wiki/index.html">Wiki</a>
+    <a href="archive/index.html">Archives</a>
+    <a href="catalog.xml">catalog.xml</a>
+  </nav>
+</footer>
+<script src="js/catalog.js"></script>
+<script src="js/tiles.js"></script>
+<script src="js/pixel-mode.js"></script>
+<script src="js/main.js"></script>
+<a href="/archive/index.html" style="position:fixed;left:16px;bottom:16px;z-index:50;font:500 11px/1 'IBM Plex Mono',monospace;letter-spacing:.12em;color:#f4f4f5;background:#141416;padding:11px 15px;border-radius:999px;box-shadow:0 4px 0 #000,0 10px 24px rgba(0,0,0,.25)">ARCHIVE-SITE-20261129 &middot; &larr; ALL VERSIONS</a>
+</body>
+</html>
