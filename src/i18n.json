@@ -1,6 +1,7 @@
 {
   "en": {
     "index": "Index", "contact": "Contact", "cv": "CV", "wiki": "Wiki", "menu": "Menu",
+    "skip_content": "Skip to content", "primary_nav": "Main", "dark_mode": "Dark mode", "record": "Work record and citation",
     "site": "Site", "archive": "Archives", "elsewhere": "Elsewhere", "top": "Back to top", "sitemap": "Site map",
     "lang_name": "English", "other_lang": "한국어", "other_lang_short": "KO", "other_lang_label": "Korean version", "switch_aria": "Korean (한국어) — switch to the Korean version",
     "find": "Find", "find_placeholder": "Title, ID, question…", "find_label": "Find articles",
@@ -15,6 +16,7 @@
   },
   "ko": {
     "index": "색인", "contact": "연락처", "cv": "이력서", "wiki": "위키", "menu": "메뉴",
+    "skip_content": "본문 바로가기", "primary_nav": "주 메뉴", "dark_mode": "어두운 테마", "record": "글 정보와 인용",
     "site": "사이트", "archive": "아카이브", "elsewhere": "다른 곳", "top": "맨 위로", "sitemap": "사이트 지도",
     "lang_name": "한국어", "other_lang": "English", "other_lang_short": "EN", "other_lang_label": "English version", "switch_aria": "한국어 끄기 — 영어판으로",
     "find": "찾기", "find_placeholder": "제목, ID, 질문…", "find_label": "글 찾기",

@@ -18,7 +18,29 @@
   var KO = document.documentElement.lang === 'ko' || location.pathname.indexOf('/ko/') === 0;
   var T = KO ? { copied: '복사됨', wiki: '누르면 위키 항목', works: function (n) { return n + '편에 나옴'; } }
              : { copied: 'Copied', wiki: 'Click for the Wiki entry', works: function (n) { return 'In ' + n + ' work' + (n > 1 ? 's' : ''); } };
-  function target() { var id = decodeURIComponent(location.hash.slice(1)); return id ? document.getElementById(id) : null; }
+  function target() {
+    try { return document.getElementById(decodeURIComponent(location.hash.slice(1))); }
+    catch (error) { return null; }
+  }
+
+  var themeToggle = document.querySelector('[data-theme-toggle]');
+  if (themeToggle) {
+    var dark = false;
+    try { dark = localStorage.getItem('parkus-theme') === 'dark'; } catch (error) {}
+    function applyTheme() {
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      themeToggle.setAttribute('aria-pressed', String(dark));
+      var themeColor = document.querySelector('meta[name="theme-color"]');
+      if (themeColor) themeColor.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+    }
+    applyTheme();
+    themeToggle.hidden = false;
+    themeToggle.addEventListener('click', function () {
+      dark = !dark;
+      applyTheme();
+      try { localStorage.setItem('parkus-theme', dark ? 'dark' : 'light'); } catch (error) {}
+    });
+  }
 
   /* ---------- header height → --header-h ---------- */
   function syncHeader() { var h = document.querySelector('.top'); if (h) document.documentElement.style.setProperty('--header-h', h.offsetHeight + 'px'); }
@@ -115,7 +137,7 @@
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;   // new tab: plain link
       e.preventDefault();
       sw.setAttribute('aria-checked', String(sw.getAttribute('aria-checked') !== 'true'));
-      setTimeout(function () { location.href = sw.href; }, still ? 0 : 260);
+      setTimeout(function () { location.href = sw.href; }, still ? 0 : 120);
     });
     sw.addEventListener('keydown', function (e) { if (e.key === ' ') { e.preventDefault(); sw.click(); } });
   });

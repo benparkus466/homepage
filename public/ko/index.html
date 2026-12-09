@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PARKUS</title>
-<meta name="description" content="PARKUS — 실증, 이론, 문학. 모든 글은 CATEGORY-SUBCATEGORY-YYYYMMDD 형식의 ID로 색인됩니다.">
+<meta name="description" content="PARKUS의 연구 프로젝트, 철학 에세이, 문학 작품.">
 <link rel="canonical" href="https://parkuslabs.com/ko/">
 <link rel="alternate" hreflang="en" href="https://parkuslabs.com/">
 <link rel="alternate" hreflang="ko" href="https://parkuslabs.com/ko/">
@@ -14,137 +14,88 @@
 <meta property="og:site_name" content="PARKUS">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="PARKUS">
-<meta property="og:description" content="PARKUS — 실증, 이론, 문학. 모든 글은 CATEGORY-SUBCATEGORY-YYYYMMDD 형식의 ID로 색인됩니다.">
+<meta property="og:description" content="PARKUS의 연구 프로젝트, 철학 에세이, 문학 작품.">
 <meta property="og:url" content="https://parkuslabs.com/ko/">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#e6e6e8">
+<meta name="theme-color" content="#FAFAFA">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="application/xml" href="../catalog.xml" title="PARKUS catalogue">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/palette.css">
 <link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/language-switch.css">
 
 </head>
 <body class="home">
-<header class="top">
-  <a class="logo" href="../ko/index.html">PARKUS</a>
-  <a class="langswitch" href="../index.html" hreflang="en" role="switch" aria-checked="true" aria-label="한국어 끄기 — 영어판으로">
-    <span class="langswitch__track" aria-hidden="true">
-      <span class="langswitch__hint langswitch__hint--en">EN</span><span class="langswitch__hint langswitch__hint--ko" lang="ko">한</span>
-      <span class="langswitch__knob"><span class="langswitch__en">EN</span><span class="langswitch__ko" lang="ko">한</span></span>
-    </span>
-  </a>
-  <nav class="nav" aria-label="Main">
-    <a href="../ko/index/index.html">색인</a>
-    <a href="../ko/contact/index.html">연락처</a>
-    <a class="nav__cv" href="../ko/recruiters/index.html">이력서</a>
-    <details class="menu">
-      <summary class="menu__btn" aria-label="메뉴"><span class="menu__icon" aria-hidden="true"></span></summary>
-      <div class="menu__panel">
-        <nav aria-label="사이트 지도"><ul class="map"><li class="map__cat" data-cat="PROJECTS"><a class="map__head" href="../ko/index/index.html#PROJECTS">실증</a><ul><li><a href="../ko/index/index.html#PROJECTS.ECONOMICS">Economics</a><ul><li><a href="../ko/index/index.html#PROJECTS.ECONOMICS.PROPOSALS">Research Proposals</a></li></ul></li><li><a href="../ko/index/index.html#PROJECTS.APPLIEDAI">Applicative AI</a><ul><li><a href="../ko/index/index.html#PROJECTS.APPLIEDAI.VPMS">VPMS</a></li><li><a href="../ko/index/index.html#PROJECTS.APPLIEDAI.NARRATIVE">Narrative</a></li></ul></li><li><a href="../ko/index/index.html#PROJECTS.STRATEGY">Business Strategies</a></li></ul></li><li class="map__cat" data-cat="ESSAYS"><a class="map__head" href="../ko/index/index.html#ESSAYS">이론</a><ul><li><a href="../ko/index/index.html#ESSAYS.POSTAGI">Post-AGI World</a></li><li><a href="../ko/index/index.html#ESSAYS.PHILOSOPHY">Philosophy</a></li></ul></li><li class="map__cat" data-cat="MISC"><a class="map__head" href="../letters/index.html#MISC">문학</a><ul><li><a href="../letters/index.html#MISC.PROSE">Prose</a></li><li><a href="../letters/index.html#MISC.POEMS">Poems</a></li><li><a href="../letters/index.html#MISC.NOVELS">Novels</a></li></ul></li></ul><ul class="map__site"><li><a href="../ko/index/index.html">색인</a></li><li><a href="../ko/wiki/index.html">위키</a></li><li><a href="../ko/contact/index.html">연락처</a></li><li><a href="../ko/recruiters/index.html">이력서</a></li></ul><ul class="map__social"><li><a href="https://github.com/benparkus466" rel="me noopener">GitHub <span aria-hidden="true">↗</span></a></li><li><a href="https://www.linkedin.com/in/junyoung-park-4a58133b1" rel="me noopener">LinkedIn <span aria-hidden="true">↗</span></a></li></ul></nav>
-      </div>
-    </details>
-  </nav>
-</header>
-<!-- ===== The gate =====
-     Each slab shows its title; scrolling fills it with cells that settle, at one fixed size, into a shape and one line.
-     The recruiters' note dissolves into the Projects field. Then Welcome. -->
-<div class="runway" id="runway">
-  <div class="stage">
-    <div class="panels">
-      <div class="panel panel--projects" data-panel="p">
-        <a class="panel__hit" href="index/index.html#PROJECTS" aria-label="실증 — 색인에서 보기"></a>
-        <canvas class="tiles" aria-hidden="true"></canvas>
-        <div class="sheen" aria-hidden="true"></div>
-        <div class="glow" aria-hidden="true"></div>
-        <div class="panel__top" aria-hidden="true"><svg class="arrow" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></div>
-        <div class="panel__title" aria-hidden="true"><h2>실증</h2><div class="bar"></div></div>
-        <a class="panel__note" href="recruiters/index.html" aria-label="채용 담당자이신가요? 이력서와 포트폴리오부터 확인하세요." data-head="채용 담당자이신가요?" data-sub="이력서와 포트폴리오부터 확인하세요." lang="ko" hidden>
-          <canvas class="panel__note-art" aria-hidden="true"></canvas>
-        </a>
-      </div>
-      <div class="panel panel--essays" data-panel="e">
-        <a class="panel__hit" href="index/index.html#ESSAYS" aria-label="이론 — 색인에서 보기"></a>
-        <canvas class="tiles" aria-hidden="true"></canvas>
-        <div class="sheen" aria-hidden="true"></div>
-        <div class="glow" aria-hidden="true"></div>
-        <div class="panel__top" aria-hidden="true"><svg class="arrow" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></div>
-        <div class="panel__title" aria-hidden="true"><h2>이론</h2><div class="bar"></div></div>
-        <ul class="panel-reads" role="list" aria-label="추천 글">
-          <li><a class="reading-card reading-card--ideas" href="../w/ESSAYS-PHILOSOPHY-20261130.html">
-            <span class="reading-card__copy">
-              <span class="reading-card__byline">PARKUS · 에세이</span>
-              <span class="reading-card__title" lang="en">The Good and the World of Ideas</span>
-              <span class="reading-card__description">선, 물리주의, 관념에 관한 열여섯 가지 명제.</span>
-            </span>
-            <span class="reading-card__art" aria-hidden="true"></span>
-          </a></li>
-        </ul>
-      </div>
-      <div class="panel panel--misc" data-panel="m">
-        <a class="panel__hit" href="../letters/index.html" aria-label="문학 (영어)"></a>
-        <canvas class="tiles" aria-hidden="true"></canvas>
-        <div class="sheen" aria-hidden="true"></div>
-        <div class="glow" aria-hidden="true"></div>
-        <div class="panel__top" aria-hidden="true"><svg class="arrow" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></div>
-        <div class="panel__title" aria-hidden="true"><h2>문학</h2><div class="bar"></div></div>
-        <ul class="panel-reads" role="list" aria-label="추천 글">
-          <li><a class="reading-card reading-card--house" href="https://en.wikisource.org/wiki/Monday_or_Tuesday/A_Haunted_House">
-            <span class="reading-card__copy">
-              <span class="reading-card__byline" lang="en">Virginia Woolf</span>
-              <span class="reading-card__title" lang="en">A Haunted House</span>
-            </span>
-            <span class="reading-card__art" aria-hidden="true"></span>
-          </a></li>
-          <li><a class="reading-card reading-card--prince" href="https://en.wikisource.org/wiki/The_Happy_Prince">
-            <span class="reading-card__copy">
-              <span class="reading-card__byline" lang="en">Oscar Wilde</span>
-              <span class="reading-card__title" lang="en">The Happy Prince</span>
-            </span>
-            <span class="reading-card__art" aria-hidden="true"></span>
-          </a></li>
-        </ul>
-      </div>
+<a class="skip-content" href="#main-content">본문 바로가기</a>
+<header class="top" id="top">
+  <div class="site-header">
+    <a class="logo" href="../ko/index.html">PARKUS</a>
+    <a class="langswitch" href="../index.html" hreflang="en" role="switch" aria-checked="true" aria-label="한국어 끄기 — 영어판으로">
+  <span class="langswitch__track" aria-hidden="true">
+    <span class="langswitch__hint langswitch__hint--en">EN</span><span class="langswitch__hint langswitch__hint--ko" lang="ko">한</span>
+    <span class="langswitch__knob"><span class="langswitch__en">EN</span><span class="langswitch__ko" lang="ko">한</span></span>
+  </span>
+</a>
+    <div class="header-actions">
+      <nav class="nav" aria-label="주 메뉴">
+        <a href="../ko/index/index.html">색인</a>
+        <a href="../ko/wiki/index.html">위키</a>
+        <a href="../ko/contact/index.html">연락처</a>
+        <a href="../ko/recruiters/index.html">이력서</a>
+        <details class="menu">
+          <summary>메뉴</summary>
+          <div class="menu__panel">
+            <nav aria-label="사이트 지도"><ul class="map"><li class="map__cat" data-cat="PROJECTS"><a class="map__head" href="../ko/index/index.html#PROJECTS">실증</a><ul><li><a href="../ko/index/index.html#PROJECTS.ECONOMICS">Economics</a><ul><li><a href="../ko/index/index.html#PROJECTS.ECONOMICS.PROPOSALS">Research Proposals</a></li></ul></li><li><a href="../ko/index/index.html#PROJECTS.APPLIEDAI">Applicative AI</a><ul><li><a href="../ko/index/index.html#PROJECTS.APPLIEDAI.VPMS">VPMS</a></li><li><a href="../ko/index/index.html#PROJECTS.APPLIEDAI.NARRATIVE">Narrative</a></li></ul></li><li><a href="../ko/index/index.html#PROJECTS.STRATEGY">Business Strategies</a></li></ul></li><li class="map__cat" data-cat="ESSAYS"><a class="map__head" href="../ko/index/index.html#ESSAYS">이론</a><ul><li><a href="../ko/index/index.html#ESSAYS.POSTAGI">Post-AGI World</a></li><li><a href="../ko/index/index.html#ESSAYS.PHILOSOPHY">Philosophy</a></li></ul></li><li class="map__cat" data-cat="MISC"><a class="map__head" href="../letters/index.html#MISC">문학</a><ul><li><a href="../letters/index.html#MISC.PROSE">Prose</a></li><li><a href="../letters/index.html#MISC.POEMS">Poems</a></li><li><a href="../letters/index.html#MISC.NOVELS">Novels</a></li></ul></li></ul><ul class="map__site"><li><a href="../ko/index/index.html">색인</a></li><li><a href="../ko/wiki/index.html">위키</a></li><li><a href="../ko/contact/index.html">연락처</a></li><li><a href="../ko/recruiters/index.html">이력서</a></li></ul><ul class="map__social"><li><a href="https://github.com/benparkus466" rel="me noopener">GitHub <span aria-hidden="true">↗</span></a></li><li><a href="https://www.linkedin.com/in/junyoung-park-4a58133b1" rel="me noopener">LinkedIn <span aria-hidden="true">↗</span></a></li></ul></nav>
+          </div>
+        </details>
+      </nav>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="어두운 테마" aria-pressed="false" hidden>
+        <span aria-hidden="true">◐</span>
+      </button>
     </div>
   </div>
-</div>
+</header>
+<main class="page folio-home" id="main-content">
+  <header class="folio-masthead" id="welcome">
+    <div>
+      <h1>PARKUS</h1>
+      <p class="folio-intro">연구 프로젝트, 철학 에세이, 그리고 문학.</p>
+      <p class="folio-description">각 글에는 고유한 ID와 날짜, 인용 정보가 있습니다. 주제별 색인에서 둘러보거나 최근에 올린 글부터 읽을 수 있습니다.</p>
+    </div>
+    <nav class="folio-contents" aria-labelledby="home-contents">
+      <h2 id="home-contents">이 페이지의 목차</h2>
+      <ol>
+        <li><a href="#recent">최근 글</a></li>
+        <li><a href="#subjects">주제별 색인</a></li>
+      </ol>
+    </nav>
+  </header>
 
-<div class="pixel-mode" hidden aria-label="픽셀 놀이터" role="dialog" aria-modal="true" tabindex="-1" inert>
-  <div class="pixel-mode__stage">
-    <canvas aria-hidden="true"></canvas>
-    <button class="pixel-mode__repel" type="button" aria-label="삼각형 픽셀 흩뜨리기"></button>
-    <button class="pixel-mode__repel" type="button" aria-label="원 픽셀 흩뜨리기"></button>
-    <button class="pixel-mode__repel" type="button" aria-label="사각형 픽셀 흩뜨리기"></button>
-    <button class="pixel-mode__tilt" type="button" aria-pressed="false" hidden>기울여서 픽셀 움직이기</button>
-    <button class="pixel-mode__exit" type="button">사이트로 돌아가기</button>
-  </div>
-  <div class="pixel-mode__track" aria-hidden="true"></div>
-</div>
-<!-- ===== Welcome ===== -->
-<main class="page welcome" id="welcome">
-  <div>
-    <h1>처음 오신다면</h1>
-    <div class="bar"></div>
-    <ul class="welcome__audiences welcome__audiences--cols">
-      <li><span class="welcome__label">채용 담당자</span><span class="welcome__dash" aria-hidden="true">—</span><span class="welcome__text"><a href="recruiters/index.html">이력서</a>와 <a href="index/index.html#PROJECTS"><span class="welcome__shape welcome__shape--triangle" aria-hidden="true">▲</span> 실증</a>부터 보세요.</span></li>
-      <li><span class="welcome__label">리서치</span><span class="welcome__dash" aria-hidden="true">—</span><span class="welcome__text">계량 금융과 산업 리포트는 <a href="index/index.html#PROJECTS"><span class="welcome__shape welcome__shape--triangle" aria-hidden="true">▲</span> 실증</a>에</span></li>
-      <li><span class="welcome__label">철학</span><span class="welcome__dash" aria-hidden="true">—</span><span class="welcome__text">분석철학과 정치사상은 <a href="index/index.html#ESSAYS"><span class="welcome__shape welcome__shape--circle" aria-hidden="true">●</span> 이론</a>에</span></li>
-      <li><span class="welcome__label">잡문</span><span class="welcome__dash" aria-hidden="true">—</span><span class="welcome__text">월간 소설, 비평, 작업 노트는 <a href="../letters/index.html"><span class="welcome__shape welcome__shape--square" aria-hidden="true">■</span> 문학</a>에</span></li>
-    </ul>
-  </div>
-  <div class="welcome__portrait" aria-hidden="true"></div>
+  <section class="folio-section" id="recent" aria-labelledby="recent-title">
+    <header class="section-heading">
+      <h2 id="recent-title">최근 글</h2>
+      <a href="index/index.html">전체 색인</a>
+    </header>
+    <div class="recent-works" data-recent-works><article class="recent-entry"><div class="recent-entry__copy"><p class="entry-subject"><a href="../ko/index/index.html#ESSAYS.PHILOSOPHY">Philosophy</a></p><h3 lang="en"><a href="../w/ESSAYS-PHILOSOPHY-20261130.html">The Good and the World of Ideas</a></h3><p class="entry-scope" lang="en">Sixteen propositions on the good, physicalism, and the world of ideas.</p></div><p class="entry-date"><time datetime="2026-11-30">2026-11-30</time><span class="status status--draft">draft</span></p></article></div>
+  </section>
+
+  <section class="folio-section" id="subjects" aria-labelledby="subjects-title">
+    <header class="section-heading"><h2 id="subjects-title">주제별 색인</h2></header>
+    <div class="subject-grid" data-subject-directory><section class="subject"><h3><a href="../ko/index/index.html#PROJECTS">실증</a></h3><ul><li><a href="../ko/index/index.html#PROJECTS.ECONOMICS">Economics</a><ul><li><a href="../ko/index/index.html#PROJECTS.ECONOMICS.PROPOSALS">Research Proposals</a></li></ul></li><li><a href="../ko/index/index.html#PROJECTS.APPLIEDAI">Applicative AI</a><ul><li><a href="../ko/index/index.html#PROJECTS.APPLIEDAI.VPMS">VPMS</a></li><li><a href="../ko/index/index.html#PROJECTS.APPLIEDAI.NARRATIVE">Narrative</a></li></ul></li><li><a href="../ko/index/index.html#PROJECTS.STRATEGY">Business Strategies</a></li></ul></section>
+<section class="subject"><h3><a href="../ko/index/index.html#ESSAYS">이론</a></h3><ul><li><a href="../ko/index/index.html#ESSAYS.POSTAGI">Post-AGI World</a></li><li><a href="../ko/index/index.html#ESSAYS.PHILOSOPHY">Philosophy</a></li></ul></section>
+<section class="subject"><h3><a href="../letters/index.html#MISC">문학</a></h3><ul><li><a href="../letters/index.html#MISC.PROSE">Prose</a></li><li><a href="../letters/index.html#MISC.POEMS">Poems</a></li><li><a href="../letters/index.html#MISC.NOVELS">Novels</a></li></ul></section></div>
+  </section>
 </main>
 <footer class="foot">
   <nav class="foot__map" aria-label="사이트 지도"><div class="foot__col" data-cat="PROJECTS"><h2><a href="../ko/index/index.html#PROJECTS" data-name="실증"><svg class="foot__shape" viewBox="0 0 100 86.6025" aria-hidden="true" focusable="false"><polygon points="50,0 100,86.6025 0,86.6025"/></svg>실증</a></h2><ul><li><a href="../ko/index/index.html#PROJECTS.ECONOMICS">Economics</a></li><li><a href="../ko/index/index.html#PROJECTS.APPLIEDAI">Applicative AI</a></li><li><a href="../ko/index/index.html#PROJECTS.STRATEGY">Business Strategies</a></li></ul></div><div class="foot__col" data-cat="ESSAYS"><h2><a href="../ko/index/index.html#ESSAYS" data-name="이론"><svg class="foot__shape" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="50"/></svg>이론</a></h2><ul><li><a href="../ko/index/index.html#ESSAYS.POSTAGI">Post-AGI World</a></li><li><a href="../ko/index/index.html#ESSAYS.PHILOSOPHY">Philosophy</a></li></ul></div><div class="foot__col" data-cat="MISC"><h2><a href="../letters/index.html#MISC" data-name="문학"><svg class="foot__shape" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect width="100" height="100"/></svg>문학</a></h2><ul><li><a href="../letters/index.html#MISC.PROSE">Prose</a></li><li><a href="../letters/index.html#MISC.POEMS">Poems</a></li><li><a href="../letters/index.html#MISC.NOVELS">Novels</a></li></ul></div><div class="foot__col foot__col--site"><h2>사이트</h2><ul><li><a href="../ko/index/index.html">색인</a></li><li><a href="../ko/wiki/index.html">위키</a></li><li><a href="../ko/contact/index.html">연락처</a></li><li><a href="../ko/recruiters/index.html">이력서</a></li><li><a href="../archive/index.html">아카이브</a></li></ul></div><div class="foot__col foot__col--elsewhere"><h2>다른 곳</h2><ul><li><a href="https://github.com/benparkus466" rel="me noopener">GitHub <span aria-hidden="true">↗</span></a></li><li><a href="https://www.linkedin.com/in/junyoung-park-4a58133b1" rel="me noopener">LinkedIn <span aria-hidden="true">↗</span></a></li></ul></div></nav>
   <div class="foot__bar">
     <a class="logo" href="../ko/index.html">PARKUS</a>
-    <a class="foot__top" href="#top">↑ 맨 위로</a>
+    <a class="foot__top" href="#top">맨 위로</a>
   </div>
 </footer>
 <script src="../js/catalog.js"></script>
-<script src="../js/tiles.js"></script>
-<script src="../js/pixel-mode.js"></script>
-<script src="../js/main.js"></script>
 </body>
 </html>

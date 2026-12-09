@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<notation version="1">
+  <palette>
+    <color name="bg" light="#FAFAFA" dark="#191916" print="#fff"/>
+    <color name="beige" light="#EDE8D0"/>
+    <color name="paper" light="var(--beige)" dark="#20201c" print="#fff"/>
+    <color name="shade" light="var(--paper)" dark="#292822"/>
+    <color name="blue" light="#0000CD" dark="#b4c7e0"/>
+    <color name="accent" light="#2E6F40" dark="#e1a79b"/>
+    <color name="ink" light="#211f1c" dark="#eeeae0" print="#111"/>
+    <color name="link" light="var(--ink)"/>
+    <color name="muted" light="#56534c" dark="#c2bbac" print="#222"/>
+    <color name="faint" light="#69665e" dark="#aaa293" print="#333"/>
+    <color name="rule" light="#d4d0c7" dark="#464239"/>
+    <color name="rule-strong" light="#a29b8d" dark="#7c7466"/>
+    <color name="shadow-soft" light="#0001"/>
+    <color name="shadow-strong" light="#0002"/>
+    <color name="emblem-projects" light="var(--accent)" dark="#81b791"/>
+    <color name="emblem-essays" light="var(--blue)" dark="#aeb9ff"/>
+    <!-- Original component colors. These retain their light-theme values in both themes. -->
+    <color name="pb-paper" light="#fff"/>
+    <color name="pb-ink" light="#000"/>
+    <color name="switch-steel" light="#a1a1a6"/>
+    <color name="switch-ink" light="#0a0a0a"/>
+    <color name="switch-knob" light="#fff"/>
+    <color name="switch-hint" light="#f4f4f5"/>
+    <color name="switch-shadow" light="#000"/>
+    <color name="switch-focus" light="#0000FF"/>
+  </palette>
+
+  <types>
+    <type code="가" label="자기 발달·개발" original="自己發達"/>
+    <type code="나" label="철학" original="哲學"/>
+    <type code="다" label="문학 아이디어" original="文學 아이디어"/>
+    <type code="라" label="일기" original="日記"/>
+    <type code="마" label="낙서"/>
+    <type code="바" label="지식 학습"/>
+    <type code="바-ㄱ" label="학습 · 이론" alias="박"/>
+    <type code="바-ㄴ" label="학습 · 계산 연습" alias="반"/>
+    <type code="바-필기" label="학습 · 수업·강의 필기" detail="축약형 판독 보류"/>
+    <type code="사" label="기타·미분류"/>
+    <type code="아" label="New Thought · Spiritualism"/>
+  </types>
+
+  <rules>
+    <rule tag="note" mark="[유형]-[세부 정보]" label="노트 분류" syntax="&lt;note id=&quot;...&quot; type=&quot;나&quot; detail=&quot;...&quot; title=&quot;...&quot;&gt;…&lt;/note&gt;"/>
+    <rule tag="date" mark="年·月·日 / DD.MM.YYYY" label="날짜 표기" syntax="&lt;date value=&quot;2026-04-02&quot; format=&quot;dmy&quot;/&gt;"/>
+    <rule tag="figure" mark="〈날짜〉[유형] FIGURE〈N〉" label="그림과 맥락별 번호" syntax="&lt;figure id=&quot;fig-01&quot; src=&quot;...&quot; alt=&quot;...&quot;&gt;…&lt;/figure&gt;"/>
+    <rule tag="list" mark="목록 + 날짜" label="날짜가 붙은 목록" syntax="&lt;list date=&quot;2026-04-02&quot;&gt;&lt;item&gt;…&lt;/item&gt;&lt;/list&gt;"/>
+    <rule tag="link" mark="·····" label="문단·페이지 연결" syntax="&lt;link href=&quot;#target&quot;&gt;…&lt;/link&gt;"/>
+    <rule tag="entity" mark="( )" label="개체 호출" syntax="&lt;entity ref=&quot;concept-id&quot;&gt;…&lt;/entity&gt;"/>
+    <rule tag="cite" mark="《 》" label="책·저서 참조" syntax="&lt;cite&gt;인간과 상징&lt;/cite&gt;"/>
+    <rule tag="insert" mark="(( ))" label="서술 중 삽입" syntax="&lt;insert&gt;…&lt;/insert&gt;"/>
+    <rule tag="topic" mark="||| / ∿" label="주제 전환" syntax="&lt;topic id=&quot;new-topic&quot;&gt;…&lt;/topic&gt;"/>
+    <rule tag="embed" mark="▭" label="별도 내용 삽입" syntax="&lt;embed&gt;&lt;p&gt;…&lt;/p&gt;&lt;/embed&gt;"/>
+    <rule tag="or" mark="or" label="선택지 연결" syntax="A &lt;or/&gt; B"/>
+    <rule tag="remove" mark="취소선" label="내용 삭제 표시" syntax="&lt;remove&gt;…&lt;/remove&gt;"/>
+  </rules>
+</notation>

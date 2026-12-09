@@ -17,46 +17,57 @@
 <meta property="og:description" content="PARKUS의 글에서 쓰는 개념을 모은 용어집.">
 <meta property="og:url" content="https://parkuslabs.com/ko/wiki/">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#e6e6e8">
+<meta name="theme-color" content="#FAFAFA">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="application/xml" href="../../catalog.xml" title="PARKUS catalogue">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/palette.css">
 <link rel="stylesheet" href="../../css/style.css">
+<link rel="stylesheet" href="../../css/language-switch.css">
 
 </head>
 <body>
-<header class="top">
-  <a class="logo" href="../../ko/index.html">PARKUS</a>
-  <a class="langswitch" href="../../wiki/index.html" hreflang="en" role="switch" aria-checked="true" aria-label="한국어 끄기 — 영어판으로">
-    <span class="langswitch__track" aria-hidden="true">
-      <span class="langswitch__hint langswitch__hint--en">EN</span><span class="langswitch__hint langswitch__hint--ko" lang="ko">한</span>
-      <span class="langswitch__knob"><span class="langswitch__en">EN</span><span class="langswitch__ko" lang="ko">한</span></span>
-    </span>
-  </a>
-  <nav class="nav" aria-label="Main">
-    <a href="../../ko/index/index.html">색인</a>
-    <a href="../../ko/contact/index.html">연락처</a>
-    <a class="nav__cv" href="../../ko/recruiters/index.html">이력서</a>
-    <details class="menu">
-      <summary class="menu__btn" aria-label="메뉴"><span class="menu__icon" aria-hidden="true"></span></summary>
-      <div class="menu__panel">
-        <nav aria-label="사이트 지도"><ul class="map"><li class="map__cat" data-cat="PROJECTS"><a class="map__head" href="../../ko/index/index.html#PROJECTS">실증</a><ul><li><a href="../../ko/index/index.html#PROJECTS.ECONOMICS">Economics</a><ul><li><a href="../../ko/index/index.html#PROJECTS.ECONOMICS.PROPOSALS">Research Proposals</a></li></ul></li><li><a href="../../ko/index/index.html#PROJECTS.APPLIEDAI">Applicative AI</a><ul><li><a href="../../ko/index/index.html#PROJECTS.APPLIEDAI.VPMS">VPMS</a></li><li><a href="../../ko/index/index.html#PROJECTS.APPLIEDAI.NARRATIVE">Narrative</a></li></ul></li><li><a href="../../ko/index/index.html#PROJECTS.STRATEGY">Business Strategies</a></li></ul></li><li class="map__cat" data-cat="ESSAYS"><a class="map__head" href="../../ko/index/index.html#ESSAYS">이론</a><ul><li><a href="../../ko/index/index.html#ESSAYS.POSTAGI">Post-AGI World</a></li><li><a href="../../ko/index/index.html#ESSAYS.PHILOSOPHY">Philosophy</a></li></ul></li><li class="map__cat" data-cat="MISC"><a class="map__head" href="../../letters/index.html#MISC">문학</a><ul><li><a href="../../letters/index.html#MISC.PROSE">Prose</a></li><li><a href="../../letters/index.html#MISC.POEMS">Poems</a></li><li><a href="../../letters/index.html#MISC.NOVELS">Novels</a></li></ul></li></ul><ul class="map__site"><li><a href="../../ko/index/index.html">색인</a></li><li><a href="../../ko/wiki/index.html">위키</a></li><li><a href="../../ko/contact/index.html">연락처</a></li><li><a href="../../ko/recruiters/index.html">이력서</a></li></ul><ul class="map__social"><li><a href="https://github.com/benparkus466" rel="me noopener">GitHub <span aria-hidden="true">↗</span></a></li><li><a href="https://www.linkedin.com/in/junyoung-park-4a58133b1" rel="me noopener">LinkedIn <span aria-hidden="true">↗</span></a></li></ul></nav>
-      </div>
-    </details>
-  </nav>
+<a class="skip-content" href="#main-content">본문 바로가기</a>
+<header class="top" id="top">
+  <div class="site-header">
+    <a class="logo" href="../../ko/index.html">PARKUS</a>
+    <a class="langswitch" href="../../wiki/index.html" hreflang="en" role="switch" aria-checked="true" aria-label="한국어 끄기 — 영어판으로">
+  <span class="langswitch__track" aria-hidden="true">
+    <span class="langswitch__hint langswitch__hint--en">EN</span><span class="langswitch__hint langswitch__hint--ko" lang="ko">한</span>
+    <span class="langswitch__knob"><span class="langswitch__en">EN</span><span class="langswitch__ko" lang="ko">한</span></span>
+  </span>
+</a>
+    <div class="header-actions">
+      <nav class="nav" aria-label="주 메뉴">
+        <a href="../../ko/index/index.html">색인</a>
+        <a href="../../ko/wiki/index.html" aria-current="page">위키</a>
+        <a href="../../ko/contact/index.html">연락처</a>
+        <a href="../../ko/recruiters/index.html">이력서</a>
+        <details class="menu">
+          <summary>메뉴</summary>
+          <div class="menu__panel">
+            <nav aria-label="사이트 지도"><ul class="map"><li class="map__cat" data-cat="PROJECTS"><a class="map__head" href="../../ko/index/index.html#PROJECTS">실증</a><ul><li><a href="../../ko/index/index.html#PROJECTS.ECONOMICS">Economics</a><ul><li><a href="../../ko/index/index.html#PROJECTS.ECONOMICS.PROPOSALS">Research Proposals</a></li></ul></li><li><a href="../../ko/index/index.html#PROJECTS.APPLIEDAI">Applicative AI</a><ul><li><a href="../../ko/index/index.html#PROJECTS.APPLIEDAI.VPMS">VPMS</a></li><li><a href="../../ko/index/index.html#PROJECTS.APPLIEDAI.NARRATIVE">Narrative</a></li></ul></li><li><a href="../../ko/index/index.html#PROJECTS.STRATEGY">Business Strategies</a></li></ul></li><li class="map__cat" data-cat="ESSAYS"><a class="map__head" href="../../ko/index/index.html#ESSAYS">이론</a><ul><li><a href="../../ko/index/index.html#ESSAYS.POSTAGI">Post-AGI World</a></li><li><a href="../../ko/index/index.html#ESSAYS.PHILOSOPHY">Philosophy</a></li></ul></li><li class="map__cat" data-cat="MISC"><a class="map__head" href="../../letters/index.html#MISC">문학</a><ul><li><a href="../../letters/index.html#MISC.PROSE">Prose</a></li><li><a href="../../letters/index.html#MISC.POEMS">Poems</a></li><li><a href="../../letters/index.html#MISC.NOVELS">Novels</a></li></ul></li></ul><ul class="map__site"><li><a href="../../ko/index/index.html">색인</a></li><li><a href="../../ko/wiki/index.html">위키</a></li><li><a href="../../ko/contact/index.html">연락처</a></li><li><a href="../../ko/recruiters/index.html">이력서</a></li></ul><ul class="map__social"><li><a href="https://github.com/benparkus466" rel="me noopener">GitHub <span aria-hidden="true">↗</span></a></li><li><a href="https://www.linkedin.com/in/junyoung-park-4a58133b1" rel="me noopener">LinkedIn <span aria-hidden="true">↗</span></a></li></ul></nav>
+          </div>
+        </details>
+      </nav>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="어두운 테마" aria-pressed="false" hidden>
+        <span aria-hidden="true">◐</span>
+      </button>
+    </div>
+  </div>
 </header>
-<main class="page">
+<main id="main-content" class="page">
   <h1>위키</h1>
-  <p class="lede">여러 글에서 쓰는 개념을 모았습니다. 본문의 <span class="term">파란 용어</span>는 여기로 이어집니다. 마우스를 올리면 짧은 정의가, 누르면 전체 항목이 나옵니다.</p>
+  <p class="lede">여러 글에서 쓰는 개념을 모았습니다. 본문의 용어 링크에 마우스를 올리거나 키보드로 초점을 맞추면 짧은 정의가, 링크를 누르면 전체 항목이 나옵니다.</p>
   <div data-concepts><dl class="glossary"><div class="concept" id="semiotic-density"><dt><span class="concept__en">Semiotic density</span><span class="concept__ko" lang="ko">기호 밀도</span><a class="concept__anchor" href="#semiotic-density" aria-label="링크: Semiotic density">#</a></dt><dd class="concept__gloss">Definition pending.</dd><dd class="concept__uses">아직 인용한 글이 없습니다.</dd></div></dl></div>
 </main>
 <footer class="foot">
   <nav class="foot__map" aria-label="사이트 지도"><div class="foot__col" data-cat="PROJECTS"><h2><a href="../../ko/index/index.html#PROJECTS" data-name="실증"><svg class="foot__shape" viewBox="0 0 100 86.6025" aria-hidden="true" focusable="false"><polygon points="50,0 100,86.6025 0,86.6025"/></svg>실증</a></h2><ul><li><a href="../../ko/index/index.html#PROJECTS.ECONOMICS">Economics</a></li><li><a href="../../ko/index/index.html#PROJECTS.APPLIEDAI">Applicative AI</a></li><li><a href="../../ko/index/index.html#PROJECTS.STRATEGY">Business Strategies</a></li></ul></div><div class="foot__col" data-cat="ESSAYS"><h2><a href="../../ko/index/index.html#ESSAYS" data-name="이론"><svg class="foot__shape" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="50"/></svg>이론</a></h2><ul><li><a href="../../ko/index/index.html#ESSAYS.POSTAGI">Post-AGI World</a></li><li><a href="../../ko/index/index.html#ESSAYS.PHILOSOPHY">Philosophy</a></li></ul></div><div class="foot__col" data-cat="MISC"><h2><a href="../../letters/index.html#MISC" data-name="문학"><svg class="foot__shape" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect width="100" height="100"/></svg>문학</a></h2><ul><li><a href="../../letters/index.html#MISC.PROSE">Prose</a></li><li><a href="../../letters/index.html#MISC.POEMS">Poems</a></li><li><a href="../../letters/index.html#MISC.NOVELS">Novels</a></li></ul></div><div class="foot__col foot__col--site"><h2>사이트</h2><ul><li><a href="../../ko/index/index.html">색인</a></li><li><a href="../../ko/wiki/index.html">위키</a></li><li><a href="../../ko/contact/index.html">연락처</a></li><li><a href="../../ko/recruiters/index.html">이력서</a></li><li><a href="../../archive/index.html">아카이브</a></li></ul></div><div class="foot__col foot__col--elsewhere"><h2>다른 곳</h2><ul><li><a href="https://github.com/benparkus466" rel="me noopener">GitHub <span aria-hidden="true">↗</span></a></li><li><a href="https://www.linkedin.com/in/junyoung-park-4a58133b1" rel="me noopener">LinkedIn <span aria-hidden="true">↗</span></a></li></ul></div></nav>
   <div class="foot__bar">
     <a class="logo" href="../../ko/index.html">PARKUS</a>
-    <a class="foot__top" href="#top">↑ 맨 위로</a>
+    <a class="foot__top" href="#top">맨 위로</a>
   </div>
 </footer>
 <script src="../../js/catalog.js"></script>

@@ -2,7 +2,7 @@
 """build.py — compiles the site's pages into plain static HTML in public/.
 
     python build.py           build every page in src/pages/ into public/
-    python build.py --check   build in memory only; exit 1 if public/ is out of date (or catalog.xml has errors)
+    python build.py --check   build in memory only; exit 1 on stale output, catalogue or notation errors
 
 Python 3.8+, standard library only. What it does, per page:
   1. Wraps the page's content (src/pages/<path>) in the shared <head>, header and footer (src/partials/), in the
@@ -13,8 +13,8 @@ Python 3.8+, standard library only. What it does, per page:
   3. Writes <title>, description, canonical URL, hreflang alternates and Open Graph tags. A work page takes them from
      its catalogue entry: og:title = <title>, og:description = <answer> (falls back to <scope>).
 
-Only HTML pages are generated. Everything else in public/ (css/, js/, catalog.xml, archive/ARCHIVE-…/, images, PDFs)
-is published as is. Generated pages start with a "Built by build.py" comment: edit their source, not the output.
+HTML pages and css/palette.css are generated. Other assets in public/ are published as is.
+Generated pages start with a "Built by build.py" comment: edit their source, not the output.
 
 Page source format (src/pages/<same path as in public/>):
 
@@ -45,6 +45,8 @@ Markup that the build fills in (inside a page's content):
     <div data-bookshelf></div>              works with portfolio="yes", as book covers on a shelf
     <pv-work id="ID"></pv-work>             a work's spec sheet
     <pv-term ref="concept-id">text</pv-term>  concept link
+    <pv-notation></pv-notation>             the reference table from src/notation.xml
+    <pv-note ref="note-id"></pv-note>       a validated note from src/notes/<note-id>.xml
     <b data-meta="updated|count" [data-shelf]></b>
 """
 import html
@@ -53,6 +55,7 @@ import pathlib
 import re
 import sys
 import xml.etree.ElementTree as ET
+from notation import LEGACY_WORK, Notation, PALETTE_PATH, check_styles
 
 ROOT = pathlib.Path(__file__).resolve().parent
 SRC = ROOT / 'src'
@@ -63,12 +66,13 @@ CATALOG = OUT / 'catalog.xml'
 MARK = '<!-- Built by build.py from src/pages/{src}. Edit the source, then run: python build.py -->'
 MARK_RE = re.compile(r'<!-- Built by build\.py from src/pages/(\S+)\.')
 
-FONT_BASE = 'family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500'
+FONT_BASE = ('family=IBM+Plex+Mono:wght@400;500'
+             '&family=Playfair+Display:ital,wght@0,400..700;1,400..700')
 FONTS = {
     'newsreader': 'family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400',
 }
 ID_RE = re.compile(r'^([A-Z0-9]+)-([A-Z0-9]+)-(\d{8})$')   # CATEGORY-SUBCATEGORY-YYYYMMDD
-NAV = ('index', 'contact', 'cv')
+NAV = ('index', 'wiki', 'contact', 'cv')
 LANGS = ('en', 'ko')
 SHAPES = {'PROJECTS': '▲', 'ESSAYS': '●', 'MISC': '■', 'ARCHIVE': '◆'}
 
@@ -264,8 +268,8 @@ class Renderer:
             h += '<div class="cat__head" aria-hidden="true">%s</div>' % ''.join(
                 '<span>%s</span>' % T[k] for k in ('col_id', 'col_title', 'col_kind', 'col_date', 'col_ver', 'col_status'))
         for c, subs in cats:
-            h += '<section class="tree__cat" id="%s" data-cat="%s"><h2 class="cat__title"><span class="cat__idx">%s</span>%s</h2>' % (
-                self.place_path(c), c['code'], c['idx'], self.ct(c))
+            h += '<section class="tree__cat" id="%s" data-cat="%s"><h2 class="cat__title">%s</h2>' % (
+                self.place_path(c), c['code'], self.ct(c))
             for s in subs:
                 own = self.rows_at(c, s, None)
                 h += '<section class="tree__sub" id="%s"><h3 class="tree__subtitle">%s<code>%s-%s</code></h3>' % (
@@ -278,6 +282,37 @@ class Renderer:
                 h += '</section>'
             h += '</section>'
         return h
+
+    def recent_works(self):
+        works = sorted((w for w in self.M['works'] if w['shelf'] in ('work', 'letters') and w['status'] not in ('planned', 'archived')),
+                       key=lambda w: w['date'], reverse=True)[:5]
+        if not works:
+            return '<p class="empty">%s</p>' % self.T['no_entries']
+        entries = []
+        for w in works:
+            c, s = w['cat'], w['sub']
+            entries.append(
+                '<article class="recent-entry"><div class="recent-entry__copy">'
+                '<p class="entry-subject"><a href="%s">%s</a></p>'
+                '<h3 lang="%s"><a href="%s">%s</a></h3>'
+                '%s</div><p class="entry-date"><time datetime="%s">%s</time>%s</p></article>' %
+                (esc(self.section_href(c, s)), esc(s['title']), esc(w['lang']), esc(self.url(w['path'])),
+                 esc(w['title']), '<p class="entry-scope" lang="%s">%s</p>' % (esc(w['lang']), esc(w['scope'])) if w['scope'] else '',
+                 w['date'], w['date'], self.badge(w['status'])))
+        return '\n'.join(entries)
+
+    def subject_directory(self):
+        subjects = []
+        for c in self.map_cats():
+            links = []
+            for s in c['subs']:
+                links.append('<li><a href="%s">%s</a>%s</li>' % (
+                    esc(self.section_href(c, s)), esc(s['title']),
+                    '<ul>%s</ul>' % ''.join('<li><a href="%s">%s</a></li>' % (
+                        esc(self.section_href(c, s, t)), esc(t['title'])) for t in s['topics']) if s['topics'] else ''))
+            subjects.append('<section class="subject"><h3><a href="%s">%s</a></h3><ul>%s</ul></section>' %
+                            (esc(self.section_href(c)), self.ct(c), ''.join(links)))
+        return '\n'.join(subjects)
 
     # ----- spec sheet
     @staticmethod
@@ -317,10 +352,13 @@ class Renderer:
                 '<a href="%s">%s</a>' % (self.section_href(c), self.ct(c)) + sep +
                 '<a href="%s">%s</a>' % (self.section_href(c, s), esc(s['title'])) +
                 (sep + '<a href="%s">%s</a>' % (self.section_href(c, s, t), esc(t['title'])) if t else '') + '</nav>' +
-                '<p class="spec__id"><span>%s</span><button type="button" class="btn" data-copy="%s">%s</button></p>' % (w['id'], w['id'], T['copy_id']) +
-                '<h1>%s</h1><div class="bar"></div>' % esc(w['title']) +
+                '<h1 id="work-title">%s</h1>' % esc(w['title']) +
+                ('<p class="work-abstract">%s</p>' % esc(w['scope']) if w['scope'] else '') +
+                '<p class="work-meta"><time datetime="%s">%s</time>%s<code>%s</code>'
+                '<button type="button" class="btn" data-copy="%s">%s</button></p>' %
+                (w['date'], w['date'], self.badge(w['status']), w['id'], w['id'], T['copy_id']) +
                 self.whats(w) +
-                '<dl class="spec">' +
+                '<details class="work-record"><summary>%s</summary><dl class="spec">' % T['record'] +
                 self.cell(T['place'], where) +
                 self.cell(T['kind'], esc(w['kind']) or '—') +
                 self.cell(T['date'], w['date']) +
@@ -333,7 +371,7 @@ class Renderer:
                     esc(r), esc(label(self.M['concepts'][r]) if r in self.M['concepts'] else r)) for r in w['uses']), True)
                  if w['uses'] else '') +
                 self.cell(T['cite'], '<code class="cite">%s</code><button type="button" class="btn" data-copy="%s">%s</button>' % (esc(cite), esc(cite), T['copy']), True) +
-                '</dl>')
+                '</dl></details>')
 
     # ----- the recruiters' bookshelf: works with portfolio="yes", newest first
     def bookshelf(self):
@@ -436,7 +474,7 @@ class Renderer:
         return h
 
 
-# The gate's shapes behind the footer's category names (exact: equilateral triangle, circle, square); CSS strokes and fills them.
+# The existing footer emblems for Projects, Essays, and Miscellany.
 FOOT_SHAPES = {
     'PROJECTS': '<svg class="foot__shape" viewBox="0 0 100 86.6025" aria-hidden="true" focusable="false"><polygon points="50,0 100,86.6025 0,86.6025"/></svg>',
     'ESSAYS': '<svg class="foot__shape" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="50"/></svg>',
@@ -451,6 +489,7 @@ def attrs_of(s):
 
 
 def prerender(content, R):
+    content = re.sub(r'<main(?=[\s>])(?![^>]*\bid=)', '<main id="main-content"', content, count=1)
     content = re.sub(r'<pv-work id="([^"]+)"([^>]*)>.*?</pv-work>',
                      lambda m: '<pv-work id="%s"%s>%s</pv-work>' % (m.group(1), m.group(2), R.work(m.group(1))), content, flags=re.S)
     content = re.sub(r'<div([^>]*\bdata-tree\b[^>]*)>\s*</div>',
@@ -459,6 +498,10 @@ def prerender(content, R):
                      lambda m: '<div%s>%s</div>' % (m.group(1), R.concepts()), content)
     content = re.sub(r'<div([^>]*\bdata-bookshelf\b[^>]*)>\s*</div>',
                      lambda m: '<div%s>%s</div>' % (m.group(1), R.bookshelf()), content)
+    content = re.sub(r'<div([^>]*\bdata-recent-works\b[^>]*)>\s*</div>',
+                     lambda m: '<div%s>%s</div>' % (m.group(1), R.recent_works()), content)
+    content = re.sub(r'<div([^>]*\bdata-subject-directory\b[^>]*)>\s*</div>',
+                     lambda m: '<div%s>%s</div>' % (m.group(1), R.subject_directory()), content)
     content = re.sub(r'<(\w+)([^>]*\bdata-meta="(updated|count)"[^>]*)>\s*</\1>',
                      lambda m: '<%s%s>%s</%s>' % (m.group(1), m.group(2), R.meta(m.group(3), attrs_of(m.group(2))), m.group(1)), content)
     content = re.sub(r'<pv-term ref="([^"]*)">(.*?)</pv-term>', lambda m: R.term(html.unescape(m.group(1)), m.group(2)), content, flags=re.S)
@@ -574,7 +617,9 @@ def build_page(src, M, site, partials, strings, rels):
     if cat:
         body += ' data-cat="%s"' % esc(cat)
 
+    notation = M['notation']
     values = {'root': root, 'lang': esc(doc_lang), 'title': esc(title), 'meta': '\n'.join(meta),
+              'theme_color': notation.colors['bg']['light'],
               'fonts': 'https://fonts.googleapis.com/css2?%s&display=swap' % fonts, 'body_attrs': body,
               'extra_head': '\n'.join(extra), 'mark': MARK.format(src=rel),
               'href_home': R.page('index.html'), 'href_index': R.page('index/index.html'),
@@ -588,14 +633,37 @@ def build_page(src, M, site, partials, strings, rels):
         values['current_' + k] = ' aria-current="page"' if fm.get('current') == k else ''
     if fm.get('current') and fm['current'] not in NAV:
         errors.append('%s: current: must be one of %s' % (rel, ', '.join(NAV)))
+    values['language_switch'] = fill(partials['language-switch'], values, 'language-switch.html').rstrip('\n')
 
     scripts = ''.join('<script src="%sjs/%s.js"></script>\n' % (root, s) for s in fm.get('scripts', 'catalog').split())
+    content = prerender(content.strip('\n'), R)
+    content = notation.render_page(content, R, rel, fm.get('work'), errors)
     page = (fill(partials['head'], values, 'head.html') +
             fill(partials['header'], values, 'header.html') +
-            prerender(content.strip('\n'), R) + '\n' +
+            content + '\n' +
             fill(partials['footer'], values, 'footer.html') +
             scripts + '</body>\n</html>\n')
     return rel, page
+
+
+def check_preserved_ui(pages):
+    switch_parts = ('css/language-switch.css"', 'class="langswitch__track"', 'class="langswitch__knob"')
+    for rel, page in pages.items():
+        if not all(part in page for part in switch_parts):
+            errors.append('%s: the original EN/한 switch must be included' % rel)
+
+    essay = pages.get(LEGACY_WORK, '')
+    browser_parts = ('css/propositions.css"', 'class="window-bar"><p>Proposition Browser',
+                     'class="window-panes"', 'id="contents"', 'id="essay-title"')
+    if not all(part in essay for part in browser_parts):
+        errors.append('%s: the original Proposition Browser must be included' % LEGACY_WORK)
+
+    stylesheet = OUT / 'css/propositions.css'
+    css = stylesheet.read_text(encoding='utf-8') if stylesheet.is_file() else ''
+    bar = re.search(r'\.pb\s+\.window-bar\s*\{([^}]+)\}', css)
+    screentone = 'repeating-conic-gradient(var(--pb-ink)0%25%,var(--pb-paper)0%50%)00/4px4px'
+    if not bar or screentone not in re.sub(r'\s+', '', bar[1]):
+        errors.append('css/propositions.css: the original 4px Proposition Browser screentone must be included')
 
 
 def main():
@@ -606,7 +674,8 @@ def main():
         missing = set(strings['en']) - set(strings.get(lang, {}))
         if missing:
             errors.append('src/i18n.json: "%s" lacks %s' % (lang, ', '.join(sorted(missing))))
-    partials = {k: (PARTIALS / (k + '.html')).read_text(encoding='utf-8') for k in ('head', 'header', 'footer')}
+    partials = {k: (PARTIALS / (k + '.html')).read_text(encoding='utf-8')
+                for k in ('head', 'header', 'footer', 'language-switch')}
     M = load_catalog()
     if M is None or errors:
         print('\n'.join('error: ' + e for e in errors), file=sys.stderr)
@@ -614,7 +683,15 @@ def main():
 
     sources = sorted(PAGES.rglob('*.html'))
     rels = {p.relative_to(PAGES).as_posix() for p in sources}
+    try:
+        M['notation'] = Notation(SRC, OUT, rels, M['concepts'], errors)
+    except ValueError as error:
+        print('error: src/notation.xml: %s' % error, file=sys.stderr)
+        return 1
+    check_styles(SRC, OUT, M['notation'].colors, errors)
     built = dict(build_page(p, M, site, partials, strings, rels) for p in sources)
+    check_preserved_ui(built)
+    built[PALETTE_PATH] = M['notation'].palette_css()
     for w in M['works']:
         if w['shelf'] != 'archive' and w['path'] not in built:
             warnings.append('catalog.xml: %s has no page (src/pages/%s)' % (w['id'], w['path']))
@@ -645,12 +722,13 @@ def main():
     for rel in changed:
         out = OUT / rel
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(built[rel], encoding='utf-8', newline='\n')
+        with out.open('w', encoding='utf-8', newline='\n') as generated:
+            generated.write(built[rel])
         print('built   public/' + rel)
     for rel in stale:
         (OUT / rel).unlink()
         print('removed public/' + rel + ' (its source is gone)')
-    print('%d pages, %d changed.' % (len(built), len(changed)))
+    print('%d pages and the palette, %d files changed.' % (len(sources), len(changed)))
     return 0
 
 

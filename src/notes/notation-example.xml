@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<note id="notation-example" type="나" detail="표기법" date="2026-04-02" title="표기법 적용 예시">
+  <p>아래 문장과 날짜는 문법을 확인하기 위한 예시입니다.</p>
+  <topic id="references">연결과 참조</topic>
+  <p id="connections"><link href="#figure-example">그림</link>과 <entity ref="semiotic-density">기호 밀도</entity>를 참조한다. 문헌 표기는 <cite>인간과 상징</cite>으로 적는다.</p>
+  <p>서술 도중 <insert>짧은 보충 메모</insert>를 넣고, A <or/> B로 선택지를 연결한다. <remove>삭제한 문장</remove>은 취소선으로 남긴다.</p>
+  <embed><p>별도 내용은 본문과 구분한 상자에 넣는다.</p></embed>
+  <topic id="figures">날짜·그림·목록</topic>
+  <p>같은 날짜를 <date value="2026-04-02" format="dmy"/> 또는 <date value="2026-04-02" format="hanja"/>로 적는다.</p>
+  <figure id="figure-example" src="favicon.svg" alt="PARKUS 사이트 아이콘">PARKUS 사이트 아이콘</figure>
+  <list date="2026-04-02"><item>연결 대상 확인</item><item>그림 번호와 주소 확인</item></list>
+</note>

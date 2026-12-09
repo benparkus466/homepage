@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PARKUS</title>
-<meta name="description" content="PARKUS — projects, essays and miscellany, each indexed as CATEGORY-SUBCATEGORY-YYYYMMDD.">
+<meta name="description" content="Research projects, philosophical essays, and literary work from PARKUS.">
 <link rel="canonical" href="https://parkuslabs.com/">
 <link rel="alternate" hreflang="en" href="https://parkuslabs.com/">
 <link rel="alternate" hreflang="ko" href="https://parkuslabs.com/ko/">
@@ -14,137 +14,88 @@
 <meta property="og:site_name" content="PARKUS">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="PARKUS">
-<meta property="og:description" content="PARKUS — projects, essays and miscellany, each indexed as CATEGORY-SUBCATEGORY-YYYYMMDD.">
+<meta property="og:description" content="Research projects, philosophical essays, and literary work from PARKUS.">
 <meta property="og:url" content="https://parkuslabs.com/">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#e6e6e8">
+<meta name="theme-color" content="#FAFAFA">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="application/xml" href="catalog.xml" title="PARKUS catalogue">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/palette.css">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/language-switch.css">
 
 </head>
 <body class="home">
-<header class="top">
-  <a class="logo" href="index.html">PARKUS</a>
-  <a class="langswitch" href="ko/index.html" hreflang="ko" role="switch" aria-checked="false" aria-label="Korean (한국어) — switch to the Korean version">
-    <span class="langswitch__track" aria-hidden="true">
-      <span class="langswitch__hint langswitch__hint--en">EN</span><span class="langswitch__hint langswitch__hint--ko" lang="ko">한</span>
-      <span class="langswitch__knob"><span class="langswitch__en">EN</span><span class="langswitch__ko" lang="ko">한</span></span>
-    </span>
-  </a>
-  <nav class="nav" aria-label="Main">
-    <a href="index/index.html">Index</a>
-    <a href="contact/index.html">Contact</a>
-    <a class="nav__cv" href="recruiters/index.html">CV</a>
-    <details class="menu">
-      <summary class="menu__btn" aria-label="Menu"><span class="menu__icon" aria-hidden="true"></span></summary>
-      <div class="menu__panel">
-        <nav aria-label="Site map"><ul class="map"><li class="map__cat" data-cat="PROJECTS"><a class="map__head" href="index/index.html#PROJECTS">Projects</a><ul><li><a href="index/index.html#PROJECTS.ECONOMICS">Economics</a><ul><li><a href="index/index.html#PROJECTS.ECONOMICS.PROPOSALS">Research Proposals</a></li></ul></li><li><a href="index/index.html#PROJECTS.APPLIEDAI">Applicative AI</a><ul><li><a href="index/index.html#PROJECTS.APPLIEDAI.VPMS">VPMS</a></li><li><a href="index/index.html#PROJECTS.APPLIEDAI.NARRATIVE">Narrative</a></li></ul></li><li><a href="index/index.html#PROJECTS.STRATEGY">Business Strategies</a></li></ul></li><li class="map__cat" data-cat="ESSAYS"><a class="map__head" href="index/index.html#ESSAYS">Essays</a><ul><li><a href="index/index.html#ESSAYS.POSTAGI">Post-AGI World</a></li><li><a href="index/index.html#ESSAYS.PHILOSOPHY">Philosophy</a></li></ul></li><li class="map__cat" data-cat="MISC"><a class="map__head" href="letters/index.html#MISC">Miscellany</a><ul><li><a href="letters/index.html#MISC.PROSE">Prose</a></li><li><a href="letters/index.html#MISC.POEMS">Poems</a></li><li><a href="letters/index.html#MISC.NOVELS">Novels</a></li></ul></li></ul><ul class="map__site"><li><a href="index/index.html">Index</a></li><li><a href="wiki/index.html">Wiki</a></li><li><a href="contact/index.html">Contact</a></li><li><a href="recruiters/index.html">CV</a></li></ul><ul class="map__social"><li><a href="https://github.com/benparkus466" rel="me noopener">GitHub <span aria-hidden="true">↗</span></a></li><li><a href="https://www.linkedin.com/in/junyoung-park-4a58133b1" rel="me noopener">LinkedIn <span aria-hidden="true">↗</span></a></li></ul></nav>
-      </div>
-    </details>
-  </nav>
-</header>
-<!-- ===== The gate =====
-     Each slab shows its title; scrolling fills it with cells that settle, at one fixed size, into a shape and one line.
-     The recruiters' note dissolves into the Projects field. Then Welcome. -->
-<div class="runway" id="runway">
-  <div class="stage">
-    <div class="panels">
-      <div class="panel panel--projects" data-panel="p">
-        <a class="panel__hit" href="index/index.html#PROJECTS" aria-label="Projects — in the Index"></a>
-        <canvas class="tiles" aria-hidden="true"></canvas>
-        <div class="sheen" aria-hidden="true"></div>
-        <div class="glow" aria-hidden="true"></div>
-        <div class="panel__top" aria-hidden="true"><svg class="arrow" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></div>
-        <div class="panel__title" aria-hidden="true"><h2>Projects</h2><div class="bar"></div></div>
-        <a class="panel__note" href="recruiters/index.html" aria-label="HIRING? Start here — CV &amp; Portfolio" hidden>
-          <canvas class="panel__note-art" aria-hidden="true"></canvas>
-        </a>
-      </div>
-      <div class="panel panel--essays" data-panel="e">
-        <a class="panel__hit" href="index/index.html#ESSAYS" aria-label="Essays — in the Index"></a>
-        <canvas class="tiles" aria-hidden="true"></canvas>
-        <div class="sheen" aria-hidden="true"></div>
-        <div class="glow" aria-hidden="true"></div>
-        <div class="panel__top" aria-hidden="true"><svg class="arrow" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></div>
-        <div class="panel__title" aria-hidden="true"><h2>Essays</h2><div class="bar"></div></div>
-        <ul class="panel-reads" role="list" aria-label="Recommended reading">
-          <li><a class="reading-card reading-card--ideas" href="w/ESSAYS-PHILOSOPHY-20261130.html">
-            <span class="reading-card__copy">
-              <span class="reading-card__byline">PARKUS · Essay</span>
-              <span class="reading-card__title">The Good and the World of Ideas</span>
-              <span class="reading-card__description">Sixteen propositions on the good, physicalism, and ideas.</span>
-            </span>
-            <span class="reading-card__art" aria-hidden="true"></span>
-          </a></li>
-        </ul>
-      </div>
-      <div class="panel panel--misc" data-panel="m">
-        <a class="panel__hit" href="letters/index.html" aria-label="Miscellany"></a>
-        <canvas class="tiles" aria-hidden="true"></canvas>
-        <div class="sheen" aria-hidden="true"></div>
-        <div class="glow" aria-hidden="true"></div>
-        <div class="panel__top" aria-hidden="true"><svg class="arrow" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></div>
-        <div class="panel__title" aria-hidden="true"><h2>Miscellany</h2><div class="bar"></div></div>
-        <ul class="panel-reads" role="list" aria-label="Recommended reading">
-          <li><a class="reading-card reading-card--house" href="https://en.wikisource.org/wiki/Monday_or_Tuesday/A_Haunted_House">
-            <span class="reading-card__copy">
-              <span class="reading-card__byline">Virginia Woolf</span>
-              <span class="reading-card__title">A Haunted House</span>
-            </span>
-            <span class="reading-card__art" aria-hidden="true"></span>
-          </a></li>
-          <li><a class="reading-card reading-card--prince" href="https://en.wikisource.org/wiki/The_Happy_Prince">
-            <span class="reading-card__copy">
-              <span class="reading-card__byline">Oscar Wilde</span>
-              <span class="reading-card__title">The Happy Prince</span>
-            </span>
-            <span class="reading-card__art" aria-hidden="true"></span>
-          </a></li>
-        </ul>
-      </div>
+<a class="skip-content" href="#main-content">Skip to content</a>
+<header class="top" id="top">
+  <div class="site-header">
+    <a class="logo" href="index.html">PARKUS</a>
+    <a class="langswitch" href="ko/index.html" hreflang="ko" role="switch" aria-checked="false" aria-label="Korean (한국어) — switch to the Korean version">
+  <span class="langswitch__track" aria-hidden="true">
+    <span class="langswitch__hint langswitch__hint--en">EN</span><span class="langswitch__hint langswitch__hint--ko" lang="ko">한</span>
+    <span class="langswitch__knob"><span class="langswitch__en">EN</span><span class="langswitch__ko" lang="ko">한</span></span>
+  </span>
+</a>
+    <div class="header-actions">
+      <nav class="nav" aria-label="Main">
+        <a href="index/index.html">Index</a>
+        <a href="wiki/index.html">Wiki</a>
+        <a href="contact/index.html">Contact</a>
+        <a href="recruiters/index.html">CV</a>
+        <details class="menu">
+          <summary>Menu</summary>
+          <div class="menu__panel">
+            <nav aria-label="Site map"><ul class="map"><li class="map__cat" data-cat="PROJECTS"><a class="map__head" href="index/index.html#PROJECTS">Projects</a><ul><li><a href="index/index.html#PROJECTS.ECONOMICS">Economics</a><ul><li><a href="index/index.html#PROJECTS.ECONOMICS.PROPOSALS">Research Proposals</a></li></ul></li><li><a href="index/index.html#PROJECTS.APPLIEDAI">Applicative AI</a><ul><li><a href="index/index.html#PROJECTS.APPLIEDAI.VPMS">VPMS</a></li><li><a href="index/index.html#PROJECTS.APPLIEDAI.NARRATIVE">Narrative</a></li></ul></li><li><a href="index/index.html#PROJECTS.STRATEGY">Business Strategies</a></li></ul></li><li class="map__cat" data-cat="ESSAYS"><a class="map__head" href="index/index.html#ESSAYS">Essays</a><ul><li><a href="index/index.html#ESSAYS.POSTAGI">Post-AGI World</a></li><li><a href="index/index.html#ESSAYS.PHILOSOPHY">Philosophy</a></li></ul></li><li class="map__cat" data-cat="MISC"><a class="map__head" href="letters/index.html#MISC">Miscellany</a><ul><li><a href="letters/index.html#MISC.PROSE">Prose</a></li><li><a href="letters/index.html#MISC.POEMS">Poems</a></li><li><a href="letters/index.html#MISC.NOVELS">Novels</a></li></ul></li></ul><ul class="map__site"><li><a href="index/index.html">Index</a></li><li><a href="wiki/index.html">Wiki</a></li><li><a href="contact/index.html">Contact</a></li><li><a href="recruiters/index.html">CV</a></li></ul><ul class="map__social"><li><a href="https://github.com/benparkus466" rel="me noopener">GitHub <span aria-hidden="true">↗</span></a></li><li><a href="https://www.linkedin.com/in/junyoung-park-4a58133b1" rel="me noopener">LinkedIn <span aria-hidden="true">↗</span></a></li></ul></nav>
+          </div>
+        </details>
+      </nav>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Dark mode" aria-pressed="false" hidden>
+        <span aria-hidden="true">◐</span>
+      </button>
     </div>
   </div>
-</div>
+</header>
+<main class="page folio-home" id="main-content">
+  <header class="folio-masthead" id="welcome">
+    <div>
+      <h1>PARKUS</h1>
+      <p class="folio-intro">Research projects, philosophical essays, and literary work.</p>
+      <p class="folio-description">Each work has a stable ID, a date, and a citation. Browse the catalogue by subject, or start with the latest writing.</p>
+    </div>
+    <nav class="folio-contents" aria-labelledby="home-contents">
+      <h2 id="home-contents">On this page</h2>
+      <ol>
+        <li><a href="#recent">Recent writing</a></li>
+        <li><a href="#subjects">Subject index</a></li>
+      </ol>
+    </nav>
+  </header>
 
-<div class="pixel-mode" hidden aria-label="Pixel playground" role="dialog" aria-modal="true" tabindex="-1" inert>
-  <div class="pixel-mode__stage">
-    <canvas aria-hidden="true"></canvas>
-    <button class="pixel-mode__repel" type="button" aria-label="Repel triangle pixels"></button>
-    <button class="pixel-mode__repel" type="button" aria-label="Repel circle pixels"></button>
-    <button class="pixel-mode__repel" type="button" aria-label="Repel square pixels"></button>
-    <button class="pixel-mode__tilt" type="button" aria-pressed="false" hidden>Tilt to move pixels</button>
-    <button class="pixel-mode__exit" type="button">Back to site</button>
-  </div>
-  <div class="pixel-mode__track" aria-hidden="true"></div>
-</div>
-<!-- ===== Welcome ===== -->
-<main class="page welcome" id="welcome">
-  <div>
-    <h1>Welcome</h1>
-    <div class="bar"></div>
-    <ul class="welcome__audiences">
-      <li><span class="welcome__label">RECRUITERS</span> — Start with the <a href="recruiters/index.html">CV</a> &amp; <a href="index/index.html#PROJECTS"><span class="welcome__shape welcome__shape--triangle" aria-hidden="true">▲</span> Projects</a></li>
-      <li><span class="welcome__label">RESEARCH</span> — Quantitative finance &amp; industry reports in <a href="index/index.html#PROJECTS"><span class="welcome__shape welcome__shape--triangle" aria-hidden="true">▲</span> Projects</a></li>
-      <li><span class="welcome__label">PHILOSOPHY</span> — Analytic philosophy &amp; political thought in <a href="index/index.html#ESSAYS"><span class="welcome__shape welcome__shape--circle" aria-hidden="true">●</span> Essays</a></li>
-      <li><span class="welcome__label">MISCELLANY</span> — Monthly fiction, critiques &amp; working notes in <a href="letters/index.html"><span class="welcome__shape welcome__shape--square" aria-hidden="true">■</span> Miscellany</a></li>
-    </ul>
-  </div>
-  <div class="welcome__portrait" aria-hidden="true"></div>
+  <section class="folio-section" id="recent" aria-labelledby="recent-title">
+    <header class="section-heading">
+      <h2 id="recent-title">Recent writing</h2>
+      <a href="index/index.html">Full index</a>
+    </header>
+    <div class="recent-works" data-recent-works><article class="recent-entry"><div class="recent-entry__copy"><p class="entry-subject"><a href="index/index.html#ESSAYS.PHILOSOPHY">Philosophy</a></p><h3 lang="en"><a href="w/ESSAYS-PHILOSOPHY-20261130.html">The Good and the World of Ideas</a></h3><p class="entry-scope" lang="en">Sixteen propositions on the good, physicalism, and the world of ideas.</p></div><p class="entry-date"><time datetime="2026-11-30">2026-11-30</time><span class="status status--draft">draft</span></p></article></div>
+  </section>
+
+  <section class="folio-section" id="subjects" aria-labelledby="subjects-title">
+    <header class="section-heading"><h2 id="subjects-title">Subject index</h2></header>
+    <div class="subject-grid" data-subject-directory><section class="subject"><h3><a href="index/index.html#PROJECTS">Projects</a></h3><ul><li><a href="index/index.html#PROJECTS.ECONOMICS">Economics</a><ul><li><a href="index/index.html#PROJECTS.ECONOMICS.PROPOSALS">Research Proposals</a></li></ul></li><li><a href="index/index.html#PROJECTS.APPLIEDAI">Applicative AI</a><ul><li><a href="index/index.html#PROJECTS.APPLIEDAI.VPMS">VPMS</a></li><li><a href="index/index.html#PROJECTS.APPLIEDAI.NARRATIVE">Narrative</a></li></ul></li><li><a href="index/index.html#PROJECTS.STRATEGY">Business Strategies</a></li></ul></section>
+<section class="subject"><h3><a href="index/index.html#ESSAYS">Essays</a></h3><ul><li><a href="index/index.html#ESSAYS.POSTAGI">Post-AGI World</a></li><li><a href="index/index.html#ESSAYS.PHILOSOPHY">Philosophy</a></li></ul></section>
+<section class="subject"><h3><a href="letters/index.html#MISC">Miscellany</a></h3><ul><li><a href="letters/index.html#MISC.PROSE">Prose</a></li><li><a href="letters/index.html#MISC.POEMS">Poems</a></li><li><a href="letters/index.html#MISC.NOVELS">Novels</a></li></ul></section></div>
+  </section>
 </main>
 <footer class="foot">
   <nav class="foot__map" aria-label="Site map"><div class="foot__col" data-cat="PROJECTS"><h2><a href="index/index.html#PROJECTS" data-name="Projects"><svg class="foot__shape" viewBox="0 0 100 86.6025" aria-hidden="true" focusable="false"><polygon points="50,0 100,86.6025 0,86.6025"/></svg>Projects</a></h2><ul><li><a href="index/index.html#PROJECTS.ECONOMICS">Economics</a></li><li><a href="index/index.html#PROJECTS.APPLIEDAI">Applicative AI</a></li><li><a href="index/index.html#PROJECTS.STRATEGY">Business Strategies</a></li></ul></div><div class="foot__col" data-cat="ESSAYS"><h2><a href="index/index.html#ESSAYS" data-name="Essays"><svg class="foot__shape" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="50"/></svg>Essays</a></h2><ul><li><a href="index/index.html#ESSAYS.POSTAGI">Post-AGI World</a></li><li><a href="index/index.html#ESSAYS.PHILOSOPHY">Philosophy</a></li></ul></div><div class="foot__col" data-cat="MISC"><h2><a href="letters/index.html#MISC" data-name="Miscellany"><svg class="foot__shape" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect width="100" height="100"/></svg>Miscellany</a></h2><ul><li><a href="letters/index.html#MISC.PROSE">Prose</a></li><li><a href="letters/index.html#MISC.POEMS">Poems</a></li><li><a href="letters/index.html#MISC.NOVELS">Novels</a></li></ul></div><div class="foot__col foot__col--site"><h2>Site</h2><ul><li><a href="index/index.html">Index</a></li><li><a href="wiki/index.html">Wiki</a></li><li><a href="contact/index.html">Contact</a></li><li><a href="recruiters/index.html">CV</a></li><li><a href="archive/index.html">Archives</a></li></ul></div><div class="foot__col foot__col--elsewhere"><h2>Elsewhere</h2><ul><li><a href="https://github.com/benparkus466" rel="me noopener">GitHub <span aria-hidden="true">↗</span></a></li><li><a href="https://www.linkedin.com/in/junyoung-park-4a58133b1" rel="me noopener">LinkedIn <span aria-hidden="true">↗</span></a></li></ul></div></nav>
   <div class="foot__bar">
     <a class="logo" href="index.html">PARKUS</a>
-    <a class="foot__top" href="#top">↑ Back to top</a>
+    <a class="foot__top" href="#top">Back to top</a>
   </div>
 </footer>
 <script src="js/catalog.js"></script>
-<script src="js/tiles.js"></script>
-<script src="js/pixel-mode.js"></script>
-<script src="js/main.js"></script>
 </body>
 </html>

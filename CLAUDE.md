@@ -1,5 +1,7 @@
 # PARKUS — 개인 사이트 (handoff)
 
+현재 편집에는 [AGENTS.md](AGENTS.md)와 [QUATERNIO 표기법](src/notation.xml)을 적용한다. 아래의 예전 대문과 디자인 설명은 보관된 판의 기록이다.
+
 **의존성 0개의 정적 사이트(static site)**. 프레임워크 없음. 빌드는 표준 라이브러리만 쓰는 `build.py` 하나(아래 '빌드와 실행'). 이 문서를 먼저 읽고 작업할 것.
 
 목적: 인사담당자·기술 쪽 독자가 작업물을 빨리 파악하고, 모든 작품이 **이름·날짜·범위가 정해진 규격 단위**로 색인되어 인용·평론 대상이 되게 함.
@@ -48,7 +50,7 @@ python -m http.server 8000 --directory public     # → http://localhost:8000
 - 빌드가 하는 일: ① `src/partials/`(head·header·footer)를 모든 페이지에 넣음 ② `catalog.xml` → Index 트리·Wiki·스펙 시트·개념 링크·숫자를 **정적 HTML로 미리 그림**(JS 없이도 내용이 다 있음, 검색엔진 대응, 깜빡임 없음) ③ `<title>`·description·canonical·Open Graph 태그(작품 페이지는 `<title>`과 `<answer>`, 없으면 `<scope>`).
 - 페이지 맨 위 front matter(`---` 사이)로 title·description·work·current·scripts·styles 등을 지정. 키 목록은 `build.py` 맨 위 주석.
   `styles: propositions` = 그 페이지만 `css/propositions.css`를 style.css 뒤에 더 읽음(자체 디자인이 있는 작품용).
-- 생성 대상은 HTML 페이지뿐. css/·js/·catalog.xml·archive/ARCHIVE-…/·이미지·PDF는 public/에서 직접 고침.
+- HTML 페이지와 `public/css/palette.css`는 빌드가 생성한다. 노트 문법과 팔레트는 `src/notation.xml`, 글의 원문은 `src/notes/`를 사용한다. 이전 판의 보관본은 그대로 둔다.
 - catalog.xml 오류(ID 형식, 없는 코드, 중복 ID, 없는 `<listed>` 자리)는 빌드 실패. 경고: 없는 개념, 페이지 없는 작품, draft 이상인데 `<question>/<answer>/<use>` 빠짐.
 - 이후 feed.xml(뉴스레터, Phase 5)도 build.py에 함수 하나로 추가할 것.
 - 줄바꿈은 LF(`.gitattributes`).
@@ -167,7 +169,7 @@ examples/markup.html    태그 사용 예시(noindex)
 
 보관본(`archive/ARCHIVE-…/`)은 **수정 금지**. 공개 당시 그대로 동결한 것이고, 왼쪽 아래 "ALL VERSIONS" 배지만 추가함. 보관본 안의 메뉴 링크는 당시 주소라 지금은 404로 감(보관본의 성격상 의도된 것). 사이트 전체 보관본(ARCHIVE-SITE-…)은 안쪽 링크가 상대 경로라 보관본 안에서 돌아다닐 수 있음. `.gitattributes`가 보관본 폴더의 줄바꿈 변환을 막음(-text).
 
-## 디자인 의도 (사용자가 정한 것 — 바꾸지 말 것)
+## 보관본의 디자인 의도 (당시 사용자 결정)
 
 - **개념 링크는 파란색**(`#0000FF`), 위키백과처럼 평소 밑줄 없음 + hover 밑줄 + 정의 카드.
 - **색**: palantir.com처럼 흑백 기본 + 포인트 두 색. `#0000FF`(Essays 쪽, 개념 링크), `#088F8F`(Projects 쪽). 카테고리 색: PROJECTS 청록, ESSAYS 파랑, MISC 검정, ARCHIVE 회색(`#a1a1a6`).

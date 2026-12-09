@@ -1,94 +1,34 @@
 ---
 title: PARKUS
-description: PARKUS — projects, essays and miscellany, each indexed as CATEGORY-SUBCATEGORY-YYYYMMDD.
+description: Research projects, philosophical essays, and literary work from PARKUS.
 body_class: home
-scripts: catalog tiles pixel-mode main
 ---
-<!-- ===== The gate =====
-     Each slab shows its title; scrolling fills it with cells that settle, at one fixed size, into a shape and one line.
-     The recruiters' note dissolves into the Projects field. Then Welcome. -->
-<div class="runway" id="runway">
-  <div class="stage">
-    <div class="panels">
-      <div class="panel panel--projects" data-panel="p">
-        <a class="panel__hit" href="index/index.html#PROJECTS" aria-label="Projects — in the Index"></a>
-        <canvas class="tiles" aria-hidden="true"></canvas>
-        <div class="sheen" aria-hidden="true"></div>
-        <div class="glow" aria-hidden="true"></div>
-        <div class="panel__top" aria-hidden="true"><svg class="arrow" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></div>
-        <div class="panel__title" aria-hidden="true"><h2>Projects</h2><div class="bar"></div></div>
-        <a class="panel__note" href="recruiters/index.html" aria-label="HIRING? Start here — CV &amp; Portfolio" hidden>
-          <canvas class="panel__note-art" aria-hidden="true"></canvas>
-        </a>
-      </div>
-      <div class="panel panel--essays" data-panel="e">
-        <a class="panel__hit" href="index/index.html#ESSAYS" aria-label="Essays — in the Index"></a>
-        <canvas class="tiles" aria-hidden="true"></canvas>
-        <div class="sheen" aria-hidden="true"></div>
-        <div class="glow" aria-hidden="true"></div>
-        <div class="panel__top" aria-hidden="true"><svg class="arrow" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></div>
-        <div class="panel__title" aria-hidden="true"><h2>Essays</h2><div class="bar"></div></div>
-        <ul class="panel-reads" role="list" aria-label="Recommended reading">
-          <li><a class="reading-card reading-card--ideas" href="w/ESSAYS-PHILOSOPHY-20261130.html">
-            <span class="reading-card__copy">
-              <span class="reading-card__byline">PARKUS · Essay</span>
-              <span class="reading-card__title">The Good and the World of Ideas</span>
-              <span class="reading-card__description">Sixteen propositions on the good, physicalism, and ideas.</span>
-            </span>
-            <span class="reading-card__art" aria-hidden="true"></span>
-          </a></li>
-        </ul>
-      </div>
-      <div class="panel panel--misc" data-panel="m">
-        <a class="panel__hit" href="letters/index.html" aria-label="Miscellany"></a>
-        <canvas class="tiles" aria-hidden="true"></canvas>
-        <div class="sheen" aria-hidden="true"></div>
-        <div class="glow" aria-hidden="true"></div>
-        <div class="panel__top" aria-hidden="true"><svg class="arrow" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></div>
-        <div class="panel__title" aria-hidden="true"><h2>Miscellany</h2><div class="bar"></div></div>
-        <ul class="panel-reads" role="list" aria-label="Recommended reading">
-          <li><a class="reading-card reading-card--house" href="https://en.wikisource.org/wiki/Monday_or_Tuesday/A_Haunted_House">
-            <span class="reading-card__copy">
-              <span class="reading-card__byline">Virginia Woolf</span>
-              <span class="reading-card__title">A Haunted House</span>
-            </span>
-            <span class="reading-card__art" aria-hidden="true"></span>
-          </a></li>
-          <li><a class="reading-card reading-card--prince" href="https://en.wikisource.org/wiki/The_Happy_Prince">
-            <span class="reading-card__copy">
-              <span class="reading-card__byline">Oscar Wilde</span>
-              <span class="reading-card__title">The Happy Prince</span>
-            </span>
-            <span class="reading-card__art" aria-hidden="true"></span>
-          </a></li>
-        </ul>
-      </div>
+<main class="page folio-home" id="main-content">
+  <header class="folio-masthead" id="welcome">
+    <div>
+      <h1>PARKUS</h1>
+      <p class="folio-intro">Research projects, philosophical essays, and literary work.</p>
+      <p class="folio-description">Each work has a stable ID, a date, and a citation. Browse the catalogue by subject, or start with the latest writing.</p>
     </div>
-  </div>
-</div>
+    <nav class="folio-contents" aria-labelledby="home-contents">
+      <h2 id="home-contents">On this page</h2>
+      <ol>
+        <li><a href="#recent">Recent writing</a></li>
+        <li><a href="#subjects">Subject index</a></li>
+      </ol>
+    </nav>
+  </header>
 
-<div class="pixel-mode" hidden aria-label="Pixel playground" role="dialog" aria-modal="true" tabindex="-1" inert>
-  <div class="pixel-mode__stage">
-    <canvas aria-hidden="true"></canvas>
-    <button class="pixel-mode__repel" type="button" aria-label="Repel triangle pixels"></button>
-    <button class="pixel-mode__repel" type="button" aria-label="Repel circle pixels"></button>
-    <button class="pixel-mode__repel" type="button" aria-label="Repel square pixels"></button>
-    <button class="pixel-mode__tilt" type="button" aria-pressed="false" hidden>Tilt to move pixels</button>
-    <button class="pixel-mode__exit" type="button">Back to site</button>
-  </div>
-  <div class="pixel-mode__track" aria-hidden="true"></div>
-</div>
-<!-- ===== Welcome ===== -->
-<main class="page welcome" id="welcome">
-  <div>
-    <h1>Welcome</h1>
-    <div class="bar"></div>
-    <ul class="welcome__audiences">
-      <li><span class="welcome__label">RECRUITERS</span> — Start with the <a href="recruiters/index.html">CV</a> &amp; <a href="index/index.html#PROJECTS"><span class="welcome__shape welcome__shape--triangle" aria-hidden="true">▲</span> Projects</a></li>
-      <li><span class="welcome__label">RESEARCH</span> — Quantitative finance &amp; industry reports in <a href="index/index.html#PROJECTS"><span class="welcome__shape welcome__shape--triangle" aria-hidden="true">▲</span> Projects</a></li>
-      <li><span class="welcome__label">PHILOSOPHY</span> — Analytic philosophy &amp; political thought in <a href="index/index.html#ESSAYS"><span class="welcome__shape welcome__shape--circle" aria-hidden="true">●</span> Essays</a></li>
-      <li><span class="welcome__label">MISCELLANY</span> — Monthly fiction, critiques &amp; working notes in <a href="letters/index.html"><span class="welcome__shape welcome__shape--square" aria-hidden="true">■</span> Miscellany</a></li>
-    </ul>
-  </div>
-  <div class="welcome__portrait" aria-hidden="true"></div>
+  <section class="folio-section" id="recent" aria-labelledby="recent-title">
+    <header class="section-heading">
+      <h2 id="recent-title">Recent writing</h2>
+      <a href="index/index.html">Full index</a>
+    </header>
+    <div class="recent-works" data-recent-works></div>
+  </section>
+
+  <section class="folio-section" id="subjects" aria-labelledby="subjects-title">
+    <header class="section-heading"><h2 id="subjects-title">Subject index</h2></header>
+    <div class="subject-grid" data-subject-directory></div>
+  </section>
 </main>
