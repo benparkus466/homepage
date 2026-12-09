@@ -49,6 +49,7 @@ Markup that the build fills in (inside a page's content):
     <pv-note ref="note-id"></pv-note>       a validated note from src/notes/<note-id>.xml
     <b data-meta="updated|count" [data-shelf]></b>
 """
+import hashlib
 import html
 import json
 import pathlib
@@ -68,6 +69,8 @@ MARK_RE = re.compile(r'<!-- Built by build\.py from src/pages/(\S+)\.')
 
 FONT_BASE = 'family=IBM+Plex+Mono:wght@400;500;700'   # detail unit; the header face is served by style.css
 FONTS = {
+    'recruiter-note': 'family=Space+Grotesk:wght@700',
+    'welcome-copy': 'family=Inter:wght@400;700',
     'newsreader': 'family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400',
 }
 ID_RE = re.compile(r'^([A-Z0-9]+)-([A-Z0-9]+)-(\d{8})$')   # CATEGORY-SUBCATEGORY-YYYYMMDD
@@ -435,7 +438,8 @@ class Renderer:
     def site_links(self):
         T = self.T
         return [(T[key], self.page('hq/%s/index.html' % path)) for key, path in
-                (('index', 'index'), ('wiki', 'wiki'), ('contact', 'contact'), ('cv', 'cv'), ('archive', 'archives'))]
+                (('index', 'index'), ('wiki', 'wiki'), ('contact', 'contact'), ('cv', 'cv'),
+                 ('archive', 'archives'), ('rules', 'rules'))]
 
     def social(self):
         names = {'github': 'GitHub', 'linkedin': 'LinkedIn', 'youtube': 'YouTube'}
@@ -606,9 +610,12 @@ def build_page(src, M, site, partials, strings, rels):
             errors.append('%s: unknown font "%s"' % (rel, f))
     extra = []
     for s in fm.get('styles', '').split():
-        if not (OUT / 'css' / (s + '.css')).is_file():
+        style_path = OUT / 'css' / (s + '.css')
+        if not style_path.is_file():
             errors.append('%s: styles: public/css/%s.css does not exist' % (rel, s))
-        extra.append('<link rel="stylesheet" href="%scss/%s.css">' % (root, esc(s)))
+            continue
+        version = '?v=' + hashlib.sha256(style_path.read_bytes()).hexdigest()[:12] if s == 'company-gate' else ''
+        extra.append('<link rel="stylesheet" href="%scss/%s.css%s">' % (root, esc(s), version))
     if 'ko' in (lang, doc_lang):   # Korean fonts: chosen in src/site.json → fonts_ko (empty = the reader's system fonts)
         ko = site.get('fonts_ko', {})
         extra += ['<link href="%s" rel="stylesheet">' % esc(u) for u in ko.get('stylesheets', [])]
@@ -626,6 +633,7 @@ def build_page(src, M, site, partials, strings, rels):
     notation = M['notation']
     values = {'root': root, 'lang': esc(doc_lang), 'title': esc(title), 'meta': '\n'.join(meta),
               'theme_color': notation.colors['bg']['light'],
+              'palette_version': '?v=' + hashlib.sha256(notation.palette_css().encode()).hexdigest()[:12] if 'company-gate' in fm.get('styles', '').split() else '',
               'fonts': 'https://fonts.googleapis.com/css2?%s&display=swap' % fonts, 'body_attrs': body,
               'extra_head': '\n'.join(extra), 'mark': MARK.format(src=rel),
               'href_home': R.page('hq/index.html'), 'href_index': R.page('hq/index/index.html'),
@@ -641,7 +649,14 @@ def build_page(src, M, site, partials, strings, rels):
         errors.append('%s: current: must be one of %s' % (rel, ', '.join(NAV)))
     values['language_switch'] = fill(partials['language-switch'], values, 'language-switch.html').rstrip('\n')
 
-    scripts = ''.join('<script src="%sjs/%s.js"></script>\n' % (root, s) for s in fm.get('scripts', 'catalog').split())
+    scripts = []
+    for name in fm.get('scripts', 'catalog').split():
+        version = ''
+        if name == 'company-gate-note':
+            script_path = OUT / 'js' / (name + '.js')
+            version = '?v=' + hashlib.sha256(script_path.read_bytes()).hexdigest()[:12]
+        scripts.append('<script src="%sjs/%s.js%s"></script>\n' % (root, name, version))
+    scripts = ''.join(scripts)
     content = prerender(content.strip('\n'), R)
     content = notation.render_page(content, R, rel, fm.get('work'), errors)
     page = (fill(partials['head'], values, 'head.html') +

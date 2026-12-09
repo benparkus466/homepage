@@ -2,53 +2,30 @@
 title: PARKUS
 description: Research projects, philosophical essays, and literary work from PARKUS.
 body_class: home
+styles: company-gate
+fonts: recruiter-note welcome-copy
+scripts: catalog company-gate-note
 ---
-<main class="page folio-home" id="main-content">
-  <header class="folio-masthead" id="welcome">
-    <div>
-      <p class="kicker">Headquarters Company</p>
-      <h1>PARKUS</h1>
-      <p class="folio-intro">Research projects, philosophical essays, and literary work.</p>
-      <p class="folio-description">Each work has a stable ID, a date, and a citation. Browse the catalogue by subject, or start with the latest writing.</p>
-    </div>
-    <nav class="folio-contents" aria-labelledby="home-contents">
-      <h2 id="home-contents">On this page</h2>
-      <ol>
-        <li><a href="#rules">Top-priority rules</a></li>
-        <li><a href="#recent">Recent writing</a></li>
-        <li><a href="#subjects">Subject index</a></li>
-      </ol>
-    </nav>
-  </header>
-
-  <section class="folio-section" id="rules" aria-labelledby="rules-title">
-    <header class="section-heading"><h2 id="rules-title">Top-priority rules</h2></header>
-    <p>These rules apply across all four companies. Each company keeps its own rules for the work it publishes.</p>
-    <h3>Site structure</h3>
+<main class="company-gate" id="main-content">
+  <div class="company-gate__panel">
+    <a class="company-gate__link" href="../1co/">Projects</a>
+    <a class="company-gate__note" href="cv/" aria-label="HIRING? Start here — CV &amp; Portfolio">
+      <span class="company-gate__note-fallback" aria-hidden="true"><strong>HIRING?</strong> <em>Start here — CV &amp; Portfolio</em></span>
+      <canvas width="514" height="465" aria-hidden="true" hidden></canvas>
+    </a>
+  </div>
+  <div class="company-gate__panel"><a class="company-gate__link" href="../2co/">Essays</a></div>
+  <div class="company-gate__panel"><a class="company-gate__link" href="../3co/">Miscellany</a></div>
+  <div class="company-gate__waves" aria-hidden="true"></div>
+  <section class="company-gate__welcome" id="welcome" aria-labelledby="welcome-title" lang="en">
+    <h1 id="welcome-title">Welcome</h1>
+    <span class="company-gate__welcome-rule" aria-hidden="true"></span>
     <ul>
-      <li><strong>Headquarters Company</strong> holds this home page, the <a href="index/">Index</a>, <a href="wiki/">Wiki</a>, <a href="contact/">Contact</a>, <a href="cv/">CV</a>, and <a href="archives/">Archives</a>.</li>
-      <li><a href="../1co/">1st Company</a> holds projects and empirical work, <a href="../2co/">2nd Company</a> holds theory and essays, and <a href="../3co/">3rd Company</a> holds literary work.</li>
+      <li><span class="company-gate__welcome-label">RECRUITERS</span> — Start with the <a href="https://parkuslabs.com/archive/ARCHIVE-SITE-20261208/recruiters/index.html">CV</a> &amp; <a href="https://parkuslabs.com/archive/ARCHIVE-SITE-20261208/index/index.html#PROJECTS"><span class="company-gate__welcome-mark company-gate__welcome-mark--triangle" aria-hidden="true"></span> Projects</a></li>
+      <li><span class="company-gate__welcome-label">RESEARCH</span> — Quantitative finance &amp; industry reports in <a href="https://parkuslabs.com/archive/ARCHIVE-SITE-20261208/index/index.html#PROJECTS"><span class="company-gate__welcome-mark company-gate__welcome-mark--triangle" aria-hidden="true"></span> Projects</a></li>
+      <li><span class="company-gate__welcome-label">PHILOSOPHY</span> — Analytic philosophy &amp; political thought in <a href="https://parkuslabs.com/archive/ARCHIVE-SITE-20261208/index/index.html#ESSAYS"><span class="company-gate__welcome-mark company-gate__welcome-mark--circle" aria-hidden="true"></span> Essays</a></li>
+      <li><span class="company-gate__welcome-label">MISCELLANY</span> — Monthly fiction, critiques &amp; working notes in <a href="https://parkuslabs.com/archive/ARCHIVE-SITE-20261208/letters/index.html"><span class="company-gate__welcome-mark company-gate__welcome-mark--square" aria-hidden="true"></span> Miscellany</a></li>
     </ul>
-    <h3>Four type units</h3>
-    <dl class="spec">
-      <div class="spec__cell"><dt>Header</dt><dd>Page headers and the logo use Parkus Blackboard, based on TeX Gyre Termes Math. Latin letters are uppercase.</dd></div>
-      <div class="spec__cell"><dt>Title</dt><dd>Work titles use Helvetica Bold. On wide screens their size is approximately 4.1743 times the body size.</dd></div>
-      <div class="spec__cell"><dt>Body</dt><dd>Reading text uses Helvetica Regular. Section headings use the body size in bold.</dd></div>
-      <div class="spec__cell"><dt>Information</dt><dd>Dates, captions, and tags use monospace sans-serif (IBM Plex Mono). Latin letters use uppercase, with <code>or</code> as the lowercase exception.</dd></div>
-    </dl>
-    <p>Keep work IDs and citations stable across companies. Preserve published archive snapshots at their original addresses.</p>
-  </section>
-
-  <section class="folio-section" id="recent" aria-labelledby="recent-title">
-    <header class="section-heading">
-      <h2 id="recent-title">Recent writing</h2>
-      <a href="index/index.html">Full index</a>
-    </header>
-    <div class="recent-works" data-recent-works></div>
-  </section>
-
-  <section class="folio-section" id="subjects" aria-labelledby="subjects-title">
-    <header class="section-heading"><h2 id="subjects-title">Subject index</h2></header>
-    <div class="subject-grid" data-subject-directory></div>
   </section>
 </main>
+<script>if (location.hash === '#rules') location.replace('rules/#rules');</script>

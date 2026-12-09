@@ -1,6 +1,10 @@
 {
   "en": {
-    "headquarters": "Headquarters Company",
+    "palette": "Palette",
+    "palette_name": "Name",
+    "palette_light": "Light",
+    "headquarters": "HQ",
+    "rules": "Rules",
     "1co": "1st Company · {subject}",
     "2co": "2nd Company · {subject}",
     "3co": "3rd Company · {subject}",
@@ -19,7 +23,11 @@
     "shelf_label": "Portfolio", "shelf_empty": "Selected work will be shelved here.", "by": "PARKUS"
   },
   "ko": {
-    "headquarters": "본부중대",
+    "palette": "팔레트",
+    "palette_name": "이름",
+    "palette_light": "밝은 테마",
+    "headquarters": "HQ",
+    "rules": "규칙",
     "1co": "({subject}) 1중대",
     "2co": "({subject}) 2중대",
     "3co": "({subject}) 3중대",

@@ -101,6 +101,10 @@ p { overflow-wrap: break-word; }
   margin: 0; color: var(--faint); font-weight: 500; line-height: 1.45;
 }
 .kicker { margin-bottom: .7rem; }
+body[data-cat="PROJECTS"] { --company-color: var(--emblem-projects); }
+body[data-cat="ESSAYS"] { --company-color: var(--emblem-essays); }
+body[data-cat="MISC"] { --company-color: var(--beige); }
+body[data-cat] .catalogue-page > .bar { height: 3px; background: var(--company-color); }
 .bar { width: 2.5rem; height: 1px; margin-top: 1rem; background: var(--rule-strong); }
 .empty { color: var(--muted); font-style: italic; }
 .placeholder { max-width: var(--measure); padding: .9rem 1.1rem; border-inline-start: 2px solid var(--rule-strong); background: var(--shade); color: var(--muted); }

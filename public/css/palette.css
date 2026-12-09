@@ -6,6 +6,9 @@
   --shade: var(--paper);
   --blue: #0000CD;
   --accent: #2E6F40;
+  --projects-fill: var(--accent);
+  --essays-fill: var(--blue);
+  --alert: #E95000;
   --ink: #211f1c;
   --link: var(--ink);
   --muted: #56534c;
@@ -32,6 +35,8 @@
   --shade: #292822;
   --blue: #b4c7e0;
   --accent: #e1a79b;
+  --projects-fill: #2E6F40;
+  --essays-fill: #0000CD;
   --ink: #eeeae0;
   --muted: #c2bbac;
   --faint: #aaa293;

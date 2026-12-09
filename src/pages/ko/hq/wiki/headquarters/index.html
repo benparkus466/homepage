@@ -1,0 +1,54 @@
+---
+title: 본부중대 대문 — PARKUS
+description: PARKUS의 연구 프로젝트, 철학 에세이, 문학 작품.
+current: wiki
+---
+<main class="page folio-home" id="main-content">
+  <header class="folio-masthead" id="welcome">
+    <div>
+      <p class="kicker">HQ</p>
+      <h1>PARKUS</h1>
+      <p class="folio-intro">연구 프로젝트, 철학 에세이, 그리고 문학.</p>
+      <p class="folio-description">각 글에는 고유한 ID와 날짜, 인용 정보가 있습니다. 주제별 색인에서 둘러보거나 최근에 올린 글부터 읽을 수 있습니다.</p>
+    </div>
+    <nav class="folio-contents" aria-labelledby="home-contents">
+      <h2 id="home-contents">이 페이지의 목차</h2>
+      <ol>
+        <li><a href="#rules">최우선 규칙</a></li>
+        <li><a href="#recent">최근 글</a></li>
+        <li><a href="#subjects">주제별 색인</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <section class="folio-section" id="rules" aria-labelledby="rules-title">
+    <header class="section-heading"><h2 id="rules-title">최우선 규칙</h2></header>
+    <p>네 중대에 공통으로 적용한다. 각 중대는 이 규칙 아래에서 소속 작업에 대한 별도 규율을 둔다.</p>
+    <h3>사이트 구조</h3>
+    <ul>
+      <li><strong>본부중대</strong>는 이 대문과 <a href="../../index/">색인</a>, <a href="../../wiki/">위키</a>, <a href="../../contact/">연락처</a>, <a href="../../cv/">CV</a>, <a href="../../archives/">아카이브</a>를 관리한다.</li>
+      <li><a href="../../../1co/">실증 1중대</a>는 프로젝트와 실증 작업, <a href="../../../2co/">이론 2중대</a>는 이론과 에세이, <a href="../../../3co/">문학 3중대</a>는 문학 작품을 맡는다.</li>
+    </ul>
+    <h3>글자의 네 단위</h3>
+    <dl class="spec">
+      <div class="spec__cell"><dt>헤더</dt><dd>페이지 헤더와 로고에는 TeX Gyre Termes Math 기반의 Parkus Blackboard를 쓴다. 영문은 대문자로 표기한다.</dd></div>
+      <div class="spec__cell"><dt>제목</dt><dd>작품 제목은 Helvetica Bold로 쓴다. 넓은 화면에서는 본문의 약 4.1743배 크기로 표시한다.</dd></div>
+      <div class="spec__cell"><dt>본문</dt><dd>읽는 글은 Helvetica Regular로 쓴다. 섹션 제목은 본문 크기의 굵은 글씨로 표시한다.</dd></div>
+      <div class="spec__cell"><dt>정보</dt><dd>날짜·캡션·태그는 고정폭 산세리프인 IBM Plex Mono로 쓴다. 영문은 대문자로 표기하며 <code>or</code>는 소문자를 유지한다.</dd></div>
+    </dl>
+    <p>중대가 달라도 작품 ID와 인용 주소를 유지한다. 공개한 보관본은 원래 보관 주소에서 제공한다.</p>
+  </section>
+
+  <section class="folio-section" id="recent" aria-labelledby="recent-title">
+    <header class="section-heading">
+      <h2 id="recent-title">최근 글</h2>
+      <a href="../../index/">전체 색인</a>
+    </header>
+    <div class="recent-works" data-recent-works></div>
+  </section>
+
+  <section class="folio-section" id="subjects" aria-labelledby="subjects-title">
+    <header class="section-heading"><h2 id="subjects-title">주제별 색인</h2></header>
+    <div class="subject-grid" data-subject-directory></div>
+  </section>
+</main>

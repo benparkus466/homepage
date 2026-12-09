@@ -1,0 +1,221 @@
+.company-gate {
+  --gate-cell: 9px;
+  --gate-offset: calc(2 * var(--gate-cell));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(2rem, 4vw, 3rem);
+  --gate-width: 52rem;
+  padding-block: clamp(3rem, 7vw, 7rem);
+}
+
+.company-gate > :is(.company-gate__panel, .company-gate__welcome) {
+  width: calc(min(100%, var(--gate-width)) - 2 * var(--gutter) - var(--gate-offset));
+  justify-self: center;
+  position: relative;
+  left: calc(-.5 * var(--gate-offset));
+}
+
+.company-gate__panel {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 16 / 7;
+  border: 3px solid var(--ink);
+  color: var(--ink);
+  background: var(--bg);
+}
+
+.company-gate__link {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  padding: clamp(.8rem, 3vw, 2.2rem);
+  color: var(--ink);
+  font: 700 clamp(1.6rem, 4.8vw, 3.7rem)/1.1 var(--font-text);
+  text-decoration: none;
+}
+
+.company-gate__note {
+  position: absolute;
+  z-index: 1;
+  inset: 6% 6% 6% 39%;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.company-gate__note canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.company-gate__note:is(:hover, :focus-visible) > :is(canvas, .company-gate__note-fallback) {
+  translate: 0 -5px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .company-gate__note > :is(canvas, .company-gate__note-fallback) {
+    transition: translate 160ms ease-out;
+  }
+}
+
+.company-gate__note-fallback {
+  padding: .75rem;
+  border: 1px solid var(--rule);
+  background: var(--bg);
+  text-align: center;
+}
+
+.company-gate__note-fallback strong { display: block; color: var(--blue); }
+
+.company-gate__panel::before,
+.company-gate__panel::after {
+  position: absolute;
+  content: "";
+  background-image: var(--gate-tone);
+  background-size: var(--gate-cell) var(--gate-cell);
+  background-repeat: round;
+  pointer-events: none;
+}
+
+/* Round the repeat along the long edge; the short edge always fits two cells. */
+.company-gate__panel::before {
+  top: calc(100% + 3px);
+  bottom: auto;
+  left: calc(var(--gate-offset) - 3px);
+  right: calc(-1 * (var(--gate-offset) + 3px));
+  height: var(--gate-offset);
+}
+.company-gate__panel::after {
+  top: calc(var(--gate-offset) - 3px);
+  bottom: -3px;
+  left: calc(100% + 3px);
+  width: var(--gate-offset);
+}
+
+.company-gate__panel:nth-child(1) {
+  --company-color: var(--emblem-projects);
+  --panel-fill: var(--projects-fill);
+  --gate-tone: conic-gradient(from 150deg at 50% 25%, var(--tone-ink, var(--company-color)) 60deg, transparent 0);
+}
+
+.company-gate__panel:nth-child(2) {
+  --company-color: var(--emblem-essays);
+  --panel-fill: var(--essays-fill);
+  --gate-tone: radial-gradient(circle, var(--tone-ink, var(--company-color)) 2.1px, transparent 2.4px);
+}
+
+.company-gate__panel:nth-child(3) {
+  --company-color: var(--beige);
+  --gate-tone: conic-gradient(var(--tone-ink, var(--company-color)) 25%, transparent 0);
+}
+
+.company-gate__panel { --on-company: var(--pb-paper); }
+.company-gate__panel:nth-child(3) { --on-company: var(--pb-ink); }
+.company-gate__panel > .company-gate__link {
+  color: var(--label-color, var(--company-color));
+}
+.company-gate__panel:nth-child(3),
+.company-gate__panel:is(:hover, :focus-within) {
+  --tone-ink: var(--ink);
+  --label-color: var(--on-company);
+  background-color: var(--panel-fill, var(--company-color));
+}
+
+.company-gate__panel:nth-child(3):is(:hover, :focus-within) {
+  --tone-ink: var(--company-color);
+  --label-color: var(--company-color);
+  background-color: var(--bg);
+}
+
+.company-gate__panel:nth-child(3):is(:hover, :focus-within) > .company-gate__link {
+  -webkit-text-stroke: 1px var(--pb-ink);
+  paint-order: stroke fill;
+}
+
+.company-gate__waves {
+  height: clamp(8rem, 16vw, 12rem);
+  margin-block: clamp(4rem, 10vw, 9rem);
+  background-color: var(--ink);
+  mask: url("../images/gate-waves-fade.webp") center / auto 100% repeat-x;
+  pointer-events: none;
+}
+
+.company-gate__welcome {
+  padding: 19px 10px 58px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 1.125rem/1.6 Inter, var(--font-text);
+}
+
+.company-gate__welcome h1 {
+  margin: 0;
+  color: var(--ink);
+  font: 700 clamp(2.75rem, 10.4vw, 4.125rem)/.92 'Space Grotesk', var(--font-text);
+  letter-spacing: -.04em;
+}
+
+.company-gate__welcome-rule {
+  display: block;
+  width: 79px;
+  height: 6px;
+  margin-block-start: 29px;
+  border-radius: 3px;
+  background: var(--ink);
+}
+
+.company-gate__welcome ul {
+  display: grid;
+  gap: 13px;
+  margin: 36px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.company-gate__welcome-label {
+  font: 500 .78em var(--mono);
+  letter-spacing: .04em;
+}
+
+.company-gate__welcome a {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.company-gate__welcome a:is(:hover, :focus-visible) { text-decoration: underline; }
+
+.company-gate__welcome-mark { display: inline-block; vertical-align: .02em; }
+.company-gate__welcome-mark--triangle {
+  width: .82em;
+  height: .74em;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  background: var(--emblem-projects);
+}
+.company-gate__welcome-mark--circle {
+  width: .44em;
+  aspect-ratio: 1;
+  vertical-align: .09em;
+  border-radius: 50%;
+  background: var(--emblem-essays);
+}
+.company-gate__welcome-mark--square {
+  width: .71em;
+  aspect-ratio: 1;
+  border: 1px solid var(--ink);
+  background: var(--beige);
+}
+
+@media (max-width: 42rem) {
+  .company-gate {
+    --gate-width: 29rem;
+  }
+
+  .company-gate__panel { aspect-ratio: 16 / 9; }
+}

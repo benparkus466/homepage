@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 
 PALETTE_PATH = 'css/palette.css'
 APPROVED_COLORS = {
-    'bg': '#FAFAFA', 'beige': '#EDE8D0', 'blue': '#0000CD', 'accent': '#2E6F40',
+    'bg': '#FAFAFA', 'beige': '#EDE8D0', 'blue': '#0000CD', 'accent': '#2E6F40', 'alert': '#E95000',
     'link': 'var(--ink)',
     'paper': 'var(--beige)', 'shade': 'var(--paper)',
     'emblem-projects': 'var(--accent)', 'emblem-essays': 'var(--blue)',
@@ -204,6 +204,19 @@ class Notation:
             blocks.append('@media print {\n' + block + '\n}' if mode == 'print' else block)
         return '/* Generated from src/notation.xml by build.py. */\n' + '\n\n'.join(blocks) + '\n'
 
+    def palette_table(self, strings):
+        rows = []
+        for label, token in (('Miscbeige', 'beige'), ('TheoryBlue', 'blue'), ('ProjectsGreen', 'accent'),
+                             ('BackgroundWhite', 'bg'), ('AlertRed', 'alert')):
+            hex_value = escape(self.colors[token]['light'])
+            rows.append('<tr><th scope="row"><code>%s</code></th><td>'
+                        '<span class="rules-palette__swatch" style="background-color: %s" aria-hidden="true"></span>'
+                        '<code>%s</code></td></tr>' % (label, hex_value, hex_value))
+        return ('<table class="rules-palette"><caption>%s</caption><thead><tr>'
+                '<th scope="col">%s</th><th scope="col">%s</th></tr></thead><tbody>%s</tbody></table>'
+                % (escape(strings['palette']), escape(strings['palette_name']), escape(strings['palette_light']),
+                   ''.join(rows)))
+
     def reference_html(self):
         def row(code, label, detail):
             return '<div><dt><code>%s</code></dt><dd><b>%s</b>%s</dd></div>' % (escape(code), escape(label), detail)
@@ -292,7 +305,10 @@ class Notation:
                 return ''
             return self.note_html(note, renderer)
 
-        html = html.replace('<pv-notation></pv-notation>', self.reference_html()) if '<pv-notation>' in html else html
+        if '<pv-notation>' in html:
+            html = html.replace('<pv-notation></pv-notation>', self.reference_html())
+        if '<pv-palette>' in html:
+            html = html.replace('<pv-palette></pv-palette>', self.palette_table(renderer.T))
         return PV_NOTE.sub(render, html)
 
 

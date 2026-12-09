@@ -1,0 +1,30 @@
+.rules-palette {
+  width: min(100%, 34rem);
+  margin-block: .7rem 1.25rem;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.rules-palette caption {
+  padding: 0 .65rem .45rem;
+  text-align: start;
+}
+
+.rules-palette :is(th, td) {
+  padding: .55rem .65rem;
+  border-block: 1px solid var(--rule);
+}
+
+.rules-palette thead th { font-weight: 400; }
+.rules-palette tbody th { font-weight: 500; }
+.rules-palette :is(th, td):nth-child(2) { border-inline-start: 1px solid var(--rule); }
+
+.rules-palette__swatch {
+  display: inline-block;
+  width: 1em;
+  aspect-ratio: 1;
+  margin-inline-end: .55em;
+  border: 1px solid var(--rule-strong);
+  border-radius: .2em;
+  vertical-align: -.09em;
+}

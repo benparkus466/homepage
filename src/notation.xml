@@ -7,6 +7,9 @@
     <color name="shade" light="var(--paper)" dark="#292822"/>
     <color name="blue" light="#0000CD" dark="#b4c7e0"/>
     <color name="accent" light="#2E6F40" dark="#e1a79b"/>
+    <color name="projects-fill" light="var(--accent)" dark="#2E6F40"/>
+    <color name="essays-fill" light="var(--blue)" dark="#0000CD"/>
+    <color name="alert" light="#E95000"/>
     <color name="ink" light="#211f1c" dark="#eeeae0" print="#111"/>
     <color name="link" light="var(--ink)"/>
     <color name="muted" light="#56534c" dark="#c2bbac" print="#222"/>
