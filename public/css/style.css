@@ -355,27 +355,27 @@ pre { max-width: 100%; overflow: auto; padding: .6rem .8rem; background: var(--s
 /* ===== Type units — the only rules that set font family, size, case and tracking (the four units are defined with the
    tokens at the top). Any other rule may set weight or line height, never the type itself. ===== */
 
-/* 3 · body: Helvetica 400, as written. Weight may vary (700 for an entry's name, 600 for a menu head). */
+/* 3 · body: Helvetica 400, as written. Weight may vary (700 for a section heading or an entry's name, 600 for a menu head). */
 body, h1, h2, h3, h4, .menu__panel, .map__head, .page h3, .lede,
 .work-abstract, .folio-intro, .folio-description, .folio-contents ol, .entry-scope, .subject li,
 .tree__topictitle, .tree__empty, .row__title, .row__title small, .termcard, .cvbtn,
-.work__body, .foot, .foot__col h2, .page .concept h2 {
+.work__body, .foot, .foot__col h2, .page h2 {
   font-family: var(--font-text); font-size: var(--fs-body); letter-spacing: 0; text-transform: none;
 }
-.page h3, .page .concept h2 { font-weight: 700; }
+/* A page's section headings are body in bold: the header stays the largest thing on the page. */
+.page h2, .page h3 { font-weight: 700; }
 
 /* 1 · header: Imprint MT Shadow, ALWAYS ALL CAPS, no exception. One per page. Imprint has one weight: never bold. */
 .page h1 { font-family: var(--font-header); font-size: var(--fs-header); font-weight: 400; line-height: var(--lh-header); letter-spacing: 0; text-transform: uppercase; }
 /* Only on phones narrower than about 460px does the header shrink, so its widest word (MISCELLANY, 7em) stays on the screen. */
 .page h1:not(#work-title) { font-size: min(var(--fs-header), 12.5vw); }
 
-/* 2 · title: Helvetica 700, as written. A work's title and a page's section titles.
-   Only on phones narrower than about 500px does it shrink (15vw), so a long word ("Notebook") stays on the screen. */
-.page h1#work-title, .page h2 {
+/* 2 · title: Helvetica 700, as written. A work's title only.
+   Only on phones narrower than about 500px does it shrink (15vw), so a long word stays on the screen. */
+.page h1#work-title {
   font-family: var(--font-text); font-size: min(var(--fs-title), 15vw); font-weight: 700; line-height: var(--lh-title);
   letter-spacing: 0; text-transform: none; overflow-wrap: break-word;
 }
-.page .concept h2 { font-size: var(--fs-body); line-height: inherit; }
 
 /* 4 · detail: monospace sans-serif, ALWAYS ALL CAPS, small. Information: IDs, dates, labels, status, meta, captions, citations. */
 .nav > a, .nav summary, .kicker, .entry-subject, .entry-date, .work-meta,
