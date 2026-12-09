@@ -28,3 +28,23 @@
   border-radius: .2em;
   vertical-align: -.09em;
 }
+
+.secondary-rules {
+  padding-block-start: clamp(1.5rem, 4vw, 3rem);
+  border-block-start: 1px solid var(--rule);
+}
+
+.page .secondary-rules__heading {
+  font: 400 min(var(--fs-header), 8vw)/var(--lh-header) var(--font-header);
+  text-transform: uppercase;
+}
+
+.secondary-rules__document h3 { margin-block: 2.5rem .75rem; }
+.secondary-rules__document h4 { margin-block: 1.65rem .5rem; font-weight: 700; }
+.secondary-rules__document p { max-width: var(--measure); }
+.secondary-rules__document pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.secondary-rules__table { margin-block: 1rem; overflow-x: auto; }
+.secondary-rules__table table { width: 100%; border-collapse: collapse; text-align: start; }
+.secondary-rules__table :is(th, td) { padding: .45rem .7rem; border-block-end: 1px solid var(--rule); vertical-align: top; }
+.secondary-rules__table thead th { border-block-start: 1px solid var(--rule); }
+.secondary-rules__table tbody th { font-weight: 400; }

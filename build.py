@@ -657,6 +657,7 @@ def build_page(src, M, site, partials, strings, rels):
             version = '?v=' + hashlib.sha256(script_path.read_text(encoding='utf-8').encode()).hexdigest()[:12]
         scripts.append('<script src="%sjs/%s.js%s"></script>\n' % (root, name, version))
     scripts = ''.join(scripts)
+    content = content.replace('<pv-secondary-rules></pv-secondary-rules>', partials['secondary-rules'].rstrip())
     content = prerender(content.strip('\n'), R)
     content = notation.render_page(content, R, rel, fm.get('work'), errors)
     page = (fill(partials['head'], values, 'head.html') +
@@ -696,7 +697,7 @@ def main():
         if missing:
             errors.append('src/i18n.json: "%s" lacks %s' % (lang, ', '.join(sorted(missing))))
     partials = {k: (PARTIALS / (k + '.html')).read_text(encoding='utf-8')
-                for k in ('head', 'header', 'footer', 'language-switch')}
+                for k in ('head', 'header', 'footer', 'language-switch', 'secondary-rules')}
     M = load_catalog()
     if M is None or errors:
         print('\n'.join('error: ' + e for e in errors), file=sys.stderr)
