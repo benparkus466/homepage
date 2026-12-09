@@ -1,0 +1,23 @@
+.miscellany-page {
+  padding-block-start: clamp(.65rem, 1.8vw, 1.2rem);
+}
+
+.miscellany-ornament {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(.8rem, 2.6vw, 2rem);
+  margin-block-end: clamp(1rem, 2.3vw, 1.8rem);
+}
+
+.miscellany-ornament::before,
+.miscellany-ornament::after {
+  content: "";
+  border-block-start: 1px solid var(--rule);
+}
+
+.miscellany-ornament img {
+  display: block;
+  width: clamp(6.5rem, 14vw, 11rem);
+  height: auto;
+}
