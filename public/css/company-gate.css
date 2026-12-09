@@ -35,6 +35,38 @@
   text-decoration: none;
 }
 
+.company-gate__arguments {
+  position: absolute;
+  z-index: 1;
+  inset: 0 6% 0 auto;
+  height: 72%;
+  aspect-ratio: 1;
+  margin-block: auto;
+  display: grid;
+  place-content: center;
+  gap: .25rem;
+  border: 2px solid var(--pb-ink);
+  background: var(--pb-paper);
+  color: var(--pb-ink);
+  font: 400 clamp(.75rem, 1.6vw, 1.05rem)/1.2 var(--font-text);
+  text-align: center;
+  text-decoration: none;
+}
+
+.company-gate__arguments > :first-child {
+  font: 400 clamp(1.6rem, 5vw, 3.8rem)/1 var(--font-header);
+}
+
+.company-gate__arguments:is(:hover, :focus-visible) {
+  color: var(--pb-ink);
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+
+.company-gate__arguments:focus-visible {
+  outline-color: var(--on-company);
+}
+
 .company-gate__note {
   position: absolute;
   z-index: 1;
@@ -138,12 +170,20 @@
   paint-order: stroke fill;
 }
 
-.company-gate__waves {
-  height: clamp(8rem, 16vw, 12rem);
+.company-gate__divider {
+  position: relative;
+  height: clamp(2.5rem, 11.45vw, 9rem);
   margin-block: clamp(4rem, 10vw, 9rem);
   background-color: var(--ink);
-  mask: url("../images/gate-waves-fade.webp") center / auto 100% repeat-x;
   pointer-events: none;
+}
+
+.company-gate__divider::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background-color: var(--bg);
+  mask: url("../images/gate-brackets.svg") center / auto 100% no-repeat;
 }
 
 .company-gate__welcome {
