@@ -105,12 +105,6 @@
     <scope>Complete published site with the three-panel front page, reading recommendations, and simplified Index.</scope>
     <note>Snapshot of commit 27d3c0d.</note>
   </work>
-  <work id="ARCHIVE-SITE-20261210" status="archived">
-    <title>Whole site — 10 December 2026</title>
-    <kind>site</kind>
-    <scope>Complete bilingual reading catalogue with the notebook notation and Proposition Browser.</scope>
-    <note>Snapshot of commit bc63660, before the footer was restored.</note>
-  </work>
 
   <!-- ===== Concepts (the Wiki) ===== -->
   <concept id="semiotic-density">
