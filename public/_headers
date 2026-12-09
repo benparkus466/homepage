@@ -6,3 +6,9 @@
 
 /archive/*
   X-Robots-Tag: noindex
+
+/hq/archives/*
+  X-Robots-Tag: noindex
+
+/ko/hq/archives/*
+  X-Robots-Tag: noindex

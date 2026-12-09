@@ -1,14 +1,23 @@
+@font-face {
+  font-family: 'Parkus Blackboard';
+  src: url('../fonts/parkus-blackboard.woff') format('woff');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0041-005A;
+}
+
 :root {
   color-scheme: light;
   /* Type: four units and nothing else (2026-12-10, the notation grammar). Every text element is exactly one of them;
      "Type units" at the end of this file is the only place that sets font family, size, case and tracking.
-       1 header  Imprint MT Shadow, ALWAYS ALL CAPS      --fs-header   the page heading, once per page
+       1 header  Parkus Blackboard, ALWAYS ALL CAPS     --fs-header   the page heading, once per page
        2 title   Helvetica 700, as written               --fs-title    a work's title, a page's section titles
        3 body    Helvetica 400, as written               --fs-body     reading text, entries, menus, buttons (weight may vary)
        4 detail  monospace sans-serif, ALL CAPS, small   --fs-detail   IDs, dates, captions, tags, labels, status, meta, citations
      Title : body is fixed at 4.55 : 1.09 (≈ 4.1743), the essay title to the proposition text of ESSAYS-PHILOSOPHY-20261130
      at full width. Change --fs-body and the title follows. */
-  --font-header: 'Imprint MT Shadow', Georgia, var(--font-ko-serif), serif;   /* Imprint has Latin only: Hangul falls to the Korean serif */
+  --font-header: 'Parkus Blackboard', Georgia, var(--font-ko-serif), serif;  /* Latin uppercase only; Hangul uses the Korean serif stack */
   --font-text: Helvetica, Arial, var(--font-ko-sans), sans-serif;             /* Windows has no Helvetica: Arial keeps its widths */
   --text: var(--font-text);
   --mono: 'IBM Plex Mono', Consolas, var(--font-ko-sans), monospace;
@@ -365,10 +374,10 @@ body, h1, h2, h3, h4, .menu__panel, .map__head, .page h3, .lede,
 /* A page's section headings are body in bold: the header stays the largest thing on the page. */
 .page h2, .page h3 { font-weight: 700; }
 
-/* 1 · header: Imprint MT Shadow, ALWAYS ALL CAPS, no exception. One per page. Imprint has one weight: never bold. */
+/* 1 · header: Parkus Blackboard, ALWAYS ALL CAPS. One per page, regular weight. */
 .page h1 { font-family: var(--font-header); font-size: var(--fs-header); font-weight: 400; line-height: var(--lh-header); letter-spacing: 0; text-transform: uppercase; }
-/* Only on phones narrower than about 460px does the header shrink, so its widest word (MISCELLANY, 7em) stays on the screen. */
-.page h1:not(#work-title) { font-size: min(var(--fs-header), 12.5vw); }
+/* Allow the wide double-struck capitals to fit on narrow phones. */
+.page h1:not(#work-title) { font-size: min(var(--fs-header), 10vw); }
 
 /* 2 · title: Helvetica 700, as written. A work's title only.
    Only on phones narrower than about 500px does it shrink (15vw), so a long word stays on the screen. */

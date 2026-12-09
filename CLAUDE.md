@@ -6,7 +6,13 @@
 
 목적: 인사담당자·기술 쪽 독자가 작업물을 빨리 파악하고, 모든 작품이 **이름·날짜·범위가 정해진 규격 단위**로 색인되어 인용·평론 대상이 되게 함.
 
-## 사이트 구성 (2026-11-29 사용자 확정)
+## 현재 사이트 구성
+
+- 본부중대 `/hq/`에는 대문, `index/`, `wiki/`, `contact/`, `cv/`, `archives/`가 있다. 사이트 루트는 `/hq/`로 연결한다.
+- 실증 1중대 `/1co/`, 이론 2중대 `/2co/`, 문학 3중대 `/3co/`는 각자의 작품 목록과 `#rules`를 둔다. 작품 원본은 해당 중대의 `w/` 폴더에 둔다.
+- 한국어판은 `/ko/` 아래 같은 경로를 사용한다. 예전 주소는 `public/_redirects`에서 이어 주고, 동결본은 기존 `/archive/ARCHIVE-*/` 주소를 유지한다.
+
+## 이전 사이트 구성 (보관 기록)
 
 ```
 FRONT PAGE (front matter)  parkuslabs.com          → 인터랙티브 대문(3판) → 스크롤 끝나면 WELCOME
@@ -123,7 +129,7 @@ src/pages 안에서 쓰는 태그·속성(`build.py`가 내용을 채우고, `js
 
 1. `catalog.xml`에 `<work>` 추가(필요하면 `<sub>`/`<topic>` 선언). 다른 자리에도 보이게 하려면 `<listed in="…"/>`.
    draft 이상이면 `<question>`·`<answer>`·`<use>` 세 가지를 채울 것(빠지면 빌드 경고). `<answer>`가 공유 미리보기(og:description)가 됨.
-2. 같은 shelf의 작품 페이지 원본을 복사: main은 `src/pages/w/<ID>.html`, Miscellany는 `src/pages/letters/w/<ID>.html`(front matter에 `body_class: letters`). front matter의 `work: <ID>`와 `<pv-work id>`만 바꾸고 `.work__body`에 본문 작성(제목·설명·OG는 catalog에서 자동).
+2. 소속 중대의 `src/pages/1co/w/<ID>.html`, `src/pages/2co/w/<ID>.html`, 또는 `src/pages/3co/w/<ID>.html`에 원본을 둔다. 문학 작품에는 `body_class: letters`를 붙인다. front matter의 `work: <ID>`와 `<pv-work id>`를 지정하고 `.work__body`에 본문을 작성한다.
 3. 본문의 개념은 `<pv-term ref>`로 감싸고, 새 개념이면 `<concept>` 추가. 작품의 `<uses>`에도 넣으면 Wiki에 "Appears in"으로 역링크됨.
 4. `python build.py` → 로컬 확인 → 커밋 → GitHub push(아래 '배포').
 
@@ -184,14 +190,14 @@ examples/markup.html    태그 사용 예시(noindex)
   `css/style.css` 맨 끝 "Type units"가 글꼴·크기·대소문자·자간을 정하는 유일한 곳(다른 규칙은 굵기·줄 간격만).
   | 단위 | 글꼴 | 대소문자 | 크기 | 쓰는 곳 |
   |---|---|---|---|---|
-  | 1 헤더 | Imprint MT Shadow | **반드시 ALL CAPS** | `--fs-header` 3.5556rem(56.9px) | 페이지 제목(`.page h1`), 페이지당 하나. 로고도 이 글꼴·대문자(크기는 로고 크기) |
+  | 1 헤더 | Parkus Blackboard | **반드시 ALL CAPS** | `--fs-header` 3.5556rem(56.9px) | 페이지 제목(`.page h1`), 페이지당 하나. 로고도 이 글꼴·대문자(크기는 로고 크기) |
   | 2 제목 | Helvetica 700 | 입력한 그대로 | `--fs-title` = 본문 × 4.1743(75.1px) | 작품 제목만(`h1#work-title`, 에세이 창 제목) |
   | 3 본문 | Helvetica 400 | 입력한 그대로 | `--fs-body` 1.125rem(18px) | 읽는 글, 페이지의 섹션 제목(`.page h2`, 700 — 2026-12-10 사용자 결정: 헤더가 가장 커야 함), 목록의 항목 이름(h3, 700), 메뉴·버튼·푸터 |
   | 4 디테일 | 고정폭 산세리프(IBM Plex Mono), 작게 | **ALL CAPS** (`or`만 소문자) | `--fs-detail` 0.84375rem(13.5px) | ID·날짜·그림 및 표 캡션·분류 태그·상태·라벨·메타·인용문·상단 메뉴 |
   날짜(`time[datetime]`), 캡션(`figcaption`, `caption`), 인라인 분류 태그(`.notation-tag`)는 `--mono`를 공통 적용한다.
   제목 : 본문 = 4.55 : 1.09 ≈ 4.1743 고정(ESSAYS-PHILOSOPHY-20261130의 에세이 제목 대 명제 본문, 넓은 화면 기준). `--fs-body`를 바꾸면 제목이 따라감.
-  예외: 휴대폰에서만 헤더는 12.5vw(폭 460px 아래), 제목은 15vw(폭 500px 아래)까지 줄어듦 — 긴 낱말이 화면 밖으로 나가지 않게. 로고·언어 스위치·테마 버튼은 자기 크기의 표식(글꼴·대소문자만 단위를 따름). 코드(`code`, `pre`)는 고정폭, 본문 속에서는 대소문자 유지.
-  Helvetica는 Windows에 없어 Arial(같은 폭)로 보임. Imprint MT Shadow는 방문자 컴퓨터에 설치돼 있을 때만 보임(Office 글꼴. 웹 라이선스 없이 파일을 올리지 말 것) → 없으면 Georgia, 한글은 한국어 명조.
+  예외: 좁은 화면에서는 헤더에 10vw, 제목에 15vw 상한을 적용한다. 로고·언어 스위치·테마 버튼은 자기 크기의 표식(글꼴·대소문자만 단위를 따름). 코드(`code`, `pre`)는 고정폭, 본문 속에서는 대소문자 유지.
+  Parkus Blackboard는 TeX Gyre Termes Math의 블랙보드 볼드를 영문 대문자에 매핑한 웹폰트다. 웹폰트가 로드되지 않으면 Georgia, 한글은 한국어 명조를 사용한다. Helvetica가 없으면 Arial을 사용한다.
 - **한 줄 길이**: 영문 `--measure 65ch`(45~75자), 한국어 `--measure-ko 36em`(약 36자). `:lang(ko)`는 `word-break: keep-all`.
 - **세로 리듬**: `.work__body` 안의 모든 간격 = 본문 한 줄(`--rhythm`)의 배수. 제목 위 2줄·아래 0.5줄, 문단 사이 1줄.
 - **모션**: 곡선 `--ease-out`(기본: 빠르게 나가서 부드럽게 안착) / `--ease-in-out` / `--ease-spring`(약 6% 넘침, `linear()` 스프링). 시간 `--dur-fast 150 / base 250 / slow 400 / calm 600ms`. 새 transition은 이 토큰만 씀.
@@ -220,7 +226,7 @@ examples/markup.html    태그 사용 예시(noindex)
 - [ ] Phase 5 뉴스레터(Buttondown + feed.xml) 보류 — build.py에 feed 함수만 추가하면 됨.
 - [x] 목록·스펙 시트를 JS로 그리던 문제 → build.py가 정적 HTML로 미리 그림(2026-11-30). JS가 꺼지면 검색·필터·hover 카드만 안 됨.
 - [ ] og:image 없음(공유 미리보기에 그림 없음). 필요하면 작품별 표지 이미지 규칙을 정할 것.
-- [ ] 폰트: Google Fonts CDN은 IBM Plex Mono만(디테일). 헤더 Imprint MT Shadow를 모든 방문자에게 보이려면 웹 폰트 라이선스가 필요(미정).
+- 폰트: Google Fonts CDN은 IBM Plex Mono(디테일). 헤더와 로고의 Parkus Blackboard는 `public/fonts/`에서 직접 제공한다.
 
 ## 현재 대문 (2026-11-29 사용자 확정)
 

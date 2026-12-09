@@ -1,6 +1,6 @@
 # PARKUS
 
-Personal site built as a catalogue of works. Every work is a bounded unit with an ID (`CATEGORY-SUBCATEGORY-YYYYMMDD`), a date, a scope and a citation line. Literary work lives in a separate imprint at `/letters/`. Earlier front pages are frozen under `/archive/`. Concepts used in the texts link to a glossary, Wikipedia-style.
+The site is divided into Headquarters (`/hq/`), Projects (`/1co/`), Essays (`/2co/`), and Miscellany (`/3co/`). Headquarters includes the home page, Index, Wiki, Contact, CV, and Archives. Each company has its own rules at `#rules`. Korean editions use the same paths under `/ko/`. Earlier versions are frozen under `/archive/ARCHIVE-*/`.
 
 Build: `python build.py` (Python 3.8+, standard library only) compiles `src/pages/` into plain static HTML in `public/`: shared header and footer, everything from `public/catalog.xml` pre-rendered, Open Graph tags. `python build.py --check` exits 1 if `public/` is out of date.
 
@@ -21,6 +21,6 @@ Write new works in `src/notes/<catalogue-id>.xml` and include the note in the wo
 </note>
 ```
 
-See [the full example](src/notes/notation-example.xml) and open `/examples/notation.html` after building. The original notebook image is linked from `/archive/`. The existing sixteen-proposition essay retains its original source and anchors.
+See [the full example](src/notes/notation-example.xml) and open `/examples/notation.html` after building. The original notebook image is linked from `/hq/archives/`. The sixteen-proposition essay is in the second company. Its old address redirects and its anchors carry over.
 
 Use `var(--bg)` and `var(--paper)` for surfaces, `var(--link)` for link text, and `var(--accent)` for interactive emphasis. The link role resolves to the body text color. Run `python build.py` and `python build.py --check` before submitting an edit. The same check runs in GitHub Actions.

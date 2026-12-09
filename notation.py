@@ -44,7 +44,7 @@ ELEMENTS = {
 }
 
 PV_NOTE = re.compile(r'<pv-note\s+ref="([A-Za-z][A-Za-z0-9-]*)"\s*>\s*</pv-note>')
-LEGACY_WORK = 'w/ESSAYS-PHILOSOPHY-20261130.html'
+LEGACY_WORK = '2co/w/ESSAYS-PHILOSOPHY-20261130.html'
 
 
 def xml_root(path):
@@ -282,7 +282,7 @@ class Notation:
         refs = PV_NOTE.findall(html)
         if len(refs) != len(re.findall(r'<pv-note(?=[\s/>])', html)) or len(refs) > 1:
             errors.append('%s: use one <pv-note ref="note-id"></pv-note> per page' % page)
-        if page != LEGACY_WORK and page.startswith(('w/', 'letters/w/')) and (not work or refs != [work]):
+        if page != LEGACY_WORK and page.startswith(('1co/w/', '2co/w/', '3co/w/', 'hq/w/')) and (not work or refs != [work]):
             errors.append('%s: a work must include the XML note with its catalog.xml work ID' % page)
 
         def render(match):

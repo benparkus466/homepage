@@ -10,8 +10,8 @@
 
   Structure (three levels; only the first two are part of the ID)
     <category code title shelf>      shelf = where its works live:
-                                       work    → main site (/w/…)
-                                       letters → the Miscellany imprint (/letters/w/…)
+                                       work    → the work's company (/1co/w/… or /2co/w/…)
+                                       letters → the Miscellany company (/3co/w/…)
                                        archive → /archive/…
                                      title-ko (optional) = the name on Korean pages; sub and topic names stay English
       <sub code title [shelf]>       the ID level; may override its category's shelf

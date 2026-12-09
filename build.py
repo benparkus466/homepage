@@ -66,7 +66,7 @@ CATALOG = OUT / 'catalog.xml'
 MARK = '<!-- Built by build.py from src/pages/{src}. Edit the source, then run: python build.py -->'
 MARK_RE = re.compile(r'<!-- Built by build\.py from src/pages/(\S+)\.')
 
-FONT_BASE = 'family=IBM+Plex+Mono:wght@400;500;700'   # detail unit; header (Imprint MT Shadow) and Helvetica are the reader's own
+FONT_BASE = 'family=IBM+Plex+Mono:wght@400;500;700'   # detail unit; the header face is served by style.css
 FONTS = {
     'newsreader': 'family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400',
 }
@@ -74,6 +74,7 @@ ID_RE = re.compile(r'^([A-Z0-9]+)-([A-Z0-9]+)-(\d{8})$')   # CATEGORY-SUBCATEGOR
 NAV = ('index', 'wiki', 'contact', 'cv')
 LANGS = ('en', 'ko')
 SHAPES = {'PROJECTS': '▲', 'ESSAYS': '●', 'MISC': '■', 'ARCHIVE': '◆'}
+COMPANIES = {'PROJECTS': '1co', 'ESSAYS': '2co', 'MISC': '3co'}
 
 errors, warnings = [], []
 
@@ -156,9 +157,8 @@ def load_catalog():
                 o['listed'].append(pl)
             else:
                 errors.append('catalog.xml: %s: unknown place in <listed in="%s">' % (wid, l.get('in')))
-        o['path'] = ('letters/w/%s.html' % wid if o['shelf'] == 'letters'
-                     else 'archive/%s/index.html' % wid if o['shelf'] == 'archive'
-                     else 'w/%s.html' % wid)
+        o['path'] = ('archive/%s/index.html' % wid if o['shelf'] == 'archive'
+                     else '%s/w/%s.html' % (COMPANIES.get(cat['code'], 'hq'), wid))
         if o['status'] in ('draft', 'issued', 'revised') and not (o['question'] and o['answer'] and o['use']):
             warnings.append('catalog.xml: %s is %s but lacks <question>, <answer> or <use>' % (wid, o['status']))
         if o['file'] and not re.match(r'https?://', o['file']) and not (OUT / o['file']).exists():
@@ -205,12 +205,14 @@ class Renderer:
         self.P = '' if lang == 'en' else lang + '/'   # where this language's own pages live
 
     def url(self, path):
+        if path.endswith('/index.html'):
+            path = path.removesuffix('index.html')
         return self.root + path
 
     def ct(self, c):   # a category's name in this page's language (title-ko on Korean pages; sub-levels stay English)
         return esc(c['title_ko'] if self.lang == 'ko' and c.get('title_ko') else c['title'])
 
-    def page(self, path):   # a page that exists in every language (index/, wiki/, contact/, recruiters/)
+    def page(self, path):   # a page that exists in both languages
         return self.url(self.P + path)
 
     def badge(self, s):
@@ -221,8 +223,9 @@ class Renderer:
         return '.'.join(x['code'] for x in (c, s, t) if x)
 
     def section_href(self, c, s=None, t=None):
-        base = self.url('letters/index.html') if c['shelf'] == 'letters' else self.page('index/index.html')
-        return base + '#' + self.place_path(c, s, t)
+        company = COMPANIES.get(c['code'])
+        base = self.page(company + '/index.html' if company else 'hq/archives/index.html')
+        return base + '#' + self.place_path(c, s, t) if s else base
 
     # ----- Index tree
     def row(self, w, via):
@@ -249,8 +252,10 @@ class Renderer:
 
     def tree(self, attrs):
         shelves = (attrs.get('data-shelf') or 'all').split()
+        category = attrs.get('data-category')
         T = self.T
-        cats = [(c, [s for s in c['subs'] if shelf_ok(shelves, s['shelf'])]) for c in self.M['cats']]
+        cats = [(c, [s for s in c['subs'] if shelf_ok(shelves, s['shelf'])])
+                for c in self.M['cats'] if not category or c['code'] == category]
         cats = [x for x in cats if x[1]]
         h = ''
         if 'data-search' in attrs:
@@ -303,6 +308,7 @@ class Renderer:
     def subject_directory(self):
         subjects = []
         for c in self.map_cats():
+            company = self.T[COMPANIES[c['code']]].format(subject=self.ct(c))
             links = []
             for s in c['subs']:
                 links.append('<li><a href="%s">%s</a>%s</li>' % (
@@ -310,7 +316,7 @@ class Renderer:
                     '<ul>%s</ul>' % ''.join('<li><a href="%s">%s</a></li>' % (
                         esc(self.section_href(c, s, t)), esc(t['title'])) for t in s['topics']) if s['topics'] else ''))
             subjects.append('<section class="subject"><h3><a href="%s">%s</a></h3><ul>%s</ul></section>' %
-                            (esc(self.section_href(c)), self.ct(c), ''.join(links)))
+                            (esc(self.section_href(c)), company, ''.join(links)))
         return '\n'.join(subjects)
 
     # ----- spec sheet
@@ -338,9 +344,6 @@ class Renderer:
         if not w:
             errors.append('<pv-work id="%s">: this ID is not in catalog.xml' % wid)
             return '<p class="spec__id"><span>%s</span></p><p class="empty">%s</p>' % (esc(wid), T['not_in_catalog'])
-        home = (('Miscellany', self.url('letters/index.html')) if w['shelf'] == 'letters'
-                else ('Archives', self.url('archive/index.html')) if w['shelf'] == 'archive'
-                else (T['index'], self.page('index/index.html')))
         c, s, t = w['cat'], w['sub'], w['topic']
         where = self.ct(c) + ' › ' + esc(s['title']) + (' › ' + esc(t['title']) if t else '')
         also = ', '.join('<a href="%s">%s › %s%s</a>' % (self.section_href(*l), self.ct(l[0]), esc(l[1]['title']),
@@ -348,8 +351,7 @@ class Renderer:
         cite = self.citation(w)
         work_date = '<time datetime="%s">%s</time>' % (w['date'], w['date'])
         sep = '<span aria-hidden="true">/</span>'
-        return ('<nav class="crumb" aria-label="Breadcrumb"><a href="%s">%s</a>' % (home[1], home[0]) + sep +
-                '<a href="%s">%s</a>' % (self.section_href(c), self.ct(c)) + sep +
+        return ('<nav class="crumb" aria-label="Breadcrumb"><a href="%s">%s</a>' % (self.section_href(c), self.ct(c)) + sep +
                 '<a href="%s">%s</a>' % (self.section_href(c, s), esc(s['title'])) +
                 (sep + '<a href="%s">%s</a>' % (self.section_href(c, s, t), esc(t['title'])) if t else '') + '</nav>' +
                 '<h1 id="work-title">%s</h1>' % esc(w['title']) +
@@ -412,7 +414,7 @@ class Renderer:
     # ----- inline concept link: the hover card reads its data-* attributes, so no page needs catalog.xml at runtime
     def term(self, ref, inner):
         c = self.M['concepts'].get(ref)
-        href = self.page('wiki/index.html') + '#' + esc(ref)
+        href = self.page('hq/wiki/index.html') + '#' + esc(ref)
         if not c:
             return '<pv-term ref="%s"><a class="term term--missing" href="%s" title="Not in the Wiki yet: %s">%s</a></pv-term>' % (
                 esc(ref), href, esc(ref), inner)
@@ -426,14 +428,14 @@ class Renderer:
         shelves = (attrs.get('data-shelf') or 'all').split()
         return str(sum(1 for w in self.M['works'] if shelf_ok(shelves, w['shelf'])))
 
-    # ----- site map: the menu in the header and the columns in the footer (the archive is linked from the footer's Site column only)
+    # ----- site map: the companies and the headquarters services
     def map_cats(self):
         return [c for c in self.M['cats'] if c['shelf'] != 'archive']
 
     def site_links(self):
         T = self.T
-        return [(T['index'], self.page('index/index.html')), (T['wiki'], self.page('wiki/index.html')),
-                (T['contact'], self.page('contact/index.html')), (T['cv'], self.page('recruiters/index.html'))]
+        return [(T[key], self.page('hq/%s/index.html' % path)) for key, path in
+                (('index', 'index'), ('wiki', 'wiki'), ('contact', 'contact'), ('cv', 'cv'), ('archive', 'archives'))]
 
     def social(self):
         names = {'github': 'GitHub', 'linkedin': 'LinkedIn', 'youtube': 'YouTube'}
@@ -450,7 +452,9 @@ class Renderer:
                     h += '<ul>%s</ul>' % ''.join('<li><a href="%s">%s</a></li>' % (self.section_href(c, s, t), esc(t['title'])) for t in s['topics'])
                 h += '</li>'
             h += '</ul></li>'
-        h += '</ul><ul class="map__site">%s</ul>' % ''.join('<li><a href="%s">%s</a></li>' % (u, esc(n)) for n, u in self.site_links())
+        h += '</ul><ul class="map__site">%s</ul>' % ''.join(
+            '<li><a href="%s">%s</a></li>' % (u, esc(n))
+            for n, u in [(self.T['headquarters'], self.page('hq/index.html'))] + self.site_links())
         soc = self.social()
         if soc:
             h += '<ul class="map__social">%s</ul>' % ''.join(
@@ -464,9 +468,9 @@ class Renderer:
             h += '<div class="foot__col" data-cat="%s"><h2><a href="%s" data-name="%s">%s%s</a></h2><ul>%s</ul></div>' % (
                 c['code'], self.section_href(c), self.ct(c), FOOT_SHAPES.get(c['code'], ''), self.ct(c),
                 ''.join('<li><a href="%s">%s</a></li>' % (self.section_href(c, s), esc(s['title'])) for s in c['subs']))
-        h += '<div class="foot__col foot__col--site"><h2>%s</h2><ul>%s</ul></div>' % (
-            T['site'], ''.join('<li><a href="%s">%s</a></li>' % (u, esc(n))
-                               for n, u in self.site_links() + [(T['archive'], self.url('archive/index.html'))]))
+        h += '<div class="foot__col foot__col--site"><h2><a href="%s">%s</a></h2><ul>%s</ul></div>' % (
+            self.page('hq/index.html'), T['headquarters'],
+            ''.join('<li><a href="%s">%s</a></li>' % (u, esc(n)) for n, u in self.site_links()))
         soc = self.social()
         if soc:
             h += '<div class="foot__col foot__col--elsewhere"><h2>%s</h2><ul>%s</ul></div>' % (T['elsewhere'], ''.join(
@@ -532,10 +536,12 @@ def fill(template, values, name):
 
 
 def counterpart(rel, lang, rels):
-    """The same page in the other language, or that language's front page."""
-    if lang == 'en':
-        return 'ko/' + rel if 'ko/' + rel in rels else 'ko/index.html'
-    return rel[3:] if rel[3:] in rels else 'index.html'
+    """Find the translated page, then the translated company, then headquarters."""
+    same = rel.removeprefix('ko/')
+    prefix = 'ko/' if lang == 'en' else ''
+    division = same.split('/', 1)[0]
+    return next((path for path in (prefix + same, prefix + division + '/index.html') if path in rels),
+                prefix + 'hq/index.html')
 
 
 def build_page(src, M, site, partials, strings, rels):
@@ -622,9 +628,9 @@ def build_page(src, M, site, partials, strings, rels):
               'theme_color': notation.colors['bg']['light'],
               'fonts': 'https://fonts.googleapis.com/css2?%s&display=swap' % fonts, 'body_attrs': body,
               'extra_head': '\n'.join(extra), 'mark': MARK.format(src=rel),
-              'href_home': R.page('index.html'), 'href_index': R.page('index/index.html'),
-              'href_contact': R.page('contact/index.html'), 'href_cv': R.page('recruiters/index.html'),
-              'href_wiki': R.page('wiki/index.html'), 'href_other_lang': R.url(other), 'other_lang_code': 'ko' if lang == 'en' else 'en',
+              'href_home': R.page('hq/index.html'), 'href_index': R.page('hq/index/index.html'),
+              'href_contact': R.page('hq/contact/index.html'), 'href_cv': R.page('hq/cv/index.html'),
+              'href_wiki': R.page('hq/wiki/index.html'), 'href_other_lang': R.url(other), 'other_lang_code': 'ko' if lang == 'en' else 'en',
               'ko_on': 'true' if lang == 'ko' else 'false',
               'menu_map': R.menu_map(), 'footer_map': R.footer_map()}
     for k, v in T.items():

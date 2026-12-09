@@ -1,0 +1,26 @@
+Parkus Blackboard is a modified version of TeX Gyre Termes Math 1.543.
+
+Original copyright 2012–2014 B. Jackowski, P. Strzelczyk and P. Pianowski.
+The complete, unmodified work is available at:
+https://ctan.org/pkg/tex-gyre-math-termes
+https://mirrors.ctan.org/fonts/tex-gyre-math.zip
+
+The font is distributed under the GUST Font License and LPPL 1.3c or later.
+See GUST-FONT-LICENSE.txt and lppl-1-3c.txt in this directory.
+
+Files:
+  parkus-blackboard.woff
+  build-parkus-blackboard.py
+  MANIFEST-parkus-blackboard.txt
+  GUST-FONT-LICENSE.txt
+  lppl-1-3c.txt
+
+Changes: the 26 original double-struck uppercase glyphs are mapped to ASCII
+uppercase letters. All other character mappings and math/layout tables are
+omitted, and the renamed display face is packaged as WOFF. Its letter
+outlines and advance widths come from the original glyphs.
+
+To rebuild with fontTools:
+  python build-parkus-blackboard.py texgyretermes-math.otf parkus-blackboard.woff
+
+The original maintainers do not support this modified display font.
