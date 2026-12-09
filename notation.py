@@ -272,7 +272,7 @@ class Notation:
         metadata = '[%s]' % escape(type_code)
         if 'detail' in note.attrib:
             metadata += '-[%s]' % escape(note.get('detail'))
-        metadata += ' ' + escape(self.types[type_code]['label'])
+        metadata = '<span class="notation-tag">%s</span> %s' % (metadata, escape(self.types[type_code]['label']))
         if written:
             metadata += ' · ' + time_html(written)
         return ('<article class="notation-note" id="%s"><header><h2>%s</h2><p>%s</p></header>%s</article>'

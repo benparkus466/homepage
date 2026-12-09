@@ -5,7 +5,7 @@
        1 header  Imprint MT Shadow, ALWAYS ALL CAPS      --fs-header   the page heading, once per page
        2 title   Helvetica 700, as written               --fs-title    a work's title, a page's section titles
        3 body    Helvetica 400, as written               --fs-body     reading text, entries, menus, buttons (weight may vary)
-       4 detail  monospace sans-serif, ALL CAPS, small   --fs-detail   IDs, dates, labels, status, meta, captions, citations
+       4 detail  monospace sans-serif, ALL CAPS, small   --fs-detail   IDs, dates, captions, tags, labels, status, meta, citations
      Title : body is fixed at 4.55 : 1.09 (≈ 4.1743), the essay title to the proposition text of ESSAYS-PHILOSOPHY-20261130
      at full width. Change --fs-body and the title follows. */
   --font-header: 'Imprint MT Shadow', Georgia, var(--font-ko-serif), serif;   /* Imprint has Latin only: Hangul falls to the Korean serif */
@@ -377,13 +377,14 @@ body, h1, h2, h3, h4, .menu__panel, .map__head, .page h3, .lede,
   letter-spacing: 0; text-transform: none; overflow-wrap: break-word;
 }
 
-/* 4 · detail: monospace sans-serif, ALWAYS ALL CAPS, small. Information: IDs, dates, labels, status, meta, captions, citations. */
+/* 4 · detail: monospace sans-serif, ALWAYS ALL CAPS, small. Dates, captions, and tags use this unit wherever they appear. */
+time[datetime], figcaption, caption, .notation-tag,
 .nav > a, .nav summary, .kicker, .entry-subject, .entry-date, .work-meta,
 .page .folio-contents h2, .sheet__label, .btn, .section-heading > a, .status, .work-record > summary,
 .search__label, .chip, .tree__subtitle code, .row__id, .row__kind, .row__date,
 .row__ver, .row__status, .row__via, .crumb, .spec dt, .contacts dt,
-.whats dt, .cite, .termcard__foot, .cvbtn__fmt, .book__id, .book__kind,
-.page .fontlab__list h2, .notation-syntax, .notation-note figcaption, .notation-lines dd small, .foot__bar {
+.whats dt, .cite, .termcard__foot, .cvbtn__fmt, .book__id, .book__kind, .book__meta,
+.page .fontlab__list h2, .notation-syntax, .notation-lines dd small, .foot__bar {
   font-family: var(--mono); font-size: var(--fs-detail); letter-spacing: 0; text-transform: uppercase;
 }
 .page .folio-contents h2, .page .fontlab__list h2 { font-weight: 500; line-height: 1.45; }

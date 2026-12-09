@@ -1,6 +1,7 @@
 # PARKUS 편집 규칙
 
 - 공책 분류 코드와 필기 기호는 [src/notation.xml](src/notation.xml)을 기준으로 사용한다. 새 글은 `src/notes/<작품 ID>.xml`에 쓰고, 해당 페이지에서 `<pv-note ref="<작품 ID>"></pv-note>`로 불러온다. 예제는 [src/notes/notation-example.xml](src/notes/notation-example.xml)에 있다.
+- 날짜·그림 및 표 캡션·분류 태그에는 공통 디테일 서체인 고정폭 산세리프를 사용한다. [공통 CSS](public/css/style.css)의 Type units에서 `--mono`를 적용한다. 날짜는 `<time datetime="…">`, 캡션은 `<figcaption>` 또는 `<caption>`, 인라인 분류 태그는 `.notation-tag`로 표시한다.
 - 사이트 분류와 공개 작품 ID는 [public/catalog.xml](public/catalog.xml)로 관리한다. 공책 분류 코드와 공개 작품의 카테고리는 독립적이다. 이미 공유한 문단·그림 ID는 유지한다.
 - 밝은 테마는 전체 배경 `#FAFAFA` (`--bg`), 보조 면 `#EDE8D0` (`--paper`, `--shade`), 파랑 강조 `#0000CD` (`--blue`), 강조·선택 상태 `#2E6F40` (`--accent`)를 쓴다. 링크 기본 글자색은 `--link`로 본문색을 참조한다. 일반 본문 링크는 실선 밑줄, 개념 링크는 점선 밑줄로 표시한다.
 - 공통 푸터의 모든 글자는 Helvetica를 우선 사용하고, 링크에는 밑줄을 표시하지 않는다. Projects 세모, Essays 동그라미, Miscellany 네모는 각각 초록, 파랑, 베이지로 표시한다. 세 도형의 외곽선과 마우스·키보드 선택 시 채워지는 동작을 유지한다.

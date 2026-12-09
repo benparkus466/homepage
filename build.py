@@ -346,6 +346,7 @@ class Renderer:
         also = ', '.join('<a href="%s">%s › %s%s</a>' % (self.section_href(*l), self.ct(l[0]), esc(l[1]['title']),
                                                          ' › ' + esc(l[2]['title']) if l[2] else '') for l in w['listed'])
         cite = self.citation(w)
+        work_date = '<time datetime="%s">%s</time>' % (w['date'], w['date'])
         sep = '<span aria-hidden="true">/</span>'
         return ('<nav class="crumb" aria-label="Breadcrumb"><a href="%s">%s</a>' % (home[1], home[0]) + sep +
                 '<a href="%s">%s</a>' % (self.section_href(c), self.ct(c)) + sep +
@@ -353,14 +354,14 @@ class Renderer:
                 (sep + '<a href="%s">%s</a>' % (self.section_href(c, s, t), esc(t['title'])) if t else '') + '</nav>' +
                 '<h1 id="work-title">%s</h1>' % esc(w['title']) +
                 ('<p class="work-abstract">%s</p>' % esc(w['scope']) if w['scope'] else '') +
-                '<p class="work-meta"><time datetime="%s">%s</time>%s<code>%s</code>'
+                '<p class="work-meta">%s%s<code>%s</code>'
                 '<button type="button" class="btn" data-copy="%s">%s</button></p>' %
-                (w['date'], w['date'], self.badge(w['status']), w['id'], w['id'], T['copy_id']) +
+                (work_date, self.badge(w['status']), w['id'], w['id'], T['copy_id']) +
                 self.whats(w) +
                 '<details class="work-record"><summary>%s</summary><dl class="spec">' % T['record'] +
                 self.cell(T['place'], where) +
                 self.cell(T['kind'], esc(w['kind']) or '—') +
-                self.cell(T['date'], w['date']) +
+                self.cell(T['date'], work_date) +
                 self.cell(T['version'], 'v' + esc(w['version']) if w['version'] else '—') +
                 self.cell(T['status'], self.badge(w['status'])) +
                 self.cell(T['scope'], esc(w['scope']) or '—', True) +

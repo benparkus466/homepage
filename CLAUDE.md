@@ -187,7 +187,8 @@ examples/markup.html    태그 사용 예시(noindex)
   | 1 헤더 | Imprint MT Shadow | **반드시 ALL CAPS** | `--fs-header` 3.5556rem(56.9px) | 페이지 제목(`.page h1`), 페이지당 하나. 로고도 이 글꼴·대문자(크기는 로고 크기) |
   | 2 제목 | Helvetica 700 | 입력한 그대로 | `--fs-title` = 본문 × 4.1743(75.1px) | 작품 제목만(`h1#work-title`, 에세이 창 제목) |
   | 3 본문 | Helvetica 400 | 입력한 그대로 | `--fs-body` 1.125rem(18px) | 읽는 글, 페이지의 섹션 제목(`.page h2`, 700 — 2026-12-10 사용자 결정: 헤더가 가장 커야 함), 목록의 항목 이름(h3, 700), 메뉴·버튼·푸터 |
-  | 4 디테일 | 고정폭 산세리프(IBM Plex Mono), 작게 | **ALL CAPS** (`or`만 소문자) | `--fs-detail` 0.84375rem(13.5px) | ID·날짜·상태·라벨·메타·인용문·상단 메뉴·캡션 |
+  | 4 디테일 | 고정폭 산세리프(IBM Plex Mono), 작게 | **ALL CAPS** (`or`만 소문자) | `--fs-detail` 0.84375rem(13.5px) | ID·날짜·그림 및 표 캡션·분류 태그·상태·라벨·메타·인용문·상단 메뉴 |
+  날짜(`time[datetime]`), 캡션(`figcaption`, `caption`), 인라인 분류 태그(`.notation-tag`)는 `--mono`를 공통 적용한다.
   제목 : 본문 = 4.55 : 1.09 ≈ 4.1743 고정(ESSAYS-PHILOSOPHY-20261130의 에세이 제목 대 명제 본문, 넓은 화면 기준). `--fs-body`를 바꾸면 제목이 따라감.
   예외: 휴대폰에서만 헤더는 12.5vw(폭 460px 아래), 제목은 15vw(폭 500px 아래)까지 줄어듦 — 긴 낱말이 화면 밖으로 나가지 않게. 로고·언어 스위치·테마 버튼은 자기 크기의 표식(글꼴·대소문자만 단위를 따름). 코드(`code`, `pre`)는 고정폭, 본문 속에서는 대소문자 유지.
   Helvetica는 Windows에 없어 Arial(같은 폭)로 보임. Imprint MT Shadow는 방문자 컴퓨터에 설치돼 있을 때만 보임(Office 글꼴. 웹 라이선스 없이 파일을 올리지 말 것) → 없으면 Georgia, 한글은 한국어 명조.
