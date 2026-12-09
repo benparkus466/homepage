@@ -20,7 +20,7 @@ FRONT PAGE (front matter)  parkuslabs.com          → 인터랙티브 대문(3�
   ESSAYS                  ("Essays & Ideas" 아님 — 사용자 결정으로 Essays 유지)
     Post-AGI World        (ID: ESSAYS-POSTAGI-…)   (The XVI Manifesto는 2026-12-01 사용자 요청으로 삭제)
     Philosophy            (ID: ESSAYS-PHILOSOPHY-…)
-  MISCELLANY              (/letters/ 임프린트, 세리프 테마)
+  MISCELLANY              (/letters/ 임프린트. 글자는 사이트 공통 네 단위 — 2026-12-10 세리프 테마 폐지)
     Prose · Poems · Novels  (ID: MISC-PROSE / MISC-POEMS / MISC-NOVELS)
   WELCOME                 (대문 바로 아래 #welcome. 큰 제목 하나 + "For recruiters — read the CV ↓ and ▲ Projects" 한 줄.
                            'readme'는 사용자 비유일 뿐 — 사이트에 쓰지 말 것. philosophy 등 다른 독자용 줄은 사용자가 나중에 씀)
@@ -123,7 +123,7 @@ src/pages 안에서 쓰는 태그·속성(`build.py`가 내용을 채우고, `js
 
 1. `catalog.xml`에 `<work>` 추가(필요하면 `<sub>`/`<topic>` 선언). 다른 자리에도 보이게 하려면 `<listed in="…"/>`.
    draft 이상이면 `<question>`·`<answer>`·`<use>` 세 가지를 채울 것(빠지면 빌드 경고). `<answer>`가 공유 미리보기(og:description)가 됨.
-2. 같은 shelf의 작품 페이지 원본을 복사: main은 `src/pages/w/<ID>.html`, Miscellany는 `src/pages/letters/w/<ID>.html`(front matter에 `body_class: letters`, `fonts: newsreader`). front matter의 `work: <ID>`와 `<pv-work id>`만 바꾸고 `.work__body`에 본문 작성(제목·설명·OG는 catalog에서 자동).
+2. 같은 shelf의 작품 페이지 원본을 복사: main은 `src/pages/w/<ID>.html`, Miscellany는 `src/pages/letters/w/<ID>.html`(front matter에 `body_class: letters`). front matter의 `work: <ID>`와 `<pv-work id>`만 바꾸고 `.work__body`에 본문 작성(제목·설명·OG는 catalog에서 자동).
 3. 본문의 개념은 `<pv-term ref>`로 감싸고, 새 개념이면 `<concept>` 추가. 작품의 `<uses>`에도 넣으면 Wiki에 "Appears in"으로 역링크됨.
 4. `python build.py` → 로컬 확인 → 커밋 → GitHub push(아래 '배포').
 
@@ -140,7 +140,7 @@ recruiters/index.html   채용 담당자 페이지: CV PDF 원클릭 버튼 + �
 cv/cv.pdf               CV (2026-11-30 "Resume demo" 판을 넣음 — "[Month Year]" 자리표시자가 남아 있으니 배포 전 교체)
 ko/…                    한국어판 (위 '사이트 구성')
 examples/fonts-ko.html  한국어 글꼴 비교 견본(noindex). 사용자가 직접 고를 것
-letters/index.html      MISCELLANY 임프린트(세리프 Newsreader, 종이색 배경)
+letters/index.html      MISCELLANY 임프린트
 letters/w/<ID>.html     Miscellany 작품 페이지 (현재 없음)
 w/<ID>.html             main 작품 페이지: ESSAYS-PHILOSOPHY-20261130(draft, 아래)
 archive/ARCHIVE-LANDING-20261029/   parkuslabs.com에 있던 PARKUS LABS 카드 페이지 — 동결
@@ -150,7 +150,7 @@ archive/ARCHIVE-SITE-20261129/      빌드 도입 전 사이트 전체(커밋 d1
                                     _headers·_redirects·404.html은 뺌. 같은 날짜의 대문 ID가 이미 있어 하위 코드 SITE를 새로 씀
 404.html                없는 주소용. 어느 깊이에서도 뜨므로 절대경로(/css/...) 사용
 css/style.css           공용 스타일. body.letters = Miscellany 테마, body.home = 대문
-css/propositions.css    "Proposition Browser" 창 디자인(흰 종이·검은 선·고정폭 목차·Arial 본문). .pb 안에만 적용.
+css/propositions.css    "Proposition Browser" 창 디자인(흰 종이·검은 선·고정폭 목차=디테일·Helvetica 본문). .pb 안에만 적용.
 js/propositions.js      그 창의 목차에서 URL #proposition-… 항목을 현재 위치로 표시
 js/catalog.js           미리 그려진 HTML에 동작만 붙임: Index 검색·칩·#위치, Wiki #강조, 개념 hover 카드(data-* 속성), 복사 버튼, 헤더 높이(--header-h)
 js/tiles.js, js/main.js 대문 타일 엔진·판 반응 (아래 '현재 대문')
@@ -180,7 +180,17 @@ examples/markup.html    태그 사용 예시(noindex)
 
 ## 디자인 규칙 (Phase 0, 2026-11-30) — 새 스타일은 `css/style.css` 맨 위 토큰에서 고를 것
 
-- **글자 크기**: 1.25 비율 단계 `--fs-xs 12 / sm 14 / base 16 / read 18 / h4 20 / h3 25 / h2 31`. 긴 글 본문 18px, 줄 간격 `--lh-read 1.7`(한국어 1.8).
+- **글자 = 네 단위뿐 (2026-12-10 사용자 확정, 표기 문법 디자인 시스템과 같은 규칙)**. 모든 글자 요소는 정확히 하나에 속함.
+  `css/style.css` 맨 끝 "Type units"가 글꼴·크기·대소문자·자간을 정하는 유일한 곳(다른 규칙은 굵기·줄 간격만).
+  | 단위 | 글꼴 | 대소문자 | 크기 | 쓰는 곳 |
+  |---|---|---|---|---|
+  | 1 헤더 | Imprint MT Shadow | **반드시 ALL CAPS** | `--fs-header` 3.5556rem(56.9px) | 페이지 제목(`.page h1`), 페이지당 하나. 로고도 이 글꼴·대문자(크기는 로고 크기) |
+  | 2 제목 | Helvetica 700 | 입력한 그대로 | `--fs-title` = 본문 × 4.1743(75.1px) | 작품 제목(`h1#work-title`, 에세이 창 제목), 페이지의 섹션 제목(`.page h2`) |
+  | 3 본문 | Helvetica 400 | 입력한 그대로 | `--fs-body` 1.125rem(18px) | 읽는 글, 목록의 항목 이름(h3, 700), 메뉴·버튼·푸터 |
+  | 4 디테일 | 고정폭 산세리프(IBM Plex Mono), 작게 | **ALL CAPS** (`or`만 소문자) | `--fs-detail` 0.84375rem(13.5px) | ID·날짜·상태·라벨·메타·인용문·상단 메뉴·캡션 |
+  제목 : 본문 = 4.55 : 1.09 ≈ 4.1743 고정(ESSAYS-PHILOSOPHY-20261130의 에세이 제목 대 명제 본문, 넓은 화면 기준). `--fs-body`를 바꾸면 제목이 따라감.
+  예외: 휴대폰에서만 헤더는 12.5vw(폭 460px 아래), 제목은 15vw(폭 500px 아래)까지 줄어듦 — 긴 낱말이 화면 밖으로 나가지 않게. 로고·언어 스위치·테마 버튼은 자기 크기의 표식(글꼴·대소문자만 단위를 따름). 코드(`code`, `pre`)는 고정폭, 본문 속에서는 대소문자 유지.
+  Helvetica는 Windows에 없어 Arial(같은 폭)로 보임. Imprint MT Shadow는 방문자 컴퓨터에 설치돼 있을 때만 보임(Office 글꼴. 웹 라이선스 없이 파일을 올리지 말 것) → 없으면 Georgia, 한글은 한국어 명조.
 - **한 줄 길이**: 영문 `--measure 65ch`(45~75자), 한국어 `--measure-ko 36em`(약 36자). `:lang(ko)`는 `word-break: keep-all`.
 - **세로 리듬**: `.work__body` 안의 모든 간격 = 본문 한 줄(`--rhythm`)의 배수. 제목 위 2줄·아래 0.5줄, 문단 사이 1줄.
 - **모션**: 곡선 `--ease-out`(기본: 빠르게 나가서 부드럽게 안착) / `--ease-in-out` / `--ease-spring`(약 6% 넘침, `linear()` 스프링). 시간 `--dur-fast 150 / base 250 / slow 400 / calm 600ms`. 새 transition은 이 토큰만 씀.
@@ -209,7 +219,7 @@ examples/markup.html    태그 사용 예시(noindex)
 - [ ] Phase 5 뉴스레터(Buttondown + feed.xml) 보류 — build.py에 feed 함수만 추가하면 됨.
 - [x] 목록·스펙 시트를 JS로 그리던 문제 → build.py가 정적 HTML로 미리 그림(2026-11-30). JS가 꺼지면 검색·필터·hover 카드만 안 됨.
 - [ ] og:image 없음(공유 미리보기에 그림 없음). 필요하면 작품별 표지 이미지 규칙을 정할 것.
-- [ ] 폰트는 Google Fonts CDN(Space Grotesk, Inter, IBM Plex Mono, Newsreader). 셀프호스팅 여부 미정.
+- [ ] 폰트: Google Fonts CDN은 IBM Plex Mono만(디테일). 헤더 Imprint MT Shadow를 모든 방문자에게 보이려면 웹 폰트 라이선스가 필요(미정).
 
 ## 현재 대문 (2026-11-29 사용자 확정)
 

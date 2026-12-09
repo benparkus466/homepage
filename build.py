@@ -66,8 +66,7 @@ CATALOG = OUT / 'catalog.xml'
 MARK = '<!-- Built by build.py from src/pages/{src}. Edit the source, then run: python build.py -->'
 MARK_RE = re.compile(r'<!-- Built by build\.py from src/pages/(\S+)\.')
 
-FONT_BASE = ('family=IBM+Plex+Mono:wght@400;500'
-             '&family=Playfair+Display:ital,wght@0,400..700;1,400..700')
+FONT_BASE = 'family=IBM+Plex+Mono:wght@400;500;700'   # detail unit; header (Imprint MT Shadow) and Helvetica are the reader's own
 FONTS = {
     'newsreader': 'family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400',
 }
