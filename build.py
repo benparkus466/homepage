@@ -614,7 +614,7 @@ def build_page(src, M, site, partials, strings, rels):
         if not style_path.is_file():
             errors.append('%s: styles: public/css/%s.css does not exist' % (rel, s))
             continue
-        version = '?v=' + hashlib.sha256(style_path.read_text(encoding='utf-8').encode()).hexdigest()[:12] if s == 'company-gate' else ''
+        version = '?v=' + hashlib.sha256(style_path.read_text(encoding='utf-8').encode()).hexdigest()[:12] if s in ('company-gate', 'rules') else ''
         extra.append('<link rel="stylesheet" href="%scss/%s.css%s">' % (root, esc(s), version))
     if 'ko' in (lang, doc_lang):   # Korean fonts: chosen in src/site.json → fonts_ko (empty = the reader's system fonts)
         ko = site.get('fonts_ko', {})
