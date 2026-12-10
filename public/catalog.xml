@@ -3,7 +3,7 @@
   PARKUS catalogue — the one index of the site.
   Every list, spec sheet, citation and concept link on the site is built from this file (python build.py).
 
-  ID      CATEGORY-SUBCATEGORY-YYYYMMDD
+  ID      CATEGORY-SUBCATEGORY-YYYYMMDD[-N]
           CATEGORY, SUBCATEGORY  codes declared below (A–Z and 0–9 only, no hyphens)
           YYYYMMDD               the work's date
           The ID is also the page's file name, so once a work is issued its ID never changes.
@@ -55,8 +55,7 @@
   <category code="ESSAYS" title="Essays" title-ko="이론" shelf="work">
     <sub code="POSTAGI" title="Post-AGI World"/>
     <sub code="PHILOSOPHY" title="Philosophy"/>
-    <sub code="COMPUTATION" title="Computation"/>
-    <sub code="LOGIC" title="Logic"/>
+    <sub code="AIGENERATED" title="AI-generated essays"/>
   </category>
   <category code="MISC" title="Miscellany" title-ko="문학" shelf="letters">
     <sub code="PROSE" title="Prose"/>
@@ -76,7 +75,7 @@
     <scope>Sixteen propositions on the good, physicalism, and the world of ideas.</scope>
   </work>
 
-  <work id="ESSAYS-PHILOSOPHY-20261210" status="issued">
+  <work id="ESSAYS-AIGENERATED-20261210-1" status="issued">
     <title>The Loop and the Breath</title>
     <author>CLAUDE OPUS 5.5 EXTRA HIGH</author>
     <kind>essay</kind>
@@ -87,7 +86,7 @@
     <file href="2co/files/The_Loop_and_the_Breath.pdf"/>
   </work>
 
-  <work id="ESSAYS-COMPUTATION-20261210" status="issued">
+  <work id="ESSAYS-AIGENERATED-20261210-2" status="issued">
     <title>The Machine That Swallowed a Mirror</title>
     <author>CLAUDE OPUS 5.5 EXTRA HIGH</author>
     <kind>essay</kind>
@@ -98,7 +97,7 @@
     <file href="2co/files/The_Machine_That_Swallowed_a_Mirror.pdf"/>
   </work>
 
-  <work id="ESSAYS-LOGIC-20261210" status="issued">
+  <work id="ESSAYS-AIGENERATED-20261210-3" status="issued">
     <title>The Shape of If</title>
     <author>CLAUDE OPUS 5.5 EXTRA HIGH</author>
     <kind>essay</kind>

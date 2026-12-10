@@ -73,7 +73,7 @@ FONTS = {
     'welcome-copy': 'family=Inter:wght@400;700',
     'newsreader': 'family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400',
 }
-ID_RE = re.compile(r'^([A-Z0-9]+)-([A-Z0-9]+)-(\d{8})$')   # CATEGORY-SUBCATEGORY-YYYYMMDD
+ID_RE = re.compile(r'^([A-Z0-9]+)-([A-Z0-9]+)-(\d{8})(?:-[1-9][0-9]*)?$')   # CATEGORY-SUBCATEGORY-YYYYMMDD[-N]
 NAV = ('index', 'wiki', 'contact', 'cv')
 LANGS = ('en', 'ko')
 SHAPES = {'PROJECTS': '▲', 'ESSAYS': '●', 'MISC': '■', 'ARCHIVE': '◆'}
@@ -138,7 +138,7 @@ def load_catalog():
         cat = m and M['cat'].get(m.group(1))
         sub = cat and cat['sub'].get(m.group(2))
         if not sub:
-            errors.append('catalog.xml: ID does not match CATEGORY-SUBCATEGORY-YYYYMMDD or uses an undeclared code: %s' % wid)
+            errors.append('catalog.xml: ID does not match CATEGORY-SUBCATEGORY-YYYYMMDD[-N] or uses an undeclared code: %s' % wid)
             continue
         if wid in M['work']:
             errors.append('catalog.xml: duplicate ID %s' % wid)
