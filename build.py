@@ -150,6 +150,7 @@ def load_catalog():
         o = {'id': wid, 'cat': cat, 'sub': sub, 'topic': topic, 'shelf': sub['shelf'], 'date': ymd(m.group(3)),
              'status': w.get('status', 'planned'), 'version': w.get('version', ''), 'lang': w.get('lang', 'en'),
              'portfolio': w.get('portfolio') == 'yes',
+             'author': text(w, 'author'),
              'title': text(w, 'title'), 'kind': text(w, 'kind'), 'scope': text(w, 'scope'), 'note': text(w, 'note'),
              'question': text(w, 'question'), 'answer': text(w, 'answer'), 'use': text(w, 'use'),
              'file': f.get('href') if f is not None else '',
@@ -233,11 +234,12 @@ class Renderer:
     # ----- Index tree
     def row(self, w, via):
         hay = ' '.join([w['id'], w['title'], w['kind'], w['scope'], w['cat']['title'], w['cat']['title_ko'], w['sub']['title'],
-                        w['topic']['title'] if w['topic'] else '', w['question'], w['answer']]).lower()
+                        w['topic']['title'] if w['topic'] else '', w['author'], w['question'], w['answer']]).lower()
         return ('<li data-text="%s"><a class="row" href="%s">' % (esc(hay), self.url(w['path'])) +
                 '<span class="row__id">%s</span>' % w['id'] +
                 '<span class="row__title">%s' % esc(w['title']) +
                 ('<em class="row__via">→ %s › %s</em>' % (self.ct(w['cat']), esc(w['sub']['title'])) if via else '') +
+                ('<small>%s</small>' % esc(w['author']) if w['author'] else '') +
                 ('<small class="row__q"><b>Q.</b> %s</small>' % esc(w['question']) if w['question'] else '') +
                 ('<small>%s</small>' % esc(w['note']) if w['note'] else '') + '</span>' +
                 '<span class="row__kind">%s</span>' % esc(w['kind']) +
@@ -302,9 +304,10 @@ class Renderer:
                 '<article class="recent-entry"><div class="recent-entry__copy">'
                 '<p class="entry-subject"><a href="%s">%s</a></p>'
                 '<h3 lang="%s"><a href="%s">%s</a></h3>'
-                '%s</div><p class="entry-date"><time datetime="%s">%s</time>%s</p></article>' %
+                '%s%s</div><p class="entry-date"><time datetime="%s">%s</time>%s</p></article>' %
                 (esc(self.section_href(c, s)), esc(s['title']), esc(w['lang']), esc(self.url(w['path'])),
-                 esc(w['title']), '<p class="entry-scope" lang="%s">%s</p>' % (esc(w['lang']), esc(w['scope'])) if w['scope'] else '',
+                 esc(w['title']), '<p class="entry-subject">%s</p>' % esc(w['author']) if w['author'] else '',
+                 '<p class="entry-scope" lang="%s">%s</p>' % (esc(w['lang']), esc(w['scope'])) if w['scope'] else '',
                  w['date'], w['date'], self.badge(w['status'])))
         return '\n'.join(entries)
 
@@ -328,7 +331,7 @@ class Renderer:
         return '<div class="spec__cell%s"><dt>%s</dt><dd>%s</dd></div>' % (' spec__cell--wide' if wide else '', k, v)
 
     def citation(self, w):
-        return '%s. “%s.” %s%s, %s. %s' % (self.M['author'], w['title'], w['id'],
+        return '%s. “%s.” %s%s, %s. %s' % (w['author'] or self.M['author'], w['title'], w['id'],
                                            ', v' + w['version'] if w['version'] else '', w['date'], canonical(self.site, w['path']))
 
     def file_href(self, w):
@@ -358,6 +361,7 @@ class Renderer:
                 '<a href="%s">%s</a>' % (self.section_href(c, s), esc(s['title'])) +
                 (sep + '<a href="%s">%s</a>' % (self.section_href(c, s, t), esc(t['title'])) if t else '') + '</nav>' +
                 '<h1 id="work-title">%s</h1>' % esc(w['title']) +
+                ('<p class="work-meta">%s</p>' % esc(w['author']) if w['author'] else '') +
                 ('<p class="work-abstract">%s</p>' % esc(w['scope']) if w['scope'] else '') +
                 '<p class="work-meta">%s%s<code>%s</code>'
                 '<button type="button" class="btn" data-copy="%s">%s</button></p>' %

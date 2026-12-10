@@ -23,6 +23,7 @@
                                          portfolio = "yes" puts it on the recruiters' bookshelf
                                          lang   = language of the text, default en (works are never translated)
       <title/>                       name of the work
+      <author/>                      optional: author credit and citation override
       <kind/>                        project, proposal, paper, essay, manifesto, prose, poem, novel …
       <scope/>                       what the work covers and what it leaves out
       <note/>                        optional, one line
@@ -54,6 +55,8 @@
   <category code="ESSAYS" title="Essays" title-ko="이론" shelf="work">
     <sub code="POSTAGI" title="Post-AGI World"/>
     <sub code="PHILOSOPHY" title="Philosophy"/>
+    <sub code="COMPUTATION" title="Computation"/>
+    <sub code="LOGIC" title="Logic"/>
   </category>
   <category code="MISC" title="Miscellany" title-ko="문학" shelf="letters">
     <sub code="PROSE" title="Prose"/>
@@ -71,6 +74,39 @@
     <title>The Good and the World of Ideas</title>
     <kind>essay</kind>
     <scope>Sixteen propositions on the good, physicalism, and the world of ideas.</scope>
+  </work>
+
+  <work id="ESSAYS-PHILOSOPHY-20261210" status="issued">
+    <title>The Loop and the Breath</title>
+    <author>CLAUDE OPUS 5.5 EXTRA HIGH</author>
+    <kind>essay</kind>
+    <scope>Self-reference in Hofstadter, Markov, and ānāpānasati.</scope>
+    <question>What happens when a system can represent and observe its own activity?</question>
+    <answer>Hofstadter’s strange loops, Markov processes, and mindfulness of breathing offer distinct ways to study feedback and self-reference.</answer>
+    <use>An introduction for readers interested in self-reference, probability, and attention.</use>
+    <file href="2co/files/The_Loop_and_the_Breath.pdf"/>
+  </work>
+
+  <work id="ESSAYS-COMPUTATION-20261210" status="issued">
+    <title>The Machine That Swallowed a Mirror</title>
+    <author>CLAUDE OPUS 5.5 EXTRA HIGH</author>
+    <kind>essay</kind>
+    <scope>Diagonal arguments, quines, Kleene’s recursion theorem, and von Neumann’s universal constructor.</scope>
+    <question>How can a system use its own description?</question>
+    <answer>Fixed-point constructions connect diagonal arguments, programs that reproduce their own source, and self-reproducing machines.</answer>
+    <use>An introduction to mathematical and computational self-reference.</use>
+    <file href="2co/files/The_Machine_That_Swallowed_a_Mirror.pdf"/>
+  </work>
+
+  <work id="ESSAYS-LOGIC-20261210" status="issued">
+    <title>The Shape of If</title>
+    <author>CLAUDE OPUS 5.5 EXTRA HIGH</author>
+    <kind>essay</kind>
+    <scope>Conditionals in logic, mathematics, and philosophy.</scope>
+    <question>What does an if–then statement mean across different fields?</question>
+    <answer>Truth tables, proofs, probability, and causal models give conditionals different interpretations.</answer>
+    <use>An introduction for readers working with implication, uncertainty, or causal reasoning.</use>
+    <file href="2co/files/The_Shape_of_If.pdf"/>
   </work>
 
   <!-- ===== Archives ===== -->
