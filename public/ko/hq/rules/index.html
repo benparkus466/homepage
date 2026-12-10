@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="../../../css/palette.css">
 <link rel="stylesheet" href="../../../css/style.css">
 <link rel="stylesheet" href="../../../css/language-switch.css">
-<link rel="stylesheet" href="../../../css/rules.css?v=840c084cd358">
+<link rel="stylesheet" href="../../../css/rules.css?v=fe4aab27d1ef">
 </head>
 <body>
 <a class="skip-content" href="#main-content">본문 바로가기</a>
@@ -90,7 +90,7 @@
     </div>
     <figcaption><svg class="rules-figure__br" viewBox="0 0 4.73 24" aria-hidden="true" focusable="false"><path d="M4.73 0 0 12l4.73 12"/></svg><span class="rules-figure__cap">[박] FIGURE(1)</span><svg class="rules-figure__br" viewBox="0 0 4.73 24" aria-hidden="true" focusable="false"><path d="M0 0l4.73 12L0 24"/></svg></figcaption>
     </figure>
-    <table class="rules-palette"><caption>팔레트</caption><thead><tr><th scope="col">이름</th><th scope="col">밝은 테마</th></tr></thead><tbody><tr><th scope="row"><code>Miscbeige</code></th><td><span class="rules-palette__swatch" style="background-color: #EDE8D0" aria-hidden="true"></span><code>#EDE8D0</code></td></tr><tr><th scope="row"><code>TheoryBlue</code></th><td><span class="rules-palette__swatch" style="background-color: #0000CD" aria-hidden="true"></span><code>#0000CD</code></td></tr><tr><th scope="row"><code>ProjectsGreen</code></th><td><span class="rules-palette__swatch" style="background-color: #2E6F40" aria-hidden="true"></span><code>#2E6F40</code></td></tr><tr><th scope="row"><code>BackgroundWhite</code></th><td><span class="rules-palette__swatch" style="background-color: #FAFAFA" aria-hidden="true"></span><code>#FAFAFA</code></td></tr><tr><th scope="row"><code>AlertRed</code></th><td><span class="rules-palette__swatch" style="background-color: #E95000" aria-hidden="true"></span><code>#E95000</code></td></tr></tbody></table>
+    <table class="rules-palette"><caption>팔레트</caption><thead><tr><th scope="col">이름</th><th scope="col">밝은 테마</th></tr></thead><tbody><tr><th data-label="이름" scope="row"><code>Miscbeige</code></th><td data-label="밝은 테마"><span class="rules-palette__swatch" style="background-color: #EDE8D0" aria-hidden="true"></span><code>#EDE8D0</code></td></tr><tr><th data-label="이름" scope="row"><code>TheoryBlue</code></th><td data-label="밝은 테마"><span class="rules-palette__swatch" style="background-color: #0000CD" aria-hidden="true"></span><code>#0000CD</code></td></tr><tr><th data-label="이름" scope="row"><code>ProjectsGreen</code></th><td data-label="밝은 테마"><span class="rules-palette__swatch" style="background-color: #2E6F40" aria-hidden="true"></span><code>#2E6F40</code></td></tr><tr><th data-label="이름" scope="row"><code>BackgroundWhite</code></th><td data-label="밝은 테마"><span class="rules-palette__swatch" style="background-color: #FAFAFA" aria-hidden="true"></span><code>#FAFAFA</code></td></tr><tr><th data-label="이름" scope="row"><code>AlertRed</code></th><td data-label="밝은 테마"><span class="rules-palette__swatch" style="background-color: #E95000" aria-hidden="true"></span><code>#E95000</code></td></tr></tbody></table>
     <p>중대가 달라도 작품 ID와 인용 주소를 유지한다. 공개한 보관본은 원래 보관 주소에서 제공한다.</p>
   </section>
   <section class="folio-section secondary-rules" aria-labelledby="secondary-rules">
@@ -106,12 +106,12 @@
   <p>Write the notation as text. Put it in the markup as literal text ([박], 〈2024年04月02日〉, 융()), never as CSS content, so that copy, search and feeds keep it. The one exception is the figure caption's 〈 〉, which is drawn as part of the frame.</p>
   <h4>One type rule for every element</h4>
   <p>Every element on every page is exactly one of these four units. No element mixes the family, case or size of one unit with another.</p>
-  <div class="secondary-rules__table" role="region" tabindex="0" aria-label="One type rule for every element table">
+  <div class="secondary-rules__table">
     <table aria-label="One type rule for every element"><thead><tr><th scope="col">Unit</th><th scope="col">Family</th><th scope="col">Case</th><th scope="col">Size</th><th scope="col">Elements</th></tr></thead><tbody>
-      <tr><th scope="row">1 · header</th><td>Parkus Blackboard, 400</td><td>LATIN ALWAYS ALL CAPS</td><td>fs-header</td><td>the page header (lb-header) and site logo</td></tr>
-      <tr><th scope="row">2 · title</th><td>Helvetica, 700</td><td>as written</td><td>fs-title = fs-body × 4.1743</td><td>work titles</td></tr>
-      <tr><th scope="row">3 · body</th><td>Helvetica, 400</td><td>as written</td><td>fs-body</td><td>reading text, index titles, table cells, matrix entries, legends, section headings (at 700)</td></tr>
-      <tr><th scope="row">4 · detail</th><td>monospace sans-serif (IBM Plex Mono)</td><td>LATIN ALL CAPS</td><td>fs-detail, small</td><td>tags, dates, captions, labels, table headings, symbols and site navigation labels. The symbol or stays lowercase.</td></tr>
+      <tr><th data-label="Unit" scope="row">1 · header</th><td data-label="Family">Parkus Blackboard, 400</td><td data-label="Case">LATIN ALWAYS ALL CAPS</td><td data-label="Size">fs-header</td><td data-label="Elements">the page header (lb-header) and site logo</td></tr>
+      <tr><th data-label="Unit" scope="row">2 · title</th><td data-label="Family">Helvetica, 700</td><td data-label="Case">as written</td><td data-label="Size">fs-title = fs-body × 4.1743</td><td data-label="Elements">work titles</td></tr>
+      <tr><th data-label="Unit" scope="row">3 · body</th><td data-label="Family">Helvetica, 400</td><td data-label="Case">as written</td><td data-label="Size">fs-body</td><td data-label="Elements">reading text, index titles, table cells, matrix entries, legends, section headings (at 700)</td></tr>
+      <tr><th data-label="Unit" scope="row">4 · detail</th><td data-label="Family">monospace sans-serif (IBM Plex Mono)</td><td data-label="Case">LATIN ALL CAPS</td><td data-label="Size">fs-detail, small</td><td data-label="Elements">tags, dates, captions, labels, table headings, symbols and site navigation labels. The symbol or stays lowercase.</td></tr>
     </tbody></table>
   </div>
   <p>Title : body = 4.55 : 1.09 ≈ 4.1743 : 1. This ratio is fixed. It is the ratio of the essay title to the proposition text in Sixteen Propositions (parkuslabs.com/w/ESSAYS-PHILOSOPHY-20261130) at full size, on screens 1361px wide and up. Change fs-body and fs-title together so the ratio holds.</p>
@@ -119,19 +119,19 @@
   <h3>Grammar</h3>
   <h4>1 · Type tags (類型)</h4>
   <p>Every entry carries a type tag. The tags run through the 가나다 sequence in square brackets.</p>
-  <div class="secondary-rules__table" role="region" tabindex="0" aria-label="1 · Type tags (類型) table">
+  <div class="secondary-rules__table">
     <table aria-label="1 · Type tags (類型)"><thead><tr><th scope="col">Tag</th><th scope="col">Type</th><th scope="col">Holds</th></tr></thead><tbody>
-      <tr><th scope="row">[가]</th><td>自己發達 · 啓發</td><td>self-development, coding and projects</td></tr>
-      <tr><th scope="row">[나]</th><td>哲學</td><td>philosophy</td></tr>
-      <tr><th scope="row">[다]</th><td>文學 아이디어</td><td>literary ideas</td></tr>
-      <tr><th scope="row">[라]</th><td>日記</td><td>diary</td></tr>
-      <tr><th scope="row">[마]</th><td>낙서</td><td>scribbles</td></tr>
-      <tr><th scope="row">[바]</th><td>知識 학습</td><td>study: 대학교 수업 등등</td></tr>
-      <tr><th scope="row">[박] = [바-ㄱ]</th><td>이론</td><td>theory</td></tr>
-      <tr><th scope="row">[반] = [바-ㄴ]</th><td>계산 연습 (낙서式)</td><td>worked calculations</td></tr>
-      <tr><th scope="row">[받] = [바-ㄷ]</th><td>수업 강의 필기</td><td>lecture notes, added</td></tr>
-      <tr><th scope="row">[사]</th><td>기타等, 미분류</td><td>anything unclassified</td></tr>
-      <tr><th scope="row">[아]</th><td>New thought, spiritualism</td><td></td></tr>
+      <tr><th data-label="Tag" scope="row">[가]</th><td data-label="Type">自己發達 · 啓發</td><td data-label="Holds">self-development, coding and projects</td></tr>
+      <tr><th data-label="Tag" scope="row">[나]</th><td data-label="Type">哲學</td><td data-label="Holds">philosophy</td></tr>
+      <tr><th data-label="Tag" scope="row">[다]</th><td data-label="Type">文學 아이디어</td><td data-label="Holds">literary ideas</td></tr>
+      <tr><th data-label="Tag" scope="row">[라]</th><td data-label="Type">日記</td><td data-label="Holds">diary</td></tr>
+      <tr><th data-label="Tag" scope="row">[마]</th><td data-label="Type">낙서</td><td data-label="Holds">scribbles</td></tr>
+      <tr><th data-label="Tag" scope="row">[바]</th><td data-label="Type">知識 학습</td><td data-label="Holds">study: 대학교 수업 등등</td></tr>
+      <tr><th data-label="Tag" scope="row">[박] = [바-ㄱ]</th><td data-label="Type">이론</td><td data-label="Holds">theory</td></tr>
+      <tr><th data-label="Tag" scope="row">[반] = [바-ㄴ]</th><td data-label="Type">계산 연습 (낙서式)</td><td data-label="Holds">worked calculations</td></tr>
+      <tr><th data-label="Tag" scope="row">[받] = [바-ㄷ]</th><td data-label="Type">수업 강의 필기</td><td data-label="Holds">lecture notes, added</td></tr>
+      <tr><th data-label="Tag" scope="row">[사]</th><td data-label="Type">기타等, 미분류</td><td data-label="Holds">anything unclassified</td></tr>
+      <tr><th data-label="Tag" scope="row">[아]</th><td data-label="Type">New thought, spiritualism</td><td data-label="Holds"></td></tr>
     </tbody></table>
   </div>
   <p>A subtype adds a final consonant. Subtypes take a 받침 in ㄱ ㄴ ㄷ ㄹ … order, so [바] + ㄱ ⇒ [박]. Write the composed syllable [박]. The long form [바-ㄱ] is the same tag. The next subtype of [바] would be [발].</p>
@@ -156,13 +156,13 @@
   <p>In HTML: &lt;a class="lb-tag" data-tag="박" href="/tags/박"&gt;[박]&lt;/a&gt;.</p>
   <h4>2 · Dates (날짜 表記法)</h4>
   <p>〈 〉 iff time. A value is about time if and only if it is in single angle brackets. Every date, time and period is written in 〈 〉, with no exception, and 〈 〉 holds nothing that is not about time. The one exception is the figure caption 〈[유형] FIGURE(N)〉: its drawn 〈 〉 hold the type and the figure number, and open with a date only when the figure needs one. Parentheses ( ) never hold a date. Double angle brackets 《 》 are for book titles only (symbol 3).</p>
-  <div class="secondary-rules__table" role="region" tabindex="0" aria-label="2 · Dates (날짜 表記法) table">
+  <div class="secondary-rules__table">
     <table aria-label="2 · Dates (날짜 表記法)"><thead><tr><th scope="col">Form</th><th scope="col">Example</th><th scope="col">Use</th></tr></thead><tbody>
-      <tr><th scope="row">Compact</th><td>〈20240402〉</td><td>the usual form (通常): yyyymmdd, written by default</td></tr>
-      <tr><th scope="row">Long</th><td>〈2024年04月02日〉</td><td>spelled out, in Korean text</td></tr>
-      <tr><th scope="row">Short</th><td>〈24年04月02日〉</td><td>lists and tight rows</td></tr>
-      <tr><th scope="row">Month</th><td>〈24年04月〉</td><td>a month with no day</td></tr>
-      <tr><th scope="row">Latin</th><td>〈02.04.2024〉</td><td>English pages: always DD.MM.YYYY, never MM/DD</td></tr>
+      <tr><th data-label="Form" scope="row">Compact</th><td data-label="Example">〈20240402〉</td><td data-label="Use">the usual form (通常): yyyymmdd, written by default</td></tr>
+      <tr><th data-label="Form" scope="row">Long</th><td data-label="Example">〈2024年04月02日〉</td><td data-label="Use">spelled out, in Korean text</td></tr>
+      <tr><th data-label="Form" scope="row">Short</th><td data-label="Example">〈24年04月02日〉</td><td data-label="Use">lists and tight rows</td></tr>
+      <tr><th data-label="Form" scope="row">Month</th><td data-label="Example">〈24年04月〉</td><td data-label="Use">a month with no day</td></tr>
+      <tr><th data-label="Form" scope="row">Latin</th><td data-label="Example">〈02.04.2024〉</td><td data-label="Use">English pages: always DD.MM.YYYY, never MM/DD</td></tr>
     </tbody></table>
   </div>
   <p>Write the month and day as two digits. Wrap every date, brackets included, in &lt;time datetime="2024-04-02"&gt; and set it in detail.</p>
@@ -173,18 +173,18 @@
     <figcaption><svg class="rules-figure__br" viewBox="0 0 4.73 24" aria-hidden="true" focusable="false"><path d="M4.73 0 0 12l4.73 12"/></svg><span class="rules-figure__cap">[박] FIGURE(3)</span><svg class="rules-figure__br" viewBox="0 0 4.73 24" aria-hidden="true" focusable="false"><path d="M0 0l4.73 12L0 24"/></svg></figcaption>
   </figure>
   <p>Measures. The defaults are at a 16px root.</p>
-  <div class="secondary-rules__table" role="region" tabindex="0" aria-label="3 · Figures (그림) table">
+  <div class="secondary-rules__table">
     <table aria-label="3 · Figures (그림)"><thead><tr><th scope="col">Symbol</th><th scope="col">Token</th><th scope="col">Default</th><th scope="col">Is</th></tr></thead><tbody>
-      <tr><th scope="row">s</th><td>figure-stroke</td><td>2px</td><td>weight of every line</td></tr>
-      <tr><th scope="row">d</th><td>figure-node</td><td>1rem = 16px</td><td>outer diameter of a corner circle</td></tr>
-      <tr><th scope="row">g</th><td>figure-node-gap</td><td>0.625rem = 10px</td><td>gap between a circle and a side</td></tr>
-      <tr><th scope="row">p</th><td>figure-pad</td><td>2rem = 32px</td><td>gap between the frame and the picture</td></tr>
-      <tr><th scope="row">b</th><td>figure-bracket</td><td>1.5rem = 24px</td><td>height of a bracket</td></tr>
-      <tr><th scope="row">θ</th><td>figure-bracket-angle</td><td>21.5°</td><td>angle of a bracket arm from vertical</td></tr>
-      <tr><th scope="row">c</th><td>figure-cap-gap</td><td>0.625rem = 10px</td><td>gap between the bottom side and a bracket</td></tr>
-      <tr><th scope="row">k</th><td>figure-bracket-gap</td><td>0.375rem = 6px</td><td>gap between a bracket and the caption text</td></tr>
-      <tr><th scope="row">w × h</th><td>(the picture)</td><td>measured</td><td>size of the picture</td></tr>
-      <tr><th scope="row">t</th><td>(the caption)</td><td>measured</td><td>width of the caption text</td></tr>
+      <tr><th data-label="Symbol" scope="row">s</th><td data-label="Token">figure-stroke</td><td data-label="Default">2px</td><td data-label="Is">weight of every line</td></tr>
+      <tr><th data-label="Symbol" scope="row">d</th><td data-label="Token">figure-node</td><td data-label="Default">1rem = 16px</td><td data-label="Is">outer diameter of a corner circle</td></tr>
+      <tr><th data-label="Symbol" scope="row">g</th><td data-label="Token">figure-node-gap</td><td data-label="Default">0.625rem = 10px</td><td data-label="Is">gap between a circle and a side</td></tr>
+      <tr><th data-label="Symbol" scope="row">p</th><td data-label="Token">figure-pad</td><td data-label="Default">2rem = 32px</td><td data-label="Is">gap between the frame and the picture</td></tr>
+      <tr><th data-label="Symbol" scope="row">b</th><td data-label="Token">figure-bracket</td><td data-label="Default">1.5rem = 24px</td><td data-label="Is">height of a bracket</td></tr>
+      <tr><th data-label="Symbol" scope="row">θ</th><td data-label="Token">figure-bracket-angle</td><td data-label="Default">21.5°</td><td data-label="Is">angle of a bracket arm from vertical</td></tr>
+      <tr><th data-label="Symbol" scope="row">c</th><td data-label="Token">figure-cap-gap</td><td data-label="Default">0.625rem = 10px</td><td data-label="Is">gap between the bottom side and a bracket</td></tr>
+      <tr><th data-label="Symbol" scope="row">k</th><td data-label="Token">figure-bracket-gap</td><td data-label="Default">0.375rem = 6px</td><td data-label="Is">gap between a bracket and the caption text</td></tr>
+      <tr><th data-label="Symbol" scope="row">w × h</th><td data-label="Token">(the picture)</td><td data-label="Default">measured</td><td data-label="Is">size of the picture</td></tr>
+      <tr><th data-label="Symbol" scope="row">t</th><td data-label="Token">(the caption)</td><td data-label="Default">measured</td><td data-label="Is">width of the caption text</td></tr>
     </tbody></table>
   </div>
   <p>Derived.</p>
@@ -220,12 +220,12 @@ x₂ = (W + q) / 2                    right end of the caption</code></pre>
     <div class="rules-figure__pic"><svg class="rules-drawing" width="300" height="222" viewBox="0 0 300 222" role="img" aria-labelledby="rd-brackets"><title id="rd-brackets">Brackets around information at 2 : 1. The overbracket and underbracket span W = w + 2i, sit m from the information, and turn in by u. The transparent verticals at each end are never crossed.</title><defs><pattern id="rt-data" width="5" height="5" patternUnits="userSpaceOnUse"><circle class="rd-tone-dot" cx="2.5" cy="2.5" r="0.9"/></pattern></defs><path d="M76 84h176v64h-176ZM132 103h64v26h-64Z" fill="url(#rt-data)" fill-rule="evenodd"/><text x="164" y="122" text-anchor="middle">w × h</text><path class="rd-dim" d="M52 30L52 192"/><path class="rd-dim" d="M276 30L276 192"/><path class="rd-band" d="M52 76V60H276V76M52 156V172H276V156" stroke-width="4"/><path class="rd-hair" d="M52 76V60H276V76M52 156V172H276V156"/><path class="rd-dim" d="M52 34L276 34"/><circle class="rd-end" cx="52" cy="34" r="1.75"/><circle class="rd-end" cx="276" cy="34" r="1.75"/><text x="164" y="26" text-anchor="middle">W</text><path class="rd-dim" d="M222 60L222 84"/><circle class="rd-end" cx="222" cy="60" r="1.75"/><circle class="rd-end" cx="222" cy="84" r="1.75"/><text x="230" y="78">m</text><path class="rd-dim" d="M36 60L36 76"/><circle class="rd-end" cx="36" cy="60" r="1.75"/><circle class="rd-end" cx="36" cy="76" r="1.75"/><text x="30" y="74" text-anchor="end">u</text><path class="rd-dim" d="M52 116L76 116"/><circle class="rd-end" cx="52" cy="116" r="1.75"/><circle class="rd-end" cx="76" cy="116" r="1.75"/><text x="64" y="108" text-anchor="middle">i</text><text x="8" y="216" class="rules-drawing__scale">2 : 1</text></svg></div>
     <figcaption><svg class="rules-figure__br" viewBox="0 0 4.73 24" aria-hidden="true" focusable="false"><path d="M4.73 0 0 12l4.73 12"/></svg><span class="rules-figure__cap">[박] FIGURE(4)</span><svg class="rules-figure__br" viewBox="0 0 4.73 24" aria-hidden="true" focusable="false"><path d="M0 0l4.73 12L0 24"/></svg></figcaption>
   </figure>
-  <div class="secondary-rules__table" role="region" tabindex="0" aria-label="Tables, graphs and matrices table">
+  <div class="secondary-rules__table">
     <table aria-label="Tables, graphs and matrices"><thead><tr><th scope="col">Symbol</th><th scope="col">Token</th><th scope="col">Default</th><th scope="col">Is</th></tr></thead><tbody>
-      <tr><th scope="row">m</th><td>data-gap</td><td>0.75rem = 12px</td><td>distance from the information to each bracket&#x27;s line</td></tr>
-      <tr><th scope="row">u</th><td>data-hook</td><td>0.5rem = 8px</td><td>length of each bracket&#x27;s turned-in ends</td></tr>
-      <tr><th scope="row">i</th><td>data-inset</td><td>0.75rem = 12px</td><td>distance from each transparent vertical to the information</td></tr>
-      <tr><th scope="row">w × h</th><td>(the information)</td><td>measured</td><td>size of the table, graph or matrix</td></tr>
+      <tr><th data-label="Symbol" scope="row">m</th><td data-label="Token">data-gap</td><td data-label="Default">0.75rem = 12px</td><td data-label="Is">distance from the information to each bracket&#x27;s line</td></tr>
+      <tr><th data-label="Symbol" scope="row">u</th><td data-label="Token">data-hook</td><td data-label="Default">0.5rem = 8px</td><td data-label="Is">length of each bracket&#x27;s turned-in ends</td></tr>
+      <tr><th data-label="Symbol" scope="row">i</th><td data-label="Token">data-inset</td><td data-label="Default">0.75rem = 12px</td><td data-label="Is">distance from each transparent vertical to the information</td></tr>
+      <tr><th data-label="Symbol" scope="row">w × h</th><td data-label="Token">(the information)</td><td data-label="Default">measured</td><td data-label="Is">size of the table, graph or matrix</td></tr>
     </tbody></table>
   </div>
   <p>Derived.</p>
@@ -245,16 +245,16 @@ x₂ = (W + q) / 2                    right end of the caption</code></pre>
   <h4>4 · Lists (목록)</h4>
   <p>A list (an index or table of contents) opens with the list mark, a square holding three wavy lines, with the list's date under it in single angle brackets, like every date: 〈2024年04月02日〉. Each row below it reads: tag, title, connection leader, short date in 〈 〉.</p>
   <h4>5 · Symbols (記號)</h4>
-  <div class="secondary-rules__table" role="region" tabindex="0" aria-label="5 · Symbols (記號) table">
+  <div class="secondary-rules__table">
     <table aria-label="5 · Symbols (記號)"><thead><tr><th scope="col">#</th><th scope="col">Meaning</th><th scope="col">Form</th><th scope="col">Example</th></tr></thead><tbody>
-      <tr><th scope="row">1</th><td>연결, connection</td><td>dotted leader</td><td>[知識 학습] ……… [이론]</td></tr>
-      <tr><th scope="row">2</th><td>개체 호출, calling an entity</td><td>name + ()</td><td>융()</td></tr>
-      <tr><th scope="row">3</th><td>책, 저서: book, work (and only that)</td><td>《Title, Author》, with 外 for et al.</td><td>《인간과 상징, 융外》</td></tr>
-      <tr><th scope="row">4</th><td>서술中 내용 삽입, an aside while writing</td><td>( … ) in the flow</td><td>BINARIUS (二元性)</td></tr>
-      <tr><th scope="row">5</th><td>주제 변경, change of topic</td><td>///, or a wave rule</td><td>between two sections</td></tr>
-      <tr><th scope="row">6</th><td>내용 삽입, content added later</td><td>dashed box, caret ‸, 〈date〉</td><td>〈2024年04月02日〉 추가: …</td></tr>
-      <tr><th scope="row">7</th><td>또는, alternative</td><td>lowercase or</td><td>[바-ㄱ] or [박]</td></tr>
-      <tr><th scope="row">8</th><td>내용 삭제, deletion</td><td>strike-through, or a void bar where the text must not be read</td><td>~~TEXT 내용~~</td></tr>
+      <tr><th data-label="#" scope="row">1</th><td data-label="Meaning">연결, connection</td><td data-label="Form">dotted leader</td><td data-label="Example">[知識 학습] ……… [이론]</td></tr>
+      <tr><th data-label="#" scope="row">2</th><td data-label="Meaning">개체 호출, calling an entity</td><td data-label="Form">name + ()</td><td data-label="Example">융()</td></tr>
+      <tr><th data-label="#" scope="row">3</th><td data-label="Meaning">책, 저서: book, work (and only that)</td><td data-label="Form">《Title, Author》, with 外 for et al.</td><td data-label="Example">《인간과 상징, 융外》</td></tr>
+      <tr><th data-label="#" scope="row">4</th><td data-label="Meaning">서술中 내용 삽입, an aside while writing</td><td data-label="Form">( … ) in the flow</td><td data-label="Example">BINARIUS (二元性)</td></tr>
+      <tr><th data-label="#" scope="row">5</th><td data-label="Meaning">주제 변경, change of topic</td><td data-label="Form">///, or a wave rule</td><td data-label="Example">between two sections</td></tr>
+      <tr><th data-label="#" scope="row">6</th><td data-label="Meaning">내용 삽입, content added later</td><td data-label="Form">dashed box, caret ‸, 〈date〉</td><td data-label="Example">〈2024年04月02日〉 추가: …</td></tr>
+      <tr><th data-label="#" scope="row">7</th><td data-label="Meaning">또는, alternative</td><td data-label="Form">lowercase or</td><td data-label="Example">[바-ㄱ] or [박]</td></tr>
+      <tr><th data-label="#" scope="row">8</th><td data-label="Meaning">내용 삭제, deletion</td><td data-label="Form">strike-through, or a void bar where the text must not be read</td><td data-label="Example">~~TEXT 내용~~</td></tr>
     </tbody></table>
   </div>
   <p>An entity call (2) links to that entity's page when it has one.</p>
@@ -269,13 +269,13 @@ x₂ = (W + q) / 2                    right end of the caption</code></pre>
   <h3>Foundations</h3>
   <h4>Colour</h4>
   <p>Use the site palette for backgrounds, ink, company accents, and alerts. Light is the default theme. Dark mode uses its own background, ink, and supporting tones.</p>
-  <div class="secondary-rules__table" role="region" tabindex="0" aria-label="Colour table">
+  <div class="secondary-rules__table">
     <table aria-label="Colour"><thead><tr><th scope="col">Name</th><th scope="col">Light value</th><th scope="col">Role</th></tr></thead><tbody>
-      <tr><th scope="row">BackgroundWhite</th><td>#FAFAFA</td><td>default page background</td></tr>
-      <tr><th scope="row">ProjectsGreen</th><td>#2E6F40</td><td>1co · Projects and empirical work</td></tr>
-      <tr><th scope="row">TheoryBlue</th><td>#0000CD</td><td>2co · Essays and theory</td></tr>
-      <tr><th scope="row">Miscbeige</th><td>#EDE8D0</td><td>3co · Miscellany and literary work</td></tr>
-      <tr><th scope="row">AlertRed</th><td>#E95000</td><td>alerts</td></tr>
+      <tr><th data-label="Name" scope="row">BackgroundWhite</th><td data-label="Light value">#FAFAFA</td><td data-label="Role">default page background</td></tr>
+      <tr><th data-label="Name" scope="row">ProjectsGreen</th><td data-label="Light value">#2E6F40</td><td data-label="Role">1co · Projects and empirical work</td></tr>
+      <tr><th data-label="Name" scope="row">TheoryBlue</th><td data-label="Light value">#0000CD</td><td data-label="Role">2co · Essays and theory</td></tr>
+      <tr><th data-label="Name" scope="row">Miscbeige</th><td data-label="Light value">#EDE8D0</td><td data-label="Role">3co · Miscellany and literary work</td></tr>
+      <tr><th data-label="Name" scope="row">AlertRed</th><td data-label="Light value">#E95000</td><td data-label="Role">alerts</td></tr>
     </tbody></table>
   </div>
   <p>The light theme uses #211F1C for site ink. The dark theme uses #191916 for the page background and #EEEAE0 for site ink. Ordinary link text inherits site ink by default. Underlines identify ordinary text links, and dotted underlines identify concept links.</p>
@@ -283,12 +283,12 @@ x₂ = (W + q) / 2                    right end of the caption</code></pre>
   <p>Use the palette’s supporting tones for subdued text, borders, and shadows. Preserve the Proposition Browser’s original black-and-white screentone and the original colours of the EN/한 switch.</p>
   <h4>Type</h4>
   <p>Every piece of text on a page is one of four units. Nothing sits in between.</p>
-  <div class="secondary-rules__table" role="region" tabindex="0" aria-label="Type table">
+  <div class="secondary-rules__table">
     <table aria-label="Type"><thead><tr><th scope="col">Unit</th><th scope="col">Style</th><th scope="col">Family</th><th scope="col">Size token</th><th scope="col">Default</th><th scope="col">For</th></tr></thead><tbody>
-      <tr><th scope="row">1 · header</th><td>header</td><td>Parkus Blackboard, 400, LATIN ALWAYS ALL CAPS</td><td>fs-header</td><td>3.5556rem (≈57px)</td><td>the page header, once per page</td></tr>
-      <tr><th scope="row">2 · title</th><td>title</td><td>Helvetica, 700</td><td>fs-title</td><td>4.6961rem (≈75px) = body × 4.1743 on wide screens</td><td>work titles</td></tr>
-      <tr><th scope="row">3 · body</th><td>body</td><td>Helvetica, 400</td><td>fs-body</td><td>1.125rem (18px)</td><td>reading text, table cells, matrix entries, section headings (at 700)</td></tr>
-      <tr><th scope="row">4 · detail</th><td>detail</td><td>IBM Plex Mono (monospace sans-serif), LATIN ALL CAPS</td><td>fs-detail</td><td>0.84375rem (13.5px)</td><td>dates, captions, tags, and symbols</td></tr>
+      <tr><th data-label="Unit" scope="row">1 · header</th><td data-label="Style">header</td><td data-label="Family">Parkus Blackboard, 400, LATIN ALWAYS ALL CAPS</td><td data-label="Size token">fs-header</td><td data-label="Default">3.5556rem (≈57px)</td><td data-label="For">the page header, once per page</td></tr>
+      <tr><th data-label="Unit" scope="row">2 · title</th><td data-label="Style">title</td><td data-label="Family">Helvetica, 700</td><td data-label="Size token">fs-title</td><td data-label="Default">4.6961rem (≈75px) = body × 4.1743 on wide screens</td><td data-label="For">work titles</td></tr>
+      <tr><th data-label="Unit" scope="row">3 · body</th><td data-label="Style">body</td><td data-label="Family">Helvetica, 400</td><td data-label="Size token">fs-body</td><td data-label="Default">1.125rem (18px)</td><td data-label="For">reading text, table cells, matrix entries, section headings (at 700)</td></tr>
+      <tr><th data-label="Unit" scope="row">4 · detail</th><td data-label="Style">detail</td><td data-label="Family">IBM Plex Mono (monospace sans-serif), LATIN ALL CAPS</td><td data-label="Size token">fs-detail</td><td data-label="Default">0.84375rem (13.5px)</td><td data-label="For">dates, captions, tags, and symbols</td></tr>
     </tbody></table>
   </div>
   <p>Rule 1: HEADERS ARE ALWAYS ALL CAPS. No exception: every header is set in capitals. The lb-header class applies text-transform: uppercase, so a header shows in capitals whatever is typed. Never set a header in lowercase or mixed case. Hangul and Hanja have no case and stay as written.</p>
@@ -312,23 +312,23 @@ x₂ = (W + q) / 2                    right end of the caption</code></pre>
   <p>There is no icon set and no emoji. Meaning is typographic: brackets, ⇒, 《》, 〈〉, ( ), /// and dots. The one drawn glyph is the list mark (ListMark), stroked in ink at stroke-rule.</p>
   <h3>Components</h3>
   <p>Load components/bundle.css after the tokens. All its classes start lb-. Every component is plain HTML: you write the notation as text, and the class sets only type and line.</p>
-  <div class="secondary-rules__table" role="region" tabindex="0" aria-label="Components table">
+  <div class="secondary-rules__table">
     <table aria-label="Components"><thead><tr><th scope="col">Component</th><th scope="col">Class</th><th scope="col">For</th></tr></thead><tbody>
-      <tr><th scope="row">Tag</th><td>lb-tag, lb-legend</td><td>a type tag; the legend of all types</td></tr>
-      <tr><th scope="row">TagForms</th><td>lb-forms</td><td>subtype, long form, compound, detail</td></tr>
-      <tr><th scope="row">DateStamp</th><td>lb-date</td><td>the date forms, always in 〈 〉</td></tr>
-      <tr><th scope="row">Figure</th><td>lb-figure</td><td>a closed frame with hollow corners and 〈info〉 centred on the bottom side</td></tr>
-      <tr><th scope="row">Data</th><td>lb-data</td><td>a table, graph or matrix between an overbracket and an underbracket</td></tr>
-      <tr><th scope="row">Header</th><td>lb-header</td><td>the page header in Parkus Blackboard, with Latin letters in uppercase</td></tr>
-      <tr><th scope="row">ListMark</th><td>lb-list, lb-index</td><td>the list mark and an index under it</td></tr>
-      <tr><th scope="row">Connection</th><td>lb-link</td><td>symbol 1, the dotted leader</td></tr>
-      <tr><th scope="row">ObjectCall</th><td>lb-call</td><td>symbol 2, name()</td></tr>
-      <tr><th scope="row">BookTitle</th><td>lb-book</td><td>symbol 3, 《Title, Author》</td></tr>
-      <tr><th scope="row">Aside</th><td>lb-aside</td><td>symbol 4, ( … )</td></tr>
-      <tr><th scope="row">TopicBreak</th><td>lb-break</td><td>symbol 5, /// or a wave</td></tr>
-      <tr><th scope="row">Insert</th><td>lb-insert, lb-caret</td><td>symbol 6, content added later</td></tr>
-      <tr><th scope="row">Or</th><td>lb-or</td><td>symbol 7</td></tr>
-      <tr><th scope="row">Deletion</th><td>lb-del, lb-void</td><td>symbol 8</td></tr>
+      <tr><th data-label="Component" scope="row">Tag</th><td data-label="Class">lb-tag, lb-legend</td><td data-label="For">a type tag; the legend of all types</td></tr>
+      <tr><th data-label="Component" scope="row">TagForms</th><td data-label="Class">lb-forms</td><td data-label="For">subtype, long form, compound, detail</td></tr>
+      <tr><th data-label="Component" scope="row">DateStamp</th><td data-label="Class">lb-date</td><td data-label="For">the date forms, always in 〈 〉</td></tr>
+      <tr><th data-label="Component" scope="row">Figure</th><td data-label="Class">lb-figure</td><td data-label="For">a closed frame with hollow corners and 〈info〉 centred on the bottom side</td></tr>
+      <tr><th data-label="Component" scope="row">Data</th><td data-label="Class">lb-data</td><td data-label="For">a table, graph or matrix between an overbracket and an underbracket</td></tr>
+      <tr><th data-label="Component" scope="row">Header</th><td data-label="Class">lb-header</td><td data-label="For">the page header in Parkus Blackboard, with Latin letters in uppercase</td></tr>
+      <tr><th data-label="Component" scope="row">ListMark</th><td data-label="Class">lb-list, lb-index</td><td data-label="For">the list mark and an index under it</td></tr>
+      <tr><th data-label="Component" scope="row">Connection</th><td data-label="Class">lb-link</td><td data-label="For">symbol 1, the dotted leader</td></tr>
+      <tr><th data-label="Component" scope="row">ObjectCall</th><td data-label="Class">lb-call</td><td data-label="For">symbol 2, name()</td></tr>
+      <tr><th data-label="Component" scope="row">BookTitle</th><td data-label="Class">lb-book</td><td data-label="For">symbol 3, 《Title, Author》</td></tr>
+      <tr><th data-label="Component" scope="row">Aside</th><td data-label="Class">lb-aside</td><td data-label="For">symbol 4, ( … )</td></tr>
+      <tr><th data-label="Component" scope="row">TopicBreak</th><td data-label="Class">lb-break</td><td data-label="For">symbol 5, /// or a wave</td></tr>
+      <tr><th data-label="Component" scope="row">Insert</th><td data-label="Class">lb-insert, lb-caret</td><td data-label="For">symbol 6, content added later</td></tr>
+      <tr><th data-label="Component" scope="row">Or</th><td data-label="Class">lb-or</td><td data-label="For">symbol 7</td></tr>
+      <tr><th data-label="Component" scope="row">Deletion</th><td data-label="Class">lb-del, lb-void</td><td data-label="For">symbol 8</td></tr>
     </tbody></table>
   </div>
 </div>

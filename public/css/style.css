@@ -35,6 +35,11 @@
   --frame: 72rem;
   --gutter: clamp(1rem, 4.1vw, 3.125rem);
   --header-h: 63px;
+  /* Data brackets (the grammar's lb-data): s the figure stroke, m data-gap, u data-hook, i data-inset. */
+  --data-s: 2px;
+  --data-m: .75rem;
+  --data-u: .5rem;
+  --data-i: .75rem;
 }
 
 :root[data-theme="dark"] { color-scheme: dark; }
@@ -240,6 +245,43 @@ body[data-cat] .catalogue-page > .bar { height: 3px; background: var(--company-c
 .sheet, .work__body { max-width: var(--measure); }
 .work__body { margin-top: 2rem; }
 .work__body blockquote, .sheet blockquote { margin-inline: 0; border-inline-start: 2px solid var(--rule-strong); padding-inline-start: 1rem; color: var(--muted); }
+/* A table takes no frame: it sits between an overbracket ⎴ and an underbracket ⎵ (lb-data). The brackets are s thick,
+   m from the table and turned in by u; the transparent verticals at their ends stand i from it on both sides.
+   Cells wrap between words, so a table never crosses the verticals; on a phone its rows stack (below). */
+.page table {
+  position: relative;
+  margin: calc(2rem + var(--data-m) + var(--data-s) / 2) var(--data-i);
+  border-collapse: collapse;
+}
+.page table::before,
+.page table::after {
+  position: absolute;
+  inset-inline: calc(-1 * var(--data-i) - var(--data-s) / 2);
+  height: calc(var(--data-u) + var(--data-s) / 2);
+  content: "";
+  border: var(--data-s) solid var(--ink);
+  pointer-events: none;
+}
+.page table::before { top: calc(-1 * var(--data-m) - var(--data-s) / 2); border-bottom: 0; }
+.page table::after { bottom: calc(-1 * var(--data-m) - var(--data-s) / 2); border-top: 0; }
+/* On a phone a table of several columns no longer fits at the body size, so each row reads down the column: every cell
+   is introduced by its column's heading (data-label, written by build.py) in detail, and the heading row is kept for
+   screen readers only. The rows, the brackets and the inset i stay as they are. */
+@media (max-width: 41rem) {
+  .page :is(table, caption, tbody, tr, th, td) { display: block; }
+  .page thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .page tbody tr { padding-block: .5rem; border-block-end: 1px solid var(--rule); }
+  .page tbody tr:last-child { border-block-end: 0; }
+  .page tbody :is(th, td) {
+    padding: 0 0 0 6.25rem; border: 0; text-align: start; text-indent: -6.25rem; overflow-wrap: anywhere;
+  }
+  .page tbody :is(th, td) * { text-indent: 0; }
+  .page tbody [data-label]::before {
+    display: inline-block; width: 5.75rem; margin-inline-end: .5rem; text-indent: 0;
+    content: attr(data-label); font-weight: 500; color: var(--faint);
+  }
+  .page tbody tr > :not([data-label]) { padding-inline-start: 0; text-indent: 0; }
+}
 pre { max-width: 100%; overflow: auto; padding: .6rem .8rem; background: var(--shade); font-size: var(--fs-detail); }
 .fontlab__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%),1fr)); gap: .9rem; }
 .fontlab__item { border: 1px solid var(--rule); padding: .65rem; }
@@ -398,7 +440,8 @@ time[datetime], figcaption, caption, .notation-tag,
 .row__ver, .row__status, .row__via, .crumb, .spec dt, .contacts dt,
 .whats dt, .cite, .termcard__foot, .cvbtn__fmt, .book__id, .book__kind, .book__meta,
 .page .fontlab__list h2, .notation-syntax, .notation-lines dd small, .foot__bar,
-.rules-states__state, .rules-tags__cell, .rules-tags__note, .rules-tags__key, .rules-scale__label, .rules-drawing .rules-drawing__scale {
+.rules-states__state, .rules-tags__cell, .rules-tags__note, .rules-tags__key, .rules-scale__label, .rules-drawing .rules-drawing__scale,
+.page tbody [data-label]::before {
   font-family: var(--mono); font-size: var(--fs-detail); letter-spacing: 0; text-transform: uppercase;
 }
 .page .folio-contents h2, .page .fontlab__list h2 { font-weight: 500; line-height: 1.45; }

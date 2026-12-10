@@ -522,6 +522,33 @@ def prerender(content, R):
 
 # ---------------------------------------------------------------- pages
 
+TABLE = re.compile(r'<table\b.*?</table>', re.S)
+
+
+def label_cells(content):
+    """Give every body cell of a table its column's heading as data-label. On a phone the rows of a table stack,
+    and each cell shows its heading in detail (css/style.css), so the table stays between its brackets."""
+    def table(m):
+        t = m.group(0)
+        head = re.search(r'<thead\b.*?</thead>', t, re.S)
+        if not head:
+            return t
+        labels = [' '.join(html.unescape(re.sub(r'<[^>]+>', '', c)).split())
+                  for c in re.findall(r'<th\b[^>]*>(.*?)</th>', head.group(0), re.S)]
+
+        def row(r):
+            column = iter(labels)
+
+            def cell(c):
+                label = next(column, '')
+                if not label or 'data-label=' in c.group(0):
+                    return c.group(0)
+                return '<%s data-label="%s"%s>' % (c.group(1), esc(label), c.group(2))
+            return re.sub(r'<(th|td)\b([^>]*)>', cell, r.group(0))
+        return t[:head.end()] + re.sub(r'<tr\b.*?</tr>', row, t[head.end():], flags=re.S)
+    return TABLE.sub(table, content)
+
+
 def read_page(path):
     raw = path.read_text(encoding='utf-8')
     fm = {}
@@ -664,6 +691,7 @@ def build_page(src, M, site, partials, strings, rels):
     content = content.replace('<pv-secondary-rules></pv-secondary-rules>', partials['secondary-rules'].rstrip())
     content = prerender(content.strip('\n'), R)
     content = notation.render_page(content, R, rel, fm.get('work'), errors)
+    content = label_cells(content)
     page = (fill(partials['head'], values, 'head.html') +
             fill(partials['header'], values, 'header.html') +
             content + '\n' +

@@ -1,6 +1,5 @@
 .rules-palette {
-  width: min(100%, 34rem);
-  margin-block: .7rem 1.25rem;
+  width: min(100% - 2 * var(--data-i), 34rem);
   border-collapse: collapse;
   text-align: left;
 }
@@ -12,8 +11,9 @@
 
 .rules-palette :is(th, td) {
   padding: .55rem .65rem;
-  border-block: 1px solid var(--rule);
+  border-block-end: 1px solid var(--rule);
 }
+.rules-palette tbody tr:last-child > * { border-block-end: 0; }
 
 .rules-palette thead th { font-weight: 400; }
 .rules-palette tbody th { font-weight: 500; }
@@ -43,10 +43,9 @@
 .secondary-rules__document h4 { margin-block: 1.65rem .5rem; font-weight: 700; }
 .secondary-rules__document p { max-width: var(--measure); }
 .secondary-rules__document pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-.secondary-rules__table { margin-block: 1rem; overflow-x: auto; }
-.secondary-rules__table table { width: 100%; border-collapse: collapse; text-align: start; }
+.secondary-rules__table table { width: calc(100% - 2 * var(--data-i)); border-collapse: collapse; text-align: start; }
 .secondary-rules__table :is(th, td) { padding: .45rem .7rem; border-block-end: 1px solid var(--rule); vertical-align: top; }
-.secondary-rules__table thead th { border-block-start: 1px solid var(--rule); }
+.secondary-rules__table tbody tr:last-child > * { border-block-end: 0; }
 .secondary-rules__table tbody th { font-weight: 400; }
 
 /* ===== Drawings (2026-12-10). Each follows the grammar it sits in: a picture takes the figure frame and its
@@ -126,29 +125,25 @@
 .rules-figure__cap { margin-inline: var(--rf-k); }
 .rules-figure__pic { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 2rem 1.75rem; }
 
-/* Brackets ("Tables, graphs and matrices"): ⎴ above and ⎵ below, m from the information, turned in by u. */
+/* Brackets ("Tables, graphs and matrices") around a graph: the same ⎴ ⎵ as every table (style.css, the --data-* tokens). */
 .rules-data {
-  --rd-s: 2px;                                   /* s  the figure stroke */
-  --rd-m: .75rem;                                /* m  data-gap */
-  --rd-u: .5rem;                                 /* u  data-hook */
-  --rd-i: .75rem;                                /* i  data-inset */
   position: relative;
   width: fit-content;
   max-width: 100%;
-  margin-block: calc(2rem + var(--rd-m) + var(--rd-s) / 2);
-  padding-inline: var(--rd-i);
+  margin-block: calc(2rem + var(--data-m) + var(--data-s) / 2);
+  padding-inline: var(--data-i);
 }
 .rules-data::before,
 .rules-data::after {
   position: absolute;
-  inset-inline: calc(var(--rd-s) / -2);
-  height: calc(var(--rd-u) + var(--rd-s) / 2);
+  inset-inline: calc(var(--data-s) / -2);
+  height: calc(var(--data-u) + var(--data-s) / 2);
   content: "";
-  border: var(--rd-s) solid var(--ink);
+  border: var(--data-s) solid var(--ink);
   pointer-events: none;
 }
-.rules-data::before { top: calc(-1 * var(--rd-m) - var(--rd-s) / 2); border-bottom: 0; }
-.rules-data::after { bottom: calc(-1 * var(--rd-m) - var(--rd-s) / 2); border-top: 0; }
+.rules-data::before { top: calc(-1 * var(--data-m) - var(--data-s) / 2); border-bottom: 0; }
+.rules-data::after { bottom: calc(-1 * var(--data-m) - var(--data-s) / 2); border-top: 0; }
 
 /* Type units as squares: each side is the unit's size, so title : body = 4.1743 reads as length.
    Percentages are the sizes over --fs-title (4.6961rem): header 3.5556, body 1.125, detail 0.84375. */
