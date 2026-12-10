@@ -233,14 +233,76 @@ body[data-cat] .catalogue-page > .bar { height: 3px; background: var(--company-c
 .cvbtn__fmt { line-height: 1; color: var(--muted); }
 .cvbtn svg { display: none; }
 .cvcall__meta, .recruit__more { margin: 0; color: var(--muted); }
-.shelf { max-width: var(--measure); margin: 0 0 1.3rem; border-block: 1px solid var(--rule); padding: .6rem 0; }
-.shelf__label { margin: 0 0 .4rem; }
-.shelf__row { display: flex; flex-wrap: wrap; margin: 0; padding: .4rem 0; gap: .8rem 1.4rem; list-style: none; }
-.shelf__empty { margin: 0; font-style: italic; color: var(--muted); }
-.book { min-width: 0; max-width: 18rem; padding-block: .2rem; }
-.book__link { display: grid; gap: .18rem; }
-.book__title { font-weight: 600; }
-.book__id, .book__kind { line-height: 1.4; overflow-wrap: anywhere; }
+.shelf { max-width: var(--measure); margin: 0 0 1.25rem; }
+.shelf__label { margin: 0 0 .75rem; }
+/* The bookshelf: the one solid surface on the site. Books stand on a plank in front of a back wall; a cover is the
+   company's colour, with a hinge groove at the spine, a page block at the fore-edge, a gloss and a cast shadow.
+   Under a mouse a book lifts and turns. Covers carry the call number, the company's shape, the title and the author. */
+[data-bookshelf] {
+  background: color-mix(in srgb, var(--ink) 5%, var(--bg));
+  box-shadow: inset 0 .75rem 1.5rem -1rem var(--shadow-strong);
+}
+.folio-section [data-bookshelf] { margin-top: 1rem; }
+/* The plank, its front edge lit, with the books' shadow on the wall above it. It is the row's own background and
+   scrolls with the books, so a scroll bar sits under the plank, never between the books and the plank. */
+.shelf__row, .shelf__empty {
+  padding-bottom: 1.25rem;
+  background:
+    linear-gradient(transparent, var(--shadow-strong)) left 0 bottom 1.25rem / 100% .75rem no-repeat,
+    linear-gradient(var(--rule-strong) 0 1px, var(--bg) 1px 3px, color-mix(in srgb, var(--ink) 12%, var(--bg))) left 0 bottom 0 / 100% 1.25rem no-repeat;
+}
+.shelf__row {
+  display: flex; align-items: flex-end; gap: 2.5rem; margin: 0; padding-top: 2.5rem; padding-inline: 2.25rem; list-style: none;
+  background-attachment: local;
+  overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-padding-inline: 2.25rem;
+  scrollbar-width: thin; scrollbar-color: var(--rule-strong) transparent;
+}
+.shelf__empty { margin: 0; padding-top: 2.5rem; padding-inline: 2.25rem; font-style: italic; color: var(--muted); }
+.shelf__empty::after { content: ''; display: block; height: 2rem; }
+.book { position: relative; flex: none; width: 10.5rem; scroll-snap-align: start; perspective: 56rem; }
+.book__link { display: block; color: inherit; text-decoration: none; }
+.book__cover {
+  --cover: var(--ink); --on-cover: var(--bg);
+  position: relative; display: flex; flex-direction: column; gap: .5rem; aspect-ratio: 2 / 3;
+  padding: 1rem .75rem .75rem 1.25rem; border-radius: 2px 4px 4px 2px;
+  background: var(--cover); color: var(--on-cover);
+  box-shadow: 0 1px 1px var(--shadow-strong), 0 .5rem .75rem -.25rem var(--shadow-strong), 0 1.5rem 1.75rem -1rem var(--shadow-strong);
+  transform-origin: 30% 100%;
+}
+.book[data-cat="PROJECTS"] .book__cover { --cover: var(--projects-fill); --on-cover: var(--pb-paper); }
+.book[data-cat="ESSAYS"] .book__cover { --cover: var(--essays-fill); --on-cover: var(--pb-paper); }
+.book[data-cat="MISC"] .book__cover { --cover: var(--beige); --on-cover: var(--pb-ink); }
+.book__cover::before {   /* the hinge: a groove where the cover folds onto the spine */
+  content: ''; position: absolute; inset: 0 auto 0 0; width: .75rem; border-radius: inherit; pointer-events: none;
+  background:
+    linear-gradient(90deg, var(--shadow-strong) 0 4px, color-mix(in srgb, var(--pb-paper) 16%, transparent) 4px 5px, var(--shadow-strong) 5px 7px, transparent 12px),
+    linear-gradient(90deg, var(--shadow-strong) 0 3px, transparent 8px);
+}
+.book__cover::after {    /* the page block at the fore-edge */
+  content: ''; position: absolute; inset: 3px 0 3px auto; width: 3px; pointer-events: none;
+  background: repeating-linear-gradient(color-mix(in srgb, var(--pb-paper) 55%, transparent) 0 1px, var(--shadow-soft) 1px 2px);
+}
+.book__gloss {
+  position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(110deg, color-mix(in srgb, var(--pb-paper) 18%, transparent), transparent 30% 72%, color-mix(in srgb, var(--pb-paper) 7%, transparent));
+}
+.book__id, .book__by { position: relative; line-height: 1.4; }
+.book__shape { position: relative; flex: none; width: 2rem; height: auto; margin-top: auto; fill: currentColor; font-size: 2rem; line-height: 1; }
+.book[data-cat="PROJECTS"] svg.book__shape { width: 2.25rem; }
+.book__title { position: relative; font-weight: 700; line-height: 1.15; overflow-wrap: break-word; }
+.book__caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (hover: hover) {
+  .book__cover { transition: transform .3s ease-out, box-shadow .3s ease-out; }
+  .book__link:hover .book__cover {
+    transform: translateY(-.75rem) rotateY(-14deg);
+    box-shadow: 0 2px 2px var(--shadow-strong), 0 1rem 1.25rem -.5rem var(--shadow-strong), 0 2.25rem 2.5rem -1.5rem var(--shadow-strong);
+  }
+}
+@media (prefers-reduced-motion: reduce) { .book__cover { transition: none; } }
+@media (max-width: 39rem) {
+  .shelf__row { gap: 1.5rem; padding-top: 1.75rem; padding-inline: 1.25rem; scroll-padding-inline: 1.25rem; }
+  .shelf__empty { padding-top: 1.75rem; padding-inline: 1.25rem; }
+}
 .recruit__more { display: flex; flex-wrap: wrap; gap: .5rem 1.1rem; }
 .sheet, .work__body { max-width: var(--measure); }
 .work__body { margin-top: 2rem; }
@@ -529,7 +591,7 @@ time[datetime], figcaption, caption, .notation-tag,
 .page .folio-contents h2, .sheet__label, .btn, .section-heading > a, .status, .work-record > summary,
 .search__label, .chip, .tree__subtitle code, .row__id, .row__kind, .row__date,
 .row__ver, .row__status, .row__via, .crumb, .spec dt, .contacts dt,
-.whats dt, .cite, .termcard__foot, .cvbtn__fmt, .book__id, .book__kind, .book__meta,
+.whats dt, .cite, .termcard__foot, .cvbtn__fmt, .book__id, .book__by, .book__kind, .book__meta,
 .page .fontlab__list h2, .notation-syntax, .notation-lines dd small, .foot__bar,
 .rules-states__state, .rules-tags__cell, .rules-tags__note, .rules-tags__key, .rules-scale__label, .rules-drawing .rules-drawing__scale,
 .page tbody [data-label]::before, .essay-chapter {

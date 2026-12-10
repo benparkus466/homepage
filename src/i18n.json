@@ -20,7 +20,8 @@
     "question": "Question", "answer": "Answer", "use": "Use", "file": "File", "open_pdf": "Open the PDF",
     "def_pending": "Definition pending.", "appears_in": "Appears in", "not_cited": "Not yet cited in any work.",
     "not_in_catalog": "This ID is not in the catalogue.", "link_to": "Link to",
-    "shelf_label": "Portfolio", "shelf_empty": "Selected work will be shelved here.", "by": "PARKUS"
+    "shelf_label": "Portfolio", "shelf_empty": "Selected work will be shelved here.",
+    "company_shelf_empty": "No work is on this shelf yet."
   },
   "ko": {
     "palette": "팔레트",
@@ -43,6 +44,7 @@
     "question": "질문", "answer": "답", "use": "쓸모", "file": "파일", "open_pdf": "PDF 열기",
     "def_pending": "정의 준비 중.", "appears_in": "나오는 글", "not_cited": "아직 인용한 글이 없습니다.",
     "not_in_catalog": "카탈로그에 없는 ID입니다.", "link_to": "링크:",
-    "shelf_label": "포트폴리오", "shelf_empty": "고른 작업이 이 책장에 꽂힙니다.", "by": "PARKUS"
+    "shelf_label": "포트폴리오", "shelf_empty": "고른 작업이 이 책장에 꽂힙니다.",
+    "company_shelf_empty": "아직 이 책장에 꽂힌 작품이 없습니다."
   }
 }

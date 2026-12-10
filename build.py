@@ -382,23 +382,32 @@ class Renderer:
                 self.cell(T['cite'], '<code class="cite">%s</code><button type="button" class="btn" data-copy="%s">%s</button>' % (esc(cite), esc(cite), T['copy']), True) +
                 '</dl></details>')
 
-    # ----- the recruiters' bookshelf: works with portfolio="yes", newest first
-    def bookshelf(self):
-        books = sorted((w for w in self.M['works'] if w['portfolio']), key=lambda w: w['date'], reverse=True)
+    # ----- the bookshelf, newest first: works with portfolio="yes" (the CV page), or with data-category every work
+    #       of one company (its front page)
+    def bookshelf(self, attrs=None):
+        category = (attrs or {}).get('data-category')
+        if category:
+            books, empty = [w for w in self.M['works'] if w['cat']['code'] == category], self.T['company_shelf_empty']
+        else:
+            books, empty = [w for w in self.M['works'] if w['portfolio']], self.T['shelf_empty']
+        books.sort(key=lambda w: w['date'], reverse=True)
         if not books:
-            return '<p class="shelf__empty">%s</p>' % self.T['shelf_empty']
+            return '<p class="shelf__empty">%s</p>' % empty
         out = []
         for w in books:
+            by = w['author'] or self.M['author']   # a work's own <author> (an AI-generated essay names its model), else PARKUS
             out.append(
                 '<li class="book" data-cat="%s"><a class="book__link" href="%s">'
                 '<span class="book__cover" aria-hidden="true">'
-                '<span class="book__id">%s</span><span class="book__shape">%s</span>'
+                '<span class="book__id">%s</span>%s'
                 '<span class="book__title">%s</span><span class="book__by">%s</span>'
                 '<span class="book__gloss"></span></span>'
-                '<span class="book__caption"><span class="book__name">%s</span><span class="book__meta">%s · %s</span></span>'
+                '<span class="book__caption"><span class="book__name">%s</span><span class="book__meta">%s · %s · %s</span></span>'
                 '</a></li>' % (
-                    w['cat']['code'], self.url(w['path']), w['id'], SHAPES.get(w['cat']['code'], '■'),
-                    esc(w['title']), esc(self.T['by']), esc(w['title']), esc(w['kind']), w['date'][:4]))
+                    w['cat']['code'], self.url(w['path']), w['id'].replace('-', '-<wbr>'),   # the call number breaks only at its hyphens
+                    FOOT_SHAPES[w['cat']['code']].replace('foot__shape', 'book__shape') if w['cat']['code'] in FOOT_SHAPES
+                    else '<span class="book__shape">%s</span>' % SHAPES.get(w['cat']['code'], '■'),
+                    esc(w['title']), esc(by), esc(w['title']), esc(by), esc(w['kind']), w['date'][:4]))
         return '<ul class="shelf__row">%s</ul>' % ''.join(out)
 
     # ----- the Wiki
@@ -509,7 +518,7 @@ def prerender(content, R):
     content = re.sub(r'<div([^>]*\bdata-concepts\b[^>]*)>\s*</div>',
                      lambda m: '<div%s>%s</div>' % (m.group(1), R.concepts()), content)
     content = re.sub(r'<div([^>]*\bdata-bookshelf\b[^>]*)>\s*</div>',
-                     lambda m: '<div%s>%s</div>' % (m.group(1), R.bookshelf()), content)
+                     lambda m: '<div%s>%s</div>' % (m.group(1), R.bookshelf(attrs_of(m.group(1)))), content)
     content = re.sub(r'<div([^>]*\bdata-recent-works\b[^>]*)>\s*</div>',
                      lambda m: '<div%s>%s</div>' % (m.group(1), R.recent_works()), content)
     content = re.sub(r'<div([^>]*\bdata-subject-directory\b[^>]*)>\s*</div>',
