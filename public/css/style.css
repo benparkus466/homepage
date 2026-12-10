@@ -190,7 +190,7 @@ body[data-cat] .catalogue-page > .bar { height: 3px; background: var(--company-c
   padding: .6rem .25rem .55rem; color: var(--ink); text-decoration: none;
 }
 .row:hover, .row:focus-visible { background: var(--shade); }
-.row__title { grid-area: title; color: var(--link); text-decoration: underline; text-underline-offset: .18em; text-decoration-color: var(--rule-strong); }
+.row__title { grid-area: title; color: var(--link); }
 .row__title small { display: block; color: var(--muted); text-decoration: none; }
 .row__id, .row__kind, .row__date, .row__ver, .row__status { line-height: 1.4; color: var(--faint); }
 .row__id { grid-area: id; overflow-wrap: anywhere; }
@@ -283,6 +283,97 @@ body[data-cat] .catalogue-page > .bar { height: 3px; background: var(--company-c
   .page tbody tr > :not([data-label]) { padding-inline-start: 0; text-indent: 0; }
 }
 pre { max-width: 100%; overflow: auto; padding: .6rem .8rem; background: var(--shade); font-size: var(--fs-detail); }
+/* Figure frame (the grammar's "3 · Figures": lb-figure), for the rules page and the essays. Only W and H follow the picture; every other measure is a fixed token. */
+.rules-figure {
+  --rf-s: 2px;                                   /* s  figure-stroke */
+  --rf-d: 1rem;                                  /* d  figure-node */
+  --rf-r: calc(var(--rf-d) / 2);                 /* r  = d / 2 */
+  --rf-g: .625rem;                               /* g  figure-node-gap */
+  --rf-e: calc(var(--rf-r) + var(--rf-g));       /* e  = r + g */
+  --rf-p: 2rem;                                  /* p  figure-pad */
+  --rf-b: 1.5rem;                                /* b  figure-bracket */
+  --rf-beta: calc(var(--rf-b) / 2 * .39391);     /* β  = (b / 2) · tan 21.5° */
+  --rf-c: .625rem;                               /* c  figure-cap-gap */
+  --rf-k: .375rem;                               /* k  figure-bracket-gap */
+  position: relative;
+  width: fit-content;
+  max-width: calc(100% - 2 * var(--rf-r));
+  margin: calc(2rem + var(--rf-r)) var(--rf-r) calc(2rem + var(--rf-b) / 2);
+  padding: var(--rf-p) var(--rf-p) calc(var(--rf-p) + var(--rf-b) / 2);
+}
+.rules-figure--wide { width: auto; }
+
+/* Corner rings and the top, left and right sides. The box reaches r past the frame, as the ink does. */
+.rules-figure::before {
+  --ring: radial-gradient(circle closest-side, transparent calc(100% - var(--rf-s)), var(--ink) calc(100% - var(--rf-s)) 100%, transparent 100%);
+  --side: linear-gradient(var(--ink), var(--ink));
+  --run: calc(100% - 2 * var(--rf-r) - 2 * var(--rf-e));
+  position: absolute;
+  inset: calc(-1 * var(--rf-r));
+  content: "";
+  pointer-events: none;
+  background:
+    var(--ring) left top / var(--rf-d) var(--rf-d) no-repeat,
+    var(--ring) right top / var(--rf-d) var(--rf-d) no-repeat,
+    var(--ring) left bottom / var(--rf-d) var(--rf-d) no-repeat,
+    var(--ring) right bottom / var(--rf-d) var(--rf-d) no-repeat,
+    var(--side) left calc(var(--rf-r) + var(--rf-e)) top calc(var(--rf-r) - var(--rf-s) / 2) / var(--run) var(--rf-s) no-repeat,
+    var(--side) left calc(var(--rf-r) - var(--rf-s) / 2) top calc(var(--rf-r) + var(--rf-e)) / var(--rf-s) var(--run) no-repeat,
+    var(--side) right calc(var(--rf-r) - var(--rf-s) / 2) top calc(var(--rf-r) + var(--rf-e)) / var(--rf-s) var(--run) no-repeat;
+}
+
+/* The bottom side in two equal pieces, the drawn 〈 〉, and the caption centred on y = H. */
+.rules-figure > figcaption {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100% - var(--rf-b) / 2);
+  height: var(--rf-b);
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  line-height: 1;
+}
+.rules-figure > figcaption::before,
+.rules-figure > figcaption::after {
+  flex: 1 1 0;
+  min-width: 0;
+  height: var(--rf-s);
+  content: "";
+  background: var(--ink);
+}
+.rules-figure > figcaption::before { margin-inline: var(--rf-e) var(--rf-c); }
+.rules-figure > figcaption::after { margin-inline: var(--rf-c) var(--rf-e); }
+.rules-figure__br {
+  flex: none;
+  width: var(--rf-beta);
+  height: var(--rf-b);
+  overflow: visible;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: miter;
+}
+.rules-figure__cap { margin-inline: var(--rf-k); }
+/* Essays moved from their PDFs (2026-12-11): equations and figures are the PDF's own vector drawing, with text as
+   glyph outlines shared through .essay-glyphs, and every colour a palette role. */
+.essay-glyphs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.essay-svg { display: block; max-width: 100%; height: auto; fill: currentColor; }
+.essay-svg .f-ink { fill: currentColor; } .essay-svg .s-ink { stroke: currentColor; }
+.essay-svg .f-mid { fill: var(--muted); } .essay-svg .s-mid { stroke: var(--muted); }
+.essay-svg .f-tint { fill: var(--shade); } .essay-svg .s-tint { stroke: var(--rule); }
+.essay-svg .f-accent { fill: var(--company-color, var(--accent)); } .essay-svg .s-accent { stroke: var(--company-color, var(--accent)); }
+.essay-math { display: flex; justify-content: center; margin-block: 1rem; }
+/* A figure keeps the PDF's scale (its labels stay legible) and scrolls inside its frame when the column is narrower. */
+.essay-figure__pic { max-width: 100%; overflow-x: auto; }
+.essay-figure .essay-svg { max-width: none; margin-inline: auto; }
+.essay h4 { font-weight: 700; }
+.essay-box { margin-block: 1.5rem; padding: .25rem 1rem; background: var(--shade); border-inline-start: 1px solid var(--rule-strong); }
+.essay-box__title { font-weight: 700; }
+.essay-chapter { display: block; margin-bottom: .5rem; font-weight: 500; }
+.essay-qed { float: inline-end; }
+.essay-notes ol { padding-inline-start: 1.5rem; }
+.essay-labelled { list-style: none; padding-inline-start: 2.5rem; }
+.essay-labelled > li > .essay-label:first-child { display: inline-block; width: 2.5rem; margin-inline-start: -2.5rem; }
 .fontlab__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%),1fr)); gap: .9rem; }
 .fontlab__item { border: 1px solid var(--rule); padding: .65rem; }
 .fontlab__try input { max-width: 100%; }
@@ -441,7 +532,7 @@ time[datetime], figcaption, caption, .notation-tag,
 .whats dt, .cite, .termcard__foot, .cvbtn__fmt, .book__id, .book__kind, .book__meta,
 .page .fontlab__list h2, .notation-syntax, .notation-lines dd small, .foot__bar,
 .rules-states__state, .rules-tags__cell, .rules-tags__note, .rules-tags__key, .rules-scale__label, .rules-drawing .rules-drawing__scale,
-.page tbody [data-label]::before {
+.page tbody [data-label]::before, .essay-chapter {
   font-family: var(--mono); font-size: var(--fs-detail); letter-spacing: 0; text-transform: uppercase;
 }
 .page .folio-contents h2, .page .fontlab__list h2 { font-weight: 500; line-height: 1.45; }

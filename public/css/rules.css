@@ -52,77 +52,7 @@
    〈date [type] FIGURE(N)〉 caption, information read as values takes the brackets. Lines: solid for structure,
    dotted for connection, dashed for insertion. Colours are palette roles only. ===== */
 
-/* Figure frame ("3 · Figures"). Only W and H follow the picture; every other measure is a fixed token. */
-.rules-figure {
-  --rf-s: 2px;                                   /* s  figure-stroke */
-  --rf-d: 1rem;                                  /* d  figure-node */
-  --rf-r: calc(var(--rf-d) / 2);                 /* r  = d / 2 */
-  --rf-g: .625rem;                               /* g  figure-node-gap */
-  --rf-e: calc(var(--rf-r) + var(--rf-g));       /* e  = r + g */
-  --rf-p: 2rem;                                  /* p  figure-pad */
-  --rf-b: 1.5rem;                                /* b  figure-bracket */
-  --rf-beta: calc(var(--rf-b) / 2 * .39391);     /* β  = (b / 2) · tan 21.5° */
-  --rf-c: .625rem;                               /* c  figure-cap-gap */
-  --rf-k: .375rem;                               /* k  figure-bracket-gap */
-  position: relative;
-  width: fit-content;
-  max-width: calc(100% - 2 * var(--rf-r));
-  margin: calc(2rem + var(--rf-r)) var(--rf-r) calc(2rem + var(--rf-b) / 2);
-  padding: var(--rf-p) var(--rf-p) calc(var(--rf-p) + var(--rf-b) / 2);
-}
-.rules-figure--wide { width: auto; }
-
-/* Corner rings and the top, left and right sides. The box reaches r past the frame, as the ink does. */
-.rules-figure::before {
-  --ring: radial-gradient(circle closest-side, transparent calc(100% - var(--rf-s)), var(--ink) calc(100% - var(--rf-s)) 100%, transparent 100%);
-  --side: linear-gradient(var(--ink), var(--ink));
-  --run: calc(100% - 2 * var(--rf-r) - 2 * var(--rf-e));
-  position: absolute;
-  inset: calc(-1 * var(--rf-r));
-  content: "";
-  pointer-events: none;
-  background:
-    var(--ring) left top / var(--rf-d) var(--rf-d) no-repeat,
-    var(--ring) right top / var(--rf-d) var(--rf-d) no-repeat,
-    var(--ring) left bottom / var(--rf-d) var(--rf-d) no-repeat,
-    var(--ring) right bottom / var(--rf-d) var(--rf-d) no-repeat,
-    var(--side) left calc(var(--rf-r) + var(--rf-e)) top calc(var(--rf-r) - var(--rf-s) / 2) / var(--run) var(--rf-s) no-repeat,
-    var(--side) left calc(var(--rf-r) - var(--rf-s) / 2) top calc(var(--rf-r) + var(--rf-e)) / var(--rf-s) var(--run) no-repeat,
-    var(--side) right calc(var(--rf-r) - var(--rf-s) / 2) top calc(var(--rf-r) + var(--rf-e)) / var(--rf-s) var(--run) no-repeat;
-}
-
-/* The bottom side in two equal pieces, the drawn 〈 〉, and the caption centred on y = H. */
-.rules-figure > figcaption {
-  position: absolute;
-  inset-inline: 0;
-  top: calc(100% - var(--rf-b) / 2);
-  height: var(--rf-b);
-  display: flex;
-  align-items: center;
-  white-space: nowrap;
-  line-height: 1;
-}
-.rules-figure > figcaption::before,
-.rules-figure > figcaption::after {
-  flex: 1 1 0;
-  min-width: 0;
-  height: var(--rf-s);
-  content: "";
-  background: var(--ink);
-}
-.rules-figure > figcaption::before { margin-inline: var(--rf-e) var(--rf-c); }
-.rules-figure > figcaption::after { margin-inline: var(--rf-c) var(--rf-e); }
-.rules-figure__br {
-  flex: none;
-  width: var(--rf-beta);
-  height: var(--rf-b);
-  overflow: visible;
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 2;
-  stroke-linejoin: miter;
-}
-.rules-figure__cap { margin-inline: var(--rf-k); }
+/* The figure frame itself is in style.css (essays use it too). */
 .rules-figure__pic { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 2rem 1.75rem; }
 
 /* Brackets ("Tables, graphs and matrices") around a graph: the same ⎴ ⎵ as every table (style.css, the --data-* tokens). */
