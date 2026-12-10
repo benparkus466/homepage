@@ -22,8 +22,19 @@ styles: rules
       <div class="spec__cell"><dt>Body</dt><dd>Reading text uses Helvetica Regular. Section headings use the body size in bold.</dd></div>
       <div class="spec__cell"><dt>Information</dt><dd>Dates, captions, and tags use monospace sans-serif (IBM Plex Mono). Latin letters use uppercase, with <code>or</code> as the lowercase exception.</dd></div>
     </dl>
+    <div class="rules-data" role="group" aria-label="The four type units drawn as squares; each side is the unit's size in pixels at a 16px root">
+      <div class="rules-scale"><div class="rules-scale__sq rules-scale__sq--title"></div><div class="rules-scale__sq rules-scale__sq--header"></div><div class="rules-scale__sq rules-scale__sq--body"></div><div class="rules-scale__sq rules-scale__sq--detail"></div><p class="rules-scale__label rules-scale__label--title">Title 75.1 = body × 4.1743</p><p class="rules-scale__label rules-scale__label--header">Header 56.9</p><p class="rules-scale__label rules-scale__label--body">Body 18</p><p class="rules-scale__label rules-scale__label--detail">Information 13.5</p></div>
+    </div>
     <h3 id="colors">Colors</h3>
     <p>1co Projects uses ProjectsGreen, 2co Essays uses TheoryBlue, and 3co Miscellany uses Miscbeige. On the HQ front page, Projects and Essays use their company colors for the label and screentone shadow. Hover or keyboard focus fills the panel with the company color and switches the shadow to site ink. Miscellany uses a Miscbeige fill, dark lettering, and a site-ink shadow at rest. Hover or keyboard focus restores the page background and applies Miscbeige to the label and screentone.</p>
+    <figure class="rules-figure rules-figure--wide">
+    <div class="rules-states">
+      <div class="rules-states__company rules-states__company--projects"><p class="rules-states__state">At rest</p><div class="rules-states__panel">Projects</div><p class="rules-states__state">Hover <span class="notation-or">or</span> focus</p><div class="rules-states__panel is-active">Projects</div></div>
+      <div class="rules-states__company rules-states__company--essays"><p class="rules-states__state">At rest</p><div class="rules-states__panel">Essays</div><p class="rules-states__state">Hover <span class="notation-or">or</span> focus</p><div class="rules-states__panel is-active">Essays</div></div>
+      <div class="rules-states__company rules-states__company--misc"><p class="rules-states__state">At rest</p><div class="rules-states__panel">Miscellany</div><p class="rules-states__state">Hover <span class="notation-or">or</span> focus</p><div class="rules-states__panel is-active">Miscellany</div></div>
+    </div>
+    <figcaption><svg class="rules-figure__br" viewBox="0 0 4.73 24" aria-hidden="true" focusable="false"><path d="M4.73 0 0 12l4.73 12"/></svg><span class="rules-figure__cap">[박] FIGURE(1)</span><svg class="rules-figure__br" viewBox="0 0 4.73 24" aria-hidden="true" focusable="false"><path d="M0 0l4.73 12L0 24"/></svg></figcaption>
+    </figure>
     <pv-palette></pv-palette>
     <p>Keep work IDs and citations stable across companies. Preserve published archive snapshots at their original addresses.</p>
   </section>

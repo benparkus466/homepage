@@ -22,8 +22,19 @@ styles: rules
       <div class="spec__cell"><dt>본문</dt><dd>읽는 글은 Helvetica Regular로 쓴다. 섹션 제목은 본문 크기의 굵은 글씨로 표시한다.</dd></div>
       <div class="spec__cell"><dt>정보</dt><dd>날짜·캡션·태그는 고정폭 산세리프인 IBM Plex Mono로 쓴다. 영문은 대문자로 표기하며 <code>or</code>는 소문자를 유지한다.</dd></div>
     </dl>
+    <div class="rules-data" role="group" aria-label="글자의 네 단위를 정사각형으로 그린 그래프. 한 변이 16px 기준의 크기(px)다">
+      <div class="rules-scale"><div class="rules-scale__sq rules-scale__sq--title"></div><div class="rules-scale__sq rules-scale__sq--header"></div><div class="rules-scale__sq rules-scale__sq--body"></div><div class="rules-scale__sq rules-scale__sq--detail"></div><p class="rules-scale__label rules-scale__label--title">제목 75.1 = 본문 × 4.1743</p><p class="rules-scale__label rules-scale__label--header">헤더 56.9</p><p class="rules-scale__label rules-scale__label--body">본문 18</p><p class="rules-scale__label rules-scale__label--detail">정보 13.5</p></div>
+    </div>
     <h3 id="colors">색상</h3>
     <p>1중대 Projects의 지정색은 ProjectsGreen, 2중대 Essays는 TheoryBlue, 3중대 Miscellany는 Miscbeige다. HQ 대문의 Projects와 Essays는 제목과 스크린톤 그림자에 중대 색을 쓴다. 마우스를 올리거나 키보드 포커스가 들어오면 패널 전체를 중대 색으로 채우고 그림자는 사이트 잉크색으로 바꾼다. Miscellany는 기본 상태에서 Miscbeige 배경에 짙은 글씨와 사이트 잉크색 그림자를 쓴다. 마우스를 올리거나 키보드 포커스가 들어오면 페이지 배경색으로 바뀌고 글씨와 스크린톤 그림자는 Miscbeige로 표시한다.</p>
+    <figure class="rules-figure rules-figure--wide">
+    <div class="rules-states">
+      <div class="rules-states__company rules-states__company--projects"><p class="rules-states__state">기본</p><div class="rules-states__panel">Projects</div><p class="rules-states__state">Hover <span class="notation-or">or</span> 포커스</p><div class="rules-states__panel is-active">Projects</div></div>
+      <div class="rules-states__company rules-states__company--essays"><p class="rules-states__state">기본</p><div class="rules-states__panel">Essays</div><p class="rules-states__state">Hover <span class="notation-or">or</span> 포커스</p><div class="rules-states__panel is-active">Essays</div></div>
+      <div class="rules-states__company rules-states__company--misc"><p class="rules-states__state">기본</p><div class="rules-states__panel">Miscellany</div><p class="rules-states__state">Hover <span class="notation-or">or</span> 포커스</p><div class="rules-states__panel is-active">Miscellany</div></div>
+    </div>
+    <figcaption><svg class="rules-figure__br" viewBox="0 0 4.73 24" aria-hidden="true" focusable="false"><path d="M4.73 0 0 12l4.73 12"/></svg><span class="rules-figure__cap">[박] FIGURE(1)</span><svg class="rules-figure__br" viewBox="0 0 4.73 24" aria-hidden="true" focusable="false"><path d="M0 0l4.73 12L0 24"/></svg></figcaption>
+    </figure>
     <pv-palette></pv-palette>
     <p>중대가 달라도 작품 ID와 인용 주소를 유지한다. 공개한 보관본은 원래 보관 주소에서 제공한다.</p>
   </section>

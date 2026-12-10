@@ -48,3 +48,225 @@
 .secondary-rules__table :is(th, td) { padding: .45rem .7rem; border-block-end: 1px solid var(--rule); vertical-align: top; }
 .secondary-rules__table thead th { border-block-start: 1px solid var(--rule); }
 .secondary-rules__table tbody th { font-weight: 400; }
+
+/* ===== Drawings (2026-12-10). Each follows the grammar it sits in: a picture takes the figure frame and its
+   〈date [type] FIGURE(N)〉 caption, information read as values takes the brackets. Lines: solid for structure,
+   dotted for connection, dashed for insertion. Colours are palette roles only. ===== */
+
+/* Figure frame ("3 · Figures"). Only W and H follow the picture; every other measure is a fixed token. */
+.rules-figure {
+  --rf-s: 2px;                                   /* s  figure-stroke */
+  --rf-d: 1rem;                                  /* d  figure-node */
+  --rf-r: calc(var(--rf-d) / 2);                 /* r  = d / 2 */
+  --rf-g: .625rem;                               /* g  figure-node-gap */
+  --rf-e: calc(var(--rf-r) + var(--rf-g));       /* e  = r + g */
+  --rf-p: 2rem;                                  /* p  figure-pad */
+  --rf-b: 1.5rem;                                /* b  figure-bracket */
+  --rf-beta: calc(var(--rf-b) / 2 * .39391);     /* β  = (b / 2) · tan 21.5° */
+  --rf-c: .625rem;                               /* c  figure-cap-gap */
+  --rf-k: .375rem;                               /* k  figure-bracket-gap */
+  position: relative;
+  width: fit-content;
+  max-width: calc(100% - 2 * var(--rf-r));
+  margin: calc(2rem + var(--rf-r)) var(--rf-r) calc(2rem + var(--rf-b) / 2);
+  padding: var(--rf-p) var(--rf-p) calc(var(--rf-p) + var(--rf-b) / 2);
+}
+.rules-figure--wide { width: auto; }
+
+/* Corner rings and the top, left and right sides. The box reaches r past the frame, as the ink does. */
+.rules-figure::before {
+  --ring: radial-gradient(circle closest-side, transparent calc(100% - var(--rf-s)), var(--ink) calc(100% - var(--rf-s)) 100%, transparent 100%);
+  --side: linear-gradient(var(--ink), var(--ink));
+  --run: calc(100% - 2 * var(--rf-r) - 2 * var(--rf-e));
+  position: absolute;
+  inset: calc(-1 * var(--rf-r));
+  content: "";
+  pointer-events: none;
+  background:
+    var(--ring) left top / var(--rf-d) var(--rf-d) no-repeat,
+    var(--ring) right top / var(--rf-d) var(--rf-d) no-repeat,
+    var(--ring) left bottom / var(--rf-d) var(--rf-d) no-repeat,
+    var(--ring) right bottom / var(--rf-d) var(--rf-d) no-repeat,
+    var(--side) left calc(var(--rf-r) + var(--rf-e)) top calc(var(--rf-r) - var(--rf-s) / 2) / var(--run) var(--rf-s) no-repeat,
+    var(--side) left calc(var(--rf-r) - var(--rf-s) / 2) top calc(var(--rf-r) + var(--rf-e)) / var(--rf-s) var(--run) no-repeat,
+    var(--side) right calc(var(--rf-r) - var(--rf-s) / 2) top calc(var(--rf-r) + var(--rf-e)) / var(--rf-s) var(--run) no-repeat;
+}
+
+/* The bottom side in two equal pieces, the drawn 〈 〉, and the caption centred on y = H. */
+.rules-figure > figcaption {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100% - var(--rf-b) / 2);
+  height: var(--rf-b);
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  line-height: 1;
+}
+.rules-figure > figcaption::before,
+.rules-figure > figcaption::after {
+  flex: 1 1 0;
+  min-width: 0;
+  height: var(--rf-s);
+  content: "";
+  background: var(--ink);
+}
+.rules-figure > figcaption::before { margin-inline: var(--rf-e) var(--rf-c); }
+.rules-figure > figcaption::after { margin-inline: var(--rf-c) var(--rf-e); }
+.rules-figure__br {
+  flex: none;
+  width: var(--rf-beta);
+  height: var(--rf-b);
+  overflow: visible;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: miter;
+}
+.rules-figure__cap { margin-inline: var(--rf-k); }
+.rules-figure__pic { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 2rem 1.75rem; }
+
+/* Brackets ("Tables, graphs and matrices"): ⎴ above and ⎵ below, m from the information, turned in by u. */
+.rules-data {
+  --rd-s: 2px;                                   /* s  the figure stroke */
+  --rd-m: .75rem;                                /* m  data-gap */
+  --rd-u: .5rem;                                 /* u  data-hook */
+  --rd-i: .75rem;                                /* i  data-inset */
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin-block: calc(2rem + var(--rd-m) + var(--rd-s) / 2);
+  padding-inline: var(--rd-i);
+}
+.rules-data::before,
+.rules-data::after {
+  position: absolute;
+  inset-inline: calc(var(--rd-s) / -2);
+  height: calc(var(--rd-u) + var(--rd-s) / 2);
+  content: "";
+  border: var(--rd-s) solid var(--ink);
+  pointer-events: none;
+}
+.rules-data::before { top: calc(-1 * var(--rd-m) - var(--rd-s) / 2); border-bottom: 0; }
+.rules-data::after { bottom: calc(-1 * var(--rd-m) - var(--rd-s) / 2); border-top: 0; }
+
+/* Type units as squares: each side is the unit's size, so title : body = 4.1743 reads as length.
+   Percentages are the sizes over --fs-title (4.6961rem): header 3.5556, body 1.125, detail 0.84375. */
+.rules-scale { position: relative; width: 30rem; max-width: 100%; aspect-ratio: 1; }
+.rules-scale__sq { position: absolute; left: 0; bottom: 0; aspect-ratio: 1; border: 1px solid var(--ink); }
+.rules-scale__sq--title { width: 100%; }
+.rules-scale__sq--header { width: 75.714%; }
+.rules-scale__sq--body { width: 23.956%; }
+.rules-scale__sq--detail { width: 17.967%; }
+.rules-scale__label { position: absolute; max-width: none; margin: 0; line-height: 1.15; }
+.rules-scale__label--title { left: .6rem; top: .55rem; }
+.rules-scale__label--header { left: .6rem; top: calc(24.286% + .55rem); }
+.rules-scale__label--body,
+.rules-scale__label--detail { left: calc(23.956% + .5rem); max-width: calc(51.758% - 1rem); }
+.rules-scale__label--body { top: 76.044%; }
+.rules-scale__label--detail { top: 82.033%; }
+
+/* Type tags: the 가나다 sequence, and the 받침 subtypes of [바]. Reserved letters are dashed: added later. */
+.rules-tags { display: grid; gap: 2rem; }
+.rules-tags :is(ol, ul) { margin: 0; padding: 0; list-style: none; }
+.rules-tags__strip { display: flex; flex-wrap: wrap; gap: .25rem; }
+.rules-tags__cell { display: grid; place-items: center; width: 2.75rem; aspect-ratio: 1; border: 1px solid var(--ink); }
+.rules-tags__cell.is-parent { border-width: 2px; }
+.rules-tags__cell.is-reserved { border-style: dashed; color: var(--faint); }
+.rules-tags__lower { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 2rem 4rem; }
+.rules-tags__tree { display: flex; align-items: flex-start; }
+.rules-tags__tree > .rules-tags__cell { position: relative; margin-inline-end: 1.5rem; }
+.rules-tags__tree > .rules-tags__cell::after {
+  position: absolute; left: 100%; top: calc(50% - .5px); width: calc(1.5rem + 2px); content: ""; border-top: 1px solid var(--ink);
+}
+.rules-tags__kids li { position: relative; display: flex; align-items: center; gap: .75rem; padding-inline-start: 1.5rem; }
+.rules-tags__kids li + li { margin-top: .25rem; }
+.rules-tags__kids li::before {
+  position: absolute; left: 0; top: calc(50% - .5px); width: 1.5rem; content: ""; border-top: 1px solid var(--ink);
+}
+.rules-tags__kids li::after { position: absolute; left: 0; top: 0; bottom: -.25rem; content: ""; border-left: 1px solid var(--ink); }
+.rules-tags__kids li:first-child::after { top: 50%; }
+.rules-tags__kids li:last-child::after { bottom: 50%; }
+.rules-tags__kids li.is-reserved::before { border-top-style: dashed; }
+.rules-tags__kids li.is-reserved::after { border-left-style: dashed; }
+.rules-tags__note { color: var(--muted); }
+.rules-tags__key { display: grid; gap: .6rem; }
+.rules-tags__key li { display: flex; align-items: center; gap: .6rem; }
+.rules-tags__key .rules-tags__cell { width: 1.25rem; }
+
+/* Colour states of the HQ panels, as small multiples: the same rules as css/company-gate.css at a smaller cell. */
+.rules-states { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1.75rem 2rem; }
+.rules-states__company { display: grid; gap: .45rem; align-content: start; }
+.rules-states__state { margin: .4rem 0 0; color: var(--muted); }
+.rules-states__company--projects { --rs-company: var(--emblem-projects); --rs-fill: var(--projects-fill); --rs-on: var(--pb-paper); }
+.rules-states__company--essays { --rs-company: var(--emblem-essays); --rs-fill: var(--essays-fill); --rs-on: var(--pb-paper); }
+.rules-states__company--misc { --rs-company: var(--beige); --rs-fill: var(--beige); --rs-on: var(--pb-ink); }
+.rules-states__panel {
+  --rs-cell: 6px;
+  --rs-offset: calc(2 * var(--rs-cell));
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 16 / 7;
+  display: flex;
+  align-items: flex-end;
+  margin: 0 calc(var(--rs-offset) + 2px) calc(var(--rs-offset) + 2px) 0;
+  padding: .55rem .75rem;
+  border: 2px solid var(--ink);
+  background-color: var(--bg);
+  color: var(--rs-label, var(--rs-company));
+  font-weight: 700;
+}
+.rules-states__company--projects .rules-states__panel {
+  --rs-tone: conic-gradient(from 150deg at 50% 25%, var(--rs-tone-ink, var(--rs-company)) 60deg, transparent 0);
+}
+.rules-states__company--essays .rules-states__panel {
+  --rs-tone: radial-gradient(circle, var(--rs-tone-ink, var(--rs-company)) 1.4px, transparent 1.6px);
+}
+.rules-states__company--misc .rules-states__panel {
+  --rs-tone: conic-gradient(var(--rs-tone-ink, var(--rs-company)) 25%, transparent 0);
+}
+.rules-states__panel::before,
+.rules-states__panel::after {
+  position: absolute;
+  content: "";
+  background-image: var(--rs-tone);
+  background-size: var(--rs-cell) var(--rs-cell);
+  pointer-events: none;
+}
+.rules-states__panel::before {
+  top: calc(100% + 2px);
+  left: calc(var(--rs-offset) - 2px);
+  right: calc(-1 * (var(--rs-offset) + 2px));
+  height: var(--rs-offset);
+}
+.rules-states__panel::after {
+  top: calc(var(--rs-offset) - 2px);
+  bottom: -2px;
+  left: calc(100% + 2px);
+  width: var(--rs-offset);
+}
+.rules-states__panel.is-active,
+.rules-states__company--misc .rules-states__panel {
+  --rs-tone-ink: var(--ink);
+  --rs-label: var(--rs-on);
+  background-color: var(--rs-fill);
+}
+.rules-states__company--misc .rules-states__panel.is-active {
+  --rs-tone-ink: var(--rs-company);
+  --rs-label: var(--rs-company);
+  background-color: var(--bg);
+  -webkit-text-stroke: 1px var(--pb-ink);
+  paint-order: stroke fill;
+}
+
+/* Drawings: frame lines solid in ink, dimension and extension lines dotted, the picture and caption as plain areas. */
+.rules-drawing { display: block; max-width: 100%; height: auto; overflow: visible; }
+/* Four kinds of line: the frame at true weight (rd-f); at an enlarged scale, a line's true width as a light band (rd-band)
+   around its ink centreline (rd-hair); and measures, dotted and ending in dots (rd-dim, rd-end). */
+.rules-drawing .rd-f { fill: none; stroke: var(--ink); stroke-linejoin: miter; }
+.rules-drawing .rd-band { fill: none; stroke: var(--rule); stroke-linejoin: miter; }
+.rules-drawing .rd-hair { fill: none; stroke: var(--ink); stroke-width: .75; stroke-linejoin: miter; }
+.rules-drawing .rd-dim { fill: none; stroke: var(--muted); stroke-width: .75; stroke-dasharray: 1 2.5; }
+.rules-drawing .rd-end { fill: var(--muted); }
+.rules-drawing .rd-tone-dot { fill: var(--rule-strong); }
+.rules-drawing text { fill: var(--ink); }

@@ -372,7 +372,7 @@ pre { max-width: 100%; overflow: auto; padding: .6rem .8rem; background: var(--s
 body, h1, h2, h3, h4, .menu__panel, .map__head, .page h3, .lede,
 .work-abstract, .folio-intro, .folio-description, .folio-contents ol, .entry-scope, .subject li,
 .tree__topictitle, .tree__empty, .row__title, .row__title small, .termcard, .cvbtn,
-.work__body, .foot, .foot__col h2, .page h2 {
+.work__body, .foot, .foot__col h2, .page h2, .rules-states__panel, .rules-drawing text {
   font-family: var(--font-text); font-size: var(--fs-body); letter-spacing: 0; text-transform: none;
 }
 /* A page's section headings are body in bold: the header stays the largest thing on the page. */
@@ -397,7 +397,8 @@ time[datetime], figcaption, caption, .notation-tag,
 .search__label, .chip, .tree__subtitle code, .row__id, .row__kind, .row__date,
 .row__ver, .row__status, .row__via, .crumb, .spec dt, .contacts dt,
 .whats dt, .cite, .termcard__foot, .cvbtn__fmt, .book__id, .book__kind, .book__meta,
-.page .fontlab__list h2, .notation-syntax, .notation-lines dd small, .foot__bar {
+.page .fontlab__list h2, .notation-syntax, .notation-lines dd small, .foot__bar,
+.rules-states__state, .rules-tags__cell, .rules-tags__note, .rules-tags__key, .rules-scale__label, .rules-drawing .rules-drawing__scale {
   font-family: var(--mono); font-size: var(--fs-detail); letter-spacing: 0; text-transform: uppercase;
 }
 .page .folio-contents h2, .page .fontlab__list h2 { font-weight: 500; line-height: 1.45; }
