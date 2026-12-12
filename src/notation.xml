@@ -25,6 +25,7 @@
     <!-- Original component colors. These retain their light-theme values in both themes. -->
     <color name="pb-paper" light="#fff"/>
     <color name="pb-ink" light="#000"/>
+    <color name="dollar" light="#85BB65"/>  <!-- US dollar bill green: the Intaglio Press picture on hover -->
     <color name="switch-steel" light="#a1a1a6"/>
     <color name="switch-ink" light="#0a0a0a"/>
     <color name="switch-knob" light="#fff"/>

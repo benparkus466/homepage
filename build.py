@@ -700,7 +700,7 @@ def build_page(src, M, site, partials, strings, rels):
     scripts = []
     for name in fm.get('scripts', 'catalog').split():
         version = ''
-        if name == 'company-gate-note':
+        if name in ('company-gate-note', 'company-gate-press'):
             script_path = OUT / 'js' / (name + '.js')
             version = '?v=' + hashlib.sha256(script_path.read_text(encoding='utf-8').encode()).hexdigest()[:12]
         scripts.append('<script src="%sjs/%s.js%s"></script>\n' % (root, name, version))

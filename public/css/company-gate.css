@@ -8,7 +8,7 @@
   padding-block: clamp(3rem, 7vw, 7rem);
 }
 
-.company-gate > :is(.company-gate__panel, .company-gate__welcome) {
+.company-gate > :is(.company-gate__panel, .company-gate__press, .company-gate__welcome) {
   width: calc(min(100%, var(--gate-width)) - 2 * var(--gutter) - var(--gate-offset));
   justify-self: center;
   position: relative;
@@ -176,19 +176,58 @@
   background-color: var(--panel-fill, var(--company-color));
 }
 
+/* Intaglio Press: an engraving between the gate and Welcome, with the words above and below; it links to
+   intaglio.parkuslabs.com. The picture is a line mask drawn at the sine field's 4px pitch and laid on the
+   field's lines by js/company-gate-press.js, so its lines run on from the background. */
+.company-gate__press {
+  display: grid;
+  justify-items: center;
+  gap: clamp(.85rem, 2vw, 1.5rem);
+  /* Air on both sides: past the Miscellany panel's screentone above, and before Welcome below. */
+  margin-block: clamp(4rem, 13vw, 10rem) clamp(3rem, 10vw, 7rem);
+  color: var(--ink);
+  /* The size of the gate's panel labels (Projects, Essays, Miscellany); Times New Roman for this block only. */
+  font: 400 clamp(1.6rem, 4.8vw, 3.7rem)/1.1 'Times New Roman', Times, serif;
+  text-align: center;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+/* The spacing also trails the last letter; the same amount in front keeps each line centred. */
+.company-gate__press-word { padding-inline-start: .3em; }
+.company-gate__press-plate {
+  justify-self: stretch;
+  /* The mask keeps its own scale (its lines must stay on the field's), so the plate takes the picture's height:
+     the whole capital, from the abacus to the fluted shaft. Narrow screens crop the sides. */
+  height: 520px;
+  background-color: color-mix(in srgb, var(--ink) 60%, transparent);  /* lighter than the text, nearer the field's tone */
+  mask: url("../images/intaglio-capital.webp") no-repeat;
+  mask-size: 767px 520px;
+  mask-position: var(--press-x, 50%) var(--press-y, 50%);
+}
+.company-gate__press:is(:focus-visible, :active) .company-gate__press-plate { background-color: var(--dollar); }
+@media (hover: hover) and (pointer: fine) {
+  .company-gate__press:hover .company-gate__press-plate { background-color: var(--dollar); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .company-gate__press-plate { transition: background-color 200ms ease-out; }
+}
+
 .company-gate__welcome {
   margin-block-start: clamp(2rem, 6vw, 5rem);
   padding: 19px 10px 58px;
   color: var(--ink);
   font: 400 1.125rem/1.6 Inter, var(--font-text);
-  /* Engraved lettering: the sine field stops 2px around each glyph, painted in the page's own colour. */
+}
+/* Engraved lettering: the sine field stops 2px around each glyph, painted in the page's own colour. */
+:is(.company-gate__welcome, .company-gate__press) {
   --halo: var(--bg);
   text-shadow:
     1px 0 var(--halo), -1px 0 var(--halo), 0 1px var(--halo), 0 -1px var(--halo),
     1px 1px var(--halo), -1px -1px var(--halo), 1px -1px var(--halo), -1px 1px var(--halo),
     2px 0 var(--halo), -2px 0 var(--halo), 0 2px var(--halo), 0 -2px var(--halo);
 }
-:root[data-theme="dark"] .company-gate__welcome { --halo: color-mix(in srgb, var(--bg) 83%, var(--ink)); }
+:root[data-theme="dark"] :is(.company-gate__welcome, .company-gate__press) { --halo: color-mix(in srgb, var(--bg) 83%, var(--ink)); }
 
 .company-gate__welcome h1 {
   margin: 0;
