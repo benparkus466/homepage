@@ -57,12 +57,8 @@ test('Intaglio processes, plate exports and matching targets', async t => {
   assert.notEqual(await ready(), before);
   assert.match(await download('svg'), /#552877/i);
 
-  const raised = await open('vellum');
-  assert(await page.isHidden('#svgBtn'));
-  await download('png');
-  await page.selectOption('#reliefType', 'recessed');
-  assert.notEqual(await ready(), raised);
-
+  assert.deepEqual(await page.locator('#processes a').evaluateAll(links => links.map(link => link.hash)),
+    ['#engrave','#halftone','#dither','#munker']);
   await open('halftone');
   const screen = await download('svg');
   for (const id of 'CMYK') assert(screen.includes('id="' + id + '"'));
@@ -90,6 +86,7 @@ test('Intaglio processes, plate exports and matching targets', async t => {
   await page.check('#unmask');
   await ready();
   assert(await page.isHidden('#svgBtn'));
+  await download('png');
   assert(await page.evaluate(() => {
     const c = document.querySelector('#out'), w = c.width, h = c.height;
     const data = c.getContext('2d').getImageData(0, 0, w, h).data;

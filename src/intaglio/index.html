@@ -6,12 +6,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Intaglio Press · PARKUS</title>
-<meta name="description" content="Engrave, emboss and screen images in your browser. Explore colour dithering and the Munker–White illusion.">
+<meta name="description" content="Engrave and screen images in your browser. Explore colour dithering and the Munker–White illusion.">
 <link rel="canonical" href="https://intaglio.parkuslabs.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PARKUS">
 <meta property="og:title" content="Intaglio Press">
-<meta property="og:description" content="Engrave, emboss and screen images in your browser. Explore colour dithering and the Munker–White illusion.">
+<meta property="og:description" content="Engrave and screen images in your browser. Explore colour dithering and the Munker–White illusion.">
 <meta property="og:url" content="https://intaglio.parkuslabs.com/">
 <meta name="theme-color" content="{{theme_color}}">
 <link rel="icon" href="data:image/svg+xml;base64,{{favicon}}">
@@ -164,9 +164,8 @@ textarea { font-family: var(--mono); font-size: var(--fs-detail); text-transform
 #panel .formats { margin-bottom: .65rem; }
 #panel .controls { margin-top: .6rem; }
 @media (max-width: 54rem) {
-  #processes { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); padding: 0; }
-  #processes a { grid-column: span 2; padding: .68rem .15rem; text-align: center; }
-  #processes a:nth-child(n+4) { grid-column: span 3; }
+  #processes { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); padding: 0; }
+  #processes a { padding: .68rem .15rem; text-align: center; }
   #stage { position: sticky; top: 0; z-index: 2; border-bottom: 1px solid var(--rule); background: var(--shade); padding: .75rem; }
   #out { max-height: 39dvh; }
   #panel { border-top: 0; }
@@ -187,7 +186,6 @@ textarea { font-family: var(--mono); font-size: var(--fs-detail); text-transform
   </header>
   <nav id="processes" aria-label="Printing process">
     <a href="#engrave" aria-current="page">Engrave</a>
-    <a href="#vellum">Vellum</a>
     <a href="#halftone">Halftone</a>
     <a href="#dither">Dither</a>
     <a href="#munker">Munker–White</a>
@@ -219,17 +217,6 @@ textarea { font-family: var(--mono); font-size: var(--fs-detail); text-transform
       </div>
 
 <div id="plates">
-        <div data-plate="vellum" hidden>
-          <h2>Vellum press</h2>
-          <p class="hint">Sculpt the image into textured paper. Rotate the light to reveal the relief.</p>
-          <label class="s"><span>Impression</span><select id="reliefType"><option value="raised">Emboss · raised</option><option value="recessed">Deboss · recessed</option></select></label>
-          <label class="r"><span>Depth</span><output></output><input type="range" id="depth" min="0" max="5" step="0.1" value="2.4" data-u=""></label>
-          <label class="r"><span>Edge softness</span><output></output><input type="range" id="softness" min="0.6" max="7" step="0.2" value="1.6" data-u=" px"></label>
-          <label class="r"><span>Light direction</span><output></output><input type="range" id="light" min="0" max="360" step="5" value="315" data-u="°"></label>
-          <label class="r"><span>Paper grain</span><output></output><input type="range" id="grain" min="0" max="1" step="0.05" value="0.35" data-u="%"></label>
-          <label class="r"><span>Ink wash</span><output></output><input type="range" id="tint" min="0" max="1" step="0.05" value="0.05" data-u="%"></label>
-          <div class="colours"><label><input type="color" id="vellumColour0" value="#ede5d3"><span>Paper</span><output></output></label><label><input type="color" id="vellumColour1" value="#5c3927"><span>Ink</span><output></output></label></div>
-        </div>
         <div data-plate="halftone" hidden>
           <h2>Colour halftone</h2>
           <p class="hint">Four rotated screens overlap on paper. Zoom in on the SVG to see individual ink dots.</p>
@@ -390,7 +377,6 @@ textarea { font-family: var(--mono); font-size: var(--fs-detail); text-transform
 <section class="notes" aria-labelledby="how">
   <h2 id="how">How it works</h2>
   <ol>
-    <li><b>Vellum.</b> Blurred luminance supplies the height of the paper. A directional light reveals the raised or recessed surface. This is a shaded PNG simulation.</li>
     <li><b>Colour halftone.</b> Four plates use screen angles of 15°, 75°, 0° and 45°. The preview uses RGB multiply blending to approximate overprinted inks.</li>
     <li><b>Dithering.</b> Floyd–Steinberg and Atkinson distribute the colour error to nearby pixels. Bayer uses a repeating threshold matrix.</li>
     <li><b>Munker–White.</b> Alternating bands cover different parts of each matching target. The stripes can change the perceived colour of the exposed areas.</li>

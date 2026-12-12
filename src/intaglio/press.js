@@ -914,35 +914,6 @@ function printPlate({W, H, rgb, p, process}) {
   });
   const background = fill => `<rect width="100%" height="100%" fill="${fill}"/>`;
   const lum = i => (.2126 * rgb[i] + .7152 * rgb[i + 1] + .0722 * rgb[i + 2]) / 255;
-  function vellum() {
-    const paper = colour(p.vellumColour0), ink = colour(p.vellumColour1);
-    const height = new Float32Array(W * H);
-    for (let i = 0; i < height.length; i++) height[i] = 1 - lum(i * 4);
-    const soft = gauss(height, W, H, p.softness);
-    const broad = gauss(height, W, H, p.softness * 3.5);
-    const a = p.light * Math.PI / 180, lx = Math.cos(a), ly = Math.sin(a);
-    const scale = (p.reliefType === 'raised' ? 1 : -1) * p.depth * Math.sqrt(p.softness);
-    const pixels = new Uint8ClampedArray(rgb.length);
-    let random = 19937;
-    for (let y = 0, i = 0; y < H; y++) {
-      for (let x = 0; x < W; x++, i++) {
-        const l = x ? i - 1 : i, r = x < W - 1 ? i + 1 : i;
-        const u = y ? i - W : i, d = y < H - 1 ? i + W : i;
-        const dx = scale * (soft[l] - soft[r] + .8 * (broad[l] - broad[r]));
-        const dy = scale * (soft[u] - soft[d] + .8 * (broad[u] - broad[d]));
-        const light = (dx * lx + dy * ly + .52) / Math.sqrt(1 + dx * dx + dy * dy) - .52;
-        random = (Math.imul(random, 1664525) + 1013904223) >>> 0;
-        const grain = p.grain * (random / 4294967296 - .5) * 27;
-        for (let c = 0; c < 3; c++) {
-          const base = paper[c] + (ink[c] - paper[c]) * p.tint * height[i];
-          pixels[4*i+c] = base + light * (light > 0 ? 75 : .69 * base) + grain;
-        }
-        pixels[4*i+3] = 255;
-      }
-    }
-    return {pixels, width: W, height: H};
-  }
-
   function halftone() {
     const pitch = p.pitch, limit = Math.hypot(W, H) / 2 + pitch;
     let body = background(p.processColour4);
@@ -1077,11 +1048,11 @@ function printPlate({W, H, rgb, p, process}) {
     }
     return {pixels, width: 2*W, height: H};
   }
-  return {vellum,halftone,dither,munker}[process]();
+  return {halftone,dither,munker}[process]();
 }
 
 /* Only the current job can publish a preview or a download. */
-const processNames = {engrave:'Engrave', vellum:'Vellum', halftone:'Halftone', dither:'Dither', munker:'Munker–White'};
+const processNames = {engrave:'Engrave', halftone:'Halftone', dither:'Dither', munker:'Munker–White'};
 let process = 'engrave', version = 0, job = null, workerURL = '';
 const plateKeys = new Set(inputs.filter(el => el.closest('#plates')).map(el => el.id));
 function showColours() {
@@ -1117,7 +1088,7 @@ function selectProcess() {
   schedule(0);
 }
 function exportState(ready) {
-  const vector = process !== 'vellum' && !(process === 'munker' && $('target').value === 'photo');
+  const vector = !(process === 'munker' && $('target').value === 'photo');
   for (const key of ['svgBtn','copyBtn']) $(key).hidden = !vector;
   for (const key of ['svgBtn','copyBtn','pngBtn','copyImgBtn']) $(key).disabled = !ready;
   $('formatHint').hidden = vector;
@@ -1127,9 +1098,7 @@ function exportState(ready) {
 function runPlate(data) {
   if (!window.Worker) return Promise.resolve(printPlate(data));
   if (!workerURL) {
-    const common = [clamp,boxesForGauss,boxH,boxV,gauss,printPlate].map(fn => fn.toString());
-    common[0] = 'const clamp = ' + common[0] + ';';
-    const code = common.join('\n') + '\nself.onmessage = ({data}) => { const result = printPlate(data); self.postMessage(result, result.pixels ? [result.pixels.buffer] : []); };';
+    const code = printPlate.toString() + '\nself.onmessage = ({data}) => { const result = printPlate(data); self.postMessage(result, result.pixels ? [result.pixels.buffer] : []); };';
     workerURL = URL.createObjectURL(new Blob([code], {type:'text/javascript'}));
   }
   return new Promise((resolve, reject) => {

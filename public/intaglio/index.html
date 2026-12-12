@@ -6,12 +6,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Intaglio Press · PARKUS</title>
-<meta name="description" content="Engrave, emboss and screen images in your browser. Explore colour dithering and the Munker–White illusion.">
+<meta name="description" content="Engrave and screen images in your browser. Explore colour dithering and the Munker–White illusion.">
 <link rel="canonical" href="https://intaglio.parkuslabs.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PARKUS">
 <meta property="og:title" content="Intaglio Press">
-<meta property="og:description" content="Engrave, emboss and screen images in your browser. Explore colour dithering and the Munker–White illusion.">
+<meta property="og:description" content="Engrave and screen images in your browser. Explore colour dithering and the Munker–White illusion.">
 <meta property="og:url" content="https://intaglio.parkuslabs.com/">
 <meta name="theme-color" content="#FAFAFA">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+CiAgPHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNyIgZmlsbD0iI2U2ZTZlOCIvPgogIDxyZWN0IHg9IjMiIHk9IjMiIHdpZHRoPSIyNiIgaGVpZ2h0PSI4IiByeD0iMyIgZmlsbD0iIzE0MTQxNiIvPgogIDxyZWN0IHg9IjMiIHk9IjEyIiB3aWR0aD0iMjYiIGhlaWdodD0iOCIgcng9IjMiIGZpbGw9IiNmYmZiZmMiLz4KICA8cmVjdCB4PSIzIiB5PSIyMSIgd2lkdGg9IjI2IiBoZWlnaHQ9IjgiIHJ4PSIzIiBmaWxsPSIjYTFhMWE2Ii8+CiAgPHJlY3QgeD0iMjEiIHk9IjMiIHdpZHRoPSIyIiBoZWlnaHQ9IjgiIGZpbGw9IiNmNGY0ZjUiLz4KICA8cmVjdCB4PSIyMSIgeT0iMTIiIHdpZHRoPSIyIiBoZWlnaHQ9IjE3IiBmaWxsPSIjMGEwYTBhIi8+Cjwvc3ZnPgo=">
@@ -224,9 +224,8 @@ textarea { font-family: var(--mono); font-size: var(--fs-detail); text-transform
 #panel .formats { margin-bottom: .65rem; }
 #panel .controls { margin-top: .6rem; }
 @media (max-width: 54rem) {
-  #processes { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); padding: 0; }
-  #processes a { grid-column: span 2; padding: .68rem .15rem; text-align: center; }
-  #processes a:nth-child(n+4) { grid-column: span 3; }
+  #processes { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); padding: 0; }
+  #processes a { padding: .68rem .15rem; text-align: center; }
   #stage { position: sticky; top: 0; z-index: 2; border-bottom: 1px solid var(--rule); background: var(--shade); padding: .75rem; }
   #out { max-height: 39dvh; }
   #panel { border-top: 0; }
@@ -247,7 +246,6 @@ textarea { font-family: var(--mono); font-size: var(--fs-detail); text-transform
   </header>
   <nav id="processes" aria-label="Printing process">
     <a href="#engrave" aria-current="page">Engrave</a>
-    <a href="#vellum">Vellum</a>
     <a href="#halftone">Halftone</a>
     <a href="#dither">Dither</a>
     <a href="#munker">Munker–White</a>
@@ -279,17 +277,6 @@ textarea { font-family: var(--mono); font-size: var(--fs-detail); text-transform
       </div>
 
 <div id="plates">
-        <div data-plate="vellum" hidden>
-          <h2>Vellum press</h2>
-          <p class="hint">Sculpt the image into textured paper. Rotate the light to reveal the relief.</p>
-          <label class="s"><span>Impression</span><select id="reliefType"><option value="raised">Emboss · raised</option><option value="recessed">Deboss · recessed</option></select></label>
-          <label class="r"><span>Depth</span><output></output><input type="range" id="depth" min="0" max="5" step="0.1" value="2.4" data-u=""></label>
-          <label class="r"><span>Edge softness</span><output></output><input type="range" id="softness" min="0.6" max="7" step="0.2" value="1.6" data-u=" px"></label>
-          <label class="r"><span>Light direction</span><output></output><input type="range" id="light" min="0" max="360" step="5" value="315" data-u="°"></label>
-          <label class="r"><span>Paper grain</span><output></output><input type="range" id="grain" min="0" max="1" step="0.05" value="0.35" data-u="%"></label>
-          <label class="r"><span>Ink wash</span><output></output><input type="range" id="tint" min="0" max="1" step="0.05" value="0.05" data-u="%"></label>
-          <div class="colours"><label><input type="color" id="vellumColour0" value="#ede5d3"><span>Paper</span><output></output></label><label><input type="color" id="vellumColour1" value="#5c3927"><span>Ink</span><output></output></label></div>
-        </div>
         <div data-plate="halftone" hidden>
           <h2>Colour halftone</h2>
           <p class="hint">Four rotated screens overlap on paper. Zoom in on the SVG to see individual ink dots.</p>
@@ -450,7 +437,6 @@ textarea { font-family: var(--mono); font-size: var(--fs-detail); text-transform
 <section class="notes" aria-labelledby="how">
   <h2 id="how">How it works</h2>
   <ol>
-    <li><b>Vellum.</b> Blurred luminance supplies the height of the paper. A directional light reveals the raised or recessed surface. This is a shaded PNG simulation.</li>
     <li><b>Colour halftone.</b> Four plates use screen angles of 15°, 75°, 0° and 45°. The preview uses RGB multiply blending to approximate overprinted inks.</li>
     <li><b>Dithering.</b> Floyd–Steinberg and Atkinson distribute the colour error to nearby pixels. Bayer uses a repeating threshold matrix.</li>
     <li><b>Munker–White.</b> Alternating bands cover different parts of each matching target. The stripes can change the perceived colour of the exposed areas.</li>
@@ -1387,35 +1373,6 @@ function printPlate({W, H, rgb, p, process}) {
   });
   const background = fill => `<rect width="100%" height="100%" fill="${fill}"/>`;
   const lum = i => (.2126 * rgb[i] + .7152 * rgb[i + 1] + .0722 * rgb[i + 2]) / 255;
-  function vellum() {
-    const paper = colour(p.vellumColour0), ink = colour(p.vellumColour1);
-    const height = new Float32Array(W * H);
-    for (let i = 0; i < height.length; i++) height[i] = 1 - lum(i * 4);
-    const soft = gauss(height, W, H, p.softness);
-    const broad = gauss(height, W, H, p.softness * 3.5);
-    const a = p.light * Math.PI / 180, lx = Math.cos(a), ly = Math.sin(a);
-    const scale = (p.reliefType === 'raised' ? 1 : -1) * p.depth * Math.sqrt(p.softness);
-    const pixels = new Uint8ClampedArray(rgb.length);
-    let random = 19937;
-    for (let y = 0, i = 0; y < H; y++) {
-      for (let x = 0; x < W; x++, i++) {
-        const l = x ? i - 1 : i, r = x < W - 1 ? i + 1 : i;
-        const u = y ? i - W : i, d = y < H - 1 ? i + W : i;
-        const dx = scale * (soft[l] - soft[r] + .8 * (broad[l] - broad[r]));
-        const dy = scale * (soft[u] - soft[d] + .8 * (broad[u] - broad[d]));
-        const light = (dx * lx + dy * ly + .52) / Math.sqrt(1 + dx * dx + dy * dy) - .52;
-        random = (Math.imul(random, 1664525) + 1013904223) >>> 0;
-        const grain = p.grain * (random / 4294967296 - .5) * 27;
-        for (let c = 0; c < 3; c++) {
-          const base = paper[c] + (ink[c] - paper[c]) * p.tint * height[i];
-          pixels[4*i+c] = base + light * (light > 0 ? 75 : .69 * base) + grain;
-        }
-        pixels[4*i+3] = 255;
-      }
-    }
-    return {pixels, width: W, height: H};
-  }
-
   function halftone() {
     const pitch = p.pitch, limit = Math.hypot(W, H) / 2 + pitch;
     let body = background(p.processColour4);
@@ -1550,11 +1507,11 @@ function printPlate({W, H, rgb, p, process}) {
     }
     return {pixels, width: 2*W, height: H};
   }
-  return {vellum,halftone,dither,munker}[process]();
+  return {halftone,dither,munker}[process]();
 }
 
 /* Only the current job can publish a preview or a download. */
-const processNames = {engrave:'Engrave', vellum:'Vellum', halftone:'Halftone', dither:'Dither', munker:'Munker–White'};
+const processNames = {engrave:'Engrave', halftone:'Halftone', dither:'Dither', munker:'Munker–White'};
 let process = 'engrave', version = 0, job = null, workerURL = '';
 const plateKeys = new Set(inputs.filter(el => el.closest('#plates')).map(el => el.id));
 function showColours() {
@@ -1590,7 +1547,7 @@ function selectProcess() {
   schedule(0);
 }
 function exportState(ready) {
-  const vector = process !== 'vellum' && !(process === 'munker' && $('target').value === 'photo');
+  const vector = !(process === 'munker' && $('target').value === 'photo');
   for (const key of ['svgBtn','copyBtn']) $(key).hidden = !vector;
   for (const key of ['svgBtn','copyBtn','pngBtn','copyImgBtn']) $(key).disabled = !ready;
   $('formatHint').hidden = vector;
@@ -1600,9 +1557,7 @@ function exportState(ready) {
 function runPlate(data) {
   if (!window.Worker) return Promise.resolve(printPlate(data));
   if (!workerURL) {
-    const common = [clamp,boxesForGauss,boxH,boxV,gauss,printPlate].map(fn => fn.toString());
-    common[0] = 'const clamp = ' + common[0] + ';';
-    const code = common.join('\n') + '\nself.onmessage = ({data}) => { const result = printPlate(data); self.postMessage(result, result.pixels ? [result.pixels.buffer] : []); };';
+    const code = printPlate.toString() + '\nself.onmessage = ({data}) => { const result = printPlate(data); self.postMessage(result, result.pixels ? [result.pixels.buffer] : []); };';
     workerURL = URL.createObjectURL(new Blob([code], {type:'text/javascript'}));
   }
   return new Promise((resolve, reject) => {
