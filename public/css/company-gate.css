@@ -45,12 +45,28 @@
   display: grid;
   place-content: center;
   gap: .25rem;
-  border: 2px solid var(--pb-ink);
-  background: var(--pb-paper);
   color: var(--pb-ink);
   font: 400 clamp(.75rem, 1.6vw, 1.05rem)/1.2 var(--font-text);
   text-align: center;
   text-decoration: none;
+}
+
+/* A postage stamp: paper and a 2px perforated edge, drawn from the same outline (12 holes a side). */
+.company-gate__arguments::before,
+.company-gate__arguments::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  mask: center / 100% 100% no-repeat;
+}
+.company-gate__arguments::before {
+  background: var(--pb-paper);
+  mask-image: url("../images/stamp-paper.svg");
+}
+.company-gate__arguments::after {
+  background: var(--pb-ink);
+  mask-image: url("../images/stamp-edge.svg");
 }
 
 .company-gate__arguments > :first-child {
