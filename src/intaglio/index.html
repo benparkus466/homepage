@@ -6,12 +6,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Intaglio Press · PARKUS</title>
-<meta name="description" content="Turn any picture into engraved lines: banknote, stamp, hedcut, Dürer, copperplate or wavy halftone. Download PNG or SVG. Runs in your browser; nothing is uploaded.">
+<meta name="description" content="Engrave and screen images in your browser. Explore colour dithering and the Munker–White illusion.">
 <link rel="canonical" href="https://intaglio.parkuslabs.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PARKUS">
 <meta property="og:title" content="Intaglio Press">
-<meta property="og:description" content="Turn any picture into engraved lines: banknote, stamp, hedcut, Dürer, copperplate or wavy halftone. Download PNG or SVG. Runs in your browser; nothing is uploaded.">
+<meta property="og:description" content="Engrave and screen images in your browser. Explore colour dithering and the Munker–White illusion.">
 <meta property="og:url" content="https://intaglio.parkuslabs.com/">
 <meta name="theme-color" content="{{theme_color}}">
 <link rel="icon" href="data:image/svg+xml;base64,{{favicon}}">
@@ -147,25 +147,56 @@ textarea { font-family: var(--mono); font-size: var(--fs-detail); text-transform
 /* Marks at their own scale: the PARKUS logo and the theme switch. */
 .logo { font-family: var(--font-header); font-size: 1.24rem; font-weight: 400; letter-spacing: .14em; text-transform: uppercase; }
 .theme-toggle { font-size: 1.25rem; }
+
+.shell { grid-template-rows: auto auto minmax(0, 1fr); }
+#processes { display: flex; padding-inline: var(--gutter); border-bottom: 1px solid var(--ink); }
+#processes a { padding: .65rem 1rem; text-decoration: none; font-weight: bold; color: var(--ink); }
+#processes a:hover { background: var(--shade); }
+#processes a[aria-current] { background: var(--ink); color: var(--bg); }
+#out { max-height: calc(100dvh - 16rem); }
+#panel button:disabled { opacity: .45; cursor: wait; }
+.colours { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .6rem; margin-top: .75rem; }
+.colours label { display: grid; grid-template-columns: 2.6rem minmax(0,1fr); column-gap: .5rem; align-items: center; font-family: var(--mono); text-transform: uppercase; font-size: var(--fs-detail); }
+.colours input { grid-row: span 2; padding: 2px; height: 44px; width: 100%; background: var(--bg); border: 1px solid var(--rule-strong); cursor: pointer; }
+.colours output { color: var(--muted); }
+#panel .inks button { padding-inline: .54rem; }
+#panel .row button { padding-inline: .68rem; }
+#panel .formats { margin-bottom: .65rem; }
+#panel .controls { margin-top: .6rem; }
+@media (max-width: 54rem) {
+  #processes { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); padding: 0; }
+  #processes a { padding: .68rem .15rem; text-align: center; }
+  #stage { position: sticky; top: 0; z-index: 2; border-bottom: 1px solid var(--rule); background: var(--shade); padding: .75rem; }
+  #out { max-height: 39dvh; }
+  #panel { border-top: 0; }
+  #panel :is(input, select, button) { scroll-margin-top: 53dvh; }
+}
+@media (max-height: 510px) { #stage { position: relative; } }
 </style>
 </head>
 <body>
 <div class="shell">
   <header class="top">
     <h1>Intaglio Press</h1>
-    <p class="lede">Turn any picture into engraved lines</p>
+    <p class="lede">Print studies in your browser</p>
     <nav class="top__nav" aria-label="PARKUS">
       <a class="logo" href="https://parkuslabs.com/">Parkus</a>
       <button class="theme-toggle" id="themeBtn" type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true">◐</span></button>
     </nav>
   </header>
+  <nav id="processes" aria-label="Printing process">
+    <a href="#engrave" aria-current="page">Engrave</a>
+    <a href="#halftone">Halftone</a>
+    <a href="#dither">Dither</a>
+    <a href="#munker">Munker–White</a>
+  </nav>
   <main class="press">
     <section id="stage" aria-label="Preview">
       <div class="paper">
-        <canvas id="out" width="720" height="900" aria-label="Engraved result"></canvas>
+        <canvas id="out" width="720" height="900" aria-label="Print preview"></canvas>
         <canvas id="orig" hidden aria-label="Original image"></canvas>
       </div>
-      <div class="stage__bar"><span id="src"></span><span id="stat">Preparing…</span></div>
+      <div class="stage__bar"><span id="src"></span><span id="stat" role="status">Preparing…</span></div>
       <div id="busy" hidden>Engraving…</div>
     </section>
 
@@ -185,6 +216,36 @@ textarea { font-family: var(--mono); font-size: var(--fs-detail); text-transform
         <button type="button" data-s="pomeranian" aria-pressed="false"><img src="samples/pomeranian-thumb.jpg" alt="" width="120" height="120"><span>Pomeranian</span></button>
       </div>
 
+<div id="plates">
+        <div data-plate="halftone" hidden>
+          <h2>Colour halftone</h2>
+          <p class="hint">Four rotated screens overlap on paper. Zoom in on the SVG to see individual ink dots.</p>
+          <label class="r"><span>Dot spacing</span><output></output><input type="range" id="pitch" min="4" max="36" step="1" value="10" data-u=" px"></label>
+          <label class="r"><span>Screen rotation</span><output></output><input type="range" id="rotation" min="-90" max="90" step="1" value="0" data-u="°"></label>
+          <label class="r"><span>Dot gain</span><output></output><input type="range" id="gain" min="-0.4" max="0.4" step="0.02" value="0" data-u="%"></label>
+          <label class="r"><span>Black generation</span><output></output><input type="range" id="blackShare" min="0" max="1" step="0.05" value="0.88" data-u="%"></label>
+          <div class="colours"><label><input type="color" id="processColour0" value="#00b4e3"><span>Cyan</span><output></output></label><label><input type="color" id="processColour1" value="#ec007e"><span>Magenta</span><output></output></label><label><input type="color" id="processColour2" value="#ffed00"><span>Yellow</span><output></output></label><label><input type="color" id="processColour3" value="#1a1921"><span>Key</span><output></output></label><label><input type="color" id="processColour4" value="#fffef8"><span>Paper</span><output></output></label></div>
+        </div>
+        <div data-plate="dither" hidden>
+          <h2>Colour dithering</h2>
+          <label class="s"><span>Algorithm</span><select id="diffusion"><option value="floyd">Floyd–Steinberg</option><option value="atkinson">Atkinson</option><option value="bayer">Bayer · 8 × 8</option></select></label>
+          <label class="s"><span>Ink set</span><select id="palette"><option value="print">Process · 8</option><option value="risograph">Risograph · 6</option><option value="game">Handheld · 4</option><option value="mono">Black & white · 2</option><option value="custom">Custom · 4</option></select></label>
+          <label class="r"><span>Pixel size</span><output></output><input type="range" id="blockSize" min="2" max="16" step="1" value="4" data-u=" px"></label>
+          <label class="r"><span>Dither strength</span><output></output><input type="range" id="amount" min="0" max="1" step="0.05" value="0.95" data-u="%"></label>
+          <div id="ditherSwatches"><div class="colours"><label><input type="color" id="ditherColour0" value="#171c30"><span>Dark</span><output></output></label><label><input type="color" id="ditherColour1" value="#419aaa"><span>Cool</span><output></output></label><label><input type="color" id="ditherColour2" value="#ea6850"><span>Warm</span><output></output></label><label><input type="color" id="ditherColour3" value="#fff3d4"><span>Light</span><output></output></label></div></div>
+        </div>
+        <div data-plate="munker" hidden>
+          <h2>Munker–White illusion</h2>
+          <p class="hint">Both targets have exactly the same base colour. Hide the stripes to check.</p>
+          <label class="s"><span>Matching pair</span><select id="target"><option value="discs">Two discs</option><option value="photo">Photo · two identical prints</option></select></label>
+          <label class="r"><span>Band width</span><output></output><input type="range" id="stripe" min="3" max="44" step="1" value="12" data-u=" px"></label>
+          <label class="s"><span>Direction</span><select id="axis"><option value="horizontal">Horizontal</option><option value="vertical">Vertical</option></select></label>
+          <label class="c"><input type="checkbox" id="unmask"> Hide stripes</label>
+          <div class="colours"><label><input type="color" id="illusionColour0" value="#8026aa"><span>Stripe A</span><output></output></label><label><input type="color" id="illusionColour1" value="#ff9817"><span>Stripe B</span><output></output></label><label><input type="color" id="illusionColour2" value="#54dfb1"><span>Target</span><output></output></label></div>
+        </div>
+        <button class="controls" type="button" id="resetPlate">Reset this process</button>
+      </div>
+      <div id="engraveControls">
       <h2>Style</h2>
       <div class="styles" id="styles">
         <button type="button" data-p="bank"><b>Banknote</b><span>Unbroken smooth lines, guilloché border</span></button>
@@ -198,6 +259,7 @@ textarea { font-family: var(--mono); font-size: var(--fs-detail); text-transform
 
       <h2>Adjust</h2>
       <label class="r"><span>Line spacing</span><output></output><input type="range" id="spacing" min="2.5" max="14" step="0.5" value="5" data-u=" px"></label>
+      <label class="c" data-m="clean flow straight concentric spiral" title="Keep the main lines at least 0.18 px wide in bright areas. Turn off to adjust Blank highlights."><input type="checkbox" id="continuous" checked> Keep lines through highlights</label>
       <label class="r"><span>Line weight</span><output></output><input type="range" id="maxw" min="0.2" max="1" step="0.05" value="0.8" data-u="%"></label>
       <label class="r"><span>Brightness</span><output></output><input type="range" id="bright" min="-0.4" max="0.4" step="0.02" value="0"></label>
       <label class="r"><span>Contrast</span><output></output><input type="range" id="contrast" min="0.5" max="2.5" step="0.05" value="1.15" data-u="×"></label>
@@ -207,7 +269,15 @@ textarea { font-family: var(--mono); font-size: var(--fs-detail); text-transform
         <button type="button" data-ink="blue"><i></i>Blue</button>
         <button type="button" data-ink="red"><i></i>Red</button>
         <button type="button" data-ink="sepia"><i></i>Sepia</button>
+        <button type="button" data-ink="teal"><i></i>Teal</button>
+        <button type="button" data-ink="violet"><i></i>Violet</button>
+        <button type="button" data-ink="ochre"><i></i>Ochre</button>
+        <button type="button" data-ink="rose"><i></i>Rose</button>
+        <button type="button" data-ink="indigo"><i></i>Indigo</button>
+        <button type="button" data-ink="ivory"><i></i>Ivory</button>
+        <button type="button" data-ink="cobalt"><i></i>Cobalt</button>
       </div>
+      <div class="colours"><label><input type="color" id="custom0" value="#121212"><span>Ink</span><output></output></label><label><input type="color" id="custom1" value="#ffffff"><span>Paper</span><output></output></label></div>
       <input type="hidden" id="ink" value="black">
 
       <button class="adv" id="advBtn" type="button" aria-expanded="false" aria-controls="adv">Advanced settings <span aria-hidden="true">▾</span></button>
@@ -278,7 +348,12 @@ textarea { font-family: var(--mono); font-size: var(--fs-detail); text-transform
             <option value="stamp">Perforated (stamp)</option>
           </select>
         </label>
-        <label class="s"><span>Resolution (long side)</span>
+        
+      </div>
+
+      </div>
+      <h2>Export</h2>
+      <label class="s"><span>Resolution (long side)</span>
           <select id="res">
             <option value="700">700 px (fast)</option>
             <option value="1000" selected>1000 px</option>
@@ -286,9 +361,7 @@ textarea { font-family: var(--mono); font-size: var(--fs-detail); text-transform
             <option value="2000">2000 px (slow)</option>
           </select>
         </label>
-      </div>
-
-      <h2>Export</h2>
+      <p class="hint formats" id="formatHint" hidden></p>
       <div class="row">
         <button class="pri" id="pngBtn" type="button">Download PNG</button>
         <button id="svgBtn" type="button">Download SVG</button>
@@ -304,6 +377,9 @@ textarea { font-family: var(--mono); font-size: var(--fs-detail); text-transform
 <section class="notes" aria-labelledby="how">
   <h2 id="how">How it works</h2>
   <ol>
+    <li><b>Colour halftone.</b> Four plates use screen angles of 15°, 75°, 0° and 45°. The preview uses RGB multiply blending to approximate overprinted inks.</li>
+    <li><b>Dithering.</b> Floyd–Steinberg and Atkinson distribute the colour error to nearby pixels. Bayer uses a repeating threshold matrix.</li>
+    <li><b>Munker–White.</b> Alternating bands cover different parts of each matching target. The stripes can change the perceived colour of the exposed areas.</li>
     <li><b>Unbroken lines (banknote).</b> The direction of the picture is integrated into one smooth phase function (least-squares Poisson), and its contour lines become the engraved lines. Lines never stop or split; they only crowd together or spread apart, and their weight is corrected for the local spacing so the tone holds. <span class="cite">Simplified from Ostromoukhov's deformed copperplate (1999) and the phase idea in Knöppel et al., Stripe Patterns on Surfaces (2015).</span></li>
     <li><b>Relief.</b> Lines are nudged sideways by the blurred brightness, the embossed look of banknote relief lines. The strength is capped so lines never cross.</li>
     <li><b>Stipple grid (hedcut).</b> Two phase fields, one along the flow and one across it, form a grid that bends with the face. Each grid point gets a dot sized by the tone; darker points stretch into dashes, then join into lines, and the darkest get a crossing stroke. Flow-smoothed difference-of-Gaussians outlines add the contour lines a hedcut artist draws. <span class="cite">Son, Lee, Kang &amp; Lee, Structure Grid for Directional Stippling (2011); Kang, Lee &amp; Chui, Coherent Line Drawing (2007).</span></li>

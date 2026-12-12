@@ -14,7 +14,9 @@ const SAMPLES = {
   pomeranian: {name: 'Pomeranian', src: 'samples/pomeranian.jpg'},
 };
 const START = 'portrait';
-const INKS = {black: ['#121212', '#ffffff'], green: ['#1d4733', '#f6f7f0'], blue: ['#16325c', '#f7f7f3'], red: ['#8e1f1b', '#fbf8f4'], sepia: ['#3a2416', '#f5eee1']};
+const INKS = {black: ['#121212', '#ffffff'], green: ['#1d4733', '#f6f7f0'], blue: ['#16325c', '#f7f7f3'], red: ['#8e1f1b', '#fbf8f4'], sepia: ['#3a2416', '#f5eee1'],
+  teal:['#005a60','#eef9f5'], violet:['#552877','#fcf4ff'], ochre:['#9d5213','#fff5dc'],
+  rose:['#b31950','#fff5f7'], indigo:['#242449','#f2efff'], ivory:['#fcf3da','#242421'], cobalt:['#0000cd','#fafafa']};
 const BASE = {mode: 'flow', spacing: 5, angle: 35, bend: 0.6, relief: 2, fmethod: 'st', fsmooth: 9, ffall: 0.15, foff: 0, cx: 0.5, cy: 0.45,
   amp: 0, wlen: 48, tamp: 0, bright: 0, contrast: 1.15, mid: 1, detail: 0.5, maxw: 0.8, hair: 0.3, cut: 0.06, smooth: 0.3, taper: true,
   cross: true, cang: 55, ct: 0.55, dots: false, dt: 0.65, dsz: 0.45, outline: false, ostr: 0.5, ow: 1, frame: 'none', ink: 'black'};
@@ -34,6 +36,7 @@ function showOut(e) { const o = e.parentElement.querySelector('output'); if (o) 
 function readParams() { for (const e of inputs) P[e.id] = val(e); }
 function syncVis() {
   const m = $('mode').value;
+  $('cut').closest('label').hidden = m !== 'hedcut' && $('continuous').checked;
   document.querySelectorAll('[data-m]').forEach(el => { el.dataset.hm = el.dataset.m.split(' ').includes(m) ? '' : '1'; });
   document.querySelectorAll('[data-if]').forEach(el => { el.dataset.hi = $(el.dataset.if).checked ? '' : '1'; });
   document.querySelectorAll('[data-m],[data-if]').forEach(el => { el.hidden = el.dataset.hm === '1' || el.dataset.hi === '1'; });
@@ -132,7 +135,7 @@ function prep() {
   cx.drawImage(src, 0, 0, W, H);
   const d = cx.getImageData(0, 0, W, H).data, lum = new Float32Array(W * H);
   for (let i = 0, j = 0; i < lum.length; i++, j += 4) lum[i] = (0.2126 * d[j] + 0.7152 * d[j + 1] + 0.0722 * d[j + 2]) / 255;
-  return C.prep = {key, W, H, lum};
+  return C.prep = {key, W, H, lum, rgb:d};
 }
 
 /* ---------- stage 2: tone (darkness map) ---------- */
@@ -660,12 +663,19 @@ function capsule(x, y, tx, ty, w, l) {
 }
 function widthFn(layer, s) {
   const cut = P.cut, hair = P.hair, wmax = Math.max(hair, s * P.maxw);
+  if (layer === 1 && P.continuous) {
+    // Keep a hairline even at zero darkness (clipped white). Only shadow hatching may drop out.
+    return d => hair + (wmax - hair) * clamp(d, 0, 1);
+  }
   if (layer === 1) return d => d <= cut ? 0 : hair + (wmax - hair) * Math.min(1, (d - cut) / (1 - cut));
   const ct = P.ct, w2 = s * P.maxw * 0.85;
   return d => d <= ct ? 0 : w2 * Math.pow(Math.min(1, (d - ct) / (1 - ct)), 0.8);
 }
 function build(lines, layer, s, T) {
   const polys = [], keep = [], wf = widthFn(layer, s), k = 2 * Math.PI / P.wlen, tl = s * 1.5;
+  // The SVG grid is 0.1 px. Stay above its diagonal after local spacing correction,
+  // but before intentional tapering at the ends of hand-cut strokes.
+  const floor = layer === 1 && P.continuous ? 0.18 : 0;
   const wave = P.amp > 0 || P.tamp > 0;
   for (const ln of lines) {
     const n = ln.x.length;
@@ -686,6 +696,7 @@ function build(lines, layer, s, T) {
     for (let i = 0; i < n; i++) {
       let w = wf(D[i]);
       if (ln.ws) w *= ln.ws[i];
+      w = Math.max(floor, w);
       if (taper && w > 0) { const e = Math.min(i, n - 1 - i) * ln.h; if (e < tl) w *= Math.sin(Math.PI / 2 * e / tl); }
       Wd[i] = w;
     }
@@ -840,7 +851,7 @@ function render() {
   if (g.grid) ({L1, L2} = hedcutMarks(g.grid, T));
   else { L1 = build(g.l1, 1, s, T); L2 = g.l2 ? build(g.l2, 2, s, T) : {polys: [], keep: []}; }
   const dots = makeDots(pr, L1, L2, s, T), outl = P.outline ? outlineMap(pr).polys : [], fr = frameSpec(pr.W, pr.H);
-  const k = Math.min(2, 2400 / Math.max(fr.TW, fr.TH)), [ink, paper] = INKS[P.ink] || INKS.black;
+  const k = Math.min(2, 2400 / Math.max(fr.TW, fr.TH)), [ink, paper] = P.ink === 'custom' ? [P.custom0, P.custom1] : INKS[P.ink] || INKS.black;
   out.width = Math.round(fr.TW * k); out.height = Math.round(fr.TH * k);
   const ctx = out.getContext('2d');
   ctx.setTransform(k, 0, 0, k, 0, 0);
@@ -875,6 +886,7 @@ function render() {
   stat.textContent = `${pr.W}×${pr.H} · ${parts.join(' · ')} · ${Math.round(performance.now() - t0).toLocaleString()} ms`;
 }
 function svgText() {
+  if (last.svg) return last.svg;
   const {pr, L1, L2, dots, outl, ink, paper, fr} = last, f = v => Math.round(v * 10) / 10, path = p => {
     const a = [];
     for (let k = 2; k < p.length; k += 2) a.push(f(p[k]), f(p[k + 1]));
@@ -891,22 +903,289 @@ function svgText() {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${TW} ${TH}" width="${Math.round(fr.TW)}" height="${Math.round(fr.TH)}">${bg}${strokes}<clipPath id="img"><rect x="${M}" y="${M}" width="${pr.W}" height="${pr.H}"/></clipPath><g clip-path="url(#img)"><g transform="translate(${M} ${M})"><path fill="${ink}" d="${parts.join('')}"/>${ol}</g></g></svg>`;
 }
 
+/* Extra processes share the resized RGB input, never the engraved canvas.
+   This function also runs inside a worker. Keep it independent of the DOM. */
+function printPlate({W, H, rgb, p, process}) {
+  const clip = x => Math.min(1, Math.max(0, x));
+  const colour = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  const svg = (body, width = W, height = H) => ({
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" style="isolation:isolate">${body}</svg>`,
+    width, height
+  });
+  const background = fill => `<rect width="100%" height="100%" fill="${fill}"/>`;
+  const lum = i => (.2126 * rgb[i] + .7152 * rgb[i + 1] + .0722 * rgb[i + 2]) / 255;
+  function halftone() {
+    const pitch = p.pitch, limit = Math.hypot(W, H) / 2 + pitch;
+    let body = background(p.processColour4);
+    // Invert the area of a circle within a square cell, including overlapped dot edges.
+    const radii = new Float64Array(1025);
+    for (let i = 0; i <= 1024; i++) {
+      let lo = 0, hi = Math.SQRT1_2;
+      for (let j = 0; j < 13; j++) {
+        const r = (lo + hi) / 2;
+        const segment = r <= .5 ? 0 : r*r * Math.acos(.5/r) - .5 * Math.sqrt(r*r - .25);
+        if (Math.PI*r*r - 4 * segment < i/1024) lo = r; else hi = r;
+      }
+      radii[i] = Math.round(hi * pitch * 100) / 100;
+    }
+    for (const [index, angle] of [15, 75, 0, 45].entries()) {
+      const a = (angle + p.rotation) * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a);
+      const dots = [];
+      for (let v = 0; v <= 2*limit; v += pitch) {
+        for (let u = 0; u <= 2*limit; u += pitch) {
+          const x = W/2 + (u-limit)*cos - (v-limit)*sin;
+          const y = H/2 + (u-limit)*sin + (v-limit)*cos;
+          if (x < -pitch || x > W+pitch || y < -pitch || y > H+pitch) continue;
+          const sums = [0, 0, 0];
+          for (let j = -1.5; j <= 1.5; j++) for (let i = -1.5; i <= 1.5; i++) {
+            const X = Math.max(0, Math.min(W-1, Math.floor(x + (i*cos-j*sin)*pitch/4)));
+            const Y = Math.max(0, Math.min(H-1, Math.floor(y + (j*cos+i*sin)*pitch/4)));
+            for (let c = 0; c < 3; c++) sums[c] += rgb[(Y*W+X)*4+c];
+          }
+          const k = p.blackShare * (1 - Math.max(...sums)/4080);
+          const t = index === 3 ? k : (1 - sums[index]/4080 - k) / Math.max(1e-6, 1-k);
+          const radius = radii[Math.round(1024*clip(t + p.gain * 4*t*(1-t)))];
+          if (radius < .08) continue;
+          const left = +(x-radius).toFixed(2), cy = +y.toFixed(2);
+          dots.push(`M${left} ${cy}a${radius} ${radius} 0 1 0 ${2*radius} 0a${radius} ${radius} 0 1 0 -${2*radius} 0z`);
+        }
+      }
+      body += `<path id="${'CMYK'[index]}" fill="${p['processColour'+index]}" style="mix-blend-mode:multiply" d="${dots.join('')}"/>`;
+    }
+    return svg(body);
+  }
+
+  function dither() {
+    const colours = {
+      print: ['#141827','#005fa3','#00b8cc','#318947','#d42538','#ed5790','#ffdb32','#fffdf0'],
+      risograph: ['#221947','#2055c9','#12a990','#ff5440','#ffc432','#fff9e9'],
+      game: ['#0c352d','#346856','#88a858','#e0f5ad'],
+      mono: ['#000000','#ffffff'],
+      custom: [0,1,2,3].map(c => p['ditherColour'+c])
+    }[p.palette];
+    const inks = colours.map(colour), size = p.blockSize;
+    const w = Math.ceil(W/size), h = Math.ceil(H/size), data = new Float32Array(w*h*3);
+    const chosen = new Uint8Array(w*h);
+    const ordered = p.diffusion === 'bayer';
+    const kernel = p.diffusion === 'atkinson'
+      ? [[1,0,2],[2,0,2],[-1,1,2],[0,1,2],[1,1,2],[0,2,2]]
+      : [[1,0,7],[-1,1,3],[0,1,5],[1,1,1]];
+    // Recursive 8x8 Bayer matrix.
+    const matrix = Array.from({length:64}, (_, i) => {
+      let x = i % 8, y = i >> 3, rank = 0;
+      for (let b = 0; b < 3; b++, x >>= 1, y >>= 1) rank = 4*rank + [0,2,3,1][(x&1)+2*(y&1)];
+      return (rank + .5) / 64 - .5;
+    });
+    for (let y = 0; y < h; y++) {
+      const dir = y % 2 ? -1 : 1;
+      for (let x = dir > 0 ? 0 : w-1; x >= 0 && x < w; x += dir) {
+        const pos = (y*w+x)*3, sum = [0,0,0];
+        let count = 0;
+        for (let Y = y*size; Y < Math.min((y+1)*size,H); Y++) {
+          for (let X = x*size; X < Math.min((x+1)*size,W); X++,count++) {
+            for (let c = 0; c < 3; c++) sum[c] += rgb[(Y*W+X)*4+c];
+          }
+        }
+        const perturb = ordered ? p.amount * 255 * matrix[(y%8)*8+x%8] : 0;
+        for (let c = 0; c < 3; c++) data[pos+c] += sum[c]/count + perturb;
+        let best = Infinity, which = 0;
+        for (let i = 0; i < inks.length; i++) {
+          const cost = 3*(data[pos]-inks[i][0])**2 + 5*(data[pos+1]-inks[i][1])**2 + 2*(data[pos+2]-inks[i][2])**2;
+          if (cost < best) { best = cost; which = i; }
+        }
+        chosen[y*w+x] = which;
+        if (!ordered) for (const [dx,dy,weight] of kernel) {
+          const X = x + dx*dir, Y = y + dy;
+          if (X < 0 || X >= w || Y >= h) continue;
+          for (let c = 0; c < 3; c++) data[3*(Y*w+X)+c] += (data[pos+c]-inks[which][c]) * weight/16 * p.amount;
+        }
+      }
+    }
+    // Merge adjacent pixels of one ink into a single run.
+    const runs = inks.map(() => []);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w;) {
+      const start = x, which = chosen[y*w+x++];
+      while (x < w && chosen[y*w+x] === which) x++;
+      runs[which].push(`M${start*size} ${y*size}h${(x-start)*size}v${size}H${start*size}Z`);
+    }
+    return svg('<g shape-rendering="crispEdges">' + runs.map((d,i) =>
+      `<path fill="${colours[i]}" d="${d.join('')}"/>`).join('') + '</g>');
+  }
+
+  function munker() {
+    const {illusionColour0: a, illusionColour1: b, illusionColour2: target, stripe, unmask} = p;
+    const vertical = p.axis === 'vertical';
+    if (p.target === 'discs') {
+      const width = Math.max(W,H), height = Math.round(width * .61), radius = width * .194;
+      const discs = [0,1].map(i => `<circle cx="${width*(i ? .745 : .255)}" cy="${height/2}" r="${radius}" fill="${target}"/>`);
+      if (unmask) return svg(background('#eeeeee') + discs.join(''), width, height);
+      // In each half one family of bands crosses the target, the other goes behind it.
+      let body = background(b);
+      const bars = (offset, fill) => {
+        const paths = [];
+        for (let t = offset; t < (vertical ? width : height); t += stripe*2) {
+          paths.push(vertical ? `M${t} 0h${stripe}v${height}h-${stripe}z` : `M0 ${t}h${width}v${stripe}H0z`);
+        }
+        return `<path fill="${fill}" d="${paths.join('')}"/>`;
+      };
+      const top = bars(0,a), bottom = bars(stripe,b);
+      body += top + discs.join('');
+      for (const [i, bands] of [top,bottom].entries()) {
+        body += `<clipPath id="side${i}"><rect x="${i*width/2}" width="${width/2}" height="${height}"/></clipPath><g clip-path="url(#side${i})">${bands}</g>`;
+      }
+      return svg(body, width, height);
+    }
+    const pixels = new Uint8ClampedArray(8*W*H), inks = [a,b,target].map(colour);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const line = Math.floor((vertical ? x : y)/stripe) % 2;
+      const v = lum(4*(y*W+x));
+      for (let side = 0; side < 2; side++) {
+        const k = 4*(y*2*W + side*W+x);
+        for (let c = 0; c < 3; c++) pixels[k+c] = (!unmask && side === line)
+          ? inks[side][c] : v * (inks[2][c] * .67 + 84);
+        pixels[k+3] = 255;
+      }
+    }
+    return {pixels, width: 2*W, height: H};
+  }
+  return {halftone,dither,munker}[process]();
+}
+
+/* Only the current job can publish a preview or a download. */
+const processNames = {engrave:'Engrave', halftone:'Halftone', dither:'Dither', munker:'Munker–White'};
+let process = 'engrave', version = 0, job = null, workerURL = '';
+const plateKeys = new Set(inputs.filter(el => el.closest('#plates')).map(el => el.id));
+function showColours() {
+  // Cap each screen at 250 cells across to limit SVG parsing and rasterisation costs.
+  const pitch = $('pitch');
+  pitch.min = Math.max(4, Math.ceil(+$('res').value / 250));
+  if (+pitch.value < +pitch.min) pitch.value = pitch.min;
+  showOut(pitch);
+  $('cmpBtn').hidden = process === 'munker' && $('target').value === 'discs';
+  if ($('cmpBtn').hidden) {
+    orig.hidden = true;
+    $('cmpBtn').setAttribute('aria-pressed','false');
+  }
+  document.querySelectorAll('.colours input').forEach(e => {
+    e.parentElement.querySelector('output').textContent = e.value;
+  });
+  $('ditherSwatches').hidden = $('palette').value !== 'custom';
+}
+function selectProcess() {
+  const hash = location.hash.slice(1);
+  process = Object.hasOwn(processNames,hash) ? hash : 'engrave';
+  document.querySelectorAll('#processes a').forEach(a => {
+    if (a.hash === '#' + process) a.setAttribute('aria-current','page');
+    else a.removeAttribute('aria-current');
+  });
+  $('plates').hidden = process === 'engrave';
+  $('engraveControls').hidden = process !== 'engrave';
+  document.querySelectorAll('[data-plate]').forEach(el => { el.hidden = el.dataset.plate !== process; });
+  $('panel').scrollTop = 0;
+  orig.hidden = true;
+  $('cmpBtn').setAttribute('aria-pressed','false');
+  showColours();
+  schedule(0);
+}
+function exportState(ready) {
+  const vector = !(process === 'munker' && $('target').value === 'photo');
+  for (const key of ['svgBtn','copyBtn']) $(key).hidden = !vector;
+  for (const key of ['svgBtn','copyBtn','pngBtn','copyImgBtn']) $(key).disabled = !ready;
+  $('formatHint').hidden = vector;
+  $('formatHint').textContent = vector ? '' : 'This continuous-tone print is available as a PNG.';
+  if (!ready) $('svgBox').hidden = true;
+}
+function runPlate(data) {
+  if (!window.Worker) return Promise.resolve(printPlate(data));
+  if (!workerURL) {
+    const code = printPlate.toString() + '\nself.onmessage = ({data}) => { const result = printPlate(data); self.postMessage(result, result.pixels ? [result.pixels.buffer] : []); };';
+    workerURL = URL.createObjectURL(new Blob([code], {type:'text/javascript'}));
+  }
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(workerURL);
+    function finish() { worker.terminate(); if (job === cancel) job = null; }
+    function cancel() { finish(); resolve(null); }
+    job = cancel;
+    worker.onmessage = e => { finish(); resolve(e.data); };
+    worker.onerror = e => { finish(); reject(new Error(e.message || 'Print failed')); };
+    worker.postMessage(data);
+  });
+}
+async function renderPlate(id) {
+  const t0 = performance.now(), pr = prep();
+  const result = await runPlate({process, p:{...P}, W:pr.W, H:pr.H, rgb:pr.rgb});
+  if (id !== version || !result) return;
+  const {width, height, svg, pixels} = result;
+  if (svg) {
+    const img = new Image(), url = URL.createObjectURL(new Blob([svg], {type:'image/svg+xml'}));
+    try {
+      img.src = url;
+      await img.decode();
+      if (id !== version) return;
+      const k = Math.min(2, 2400/Math.max(width,height));
+      out.width = Math.round(width*k); out.height = Math.round(height*k);
+      out.getContext('2d').drawImage(img, 0, 0, out.width, out.height);
+    } finally { URL.revokeObjectURL(url); }
+  } else {
+    out.width = width; out.height = height;
+    out.getContext('2d').putImageData(new ImageData(pixels,width,height),0,0);
+  }
+  Object.assign(orig.style,{left:'0',top:'0',width:'100%',height:'100%',objectFit:'contain',background:'var(--bg)'});
+  last = {svg};
+  stat.textContent = `${out.width}×${out.height} PNG · ${processNames[process]} · ${Math.round(performance.now()-t0)} ms`;
+}
+
 /* ---------- scheduling ---------- */
 let timer = 0;
 function schedule(delay) {
+  const id = ++version;
   clearTimeout(timer);
-  timer = setTimeout(() => {
-    busy.hidden = false;
-    requestAnimationFrame(() => setTimeout(() => {
-      try { render(); } catch (e) { stat.textContent = 'Error: ' + e.message; console.error(e); }
-      busy.hidden = true;
-    }, 0));
-  }, delay);
+  if (job) job();
+  exportState(false);
+  if (!src) return;
+  busy.textContent = process === 'engrave' ? 'Engraving…' : 'Printing…';
+  busy.hidden = false;
+  timer = setTimeout(() => requestAnimationFrame(() => setTimeout(async () => {
+    if (id !== version) return;
+    try {
+      readParams();
+      if (process === 'engrave') render();
+      else await renderPlate(id);
+      if (id === version) exportState(!loading);
+    } catch (e) {
+      if (id === version) { stat.textContent = 'Error: ' + e.message; console.error(e); }
+    } finally { if (id === version) busy.hidden = true; }
+  }, 0)), delay);
 }
 function saveParams() { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} }
 
 /* ---------- getting images in: open, drop, paste ---------- */
+let sourceRequest = 0, loading = false;
+function readImage(url, name, sample, revoke = false) {
+  const request = ++sourceRequest, img = new Image();
+  loading = true; exportState(false);
+  stat.textContent = 'Loading image…';
+  if (!revoke) img.crossOrigin = 'anonymous';
+  function finish(ok) {
+    if (revoke) URL.revokeObjectURL(url);
+    if (request !== sourceRequest) return;
+    loading = false;
+    try {
+      if (ok && fromImage(img, name, sample)) return;
+    } catch (e) { console.error(e); }
+    toast("Couldn't open the image. Try dropping a local file.");
+    stat.textContent = 'Image unavailable';
+    if (src) schedule(0);
+  }
+  img.onload = () => finish(true);
+  img.onerror = () => finish(false);
+  img.src = url;
+}
 function setSource(c, name, sample) {
+  if (process === 'munker' && (src || !sample)) {
+    $('target').value = 'photo';
+    showColours(); readParams(); saveParams();
+  }
   src = c; srcId++;
   $('src').textContent = name;
   document.querySelectorAll('#samples button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === sample)));
@@ -920,21 +1199,19 @@ function fromImage(img, name, sample) {
   try { cx.getImageData(0, 0, 1, 1); }
   catch (e) { toast("That site doesn't allow its images to be reused. Save the image to your computer, then drop the file."); return; }
   setSource(c, name, sample);
+  return true;
 }
 function loadFile(file) {
   if (!file || !/^image\//.test(file.type)) { toast('Only image files can be opened.'); return; }
-  const url = URL.createObjectURL(file), img = new Image();
-  img.onload = () => { fromImage(img, file.name || 'Pasted image'); URL.revokeObjectURL(url); };
-  img.onerror = () => { URL.revokeObjectURL(url); toast("Couldn't read that image."); };
-  img.src = url;
+  readImage(URL.createObjectURL(file), file.name || 'Pasted image', null, true);
 }
 function loadURL(url) {
   if (!/^(https?:\/\/|data:image\/|blob:)/i.test(url)) return false;
-  const img = new Image();
-  img.crossOrigin = 'anonymous';
-  img.onload = () => fromImage(img, url.startsWith('data:') ? 'Pasted image' : decodeURIComponent(url.split(/[?#]/)[0].split('/').pop() || 'Image from the web'));
-  img.onerror = () => toast("Couldn't load that image. Save it to your computer, then drop or open the file.");
-  img.src = url;
+  let name = url.startsWith('data:') ? 'Pasted image' : 'Image from the web';
+  if (/^https?:/i.test(url)) {
+    try { name = decodeURIComponent(new URL(url).pathname.split('/').pop()) || name; } catch (e) {}
+  }
+  readImage(url, name);
   return true;
 }
 // files first, then image items, then a dragged or pasted image link
@@ -982,11 +1259,7 @@ $('file').addEventListener('change', e => { loadFile(e.target.files[0]); e.targe
 function loadSample(id) {
   const s = SAMPLES[id];
   if (!s) return;
-  stat.textContent = 'Loading the ' + s.name.toLowerCase() + '…';
-  const img = new Image();
-  img.onload = () => fromImage(img, 'Sample · ' + s.name, id);
-  img.onerror = () => toast("Couldn't load the sample photo.");
-  img.src = s.src;
+  readImage(s.src, 'Sample · ' + s.name, id);
 }
 $('samples').addEventListener('click', ev => { const b = ev.target.closest('button[data-s]'); if (b) loadSample(b.dataset.s); });
 
@@ -994,18 +1267,20 @@ $('samples').addEventListener('click', ev => { const b = ev.target.closest('butt
 function applyPreset(name) {
   const p = PRESETS[name] || {};
   for (const e of inputs) {
-    if (e.id === 'res') continue;
+    if ((e.id === 'ink' && e.value === 'custom') || e.id === 'continuous' || e.id === 'res' || plateKeys.has(e.id) || e.type === 'color') continue;
     setVal(e, e.id === 'style' ? name : e.id in p ? p[e.id] : e.id in BASE ? BASE[e.id] : DEF[e.id]);
     if (e.type === 'range') showOut(e);
   }
-  syncVis(); syncButtons(); readParams(); saveParams(); schedule(0);
+  syncInk(); syncVis(); syncButtons(); readParams(); saveParams(); schedule(0);
 }
 const HEAVY = new Set(['mode', 'spacing', 'fmethod', 'fsmooth', 'ffall', 'foff', 'bend', 'relief', 'angle', 'res', 'cross', 'cang', 'ow', 'ostr']);
 for (const e of inputs) {
   DEF[e.id] = val(e);
+  if (e.type === 'range') showOut(e);
   e.addEventListener('input', () => {
     if (e.type === 'range') showOut(e);
-    syncVis(); readParams(); saveParams();
+    if (e.id === 'custom0' || e.id === 'custom1') { $('ink').value = 'custom'; syncButtons(); }
+    syncVis(); showColours(); readParams(); saveParams();
     schedule(HEAVY.has(e.id) ? 350 : 120);
   });
 }
@@ -1013,7 +1288,7 @@ document.querySelectorAll('#inks button').forEach(b => { b.querySelector('i').st
 $('inks').addEventListener('click', ev => {
   const b = ev.target.closest('button[data-ink]');
   if (!b) return;
-  $('ink').value = b.dataset.ink;
+  $('ink').value = b.dataset.ink; syncInk();
   syncButtons(); readParams(); saveParams(); schedule(0);
 });
 $('styles').addEventListener('click', ev => { const b = ev.target.closest('button[data-p]'); if (b) applyPreset(b.dataset.p); });
@@ -1022,6 +1297,20 @@ $('cmpBtn').addEventListener('click', e => {
   e.currentTarget.setAttribute('aria-pressed', String(on));
   orig.hidden = !on;
 });
+function syncInk() {
+  const pair = INKS[$('ink').value];
+  if (Array.isArray(pair)) [$('custom0').value, $('custom1').value] = pair;
+  showColours();
+}
+$('resetPlate').addEventListener('click', () => {
+  for (const e of inputs) {
+    if (e.closest('[data-plate]')?.dataset.plate !== process) continue;
+    setVal(e, DEF[e.id]);
+    if (e.type === 'range') showOut(e);
+  }
+  showColours(); readParams(); saveParams(); schedule(0);
+});
+window.addEventListener('hashchange', selectProcess);
 function setAdv(open) {
   $('advBtn').setAttribute('aria-expanded', String(open));
   $('adv').hidden = !open;
@@ -1037,8 +1326,10 @@ function saveFile(name, data, type) {
   setTimeout(() => URL.revokeObjectURL(url), 5000);
   toast('Downloading ' + name + '.');
 }
-$('pngBtn').addEventListener('click', () => { if (last) out.toBlob(b => { if (b) saveFile('engraving.png', b, 'image/png'); else toast("Couldn't make the PNG."); }, 'image/png'); });
-$('svgBtn').addEventListener('click', () => { if (last) saveFile('engraving.svg', svgText(), 'image/svg+xml'); });
+$('pngBtn').addEventListener('click', () => { if (!last) return;
+  const name = process === 'engrave' ? 'engraving.png' : process + '.png';
+  out.toBlob(b => { if (b) saveFile(name, b, 'image/png'); else toast("Couldn't make the PNG."); }, 'image/png'); });
+$('svgBtn').addEventListener('click', () => { if (last) saveFile(process === 'engrave' ? 'engraving.svg' : process + '.svg', svgText(), 'image/svg+xml'); });
 $('copyImgBtn').addEventListener('click', async () => {
   try {
     if (!window.ClipboardItem || !navigator.clipboard || !navigator.clipboard.write) throw new Error('no clipboard');
@@ -1074,10 +1365,10 @@ $('themeBtn').addEventListener('click', () => {
 let saved = null, advOpen = false;
 try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); advOpen = localStorage.getItem(ADV) === '1'; } catch (e) {}
 setAdv(advOpen);
-if (saved && 'outline' in saved) {
+if (saved && typeof saved === 'object' && 'outline' in saved) {
   for (const e of inputs) if (e.id in saved) setVal(e, saved[e.id]);
   inputs.forEach(e => { if (e.type === 'range') showOut(e); });
   syncVis(); syncButtons(); readParams(); schedule(0);
 } else applyPreset(saved && PRESETS[saved.style] ? saved.style : 'bank');
-loadSample(START);
+syncInk(); selectProcess(); loadSample(START);
 }

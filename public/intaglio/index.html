@@ -6,12 +6,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Intaglio Press · PARKUS</title>
-<meta name="description" content="Turn any picture into engraved lines: banknote, stamp, hedcut, Dürer, copperplate or wavy halftone. Download PNG or SVG. Runs in your browser; nothing is uploaded.">
+<meta name="description" content="Engrave and screen images in your browser. Explore colour dithering and the Munker–White illusion.">
 <link rel="canonical" href="https://intaglio.parkuslabs.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PARKUS">
 <meta property="og:title" content="Intaglio Press">
-<meta property="og:description" content="Turn any picture into engraved lines: banknote, stamp, hedcut, Dürer, copperplate or wavy halftone. Download PNG or SVG. Runs in your browser; nothing is uploaded.">
+<meta property="og:description" content="Engrave and screen images in your browser. Explore colour dithering and the Munker–White illusion.">
 <meta property="og:url" content="https://intaglio.parkuslabs.com/">
 <meta name="theme-color" content="#FAFAFA">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+CiAgPHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNyIgZmlsbD0iI2U2ZTZlOCIvPgogIDxyZWN0IHg9IjMiIHk9IjMiIHdpZHRoPSIyNiIgaGVpZ2h0PSI4IiByeD0iMyIgZmlsbD0iIzE0MTQxNiIvPgogIDxyZWN0IHg9IjMiIHk9IjEyIiB3aWR0aD0iMjYiIGhlaWdodD0iOCIgcng9IjMiIGZpbGw9IiNmYmZiZmMiLz4KICA8cmVjdCB4PSIzIiB5PSIyMSIgd2lkdGg9IjI2IiBoZWlnaHQ9IjgiIHJ4PSIzIiBmaWxsPSIjYTFhMWE2Ii8+CiAgPHJlY3QgeD0iMjEiIHk9IjMiIHdpZHRoPSIyIiBoZWlnaHQ9IjgiIGZpbGw9IiNmNGY0ZjUiLz4KICA8cmVjdCB4PSIyMSIgeT0iMTIiIHdpZHRoPSIyIiBoZWlnaHQ9IjE3IiBmaWxsPSIjMGEwYTBhIi8+Cjwvc3ZnPgo=">
@@ -207,25 +207,56 @@ textarea { font-family: var(--mono); font-size: var(--fs-detail); text-transform
 /* Marks at their own scale: the PARKUS logo and the theme switch. */
 .logo { font-family: var(--font-header); font-size: 1.24rem; font-weight: 400; letter-spacing: .14em; text-transform: uppercase; }
 .theme-toggle { font-size: 1.25rem; }
+
+.shell { grid-template-rows: auto auto minmax(0, 1fr); }
+#processes { display: flex; padding-inline: var(--gutter); border-bottom: 1px solid var(--ink); }
+#processes a { padding: .65rem 1rem; text-decoration: none; font-weight: bold; color: var(--ink); }
+#processes a:hover { background: var(--shade); }
+#processes a[aria-current] { background: var(--ink); color: var(--bg); }
+#out { max-height: calc(100dvh - 16rem); }
+#panel button:disabled { opacity: .45; cursor: wait; }
+.colours { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .6rem; margin-top: .75rem; }
+.colours label { display: grid; grid-template-columns: 2.6rem minmax(0,1fr); column-gap: .5rem; align-items: center; font-family: var(--mono); text-transform: uppercase; font-size: var(--fs-detail); }
+.colours input { grid-row: span 2; padding: 2px; height: 44px; width: 100%; background: var(--bg); border: 1px solid var(--rule-strong); cursor: pointer; }
+.colours output { color: var(--muted); }
+#panel .inks button { padding-inline: .54rem; }
+#panel .row button { padding-inline: .68rem; }
+#panel .formats { margin-bottom: .65rem; }
+#panel .controls { margin-top: .6rem; }
+@media (max-width: 54rem) {
+  #processes { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); padding: 0; }
+  #processes a { padding: .68rem .15rem; text-align: center; }
+  #stage { position: sticky; top: 0; z-index: 2; border-bottom: 1px solid var(--rule); background: var(--shade); padding: .75rem; }
+  #out { max-height: 39dvh; }
+  #panel { border-top: 0; }
+  #panel :is(input, select, button) { scroll-margin-top: 53dvh; }
+}
+@media (max-height: 510px) { #stage { position: relative; } }
 </style>
 </head>
 <body>
 <div class="shell">
   <header class="top">
     <h1>Intaglio Press</h1>
-    <p class="lede">Turn any picture into engraved lines</p>
+    <p class="lede">Print studies in your browser</p>
     <nav class="top__nav" aria-label="PARKUS">
       <a class="logo" href="https://parkuslabs.com/">Parkus</a>
       <button class="theme-toggle" id="themeBtn" type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true">◐</span></button>
     </nav>
   </header>
+  <nav id="processes" aria-label="Printing process">
+    <a href="#engrave" aria-current="page">Engrave</a>
+    <a href="#halftone">Halftone</a>
+    <a href="#dither">Dither</a>
+    <a href="#munker">Munker–White</a>
+  </nav>
   <main class="press">
     <section id="stage" aria-label="Preview">
       <div class="paper">
-        <canvas id="out" width="720" height="900" aria-label="Engraved result"></canvas>
+        <canvas id="out" width="720" height="900" aria-label="Print preview"></canvas>
         <canvas id="orig" hidden aria-label="Original image"></canvas>
       </div>
-      <div class="stage__bar"><span id="src"></span><span id="stat">Preparing…</span></div>
+      <div class="stage__bar"><span id="src"></span><span id="stat" role="status">Preparing…</span></div>
       <div id="busy" hidden>Engraving…</div>
     </section>
 
@@ -245,6 +276,36 @@ textarea { font-family: var(--mono); font-size: var(--fs-detail); text-transform
         <button type="button" data-s="pomeranian" aria-pressed="false"><img src="samples/pomeranian-thumb.jpg" alt="" width="120" height="120"><span>Pomeranian</span></button>
       </div>
 
+<div id="plates">
+        <div data-plate="halftone" hidden>
+          <h2>Colour halftone</h2>
+          <p class="hint">Four rotated screens overlap on paper. Zoom in on the SVG to see individual ink dots.</p>
+          <label class="r"><span>Dot spacing</span><output></output><input type="range" id="pitch" min="4" max="36" step="1" value="10" data-u=" px"></label>
+          <label class="r"><span>Screen rotation</span><output></output><input type="range" id="rotation" min="-90" max="90" step="1" value="0" data-u="°"></label>
+          <label class="r"><span>Dot gain</span><output></output><input type="range" id="gain" min="-0.4" max="0.4" step="0.02" value="0" data-u="%"></label>
+          <label class="r"><span>Black generation</span><output></output><input type="range" id="blackShare" min="0" max="1" step="0.05" value="0.88" data-u="%"></label>
+          <div class="colours"><label><input type="color" id="processColour0" value="#00b4e3"><span>Cyan</span><output></output></label><label><input type="color" id="processColour1" value="#ec007e"><span>Magenta</span><output></output></label><label><input type="color" id="processColour2" value="#ffed00"><span>Yellow</span><output></output></label><label><input type="color" id="processColour3" value="#1a1921"><span>Key</span><output></output></label><label><input type="color" id="processColour4" value="#fffef8"><span>Paper</span><output></output></label></div>
+        </div>
+        <div data-plate="dither" hidden>
+          <h2>Colour dithering</h2>
+          <label class="s"><span>Algorithm</span><select id="diffusion"><option value="floyd">Floyd–Steinberg</option><option value="atkinson">Atkinson</option><option value="bayer">Bayer · 8 × 8</option></select></label>
+          <label class="s"><span>Ink set</span><select id="palette"><option value="print">Process · 8</option><option value="risograph">Risograph · 6</option><option value="game">Handheld · 4</option><option value="mono">Black & white · 2</option><option value="custom">Custom · 4</option></select></label>
+          <label class="r"><span>Pixel size</span><output></output><input type="range" id="blockSize" min="2" max="16" step="1" value="4" data-u=" px"></label>
+          <label class="r"><span>Dither strength</span><output></output><input type="range" id="amount" min="0" max="1" step="0.05" value="0.95" data-u="%"></label>
+          <div id="ditherSwatches"><div class="colours"><label><input type="color" id="ditherColour0" value="#171c30"><span>Dark</span><output></output></label><label><input type="color" id="ditherColour1" value="#419aaa"><span>Cool</span><output></output></label><label><input type="color" id="ditherColour2" value="#ea6850"><span>Warm</span><output></output></label><label><input type="color" id="ditherColour3" value="#fff3d4"><span>Light</span><output></output></label></div></div>
+        </div>
+        <div data-plate="munker" hidden>
+          <h2>Munker–White illusion</h2>
+          <p class="hint">Both targets have exactly the same base colour. Hide the stripes to check.</p>
+          <label class="s"><span>Matching pair</span><select id="target"><option value="discs">Two discs</option><option value="photo">Photo · two identical prints</option></select></label>
+          <label class="r"><span>Band width</span><output></output><input type="range" id="stripe" min="3" max="44" step="1" value="12" data-u=" px"></label>
+          <label class="s"><span>Direction</span><select id="axis"><option value="horizontal">Horizontal</option><option value="vertical">Vertical</option></select></label>
+          <label class="c"><input type="checkbox" id="unmask"> Hide stripes</label>
+          <div class="colours"><label><input type="color" id="illusionColour0" value="#8026aa"><span>Stripe A</span><output></output></label><label><input type="color" id="illusionColour1" value="#ff9817"><span>Stripe B</span><output></output></label><label><input type="color" id="illusionColour2" value="#54dfb1"><span>Target</span><output></output></label></div>
+        </div>
+        <button class="controls" type="button" id="resetPlate">Reset this process</button>
+      </div>
+      <div id="engraveControls">
       <h2>Style</h2>
       <div class="styles" id="styles">
         <button type="button" data-p="bank"><b>Banknote</b><span>Unbroken smooth lines, guilloché border</span></button>
@@ -258,6 +319,7 @@ textarea { font-family: var(--mono); font-size: var(--fs-detail); text-transform
 
       <h2>Adjust</h2>
       <label class="r"><span>Line spacing</span><output></output><input type="range" id="spacing" min="2.5" max="14" step="0.5" value="5" data-u=" px"></label>
+      <label class="c" data-m="clean flow straight concentric spiral" title="Keep the main lines at least 0.18 px wide in bright areas. Turn off to adjust Blank highlights."><input type="checkbox" id="continuous" checked> Keep lines through highlights</label>
       <label class="r"><span>Line weight</span><output></output><input type="range" id="maxw" min="0.2" max="1" step="0.05" value="0.8" data-u="%"></label>
       <label class="r"><span>Brightness</span><output></output><input type="range" id="bright" min="-0.4" max="0.4" step="0.02" value="0"></label>
       <label class="r"><span>Contrast</span><output></output><input type="range" id="contrast" min="0.5" max="2.5" step="0.05" value="1.15" data-u="×"></label>
@@ -267,7 +329,15 @@ textarea { font-family: var(--mono); font-size: var(--fs-detail); text-transform
         <button type="button" data-ink="blue"><i></i>Blue</button>
         <button type="button" data-ink="red"><i></i>Red</button>
         <button type="button" data-ink="sepia"><i></i>Sepia</button>
+        <button type="button" data-ink="teal"><i></i>Teal</button>
+        <button type="button" data-ink="violet"><i></i>Violet</button>
+        <button type="button" data-ink="ochre"><i></i>Ochre</button>
+        <button type="button" data-ink="rose"><i></i>Rose</button>
+        <button type="button" data-ink="indigo"><i></i>Indigo</button>
+        <button type="button" data-ink="ivory"><i></i>Ivory</button>
+        <button type="button" data-ink="cobalt"><i></i>Cobalt</button>
       </div>
+      <div class="colours"><label><input type="color" id="custom0" value="#121212"><span>Ink</span><output></output></label><label><input type="color" id="custom1" value="#ffffff"><span>Paper</span><output></output></label></div>
       <input type="hidden" id="ink" value="black">
 
       <button class="adv" id="advBtn" type="button" aria-expanded="false" aria-controls="adv">Advanced settings <span aria-hidden="true">▾</span></button>
@@ -338,7 +408,12 @@ textarea { font-family: var(--mono); font-size: var(--fs-detail); text-transform
             <option value="stamp">Perforated (stamp)</option>
           </select>
         </label>
-        <label class="s"><span>Resolution (long side)</span>
+        
+      </div>
+
+      </div>
+      <h2>Export</h2>
+      <label class="s"><span>Resolution (long side)</span>
           <select id="res">
             <option value="700">700 px (fast)</option>
             <option value="1000" selected>1000 px</option>
@@ -346,9 +421,7 @@ textarea { font-family: var(--mono); font-size: var(--fs-detail); text-transform
             <option value="2000">2000 px (slow)</option>
           </select>
         </label>
-      </div>
-
-      <h2>Export</h2>
+      <p class="hint formats" id="formatHint" hidden></p>
       <div class="row">
         <button class="pri" id="pngBtn" type="button">Download PNG</button>
         <button id="svgBtn" type="button">Download SVG</button>
@@ -364,6 +437,9 @@ textarea { font-family: var(--mono); font-size: var(--fs-detail); text-transform
 <section class="notes" aria-labelledby="how">
   <h2 id="how">How it works</h2>
   <ol>
+    <li><b>Colour halftone.</b> Four plates use screen angles of 15°, 75°, 0° and 45°. The preview uses RGB multiply blending to approximate overprinted inks.</li>
+    <li><b>Dithering.</b> Floyd–Steinberg and Atkinson distribute the colour error to nearby pixels. Bayer uses a repeating threshold matrix.</li>
+    <li><b>Munker–White.</b> Alternating bands cover different parts of each matching target. The stripes can change the perceived colour of the exposed areas.</li>
     <li><b>Unbroken lines (banknote).</b> The direction of the picture is integrated into one smooth phase function (least-squares Poisson), and its contour lines become the engraved lines. Lines never stop or split; they only crowd together or spread apart, and their weight is corrected for the local spacing so the tone holds. <span class="cite">Simplified from Ostromoukhov's deformed copperplate (1999) and the phase idea in Knöppel et al., Stripe Patterns on Surfaces (2015).</span></li>
     <li><b>Relief.</b> Lines are nudged sideways by the blurred brightness, the embossed look of banknote relief lines. The strength is capped so lines never cross.</li>
     <li><b>Stipple grid (hedcut).</b> Two phase fields, one along the flow and one across it, form a grid that bends with the face. Each grid point gets a dot sized by the tone; darker points stretch into dashes, then join into lines, and the darkest get a crossing stroke. Flow-smoothed difference-of-Gaussians outlines add the contour lines a hedcut artist draws. <span class="cite">Son, Lee, Kang &amp; Lee, Structure Grid for Directional Stippling (2011); Kang, Lee &amp; Chui, Coherent Line Drawing (2007).</span></li>
@@ -397,7 +473,9 @@ const SAMPLES = {
   pomeranian: {name: 'Pomeranian', src: 'samples/pomeranian.jpg'},
 };
 const START = 'portrait';
-const INKS = {black: ['#121212', '#ffffff'], green: ['#1d4733', '#f6f7f0'], blue: ['#16325c', '#f7f7f3'], red: ['#8e1f1b', '#fbf8f4'], sepia: ['#3a2416', '#f5eee1']};
+const INKS = {black: ['#121212', '#ffffff'], green: ['#1d4733', '#f6f7f0'], blue: ['#16325c', '#f7f7f3'], red: ['#8e1f1b', '#fbf8f4'], sepia: ['#3a2416', '#f5eee1'],
+  teal:['#005a60','#eef9f5'], violet:['#552877','#fcf4ff'], ochre:['#9d5213','#fff5dc'],
+  rose:['#b31950','#fff5f7'], indigo:['#242449','#f2efff'], ivory:['#fcf3da','#242421'], cobalt:['#0000cd','#fafafa']};
 const BASE = {mode: 'flow', spacing: 5, angle: 35, bend: 0.6, relief: 2, fmethod: 'st', fsmooth: 9, ffall: 0.15, foff: 0, cx: 0.5, cy: 0.45,
   amp: 0, wlen: 48, tamp: 0, bright: 0, contrast: 1.15, mid: 1, detail: 0.5, maxw: 0.8, hair: 0.3, cut: 0.06, smooth: 0.3, taper: true,
   cross: true, cang: 55, ct: 0.55, dots: false, dt: 0.65, dsz: 0.45, outline: false, ostr: 0.5, ow: 1, frame: 'none', ink: 'black'};
@@ -417,6 +495,7 @@ function showOut(e) { const o = e.parentElement.querySelector('output'); if (o) 
 function readParams() { for (const e of inputs) P[e.id] = val(e); }
 function syncVis() {
   const m = $('mode').value;
+  $('cut').closest('label').hidden = m !== 'hedcut' && $('continuous').checked;
   document.querySelectorAll('[data-m]').forEach(el => { el.dataset.hm = el.dataset.m.split(' ').includes(m) ? '' : '1'; });
   document.querySelectorAll('[data-if]').forEach(el => { el.dataset.hi = $(el.dataset.if).checked ? '' : '1'; });
   document.querySelectorAll('[data-m],[data-if]').forEach(el => { el.hidden = el.dataset.hm === '1' || el.dataset.hi === '1'; });
@@ -515,7 +594,7 @@ function prep() {
   cx.drawImage(src, 0, 0, W, H);
   const d = cx.getImageData(0, 0, W, H).data, lum = new Float32Array(W * H);
   for (let i = 0, j = 0; i < lum.length; i++, j += 4) lum[i] = (0.2126 * d[j] + 0.7152 * d[j + 1] + 0.0722 * d[j + 2]) / 255;
-  return C.prep = {key, W, H, lum};
+  return C.prep = {key, W, H, lum, rgb:d};
 }
 
 /* ---------- stage 2: tone (darkness map) ---------- */
@@ -1043,12 +1122,19 @@ function capsule(x, y, tx, ty, w, l) {
 }
 function widthFn(layer, s) {
   const cut = P.cut, hair = P.hair, wmax = Math.max(hair, s * P.maxw);
+  if (layer === 1 && P.continuous) {
+    // Keep a hairline even at zero darkness (clipped white). Only shadow hatching may drop out.
+    return d => hair + (wmax - hair) * clamp(d, 0, 1);
+  }
   if (layer === 1) return d => d <= cut ? 0 : hair + (wmax - hair) * Math.min(1, (d - cut) / (1 - cut));
   const ct = P.ct, w2 = s * P.maxw * 0.85;
   return d => d <= ct ? 0 : w2 * Math.pow(Math.min(1, (d - ct) / (1 - ct)), 0.8);
 }
 function build(lines, layer, s, T) {
   const polys = [], keep = [], wf = widthFn(layer, s), k = 2 * Math.PI / P.wlen, tl = s * 1.5;
+  // The SVG grid is 0.1 px. Stay above its diagonal after local spacing correction,
+  // but before intentional tapering at the ends of hand-cut strokes.
+  const floor = layer === 1 && P.continuous ? 0.18 : 0;
   const wave = P.amp > 0 || P.tamp > 0;
   for (const ln of lines) {
     const n = ln.x.length;
@@ -1069,6 +1155,7 @@ function build(lines, layer, s, T) {
     for (let i = 0; i < n; i++) {
       let w = wf(D[i]);
       if (ln.ws) w *= ln.ws[i];
+      w = Math.max(floor, w);
       if (taper && w > 0) { const e = Math.min(i, n - 1 - i) * ln.h; if (e < tl) w *= Math.sin(Math.PI / 2 * e / tl); }
       Wd[i] = w;
     }
@@ -1223,7 +1310,7 @@ function render() {
   if (g.grid) ({L1, L2} = hedcutMarks(g.grid, T));
   else { L1 = build(g.l1, 1, s, T); L2 = g.l2 ? build(g.l2, 2, s, T) : {polys: [], keep: []}; }
   const dots = makeDots(pr, L1, L2, s, T), outl = P.outline ? outlineMap(pr).polys : [], fr = frameSpec(pr.W, pr.H);
-  const k = Math.min(2, 2400 / Math.max(fr.TW, fr.TH)), [ink, paper] = INKS[P.ink] || INKS.black;
+  const k = Math.min(2, 2400 / Math.max(fr.TW, fr.TH)), [ink, paper] = P.ink === 'custom' ? [P.custom0, P.custom1] : INKS[P.ink] || INKS.black;
   out.width = Math.round(fr.TW * k); out.height = Math.round(fr.TH * k);
   const ctx = out.getContext('2d');
   ctx.setTransform(k, 0, 0, k, 0, 0);
@@ -1258,6 +1345,7 @@ function render() {
   stat.textContent = `${pr.W}×${pr.H} · ${parts.join(' · ')} · ${Math.round(performance.now() - t0).toLocaleString()} ms`;
 }
 function svgText() {
+  if (last.svg) return last.svg;
   const {pr, L1, L2, dots, outl, ink, paper, fr} = last, f = v => Math.round(v * 10) / 10, path = p => {
     const a = [];
     for (let k = 2; k < p.length; k += 2) a.push(f(p[k]), f(p[k + 1]));
@@ -1274,22 +1362,289 @@ function svgText() {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${TW} ${TH}" width="${Math.round(fr.TW)}" height="${Math.round(fr.TH)}">${bg}${strokes}<clipPath id="img"><rect x="${M}" y="${M}" width="${pr.W}" height="${pr.H}"/></clipPath><g clip-path="url(#img)"><g transform="translate(${M} ${M})"><path fill="${ink}" d="${parts.join('')}"/>${ol}</g></g></svg>`;
 }
 
+/* Extra processes share the resized RGB input, never the engraved canvas.
+   This function also runs inside a worker. Keep it independent of the DOM. */
+function printPlate({W, H, rgb, p, process}) {
+  const clip = x => Math.min(1, Math.max(0, x));
+  const colour = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  const svg = (body, width = W, height = H) => ({
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" style="isolation:isolate">${body}</svg>`,
+    width, height
+  });
+  const background = fill => `<rect width="100%" height="100%" fill="${fill}"/>`;
+  const lum = i => (.2126 * rgb[i] + .7152 * rgb[i + 1] + .0722 * rgb[i + 2]) / 255;
+  function halftone() {
+    const pitch = p.pitch, limit = Math.hypot(W, H) / 2 + pitch;
+    let body = background(p.processColour4);
+    // Invert the area of a circle within a square cell, including overlapped dot edges.
+    const radii = new Float64Array(1025);
+    for (let i = 0; i <= 1024; i++) {
+      let lo = 0, hi = Math.SQRT1_2;
+      for (let j = 0; j < 13; j++) {
+        const r = (lo + hi) / 2;
+        const segment = r <= .5 ? 0 : r*r * Math.acos(.5/r) - .5 * Math.sqrt(r*r - .25);
+        if (Math.PI*r*r - 4 * segment < i/1024) lo = r; else hi = r;
+      }
+      radii[i] = Math.round(hi * pitch * 100) / 100;
+    }
+    for (const [index, angle] of [15, 75, 0, 45].entries()) {
+      const a = (angle + p.rotation) * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a);
+      const dots = [];
+      for (let v = 0; v <= 2*limit; v += pitch) {
+        for (let u = 0; u <= 2*limit; u += pitch) {
+          const x = W/2 + (u-limit)*cos - (v-limit)*sin;
+          const y = H/2 + (u-limit)*sin + (v-limit)*cos;
+          if (x < -pitch || x > W+pitch || y < -pitch || y > H+pitch) continue;
+          const sums = [0, 0, 0];
+          for (let j = -1.5; j <= 1.5; j++) for (let i = -1.5; i <= 1.5; i++) {
+            const X = Math.max(0, Math.min(W-1, Math.floor(x + (i*cos-j*sin)*pitch/4)));
+            const Y = Math.max(0, Math.min(H-1, Math.floor(y + (j*cos+i*sin)*pitch/4)));
+            for (let c = 0; c < 3; c++) sums[c] += rgb[(Y*W+X)*4+c];
+          }
+          const k = p.blackShare * (1 - Math.max(...sums)/4080);
+          const t = index === 3 ? k : (1 - sums[index]/4080 - k) / Math.max(1e-6, 1-k);
+          const radius = radii[Math.round(1024*clip(t + p.gain * 4*t*(1-t)))];
+          if (radius < .08) continue;
+          const left = +(x-radius).toFixed(2), cy = +y.toFixed(2);
+          dots.push(`M${left} ${cy}a${radius} ${radius} 0 1 0 ${2*radius} 0a${radius} ${radius} 0 1 0 -${2*radius} 0z`);
+        }
+      }
+      body += `<path id="${'CMYK'[index]}" fill="${p['processColour'+index]}" style="mix-blend-mode:multiply" d="${dots.join('')}"/>`;
+    }
+    return svg(body);
+  }
+
+  function dither() {
+    const colours = {
+      print: ['#141827','#005fa3','#00b8cc','#318947','#d42538','#ed5790','#ffdb32','#fffdf0'],
+      risograph: ['#221947','#2055c9','#12a990','#ff5440','#ffc432','#fff9e9'],
+      game: ['#0c352d','#346856','#88a858','#e0f5ad'],
+      mono: ['#000000','#ffffff'],
+      custom: [0,1,2,3].map(c => p['ditherColour'+c])
+    }[p.palette];
+    const inks = colours.map(colour), size = p.blockSize;
+    const w = Math.ceil(W/size), h = Math.ceil(H/size), data = new Float32Array(w*h*3);
+    const chosen = new Uint8Array(w*h);
+    const ordered = p.diffusion === 'bayer';
+    const kernel = p.diffusion === 'atkinson'
+      ? [[1,0,2],[2,0,2],[-1,1,2],[0,1,2],[1,1,2],[0,2,2]]
+      : [[1,0,7],[-1,1,3],[0,1,5],[1,1,1]];
+    // Recursive 8x8 Bayer matrix.
+    const matrix = Array.from({length:64}, (_, i) => {
+      let x = i % 8, y = i >> 3, rank = 0;
+      for (let b = 0; b < 3; b++, x >>= 1, y >>= 1) rank = 4*rank + [0,2,3,1][(x&1)+2*(y&1)];
+      return (rank + .5) / 64 - .5;
+    });
+    for (let y = 0; y < h; y++) {
+      const dir = y % 2 ? -1 : 1;
+      for (let x = dir > 0 ? 0 : w-1; x >= 0 && x < w; x += dir) {
+        const pos = (y*w+x)*3, sum = [0,0,0];
+        let count = 0;
+        for (let Y = y*size; Y < Math.min((y+1)*size,H); Y++) {
+          for (let X = x*size; X < Math.min((x+1)*size,W); X++,count++) {
+            for (let c = 0; c < 3; c++) sum[c] += rgb[(Y*W+X)*4+c];
+          }
+        }
+        const perturb = ordered ? p.amount * 255 * matrix[(y%8)*8+x%8] : 0;
+        for (let c = 0; c < 3; c++) data[pos+c] += sum[c]/count + perturb;
+        let best = Infinity, which = 0;
+        for (let i = 0; i < inks.length; i++) {
+          const cost = 3*(data[pos]-inks[i][0])**2 + 5*(data[pos+1]-inks[i][1])**2 + 2*(data[pos+2]-inks[i][2])**2;
+          if (cost < best) { best = cost; which = i; }
+        }
+        chosen[y*w+x] = which;
+        if (!ordered) for (const [dx,dy,weight] of kernel) {
+          const X = x + dx*dir, Y = y + dy;
+          if (X < 0 || X >= w || Y >= h) continue;
+          for (let c = 0; c < 3; c++) data[3*(Y*w+X)+c] += (data[pos+c]-inks[which][c]) * weight/16 * p.amount;
+        }
+      }
+    }
+    // Merge adjacent pixels of one ink into a single run.
+    const runs = inks.map(() => []);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w;) {
+      const start = x, which = chosen[y*w+x++];
+      while (x < w && chosen[y*w+x] === which) x++;
+      runs[which].push(`M${start*size} ${y*size}h${(x-start)*size}v${size}H${start*size}Z`);
+    }
+    return svg('<g shape-rendering="crispEdges">' + runs.map((d,i) =>
+      `<path fill="${colours[i]}" d="${d.join('')}"/>`).join('') + '</g>');
+  }
+
+  function munker() {
+    const {illusionColour0: a, illusionColour1: b, illusionColour2: target, stripe, unmask} = p;
+    const vertical = p.axis === 'vertical';
+    if (p.target === 'discs') {
+      const width = Math.max(W,H), height = Math.round(width * .61), radius = width * .194;
+      const discs = [0,1].map(i => `<circle cx="${width*(i ? .745 : .255)}" cy="${height/2}" r="${radius}" fill="${target}"/>`);
+      if (unmask) return svg(background('#eeeeee') + discs.join(''), width, height);
+      // In each half one family of bands crosses the target, the other goes behind it.
+      let body = background(b);
+      const bars = (offset, fill) => {
+        const paths = [];
+        for (let t = offset; t < (vertical ? width : height); t += stripe*2) {
+          paths.push(vertical ? `M${t} 0h${stripe}v${height}h-${stripe}z` : `M0 ${t}h${width}v${stripe}H0z`);
+        }
+        return `<path fill="${fill}" d="${paths.join('')}"/>`;
+      };
+      const top = bars(0,a), bottom = bars(stripe,b);
+      body += top + discs.join('');
+      for (const [i, bands] of [top,bottom].entries()) {
+        body += `<clipPath id="side${i}"><rect x="${i*width/2}" width="${width/2}" height="${height}"/></clipPath><g clip-path="url(#side${i})">${bands}</g>`;
+      }
+      return svg(body, width, height);
+    }
+    const pixels = new Uint8ClampedArray(8*W*H), inks = [a,b,target].map(colour);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const line = Math.floor((vertical ? x : y)/stripe) % 2;
+      const v = lum(4*(y*W+x));
+      for (let side = 0; side < 2; side++) {
+        const k = 4*(y*2*W + side*W+x);
+        for (let c = 0; c < 3; c++) pixels[k+c] = (!unmask && side === line)
+          ? inks[side][c] : v * (inks[2][c] * .67 + 84);
+        pixels[k+3] = 255;
+      }
+    }
+    return {pixels, width: 2*W, height: H};
+  }
+  return {halftone,dither,munker}[process]();
+}
+
+/* Only the current job can publish a preview or a download. */
+const processNames = {engrave:'Engrave', halftone:'Halftone', dither:'Dither', munker:'Munker–White'};
+let process = 'engrave', version = 0, job = null, workerURL = '';
+const plateKeys = new Set(inputs.filter(el => el.closest('#plates')).map(el => el.id));
+function showColours() {
+  // Cap each screen at 250 cells across to limit SVG parsing and rasterisation costs.
+  const pitch = $('pitch');
+  pitch.min = Math.max(4, Math.ceil(+$('res').value / 250));
+  if (+pitch.value < +pitch.min) pitch.value = pitch.min;
+  showOut(pitch);
+  $('cmpBtn').hidden = process === 'munker' && $('target').value === 'discs';
+  if ($('cmpBtn').hidden) {
+    orig.hidden = true;
+    $('cmpBtn').setAttribute('aria-pressed','false');
+  }
+  document.querySelectorAll('.colours input').forEach(e => {
+    e.parentElement.querySelector('output').textContent = e.value;
+  });
+  $('ditherSwatches').hidden = $('palette').value !== 'custom';
+}
+function selectProcess() {
+  const hash = location.hash.slice(1);
+  process = Object.hasOwn(processNames,hash) ? hash : 'engrave';
+  document.querySelectorAll('#processes a').forEach(a => {
+    if (a.hash === '#' + process) a.setAttribute('aria-current','page');
+    else a.removeAttribute('aria-current');
+  });
+  $('plates').hidden = process === 'engrave';
+  $('engraveControls').hidden = process !== 'engrave';
+  document.querySelectorAll('[data-plate]').forEach(el => { el.hidden = el.dataset.plate !== process; });
+  $('panel').scrollTop = 0;
+  orig.hidden = true;
+  $('cmpBtn').setAttribute('aria-pressed','false');
+  showColours();
+  schedule(0);
+}
+function exportState(ready) {
+  const vector = !(process === 'munker' && $('target').value === 'photo');
+  for (const key of ['svgBtn','copyBtn']) $(key).hidden = !vector;
+  for (const key of ['svgBtn','copyBtn','pngBtn','copyImgBtn']) $(key).disabled = !ready;
+  $('formatHint').hidden = vector;
+  $('formatHint').textContent = vector ? '' : 'This continuous-tone print is available as a PNG.';
+  if (!ready) $('svgBox').hidden = true;
+}
+function runPlate(data) {
+  if (!window.Worker) return Promise.resolve(printPlate(data));
+  if (!workerURL) {
+    const code = printPlate.toString() + '\nself.onmessage = ({data}) => { const result = printPlate(data); self.postMessage(result, result.pixels ? [result.pixels.buffer] : []); };';
+    workerURL = URL.createObjectURL(new Blob([code], {type:'text/javascript'}));
+  }
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(workerURL);
+    function finish() { worker.terminate(); if (job === cancel) job = null; }
+    function cancel() { finish(); resolve(null); }
+    job = cancel;
+    worker.onmessage = e => { finish(); resolve(e.data); };
+    worker.onerror = e => { finish(); reject(new Error(e.message || 'Print failed')); };
+    worker.postMessage(data);
+  });
+}
+async function renderPlate(id) {
+  const t0 = performance.now(), pr = prep();
+  const result = await runPlate({process, p:{...P}, W:pr.W, H:pr.H, rgb:pr.rgb});
+  if (id !== version || !result) return;
+  const {width, height, svg, pixels} = result;
+  if (svg) {
+    const img = new Image(), url = URL.createObjectURL(new Blob([svg], {type:'image/svg+xml'}));
+    try {
+      img.src = url;
+      await img.decode();
+      if (id !== version) return;
+      const k = Math.min(2, 2400/Math.max(width,height));
+      out.width = Math.round(width*k); out.height = Math.round(height*k);
+      out.getContext('2d').drawImage(img, 0, 0, out.width, out.height);
+    } finally { URL.revokeObjectURL(url); }
+  } else {
+    out.width = width; out.height = height;
+    out.getContext('2d').putImageData(new ImageData(pixels,width,height),0,0);
+  }
+  Object.assign(orig.style,{left:'0',top:'0',width:'100%',height:'100%',objectFit:'contain',background:'var(--bg)'});
+  last = {svg};
+  stat.textContent = `${out.width}×${out.height} PNG · ${processNames[process]} · ${Math.round(performance.now()-t0)} ms`;
+}
+
 /* ---------- scheduling ---------- */
 let timer = 0;
 function schedule(delay) {
+  const id = ++version;
   clearTimeout(timer);
-  timer = setTimeout(() => {
-    busy.hidden = false;
-    requestAnimationFrame(() => setTimeout(() => {
-      try { render(); } catch (e) { stat.textContent = 'Error: ' + e.message; console.error(e); }
-      busy.hidden = true;
-    }, 0));
-  }, delay);
+  if (job) job();
+  exportState(false);
+  if (!src) return;
+  busy.textContent = process === 'engrave' ? 'Engraving…' : 'Printing…';
+  busy.hidden = false;
+  timer = setTimeout(() => requestAnimationFrame(() => setTimeout(async () => {
+    if (id !== version) return;
+    try {
+      readParams();
+      if (process === 'engrave') render();
+      else await renderPlate(id);
+      if (id === version) exportState(!loading);
+    } catch (e) {
+      if (id === version) { stat.textContent = 'Error: ' + e.message; console.error(e); }
+    } finally { if (id === version) busy.hidden = true; }
+  }, 0)), delay);
 }
 function saveParams() { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} }
 
 /* ---------- getting images in: open, drop, paste ---------- */
+let sourceRequest = 0, loading = false;
+function readImage(url, name, sample, revoke = false) {
+  const request = ++sourceRequest, img = new Image();
+  loading = true; exportState(false);
+  stat.textContent = 'Loading image…';
+  if (!revoke) img.crossOrigin = 'anonymous';
+  function finish(ok) {
+    if (revoke) URL.revokeObjectURL(url);
+    if (request !== sourceRequest) return;
+    loading = false;
+    try {
+      if (ok && fromImage(img, name, sample)) return;
+    } catch (e) { console.error(e); }
+    toast("Couldn't open the image. Try dropping a local file.");
+    stat.textContent = 'Image unavailable';
+    if (src) schedule(0);
+  }
+  img.onload = () => finish(true);
+  img.onerror = () => finish(false);
+  img.src = url;
+}
 function setSource(c, name, sample) {
+  if (process === 'munker' && (src || !sample)) {
+    $('target').value = 'photo';
+    showColours(); readParams(); saveParams();
+  }
   src = c; srcId++;
   $('src').textContent = name;
   document.querySelectorAll('#samples button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === sample)));
@@ -1303,21 +1658,19 @@ function fromImage(img, name, sample) {
   try { cx.getImageData(0, 0, 1, 1); }
   catch (e) { toast("That site doesn't allow its images to be reused. Save the image to your computer, then drop the file."); return; }
   setSource(c, name, sample);
+  return true;
 }
 function loadFile(file) {
   if (!file || !/^image\//.test(file.type)) { toast('Only image files can be opened.'); return; }
-  const url = URL.createObjectURL(file), img = new Image();
-  img.onload = () => { fromImage(img, file.name || 'Pasted image'); URL.revokeObjectURL(url); };
-  img.onerror = () => { URL.revokeObjectURL(url); toast("Couldn't read that image."); };
-  img.src = url;
+  readImage(URL.createObjectURL(file), file.name || 'Pasted image', null, true);
 }
 function loadURL(url) {
   if (!/^(https?:\/\/|data:image\/|blob:)/i.test(url)) return false;
-  const img = new Image();
-  img.crossOrigin = 'anonymous';
-  img.onload = () => fromImage(img, url.startsWith('data:') ? 'Pasted image' : decodeURIComponent(url.split(/[?#]/)[0].split('/').pop() || 'Image from the web'));
-  img.onerror = () => toast("Couldn't load that image. Save it to your computer, then drop or open the file.");
-  img.src = url;
+  let name = url.startsWith('data:') ? 'Pasted image' : 'Image from the web';
+  if (/^https?:/i.test(url)) {
+    try { name = decodeURIComponent(new URL(url).pathname.split('/').pop()) || name; } catch (e) {}
+  }
+  readImage(url, name);
   return true;
 }
 // files first, then image items, then a dragged or pasted image link
@@ -1365,11 +1718,7 @@ $('file').addEventListener('change', e => { loadFile(e.target.files[0]); e.targe
 function loadSample(id) {
   const s = SAMPLES[id];
   if (!s) return;
-  stat.textContent = 'Loading the ' + s.name.toLowerCase() + '…';
-  const img = new Image();
-  img.onload = () => fromImage(img, 'Sample · ' + s.name, id);
-  img.onerror = () => toast("Couldn't load the sample photo.");
-  img.src = s.src;
+  readImage(s.src, 'Sample · ' + s.name, id);
 }
 $('samples').addEventListener('click', ev => { const b = ev.target.closest('button[data-s]'); if (b) loadSample(b.dataset.s); });
 
@@ -1377,18 +1726,20 @@ $('samples').addEventListener('click', ev => { const b = ev.target.closest('butt
 function applyPreset(name) {
   const p = PRESETS[name] || {};
   for (const e of inputs) {
-    if (e.id === 'res') continue;
+    if ((e.id === 'ink' && e.value === 'custom') || e.id === 'continuous' || e.id === 'res' || plateKeys.has(e.id) || e.type === 'color') continue;
     setVal(e, e.id === 'style' ? name : e.id in p ? p[e.id] : e.id in BASE ? BASE[e.id] : DEF[e.id]);
     if (e.type === 'range') showOut(e);
   }
-  syncVis(); syncButtons(); readParams(); saveParams(); schedule(0);
+  syncInk(); syncVis(); syncButtons(); readParams(); saveParams(); schedule(0);
 }
 const HEAVY = new Set(['mode', 'spacing', 'fmethod', 'fsmooth', 'ffall', 'foff', 'bend', 'relief', 'angle', 'res', 'cross', 'cang', 'ow', 'ostr']);
 for (const e of inputs) {
   DEF[e.id] = val(e);
+  if (e.type === 'range') showOut(e);
   e.addEventListener('input', () => {
     if (e.type === 'range') showOut(e);
-    syncVis(); readParams(); saveParams();
+    if (e.id === 'custom0' || e.id === 'custom1') { $('ink').value = 'custom'; syncButtons(); }
+    syncVis(); showColours(); readParams(); saveParams();
     schedule(HEAVY.has(e.id) ? 350 : 120);
   });
 }
@@ -1396,7 +1747,7 @@ document.querySelectorAll('#inks button').forEach(b => { b.querySelector('i').st
 $('inks').addEventListener('click', ev => {
   const b = ev.target.closest('button[data-ink]');
   if (!b) return;
-  $('ink').value = b.dataset.ink;
+  $('ink').value = b.dataset.ink; syncInk();
   syncButtons(); readParams(); saveParams(); schedule(0);
 });
 $('styles').addEventListener('click', ev => { const b = ev.target.closest('button[data-p]'); if (b) applyPreset(b.dataset.p); });
@@ -1405,6 +1756,20 @@ $('cmpBtn').addEventListener('click', e => {
   e.currentTarget.setAttribute('aria-pressed', String(on));
   orig.hidden = !on;
 });
+function syncInk() {
+  const pair = INKS[$('ink').value];
+  if (Array.isArray(pair)) [$('custom0').value, $('custom1').value] = pair;
+  showColours();
+}
+$('resetPlate').addEventListener('click', () => {
+  for (const e of inputs) {
+    if (e.closest('[data-plate]')?.dataset.plate !== process) continue;
+    setVal(e, DEF[e.id]);
+    if (e.type === 'range') showOut(e);
+  }
+  showColours(); readParams(); saveParams(); schedule(0);
+});
+window.addEventListener('hashchange', selectProcess);
 function setAdv(open) {
   $('advBtn').setAttribute('aria-expanded', String(open));
   $('adv').hidden = !open;
@@ -1420,8 +1785,10 @@ function saveFile(name, data, type) {
   setTimeout(() => URL.revokeObjectURL(url), 5000);
   toast('Downloading ' + name + '.');
 }
-$('pngBtn').addEventListener('click', () => { if (last) out.toBlob(b => { if (b) saveFile('engraving.png', b, 'image/png'); else toast("Couldn't make the PNG."); }, 'image/png'); });
-$('svgBtn').addEventListener('click', () => { if (last) saveFile('engraving.svg', svgText(), 'image/svg+xml'); });
+$('pngBtn').addEventListener('click', () => { if (!last) return;
+  const name = process === 'engrave' ? 'engraving.png' : process + '.png';
+  out.toBlob(b => { if (b) saveFile(name, b, 'image/png'); else toast("Couldn't make the PNG."); }, 'image/png'); });
+$('svgBtn').addEventListener('click', () => { if (last) saveFile(process === 'engrave' ? 'engraving.svg' : process + '.svg', svgText(), 'image/svg+xml'); });
 $('copyImgBtn').addEventListener('click', async () => {
   try {
     if (!window.ClipboardItem || !navigator.clipboard || !navigator.clipboard.write) throw new Error('no clipboard');
@@ -1457,12 +1824,12 @@ $('themeBtn').addEventListener('click', () => {
 let saved = null, advOpen = false;
 try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); advOpen = localStorage.getItem(ADV) === '1'; } catch (e) {}
 setAdv(advOpen);
-if (saved && 'outline' in saved) {
+if (saved && typeof saved === 'object' && 'outline' in saved) {
   for (const e of inputs) if (e.id in saved) setVal(e, saved[e.id]);
   inputs.forEach(e => { if (e.type === 'range') showOut(e); });
   syncVis(); syncButtons(); readParams(); schedule(0);
 } else applyPreset(saved && PRESETS[saved.style] ? saved.style : 'bank');
-loadSample(START);
+syncInk(); selectProcess(); loadSample(START);
 }
 </script>
 </body>
