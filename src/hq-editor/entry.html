@@ -1,0 +1,107 @@
+<!doctype html>
+<!-- Built by build.py from src/hq-editor/entry.html -->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; form-action 'none'; base-uri 'none'">
+<title>PARKUS HQ · Private Editor</title>
+<style>
+{{palette}}
+@font-face { font-family: 'Parkus Blackboard'; src: url('data:font/woff;base64,{{font}}') format('woff'); }
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+:root { --wave:url("data:image/svg+xml;base64,{{wave}}"); --shift:16px; }
+body { margin:0; color:var(--pb-ink); background:var(--bg); font:1rem/1.45 Helvetica,Arial,sans-serif; }
+body::before { content:""; position:fixed; inset:0; background:var(--wave); opacity:.074; z-index:-2; }
+main { display:grid; place-items:center; min-height:100vh; min-height:100svh; padding:1rem calc(1rem + var(--shift)) calc(1rem + var(--shift)) 1rem; }
+section { width:min(100%,30rem); min-width:0; padding:clamp(1.2rem,4vw,2.15rem); background:var(--bg); border:3px solid; position:relative; }
+section::after { content:""; position:absolute; z-index:-1; inset:calc(var(--shift) - 3px) calc(-3px - var(--shift)) calc(-3px - var(--shift)) calc(var(--shift) - 3px); background:var(--wave); }
+header { display:flex; align-items:center; gap:1rem; border-bottom:2px solid; padding-bottom:.9rem; }
+header b,header span { font:400 min(3.5556rem,13vw)/1 'Parkus Blackboard',Georgia,serif; }
+header span { font-size:1.24rem; letter-spacing:.14em; }
+small { display:block; margin-top:.36rem; font: .84375rem/1.15 Consolas,monospace; color:var(--muted); letter-spacing:.025em; }
+h1 { font-size:clamp(1.65rem,5vw,2.15rem); line-height:1.12; letter-spacing:-.035em; margin:1.45rem 0 .65rem; }
+p { margin:.65rem 0 1.3rem; }
+button { cursor:pointer; font:700 1rem Helvetica,Arial,sans-serif; min-height:3rem; border:1px solid var(--pb-ink); color:var(--bg); background:var(--pb-ink); width:100%; }
+button:focus-visible { outline:2px solid var(--pb-ink); outline-offset:3px }
+label { display:flex; align-items:center; gap:.45rem; margin-bottom:1rem; }
+input { margin:0; width:1.1rem; height:1.1rem; accent-color:var(--pb-ink); }
+aside { margin-top:1rem; font-size:.9rem; color:var(--muted); }
+#message:empty { display:none }
+@media(max-width:760px) { :root { --shift:8px; } }
+</style>
+<main>
+  <section>
+    <header><b>HQ</b><div><span>PARKUS</span><small>PRIVATE EDITOR</small></div></header>
+    <h1>Owner access</h1>
+    <p id="message" role="status">Checking this browser…</p>
+    <noscript>Enable JavaScript to open this editor.</noscript>
+    <div id="setup" hidden>
+      <p>Select your PARKUS-HQ-Access.txt file to open the editor. The key stays on this device.</p>
+      <input type="file" id="file" hidden accept=".txt,text/plain">
+      <label><input type="checkbox" id="remember" checked>Remember this browser</label>
+      <button type="button" id="choose">Choose access file</button>
+      <aside>Use this option only on your own device. Your password still protects saved drafts.</aside>
+    </div>
+  </section>
+</main>
+<script id="payload" type="application/octet-stream">{{sealed}}</script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const message = $('message');
+  const show = (text = '') => { message.textContent = text; $('setup').hidden = false; };
+  // Store a non-exportable decryption key only on an enrolled browser.
+  function keyStore(key) {
+    return new Promise((resolve,reject) => {
+      const req = indexedDB.open('parkus-hq-access',1);
+      req.onupgradeneeded = () => req.result.createObjectStore('keys');
+      req.onerror = req.onblocked = () => reject(new Error('Storage unavailable'));
+      req.onsuccess = () => {
+        const db = req.result;
+        try {
+          const tx = db.transaction('keys',key ? 'readwrite' : 'readonly');
+          const store = tx.objectStore('keys');
+          const op = key ? store.put(key,'editor') : store.get('editor');
+          tx.oncomplete = () => resolve(op.result);
+          tx.onabort = () => reject(tx.error);
+        } catch (e) { reject(e); }
+        finally { db.close(); }
+      };
+    });
+  }
+  async function openEditor(key, remember) {
+    const data = bytes($('payload').textContent);
+    const html = await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},key,data.slice(12));
+    if (remember) {
+      try { await keyStore(key); }
+      catch { window.alert('Could not remember this browser. Keep the access file for your next visit.'); }
+    }
+    document.open();
+    document.write(new TextDecoder().decode(html));
+    document.close();
+  }
+  $('choose').onclick = () => $('file').click();
+  $('file').onchange = async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    event.target.value = '';
+    try {
+      if (file.size > 256) throw new Error();
+      const match = /^PARKUS-HQ-1\.([a-zA-Z0-9+/]{43}=)$/.exec((await file.text()).trim());
+      if (!match) throw new Error();
+      const key = await crypto.subtle.importKey('raw',bytes(match[1]),'AES-GCM',false,['decrypt']);
+      await openEditor(key,$('remember').checked);
+    } catch { show('This file did not unlock the editor. Check the file and try again.'); }
+  };
+  if (!window.crypto?.subtle) {
+    message.textContent = 'Open the HTTPS page in a current browser to use encryption.';
+    return;
+  }
+  keyStore().then(key => key ? openEditor(key,false) : show()).catch(() => show());
+})();
+</script>
+</html>

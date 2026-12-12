@@ -729,6 +729,19 @@ def check_preserved_ui(pages):
         errors.append('css/propositions.css: the original 4px Proposition Browser screentone must be included')
 
 
+def owner_editor(palette):
+    """Package a standalone encrypted editor without the site navigation or network scripts."""
+    import base64
+    folder = SRC / 'hq-editor'
+    template = (folder / 'entry.html').read_text(encoding='utf-8')
+    sealed = (folder / 'editor.b64').read_text(encoding='ascii').strip()
+    base64.b64decode(sealed, validate=True)
+    font = base64.b64encode((OUT / 'fonts/parkus-blackboard.woff').read_bytes())
+    wave = base64.b64encode((folder / 'wave.svg').read_bytes())
+    return (template.replace('{{palette}}', palette).replace('{{sealed}}', sealed)
+            .replace('{{font}}', font.decode('ascii')).replace('{{wave}}', wave.decode('ascii')))
+
+
 def main():
     check = '--check' in sys.argv[1:]
     site = json.loads((SRC / 'site.json').read_text(encoding='utf-8'))
@@ -755,6 +768,7 @@ def main():
     built = dict(build_page(p, M, site, partials, strings, rels) for p in sources)
     check_preserved_ui(built)
     built[PALETTE_PATH] = M['notation'].palette_css()
+    built['hq/editor/index.html'] = owner_editor(built[PALETTE_PATH])
     for w in M['works']:
         if w['shelf'] != 'archive' and w['path'] not in built:
             warnings.append('catalog.xml: %s has no page (src/pages/%s)' % (w['id'], w['path']))

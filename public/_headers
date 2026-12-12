@@ -12,3 +12,7 @@
 
 /ko/hq/archives/*
   X-Robots-Tag: noindex
+
+/hq/editor/*
+  X-Robots-Tag: noindex, nofollow, noarchive
+  Cache-Control: private, no-store
