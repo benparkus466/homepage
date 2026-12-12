@@ -4,7 +4,7 @@
   <p>HEADERS ARE ALWAYS ALL CAPS. No exception: every header is set in capitals. The lb-header class applies text-transform: uppercase, so a header shows in capitals whatever is typed. Never set a header in lowercase or mixed case. Hangul and Hanja have no case and stay as written.</p>
   <p>INFORMATION IS MONOSPACE SANS-SERIF, ALL CAPS. Every piece of information in the detail unit (dates, captions, figure and table information, list dates, insert dates, labels, tags) is set in the mono stack, IBM Plex Mono, with text-transform: uppercase. Its Latin capitals are sans-serif. Consolas is the Latin fallback. Hangul and Hanja use the system Korean sans-serif stack. The one exception is symbol 7, or, which stays lowercase.</p>
   <p>Four units. Every piece of text is one of four units: header, title, body, detail. Nothing sits in between. You set each unit's size in its fs-* token.</p>
-  <p>Marks have meaning. Brackets, dots, rules, 《》 and 〈〉 all mean something. Never use them as ornament.</p>
+  <p>Marks have meaning. Brackets, dots, rules, 《》 and 〈〉 all mean something. Never use them as ornament. The company marks (see Iconography) are the exception: they may be used as ornament.</p>
   <p>Two brackets are defined by iff. 〈 〉 iff time: every date, time or period is in single angle brackets, and they hold nothing else, except the figure caption (see 3 · Figures). 《 》 iff a book or written work: every title is in double angle brackets, and they hold nothing else. A date is never in ( ).</p>
   <p>Write the notation as text. Put it in the markup as literal text ([박], 〈2024年04月02日〉, 융()), never as CSS content, so that copy, search and feeds keep it. The one exception is the figure caption's 〈 〉, which is drawn as part of the frame.</p>
   <h4>One type rule for every element</h4>
@@ -212,7 +212,9 @@ x₂ = (W + q) / 2                    right end of the caption</code></pre>
   <p>Use the component’s palette for selected and current states. The HQ panels follow the company colour rules above.</p>
   <p>Show focus with focus-ring: 2px solid at a 2px offset. Never remove it.</p>
   <h4>Iconography</h4>
-  <p>There is no icon set and no emoji. Meaning is typographic: brackets, ⇒, 《》, 〈〉, ( ), /// and dots. The one drawn glyph is the list mark (ListMark), stroked in ink at stroke-rule.</p>
+  <p>There is no icon set and no emoji. Meaning is typographic: brackets, ⇒, 《》, 〈〉, ( ), /// and dots. Three kinds of drawn glyph are allowed: the company marks, the list mark, and the theme switch.</p>
+  <p>Company marks. Each company has one shape in its company colour: 1co Projects is a triangle ▲ in ProjectsGreen, 2co Essays is a circle ● in TheoryBlue, and 3co Miscellany is a square ■ in Miscbeige. Because Miscbeige is too light to read against the page background, the square always carries a dark outline in site ink or in Miscbeige mixed toward site ink. Use the marks freely, as labels beside a company’s name and as ornament: screentones, patterns, dividers, bullets, backgrounds and page decoration. Wherever a mark appears, its shape and colour stay paired: a triangle is always ProjectsGreen, a circle always TheoryBlue, a square always Miscbeige, and an ornament built from one shape belongs to that company.</p>
+  <p>The list mark (ListMark) is stroked in ink at stroke-rule. The theme switch ◐ is the one interface glyph; it is a control, not a mark, and carries no company meaning.</p>
   <h3>Components</h3>
   <p>Load components/bundle.css after the tokens. All its classes start lb-. Every component is plain HTML: you write the notation as text, and the class sets only type and line.</p>
   <div class="secondary-rules__table">
