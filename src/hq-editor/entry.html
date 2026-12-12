@@ -13,7 +13,7 @@
 [hidden] { display:none !important }
 :root { --wave:url("data:image/svg+xml;base64,{{wave}}"); --shift:16px; }
 body { margin:0; color:var(--pb-ink); background:var(--bg); font:1rem/1.45 Helvetica,Arial,sans-serif; }
-body::before { content:""; position:fixed; inset:0; background:var(--wave); opacity:.25; z-index:-2; }
+body::before { content:""; position:fixed; inset:0; background:var(--wave); opacity:.15; z-index:-2; }
 main { display:grid; place-items:center; min-height:100vh; min-height:100svh; padding:1rem calc(1rem + var(--shift)) calc(1rem + var(--shift)) 1rem; }
 section { width:min(100%,30rem); min-width:0; padding:clamp(1.2rem,4vw,2.15rem); background:var(--bg); border:3px solid; position:relative; }
 section::after { content:""; position:absolute; z-index:-1; inset:calc(var(--shift) - 3px) calc(-3px - var(--shift)) calc(-3px - var(--shift)) calc(var(--shift) - 3px); background:var(--wave); }

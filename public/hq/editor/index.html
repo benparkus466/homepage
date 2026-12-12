@@ -73,7 +73,7 @@
 [hidden] { display:none !important }
 :root { --wave:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4IiBoZWlnaHQ9IjQiIHZpZXdCb3g9IjAgMCA4IDQiPjxwYXRoIGZpbGw9Im5vbmUiIHN0cm9rZT0iYmxhY2siIHN0cm9rZS13aWR0aD0iMS4wNSIgZD0iTS0xLDIuODA2IC0wLjc1LDIuNjMzIC0wLjUsMi40MzYgLTAuMjUsMi4yMjIgMCwyLjAwMCAwLjI1LDEuNzc4IDAuNSwxLjU2NCAwLjc1LDEuMzY3IDEsMS4xOTQgMS4yNSwxLjA1MiAxLjUsMC45NDcgMS43NSwwLjg4MiAyLDAuODYwIDIuMjUsMC44ODIgMi41LDAuOTQ3IDIuNzUsMS4wNTIgMywxLjE5NCAzLjI1LDEuMzY3IDMuNSwxLjU2NCAzLjc1LDEuNzc4IDQsMi4wMDAgNC4yNSwyLjIyMiA0LjUsMi40MzYgNC43NSwyLjYzMyA1LDIuODA2IDUuMjUsMi45NDggNS41LDMuMDUzIDUuNzUsMy4xMTggNiwzLjE0MCA2LjI1LDMuMTE4IDYuNSwzLjA1MyA2Ljc1LDIuOTQ4IDcsMi44MDYgNy4yNSwyLjYzMyA3LjUsMi40MzYgNy43NSwyLjIyMiA4LDIuMDAwIDguMjUsMS43NzggOC41LDEuNTY0IDguNzUsMS4zNjcgOSwxLjE5NCIvPjwvc3ZnPg=="); --shift:16px; }
 body { margin:0; color:var(--pb-ink); background:var(--bg); font:1rem/1.45 Helvetica,Arial,sans-serif; }
-body::before { content:""; position:fixed; inset:0; background:var(--wave); opacity:.25; z-index:-2; }
+body::before { content:""; position:fixed; inset:0; background:var(--wave); opacity:.15; z-index:-2; }
 main { display:grid; place-items:center; min-height:100vh; min-height:100svh; padding:1rem calc(1rem + var(--shift)) calc(1rem + var(--shift)) 1rem; }
 section { width:min(100%,30rem); min-width:0; padding:clamp(1.2rem,4vw,2.15rem); background:var(--bg); border:3px solid; position:relative; }
 section::after { content:""; position:absolute; z-index:-1; inset:calc(var(--shift) - 3px) calc(-3px - var(--shift)) calc(-3px - var(--shift)) calc(var(--shift) - 3px); background:var(--wave); }

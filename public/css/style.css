@@ -569,7 +569,7 @@ pre { max-width: 100%; overflow: auto; padding: .6rem .8rem; background: var(--s
   --tone: var(--hq-black);
   --stamp: var(--wave);
   --offset: 16px;
-  --tint: .25;
+  --tint: .15;
 }
 .company-cover[data-cat="PROJECTS"] {
   --tone: var(--company-color);
