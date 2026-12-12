@@ -1,0 +1,11 @@
+/* Keep white paper and the companies' print inks in both themes.
+   The title, call number, byline and SVG mark inherit the same ink. */
+.book[data-cat="PROJECTS"] .book__cover {
+  --cover: var(--pb-paper);
+  --on-cover: var(--projects-fill);
+}
+
+.book[data-cat="ESSAYS"] .book__cover {
+  --cover: var(--pb-paper);
+  --on-cover: var(--essays-fill);
+}

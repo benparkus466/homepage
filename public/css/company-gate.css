@@ -121,48 +121,38 @@
 
 .company-gate__note-fallback strong { display: block; color: var(--blue); }
 
-.company-gate__panel::before,
-.company-gate__panel::after {
+/* One lattice wraps both edges. The notch removes the whole panel, leaving
+   two rows and two columns with one shared set of cells at the corner. */
+.company-gate__panel::before {
+  --near: calc(var(--gate-offset) - 3px);
+  --far: calc(-1 * (var(--gate-offset) + 3px));
+  --notch: calc(100% - var(--gate-offset));
   position: absolute;
   content: "";
-  background-image: var(--gate-tone);
-  background-size: var(--gate-cell) var(--gate-cell);
-  background-repeat: round;
+  inset: var(--near) var(--far) var(--far) var(--near);
   pointer-events: none;
-}
-
-/* Round the repeat along the long edge; the short edge always fits two cells. */
-.company-gate__panel::before {
-  top: calc(100% + 3px);
-  bottom: auto;
-  left: calc(var(--gate-offset) - 3px);
-  right: calc(-1 * (var(--gate-offset) + 3px));
-  height: var(--gate-offset);
-}
-.company-gate__panel::after {
-  top: calc(var(--gate-offset) - 3px);
-  bottom: -3px;
-  left: calc(100% + 3px);
-  width: var(--gate-offset);
+  background-color: var(--tone-ink, var(--company-color));
+  mask: var(--gate-tone) right bottom / var(--gate-cell) var(--gate-cell) round;
+  clip-path: polygon(var(--notch) 0, 100% 0, 100% 100%, 0 100%, 0 var(--notch), var(--notch) var(--notch));
 }
 
 .company-gate__panel:nth-child(1) {
   --company-color: var(--emblem-projects);
   --panel-fill: var(--projects-fill);
-  --gate-tone: conic-gradient(from 150deg at 50% 25%, var(--tone-ink, var(--company-color)) 60deg, transparent 0);
+  --gate-tone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'%3E%3Cpath d='M4.5 1.5L8 7.5H1Z'/%3E%3C/svg%3E");
 }
 
 .company-gate__panel:nth-child(2) {
   --company-color: var(--emblem-essays);
   --panel-fill: var(--essays-fill);
-  --gate-tone: radial-gradient(circle, var(--tone-ink, var(--company-color)) 2.1px, transparent 2.4px);
+  --gate-tone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'%3E%3Ccircle cx='4.5' cy='4.5' r='2.25'/%3E%3C/svg%3E");
 }
 
 .company-gate__panel:nth-child(3) {
   /* Miscbeige is a paper colour (1.2:1 on the page), so the label and screentone use its deep ink tone. */
   --company-color: var(--misc-ink);
   --panel-fill: var(--beige);
-  --gate-tone: conic-gradient(var(--tone-ink, var(--company-color)) 25%, transparent 0);
+  --gate-tone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'%3E%3Cpath d='M2.25 2.25h4.5v4.5h-4.5Z'/%3E%3C/svg%3E");
 }
 
 .company-gate__panel { --on-company: var(--pb-paper); }
