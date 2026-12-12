@@ -3,6 +3,7 @@
   --hq-black: #000000;
   --bg: #FAFAFA;
   --beige: #EDE8D0;
+  --misc-ink: #6F6440;
   --paper: var(--beige);
   --shade: var(--paper);
   --blue: #0000CD;
@@ -32,6 +33,7 @@
 
 :root[data-theme="dark"] {
   --bg: #191916;
+  --misc-ink: var(--beige);
   --paper: #20201c;
   --shade: #292822;
   --blue: #b4c7e0;

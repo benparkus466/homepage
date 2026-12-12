@@ -4,6 +4,7 @@
     <color name="hq-black" light="#000000"/>
     <color name="bg" light="#FAFAFA" dark="#191916" print="#fff"/>
     <color name="beige" light="#EDE8D0"/>
+    <color name="misc-ink" light="#6F6440" dark="var(--beige)"/>
     <color name="paper" light="var(--beige)" dark="#20201c" print="#fff"/>
     <color name="shade" light="var(--paper)" dark="#292822"/>
     <color name="blue" light="#0000CD" dark="#b4c7e0"/>

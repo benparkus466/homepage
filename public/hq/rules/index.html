@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../css/palette.css?v=4c5bbcded88c">
+<link rel="stylesheet" href="../../css/palette.css?v=e4328dd50b9f">
 <link rel="stylesheet" href="../../css/style.css?v=6ddf7c7d345d">
 <link rel="stylesheet" href="../../css/language-switch.css">
 <link rel="stylesheet" href="../../css/rules.css?v=20d8777f91da">
@@ -84,7 +84,7 @@
     <p>Black (<code>#000000</code>) is the color of Headquarters. Its mark is a sine wave with an 8 px period. The front page, HQ directory, Index, Wiki, Contact, CV, Archives, Rules, and editor use black waves at 25% opacity. HQ frame shadows repeat the same wave at full strength.</p>
     <p>Each company landing page uses the same wave at 25% opacity in its own color. Frame shadows use triangles for Projects, circles for Essays, and squares for Miscellany.</p>
     <h3 id="colors">Colors</h3>
-    <p>1co Projects uses ProjectsGreen, 2co Essays uses TheoryBlue, and 3co Miscellany uses Miscbeige. On the PARKUS front page, Projects and Essays use their company colors for the label and screentone shadow. Hover or keyboard focus fills the panel with the company color and switches the shadow to site ink. Miscellany uses a Miscbeige fill, dark lettering, and a site-ink shadow at rest. Hover or keyboard focus restores the page background and applies Miscbeige to the label and screentone.</p>
+    <p>1co Projects uses ProjectsGreen, 2co Essays uses TheoryBlue, and 3co Miscellany uses Miscbeige. On the PARKUS front page, Projects and Essays use their company colors for the label and screentone shadow. Hover or keyboard focus fills the panel with the company color and switches the shadow to site ink. Miscellany uses MiscInk (#6F6440), the deep tone of Miscbeige, for its label and screentone shadow. Hover or keyboard focus fills the panel with Miscbeige, uses dark lettering, and switches the shadow to site ink.</p>
     <figure class="rules-figure rules-figure--wide">
     <div class="rules-states">
       <div class="rules-states__company rules-states__company--projects"><p class="rules-states__state">At rest</p><div class="rules-states__panel">Projects</div><p class="rules-states__state">Hover <span class="notation-or">or</span> focus</p><div class="rules-states__panel is-active">Projects</div></div>
@@ -300,11 +300,12 @@ x₂ = (W + q) / 2                    right end of the caption</code></pre>
       <tr><th data-label="Name" scope="row">ProjectsGreen</th><td data-label="Light value">#2E6F40</td><td data-label="Role">1co · Projects and empirical work</td></tr>
       <tr><th data-label="Name" scope="row">TheoryBlue</th><td data-label="Light value">#0000CD</td><td data-label="Role">2co · Essays and theory</td></tr>
       <tr><th data-label="Name" scope="row">Miscbeige</th><td data-label="Light value">#EDE8D0</td><td data-label="Role">3co · Miscellany and literary work</td></tr>
+      <tr><th data-label="Name" scope="row">MiscInk</th><td data-label="Light value">#6F6440</td><td data-label="Role">3co · Miscellany lettering and screentone on the page background</td></tr>
       <tr><th data-label="Name" scope="row">AlertRed</th><td data-label="Light value">#E95000</td><td data-label="Role">alerts</td></tr>
     </tbody></table>
   </div>
   <p>The light theme uses #211F1C for site ink. The dark theme uses #191916 for the page background and #EEEAE0 for site ink. Ordinary link text inherits site ink by default. Underlines identify ordinary text links, and dotted underlines identify concept links.</p>
-  <p>On the PARKUS front page, Projects and Essays use their company colour for the label and screentone shadow. Hover or keyboard focus fills the panel with its company colour, sets the label in a contrasting colour, and switches the shadow to site ink. Miscellany starts with a Miscbeige fill, dark lettering, and an ink shadow. Hover or keyboard focus restores the page background and sets the label and screentone in Miscbeige.</p>
+  <p>On the PARKUS front page, Projects and Essays use their company colour for the label and screentone shadow. Hover or keyboard focus fills the panel with its company colour, sets the label in a contrasting colour, and switches the shadow to site ink. Miscbeige is too light to read on the page background, so Miscellany sets its label and screentone shadow in MiscInk, the deep tone of Miscbeige. Hover or keyboard focus fills the panel with Miscbeige, sets the label in dark lettering, and switches the shadow to site ink.</p>
   <p>Use the palette’s supporting tones for subdued text, borders, and shadows. Preserve the Proposition Browser’s original black-and-white screentone and the original colours of the EN/한 switch.</p>
   <h4>Type</h4>
   <p>Every piece of text on a page is one of four units. Nothing sits in between.</p>

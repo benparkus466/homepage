@@ -143,7 +143,9 @@
 }
 
 .company-gate__panel:nth-child(3) {
-  --company-color: var(--beige);
+  /* Miscbeige is a paper colour (1.2:1 on the page), so the label and screentone use its deep ink tone. */
+  --company-color: var(--misc-ink);
+  --panel-fill: var(--beige);
   --gate-tone: conic-gradient(var(--tone-ink, var(--company-color)) 25%, transparent 0);
 }
 
@@ -152,41 +154,14 @@
 .company-gate__panel > .company-gate__link {
   color: var(--label-color, var(--company-color));
 }
-.company-gate__panel:nth-child(3),
 .company-gate__panel:is(:hover, :focus-within) {
   --tone-ink: var(--ink);
   --label-color: var(--on-company);
   background-color: var(--panel-fill, var(--company-color));
 }
 
-.company-gate__panel:nth-child(3):is(:hover, :focus-within) {
-  --tone-ink: var(--company-color);
-  --label-color: var(--company-color);
-  background-color: var(--bg);
-}
-
-.company-gate__panel:nth-child(3):is(:hover, :focus-within) > .company-gate__link {
-  -webkit-text-stroke: 1px var(--pb-ink);
-  paint-order: stroke fill;
-}
-
-.company-gate__divider {
-  position: relative;
-  height: clamp(2.5rem, 11.45vw, 9rem);
-  margin-block: clamp(4rem, 10vw, 9rem);
-  background-color: var(--ink);
-  pointer-events: none;
-}
-
-.company-gate__divider::before {
-  position: absolute;
-  inset: 0;
-  content: "";
-  background-color: var(--bg);
-  mask: url("../images/gate-brackets.svg") center / auto 100% no-repeat;
-}
-
 .company-gate__welcome {
+  margin-block-start: clamp(2rem, 6vw, 5rem);
   padding: 19px 10px 58px;
   background: var(--bg);
   color: var(--ink);
@@ -259,14 +234,3 @@
 
   .company-gate__panel { aspect-ratio: 16 / 9; }
 }
-
-.company-gate__panel--hq {
-  --company-color: var(--hq-black);
-  --panel-fill: var(--hq-black);
-  --gate-tone: var(--wave);
-}
-.company-gate__panel--hq::before, .company-gate__panel--hq::after {
-  background-size: 8px 4px;
-  background-repeat: repeat;
-}
-:root[data-theme="dark"] .company-gate__panel--hq:not(:hover, :focus-within) { --label-color: var(--ink); }
