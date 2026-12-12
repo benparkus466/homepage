@@ -1,0 +1,327 @@
+<!doctype html>
+<!-- Built by build.py from src/intaglio/index.html and src/intaglio/press.js. Edit those, then run: python build.py -->
+<!-- Served at intaglio.parkuslabs.com by the Worker in intaglio/wrangler.jsonc (and at parkuslabs.com/intaglio/). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intaglio Press · PARKUS</title>
+<meta name="description" content="Turn any picture into engraved lines: banknote, stamp, hedcut, Dürer, copperplate or wavy halftone. Download PNG or SVG. Runs in your browser; nothing is uploaded.">
+<link rel="canonical" href="https://intaglio.parkuslabs.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PARKUS">
+<meta property="og:title" content="Intaglio Press">
+<meta property="og:description" content="Turn any picture into engraved lines: banknote, stamp, hedcut, Dürer, copperplate or wavy halftone. Download PNG or SVG. Runs in your browser; nothing is uploaded.">
+<meta property="og:url" content="https://intaglio.parkuslabs.com/">
+<meta name="theme-color" content="{{theme_color}}">
+<link rel="icon" href="data:image/svg+xml;base64,{{favicon}}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap">
+<script>try { if (localStorage.getItem('parkus-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
+<style>
+{{palette}}
+@font-face { font-family: 'Parkus Blackboard'; src: url('data:font/woff;base64,{{font}}') format('woff'); font-display: swap; unicode-range: U+0041-005A; }
+
+/* Intaglio Press keeps the parkuslabs.com grammar: the palette roles above, the four type units at the end of this sheet,
+   flat square controls, hover only for fine pointers. Selection is drawn in ink, the press's own colour. */
+:root {
+  color-scheme: light;
+  --font-header: 'Parkus Blackboard', Georgia, serif;
+  --font-text: Helvetica, Arial, sans-serif;
+  --mono: 'IBM Plex Mono', Consolas, monospace;
+  --fs-header: 3.5556rem;
+  --fs-body: 1.125rem;
+  --fs-detail: 0.84375rem;
+  --gutter: clamp(1rem, 3vw, 2.25rem);
+}
+:root[data-theme="dark"] { color-scheme: dark; }
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.5; }
+a { color: var(--link); text-decoration-color: var(--rule-strong); text-decoration-thickness: 1px; text-underline-offset: .22em; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button, input, select, textarea { color: inherit; font: inherit; }
+
+/* The first screen is the press: a title bar, then the preview and the controls side by side. */
+.shell { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100vh; height: 100dvh; min-height: 36rem; }
+.top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: .2rem 1.25rem; padding: .85rem var(--gutter) .75rem; border-bottom: 1px solid var(--ink); }
+.top h1 { margin: 0; line-height: 1; }
+.lede { margin: 0; color: var(--muted); }
+.top__nav { display: flex; align-items: center; gap: .5rem; align-self: center; }
+.logo { color: var(--ink); text-decoration: none; }
+.theme-toggle { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
+
+.press { display: grid; grid-template-columns: minmax(0, 1fr) 23rem; min-height: 0; }
+#stage {
+  position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; align-items: center; gap: .6rem;
+  padding: clamp(.75rem, 2.4vw, 2rem); overflow: auto; background: color-mix(in srgb, var(--ink) 9%, var(--bg));
+}
+.paper { position: relative; line-height: 0; }
+#out {
+  display: block; width: auto; height: auto; max-width: 100%; max-height: calc(100dvh - 12rem);
+  filter: drop-shadow(0 1px 1px var(--shadow-strong)) drop-shadow(0 8px 18px var(--shadow-strong));
+}
+#orig { position: absolute; }
+.stage__bar { justify-self: stretch; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem 1rem; color: var(--muted); line-height: 1.3; }
+#stat { font-variant-numeric: tabular-nums; }
+#busy { position: absolute; top: 1rem; left: 50%; transform: translateX(-50%); padding: .35rem .9rem; border-radius: 99px; background: var(--ink); color: var(--bg); line-height: 1.4; }
+
+#panel { overflow: auto; padding: .25rem 1.25rem 2rem; border-left: 1px solid var(--ink); }
+#panel h2 { margin: 1.1rem 0 .15rem; padding-top: .85rem; border-top: 1px solid var(--rule); font-weight: 700; line-height: 1.3; }
+#panel h3 { margin: 1rem 0 0; font-weight: 700; line-height: 1.3; }
+.row { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .9rem; }
+.hint { margin: .5rem 0 0; color: var(--muted); line-height: 1.4; }
+#panel button { min-height: 44px; padding: 0 .9rem; border: 1px solid var(--rule-strong); border-radius: 0; background: var(--bg); color: var(--ink); line-height: 1.2; cursor: pointer; }
+#panel button:active { background: var(--shade); }
+#panel .pri, #panel #cmpBtn[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--bg); font-weight: 700; }
+#panel .samples button[aria-pressed="true"], #panel .styles button[aria-pressed="true"], #panel .inks button[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+
+.samples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin-top: .6rem; }
+#panel .samples button { display: grid; gap: .35rem; padding: .3rem .3rem .45rem; text-align: left; }
+.samples img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+.samples span { line-height: 1.2; }
+.styles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin-top: .6rem; }
+#panel .styles button { display: flex; flex-direction: column; align-items: flex-start; gap: .2rem; padding: .55rem .7rem; text-align: left; }
+.styles b { font-weight: 700; }
+.styles span { color: var(--muted); line-height: 1.3; }
+.inks { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .75rem; }
+#panel .inks button { display: flex; align-items: center; gap: .45rem; padding: 0 .7rem; }
+.inks i { display: block; width: 1rem; height: 1rem; border: 1px solid var(--rule-strong); border-radius: 50%; }
+#panel .adv { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-top: 1.1rem; font-weight: 700; }
+.adv span { transition: transform 150ms cubic-bezier(.2, .8, .2, 1); }
+.adv[aria-expanded="true"] span { transform: rotate(180deg); }
+#adv { margin-top: .5rem; padding: 0 .9rem .9rem; border: 1px solid var(--rule); }
+.r { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 .5rem; padding-top: .45rem; line-height: 1.3; }
+.r output { color: var(--muted); font-variant-numeric: tabular-nums; }
+.r input { grid-column: 1 / -1; width: 100%; height: 30px; margin: 0; accent-color: var(--ink); }
+.s { display: grid; gap: .3rem; padding: .4rem 0; line-height: 1.3; }
+select { width: 100%; min-height: 44px; padding: 0 .5rem; border: 1px solid var(--rule-strong); border-radius: 0; background: var(--bg); color: var(--ink); }
+.c { display: flex; align-items: center; gap: .6rem; min-height: 44px; line-height: 1.3; cursor: pointer; }
+.c input { width: 20px; height: 20px; margin: 0; accent-color: var(--ink); }
+textarea { display: block; width: 100%; height: 6rem; margin-top: .5rem; padding: .5rem; border: 1px solid var(--rule-strong); background: var(--shade); color: var(--ink); line-height: 1.4; resize: vertical; }
+
+#drop { position: fixed; inset: 10px; z-index: 20; display: grid; place-items: center; border: 3px dashed var(--ink); background: color-mix(in srgb, var(--bg) 85%, transparent); color: var(--ink); font-weight: 700; pointer-events: none; }
+#toast { position: fixed; left: 50%; bottom: 20px; z-index: 21; transform: translateX(-50%); max-width: min(92vw, 34rem); padding: .6rem 1rem; background: var(--ink); color: var(--bg); line-height: 1.4; box-shadow: 0 6px 24px var(--shadow-strong); }
+
+.notes { max-width: calc(68ch + 2 * var(--gutter)); padding: 2.5rem var(--gutter) 1rem; }
+.notes h2 { margin: 0; font-weight: 700; }
+.notes ol { margin: .75rem 0 0; padding-left: 1.4rem; line-height: 1.6; }
+.notes li { margin-bottom: .75rem; }
+.notes .cite { display: block; margin-top: .2rem; color: var(--muted); line-height: 1.45; }
+.foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1.25rem; padding: 1.25rem var(--gutter) 2rem; border-top: 1px solid var(--rule); color: var(--muted); }
+
+/* Narrower: the lede drops under the title; on phones the title takes the whole first row. */
+@media (max-width: 75rem) {
+  .top { grid-template-columns: minmax(0, 1fr) auto; }
+  .lede { grid-row: 2; grid-column: 1 / -1; }
+}
+@media (max-width: 40rem) {
+  .top h1 { grid-column: 1 / -1; }
+  .lede { grid-column: 1; }
+  .top__nav { grid-row: 2; grid-column: 2; }
+}
+@media (max-width: 54rem) {
+  .shell { display: block; height: auto; min-height: 0; }
+  .press { grid-template-columns: minmax(0, 1fr); }
+  #panel { overflow: visible; border-left: 0; border-top: 1px solid var(--ink); }
+  #out { max-height: 72vh; }
+}
+@media (hover: hover) and (pointer: fine) {
+  #panel button:hover { border-color: var(--ink); }
+  .logo:hover { color: var(--muted); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .adv span { transition: none; }
+}
+
+/* Type units, as on parkuslabs.com: header, body and detail are the only type on the page (no work title here). */
+body, button, select, .lede, .hint, #panel h2, #panel h3, .notes, .notes h2, #toast, #drop {
+  font-family: var(--font-text); font-size: var(--fs-body); letter-spacing: 0; text-transform: none;
+}
+h1 { font-family: var(--font-header); font-size: min(var(--fs-header), 10vw); font-weight: 400; letter-spacing: 0; text-transform: uppercase; }
+.r > span, .s > span, .r output, .c, .styles span, .samples span, .stage__bar, #busy, .notes .cite, .foot {
+  font-family: var(--mono); font-size: var(--fs-detail); letter-spacing: 0; text-transform: uppercase;
+}
+textarea { font-family: var(--mono); font-size: var(--fs-detail); text-transform: none; }
+/* Marks at their own scale: the PARKUS logo and the theme switch. */
+.logo { font-family: var(--font-header); font-size: 1.24rem; font-weight: 400; letter-spacing: .14em; text-transform: uppercase; }
+.theme-toggle { font-size: 1.25rem; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <h1>Intaglio Press</h1>
+    <p class="lede">Turn any picture into engraved lines</p>
+    <nav class="top__nav" aria-label="PARKUS">
+      <a class="logo" href="https://parkuslabs.com/">Parkus</a>
+      <button class="theme-toggle" id="themeBtn" type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true">◐</span></button>
+    </nav>
+  </header>
+  <main class="press">
+    <section id="stage" aria-label="Preview">
+      <div class="paper">
+        <canvas id="out" width="720" height="900" aria-label="Engraved result"></canvas>
+        <canvas id="orig" hidden aria-label="Original image"></canvas>
+      </div>
+      <div class="stage__bar"><span id="src"></span><span id="stat">Preparing…</span></div>
+      <div id="busy" hidden>Engraving…</div>
+    </section>
+
+    <aside id="panel">
+      <div class="row">
+        <button class="pri" id="openBtn" type="button">Open image</button>
+        <button id="pasteBtn" type="button">Paste image</button>
+        <button id="cmpBtn" type="button" aria-pressed="false">Show original</button>
+        <input type="file" id="file" accept="image/*" hidden>
+      </div>
+      <p class="hint">Or drop an image anywhere on the page, or paste one with Ctrl+V (⌘V on a Mac).</p>
+
+      <h2>Samples</h2>
+      <div class="samples" id="samples">
+        <button type="button" data-s="fireworks" aria-pressed="false"><img src="samples/fireworks-thumb.jpg" alt="" width="120" height="120"><span>Fireworks</span></button>
+        <button type="button" data-s="portrait" aria-pressed="false"><img src="samples/portrait-thumb.jpg" alt="" width="120" height="120"><span>Portrait</span></button>
+        <button type="button" data-s="pomeranian" aria-pressed="false"><img src="samples/pomeranian-thumb.jpg" alt="" width="120" height="120"><span>Pomeranian</span></button>
+      </div>
+
+      <h2>Style</h2>
+      <div class="styles" id="styles">
+        <button type="button" data-p="bank"><b>Banknote</b><span>Unbroken smooth lines, guilloché border</span></button>
+        <button type="button" data-p="stamp"><b>Stamp</b><span>Perforated edge, cross-hatching and dots</span></button>
+        <button type="button" data-p="hedcut"><b>Hedcut</b><span>Newspaper-portrait stipple, hatching, outlines</span></button>
+        <button type="button" data-p="durer"><b>Dürer</b><span>Hand-cut lines that wrap the form</span></button>
+        <button type="button" data-p="copper"><b>Copperplate</b><span>19th-century lines and lozenge dots</span></button>
+        <button type="button" data-p="wavy"><b>Wavy halftone</b><span>Wavy lines that swell with tone</span></button>
+      </div>
+      <input type="hidden" id="style" value="">
+
+      <h2>Adjust</h2>
+      <label class="r"><span>Line spacing</span><output></output><input type="range" id="spacing" min="2.5" max="14" step="0.5" value="5" data-u=" px"></label>
+      <label class="r"><span>Line weight</span><output></output><input type="range" id="maxw" min="0.2" max="1" step="0.05" value="0.8" data-u="%"></label>
+      <label class="r"><span>Brightness</span><output></output><input type="range" id="bright" min="-0.4" max="0.4" step="0.02" value="0"></label>
+      <label class="r"><span>Contrast</span><output></output><input type="range" id="contrast" min="0.5" max="2.5" step="0.05" value="1.15" data-u="×"></label>
+      <div class="inks" id="inks" role="group" aria-label="Ink colour">
+        <button type="button" data-ink="black"><i></i>Black</button>
+        <button type="button" data-ink="green"><i></i>Green</button>
+        <button type="button" data-ink="blue"><i></i>Blue</button>
+        <button type="button" data-ink="red"><i></i>Red</button>
+        <button type="button" data-ink="sepia"><i></i>Sepia</button>
+      </div>
+      <input type="hidden" id="ink" value="black">
+
+      <button class="adv" id="advBtn" type="button" aria-expanded="false" aria-controls="adv">Advanced settings <span aria-hidden="true">▾</span></button>
+      <div id="adv" hidden>
+        <h3>Layout</h3>
+        <label class="s"><span>Line layout</span>
+          <select id="mode">
+            <option value="clean">Unbroken lines (banknote)</option>
+            <option value="hedcut">Stipple grid (hedcut)</option>
+            <option value="flow">Flow lines (hand-cut)</option>
+            <option value="straight">Parallel lines</option>
+            <option value="concentric">Concentric circles</option>
+            <option value="spiral">Spiral</option>
+          </select>
+        </label>
+        <label class="r" data-m="clean hedcut flow straight"><span>Base angle</span><output></output><input type="range" id="angle" min="-90" max="90" step="5" value="35" data-u="°"></label>
+        <label class="r" data-m="clean hedcut"><span>Follow the form</span><output></output><input type="range" id="bend" min="0" max="1" step="0.05" value="0.6" data-u="%"></label>
+        <label class="r" data-m="clean"><span>Relief (push lines by brightness)</span><output></output><input type="range" id="relief" min="0" max="8" step="0.25" value="2" data-u=" px"></label>
+        <label class="s" data-m="clean hedcut flow"><span>Direction method</span>
+          <select id="fmethod">
+            <option value="st">Structure tensor</option>
+            <option value="etf">Edge tangent flow</option>
+          </select>
+        </label>
+        <label class="r" data-m="clean hedcut flow"><span>Flow smoothness</span><output></output><input type="range" id="fsmooth" min="2" max="30" step="1" value="9" data-u=" px"></label>
+        <label class="r" data-m="clean hedcut flow"><span>Use base angle in flat areas</span><output></output><input type="range" id="ffall" min="0" max="1" step="0.05" value="0.15" data-u="%"></label>
+        <label class="r" data-m="clean hedcut flow"><span>Flow rotation (0° along contours, 90° across)</span><output></output><input type="range" id="foff" min="0" max="90" step="5" value="0" data-u="°"></label>
+        <label class="r" data-m="concentric spiral"><span>Centre, horizontal</span><output></output><input type="range" id="cx" min="0" max="1" step="0.01" value="0.5" data-u="%"></label>
+        <label class="r" data-m="concentric spiral"><span>Centre, vertical</span><output></output><input type="range" id="cy" min="0" max="1" step="0.01" value="0.45" data-u="%"></label>
+
+        <div data-m="clean flow straight concentric spiral">
+          <h3>Waves</h3>
+          <label class="r"><span>Wave amplitude</span><output></output><input type="range" id="amp" min="0" max="8" step="0.25" value="0" data-u=" px"></label>
+          <label class="r"><span>Wavelength</span><output></output><input type="range" id="wlen" min="12" max="140" step="2" value="48" data-u=" px"></label>
+          <label class="r"><span>Extra wave in dark areas</span><output></output><input type="range" id="tamp" min="0" max="8" step="0.25" value="0" data-u=" px"></label>
+        </div>
+
+        <h3>Tone</h3>
+        <label class="r"><span>Midtones (higher is lighter)</span><output></output><input type="range" id="mid" min="0.4" max="2.5" step="0.05" value="1"></label>
+        <label class="r"><span>Detail boost</span><output></output><input type="range" id="detail" min="0" max="2" step="0.1" value="0.5"></label>
+
+        <h3>Line shape</h3>
+        <label class="r"><span>Thinnest line or dot</span><output></output><input type="range" id="hair" min="0" max="1.5" step="0.05" value="0.3" data-u=" px"></label>
+        <label class="r"><span>Blank highlights</span><output></output><input type="range" id="cut" min="0" max="0.4" step="0.01" value="0.06" data-u="%"></label>
+        <label class="r" data-m="clean flow straight concentric spiral"><span>Smooth weight changes</span><output></output><input type="range" id="smooth" min="0" max="3" step="0.1" value="0.3" data-u="×"></label>
+        <label class="c" data-m="flow"><input type="checkbox" id="taper" checked> Pointed line ends (burin marks)</label>
+
+        <h3>Cross-hatching and dots</h3>
+        <label class="c"><input type="checkbox" id="cross" checked> Add cross-hatching in dark areas</label>
+        <label class="r" data-if="cross" data-m="clean flow straight concentric spiral"><span>Cross angle</span><output></output><input type="range" id="cang" min="20" max="90" step="5" value="55" data-u="°"></label>
+        <label class="r" data-if="cross"><span>Cross-hatching starts at</span><output></output><input type="range" id="ct" min="0.2" max="0.95" step="0.05" value="0.55" data-u="%"></label>
+        <div data-m="clean flow straight concentric spiral">
+          <label class="c"><input type="checkbox" id="dots"> Dots between lines</label>
+          <label class="r" data-if="dots"><span>Dots start at</span><output></output><input type="range" id="dt" min="0.1" max="0.95" step="0.05" value="0.65" data-u="%"></label>
+          <label class="r" data-if="dots"><span>Dot size</span><output></output><input type="range" id="dsz" min="0.1" max="0.8" step="0.05" value="0.45" data-u="%"></label>
+        </div>
+
+        <h3>Outlines</h3>
+        <label class="c"><input type="checkbox" id="outline"> Draw outlines</label>
+        <label class="r" data-if="outline"><span>Outline amount</span><output></output><input type="range" id="ostr" min="0" max="1" step="0.05" value="0.5" data-u="%"></label>
+        <label class="r" data-if="outline"><span>Outline weight</span><output></output><input type="range" id="ow" min="0.6" max="3" step="0.1" value="1" data-u=" px"></label>
+
+        <h3>Border and size</h3>
+        <label class="s"><span>Border</span>
+          <select id="frame">
+            <option value="none">None</option>
+            <option value="bank">Guilloché band (banknote)</option>
+            <option value="stamp">Perforated (stamp)</option>
+          </select>
+        </label>
+        <label class="s"><span>Resolution (long side)</span>
+          <select id="res">
+            <option value="700">700 px (fast)</option>
+            <option value="1000" selected>1000 px</option>
+            <option value="1400">1400 px</option>
+            <option value="2000">2000 px (slow)</option>
+          </select>
+        </label>
+      </div>
+
+      <h2>Export</h2>
+      <div class="row">
+        <button class="pri" id="pngBtn" type="button">Download PNG</button>
+        <button id="svgBtn" type="button">Download SVG</button>
+        <button id="copyImgBtn" type="button">Copy image</button>
+        <button id="copyBtn" type="button">Copy SVG code</button>
+      </div>
+      <textarea id="svgBox" hidden readonly aria-label="SVG code" spellcheck="false"></textarea>
+
+    </aside>
+  </main>
+</div>
+
+<section class="notes" aria-labelledby="how">
+  <h2 id="how">How it works</h2>
+  <ol>
+    <li><b>Unbroken lines (banknote).</b> The direction of the picture is integrated into one smooth phase function (least-squares Poisson), and its contour lines become the engraved lines. Lines never stop or split; they only crowd together or spread apart, and their weight is corrected for the local spacing so the tone holds. <span class="cite">Simplified from Ostromoukhov's deformed copperplate (1999) and the phase idea in Knöppel et al., Stripe Patterns on Surfaces (2015).</span></li>
+    <li><b>Relief.</b> Lines are nudged sideways by the blurred brightness, the embossed look of banknote relief lines. The strength is capped so lines never cross.</li>
+    <li><b>Stipple grid (hedcut).</b> Two phase fields, one along the flow and one across it, form a grid that bends with the face. Each grid point gets a dot sized by the tone; darker points stretch into dashes, then join into lines, and the darkest get a crossing stroke. Flow-smoothed difference-of-Gaussians outlines add the contour lines a hedcut artist draws. <span class="cite">Son, Lee, Kang &amp; Lee, Structure Grid for Directional Stippling (2011); Kang, Lee &amp; Chui, Coherent Line Drawing (2007).</span></li>
+    <li><b>Tone to weight.</b> Each line swells where the picture is dark and thins where it is light, smoothed along the line.</li>
+    <li><b>Flow lines (hand-cut).</b> Lines traced along the structure-tensor or edge-tangent-flow direction stop when they get close to a neighbour. That keeps the spacing even and leaves burin-like line ends. <span class="cite">Kyprianidis &amp; Döllner (2008), Kang et al. (2007), Jobard &amp; Lefer (1997).</span></li>
+    <li><b>Cross-hatching and dots.</b> A second layer of lines appears only in darker areas, and dots fill the lozenge gaps between them, the 19th-century dot-and-lozenge.</li>
+    <li><b>Guilloché border.</b> Seven sine strands run around a rounded rectangle, each shifted in phase, braiding into a rope pattern.</li>
+      
+  </ol>
+</section>
+<footer class="foot">
+  <a class="logo" href="https://parkuslabs.com/">Parkus</a>
+  <span>Images stay in your browser. Nothing is uploaded.</span>
+</footer>
+<div id="drop" hidden>Drop the image to engrave it</div>
+<div id="toast" hidden role="status" aria-live="polite"></div>
+<script>
+{{script}}
+</script>
+</body>
+</html>

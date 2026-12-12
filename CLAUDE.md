@@ -213,6 +213,7 @@ examples/markup.html    태그 사용 예시(noindex)
 - Cloudflare Worker `homepage1`이 이 저장소 + `parkuslabs.com`에 연결됨. `wrangler.jsonc`의 `name`도 `homepage1`.
 - 예전 Worker `homepage`(빌드 실패), `tiny-forest-7e1c`(테스트), `green-king-f42e`(예전 PARKUS LABS 카드 — `archive/ARCHIVE-LANDING-20261029/`로 보관)는 지워도 됨.
 - 도메인: Worker → Settings → Domains & Routes → Custom domain.
+- Intaglio Press(`intaglio.parkuslabs.com`, 2026-12-13): 판화 도구 단독 페이지. 원본은 `src/intaglio/index.html`(틀·스타일)과 `press.js`(동작), 샘플 사진은 `public/intaglio/samples/`(메타데이터 제거). `build.py`가 한 장짜리 `public/intaglio/index.html`로 묶는다. 배포는 별도 Worker `intaglio`(설정 `intaglio/wrangler.jsonc`, 저장소 연결 시 루트 디렉터리 `intaglio`)가 `public/intaglio/`만 올린다. 본 사이트 Worker에는 코드를 넣지 않는다(`_redirects`·`_headers`가 Worker 응답에는 적용되지 않음).
 
 ## 알려진 한계 / TODO
 

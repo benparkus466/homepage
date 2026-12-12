@@ -13,7 +13,8 @@ Python 3.8+, standard library only. What it does, per page:
   3. Writes <title>, description, canonical URL, hreflang alternates and Open Graph tags. A work page takes them from
      its catalogue entry: og:title = <title>, og:description = <answer> (falls back to <scope>).
 
-HTML pages and css/palette.css are generated. Other assets in public/ are published as is.
+HTML pages and css/palette.css are generated, and so are two standalone pages: hq/editor/ and intaglio/ (Intaglio Press,
+from src/intaglio/). Other assets in public/ are published as is.
 Generated pages start with a "Built by build.py" comment: edit their source, not the output.
 
 Page source format (src/pages/<same path as in public/>):
@@ -749,6 +750,23 @@ def owner_editor(palette):
             .replace('{{font}}', font.decode('ascii')).replace('{{wave}}', wave.decode('ascii')))
 
 
+def intaglio_press(palette, theme_color):
+    """Package Intaglio Press, the standalone engraving tool, as one page with its script, palette, header face and icon inline.
+    intaglio/wrangler.jsonc serves the folder at intaglio.parkuslabs.com; the samples sit beside the page in public/intaglio/."""
+    import base64
+    folder = SRC / 'intaglio'
+    template = (folder / 'index.html').read_text(encoding='utf-8')
+    script = (folder / 'press.js').read_text(encoding='utf-8').rstrip('\n')
+    if '</script' in script.lower():
+        errors.append('src/intaglio/press.js: must not contain "</script" (it is inlined into the page)')
+    inline = {'palette': palette.rstrip('\n'), 'theme_color': theme_color,
+              'font': base64.b64encode((OUT / 'fonts/parkus-blackboard.woff').read_bytes()).decode('ascii'),
+              'favicon': base64.b64encode((OUT / 'favicon.svg').read_bytes()).decode('ascii')}
+    for key, value in inline.items():
+        template = template.replace('{{%s}}' % key, value)
+    return template.replace('{{script}}', script)   # last, so nothing inside the script is ever substituted
+
+
 def main():
     check = '--check' in sys.argv[1:]
     site = json.loads((SRC / 'site.json').read_text(encoding='utf-8'))
@@ -777,6 +795,7 @@ def main():
     built[PALETTE_PATH] = M['notation'].palette_css()
     built['images/hq-wave.svg'] = (SRC / 'hq-editor/wave.svg').read_text(encoding='utf-8')
     built['hq/editor/index.html'] = owner_editor(built[PALETTE_PATH])
+    built['intaglio/index.html'] = intaglio_press(built[PALETTE_PATH], M['notation'].colors['bg']['light'])
     for w in M['works']:
         if w['shelf'] != 'archive' and w['path'] not in built:
             warnings.append('catalog.xml: %s has no page (src/pages/%s)' % (w['id'], w['path']))

@@ -1,0 +1,10 @@
+// Cloudflare Workers config for Intaglio Press at intaglio.parkuslabs.com: serve public/intaglio/ as is. No code, no build step.
+// A second Worker connected to this repository with "intaglio" as its root directory; the site itself stays on ../wrangler.jsonc.
+// "name" must match that Worker's name in the Cloudflare dashboard. The page is built by ../build.py from ../src/intaglio/.
+{
+  "name": "intaglio",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "../public/intaglio"
+  }
+}
