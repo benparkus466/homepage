@@ -76,7 +76,8 @@ p { overflow-wrap: break-word; }
 .nav > a, .nav summary { font-weight: 500; line-height: 1.35; }
 .nav > a, .nav summary, .theme-toggle { display: inline-flex; align-items: center; min-height: 42px; color: var(--muted); white-space: nowrap; }
 .nav > a { text-decoration: none; }
-.nav > a:hover, .nav > a[aria-current], .nav summary:hover, .menu[open] > summary { color: var(--ink); text-decoration: underline; text-underline-offset: .34em; }
+.nav summary:hover, .menu[open] > summary { color: var(--ink); }
+.nav > a:hover, .nav > a[aria-current] { color: var(--ink); text-decoration: underline; text-underline-offset: .34em; }
 .theme-toggle { flex: none; justify-content: center; width: 36px; padding: 0; border: 0; background: none; font: 1.22rem/1 Georgia, serif; cursor: pointer; }
 .theme-toggle:hover, .theme-toggle[aria-pressed="true"] { color: var(--accent); }
 .menu { position: relative; }
@@ -91,7 +92,8 @@ p { overflow-wrap: break-word; }
   box-shadow: 0 .35rem .8rem var(--shadow-soft);
 }
 .menu:not([open]) > .menu__panel { display: none; }   /* a closed panel must not widen the page on narrow phones */
-.menu__panel a { display: inline-block; padding-block: .08rem; }
+.menu__panel a { display: inline-block; padding-block: .08rem; text-decoration: none; }
+.menu__panel a:is(:hover, :focus-visible) { color: var(--bg); background: var(--ink); }
 .map, .map ul, .map__site, .map__social { list-style: none; margin: 0; padding: 0; }
 .map__cat + .map__cat { margin-top: .8rem; }
 .map__head { font-weight: 600; }
@@ -164,7 +166,7 @@ body[data-cat] .catalogue-page > .bar { height: 3px; background: var(--company-c
 .tree__tools { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; margin: 1.35rem 0 0; }
 .search { display: flex; align-items: center; gap: .7rem; flex: 1 1 15rem; max-width: 26rem; min-width: 0; border-bottom: 1px solid var(--ink); }
 .search:focus-within { outline: 1px solid var(--accent); outline-offset: .2rem; }
-.search__label { color: var(--muted); line-height: 1; }
+.search__label { color: var(--muted); line-height: 1; white-space: nowrap; }
 .search input { width: 100%; min-width: 0; min-height: 42px; padding: .3rem .2rem; border: 0; background: none; outline: none; }
 .search input::placeholder { color: var(--faint); }
 .chips { display: flex; gap: .25rem .65rem; flex-wrap: wrap; }
@@ -558,6 +560,80 @@ pre { max-width: 100%; overflow: auto; padding: .6rem .8rem; background: var(--s
 @media print {
   .top, .foot, .skip-content, .tree__tools, .btn { display: none; }
   .page { padding: 0; }
+}
+
+/* The editor, HQ and company entrances share one 8 × 4 px sine tile.
+   Keep the lightly printed field and the solid shadow on separate layers. */
+.hq-page, .company-cover {
+  --wave: url("../images/hq-wave.svg");
+  --tone: var(--hq-black);
+  --stamp: var(--wave);
+  --offset: 16px;
+  --tint: .25;
+}
+.company-cover[data-cat="PROJECTS"] {
+  --tone: var(--company-color);
+  --stamp: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M4 1 7.2 6.6H.8Z'/%3E%3C/svg%3E");
+}
+.company-cover[data-cat="ESSAYS"] {
+  --tone: var(--company-color);
+  --stamp: radial-gradient(circle, var(--ink) 2.2px, transparent 2.4px);
+}
+.company-cover[data-cat="MISC"] {
+  --tone: color-mix(in srgb, var(--beige) 65%, var(--ink));
+  --stamp: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M1.75 1.75h4.5v4.5h-4.5Z'/%3E%3C/svg%3E");
+}
+.hq-page { --company-color: var(--hq-black); }
+.hq-page .hq-directory .entry-subject { color: var(--ink); }
+@media screen {
+  :is(.hq-page, .company-cover)::before {
+    content: ""; position: fixed; inset: 0; z-index: -2;
+    pointer-events: none; background: var(--tone); opacity: var(--tint);
+    mask-image: var(--wave);
+  }
+  :is(.hq-page, .company-cover) > main.page {
+    position: relative; width: calc(100% - 2 * var(--gutter) - var(--offset));
+    margin: clamp(1.2rem, 3.5vw, 3rem) auto calc(3rem + var(--offset));
+    left: calc(-.5 * var(--offset)); border: 3px solid var(--ink); background: var(--bg);
+    overflow-wrap: anywhere;
+  }
+  :is(.hq-page, .company-cover) > main.page:not(.miscellany-page) { padding-top: clamp(2rem, 4vw, 3.4rem); }
+  :is(.hq-page, .company-cover) > main.page::after {
+    content: ""; position: absolute; z-index: -1; pointer-events: none;
+    inset: calc(var(--offset) - 3px) calc(-3px - var(--offset)) calc(-3px - var(--offset)) calc(var(--offset) - 3px);
+    background: var(--tone); mask-image: var(--stamp); mask-size: 8px 4px;
+  }
+  .company-cover > main.page::after { mask-size: 8px 8px; }
+  :is(.hq-page, .company-cover) .foot { background: var(--bg); }
+  .company-cover:not([data-cat="MISC"]) main > .kicker { color: var(--tone); }
+  .hq-page .bar { height: 3px; background: var(--hq-black); }
+  :root:not([data-theme="dark"]) .hq-page :is(.logo, .page h1) { color: var(--hq-black); }
+  :root[data-theme="dark"] .hq-page { background: color-mix(in srgb, var(--bg) 83%, var(--ink)); }
+  :root[data-theme="dark"] .hq-page .bar { background: var(--ink); }
+  @media (max-width: 700px) {
+    .hq-page, .company-cover { --offset: 8px; }
+    :is(.hq-page, .company-cover) > main.page { width: calc(100% - 30px); padding-inline: 1rem; }
+    :is(.hq-page, .company-cover) .page h1:not(#work-title) { font-size: min(var(--fs-header), 7.7vw); }
+  }
+}
+.hq-links {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 2rem; border-top: 2px solid var(--ink); border-left: 1px solid var(--rule-strong);
+}
+.hq-links a {
+  display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+  min-height: 4.5rem; padding: .9rem 1.2rem; text-decoration: none; font-weight: 700;
+  border-right: 1px solid var(--rule-strong); border-bottom: 1px solid var(--rule-strong);
+}
+.hq-links a::after {
+  content: ""; width: .46em; height: .46em; flex: none;
+  border-block-start: 1.5px solid; border-inline-end: 1.5px solid;
+  transform: rotate(45deg); margin-inline-end: .16em;
+}
+.hq-links a:is(:hover, :focus-visible, :active) { color: var(--bg); background: var(--ink); }
+@media (max-width: 700px) {
+  .hq-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hq-links a { min-height: 3.5rem; padding: .6rem; }
 }
 
 /* ===== Type units — the only rules that set font family, size, case and tracking (the four units are defined with the

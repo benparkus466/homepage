@@ -2,7 +2,7 @@
 
 ## 최우선 규칙
 
-- 본부중대(`/hq/`)는 대문·색인·위키·연락처·CV·아카이브를 관리한다. 실증은 `/1co/`, 이론은 `/2co/`, 문학은 `/3co/`에 둔다. 각 중대의 규율은 해당 대문의 `#rules`에 두고 한국어판은 `/ko/` 아래 같은 경로를 쓴다.
+- 본부중대(`/hq/`)는 대문·색인·위키·연락처·CV·아카이브를 관리한다. 실증은 `/1co/`, 이론은 `/2co/`, 문학은 `/3co/`에 둔다. 본부 대문은 `/hq/home/`에 둔다. 중대별 규율은 `/hq/rules/`에 모으고 각 대문의 기존 `#rules` 링크는 해당 규율로 연결한다. 한국어판은 `/ko/` 아래 같은 경로를 쓴다.
 - 글자는 헤더·제목·본문·정보의 네 단위로 편집한다. **헤더**와 로고의 영문 대문자는 [Parkus Blackboard](public/fonts/MANIFEST-parkus-blackboard.txt), **제목**은 Helvetica Bold, **본문**은 Helvetica Regular, **정보**는 고정폭 산세리프 IBM Plex Mono로 표시한다. 작품 제목은 넓은 화면에서 본문의 약 4.1743배이며 섹션 제목은 본문 크기의 굵은 글씨다. 날짜·캡션·태그는 정보에 속한다. 정보의 영문은 대문자고 `or`는 소문자다. HTML에는 일반 문자를 쓴다.
 - 공통 규칙은 [영문 규칙 페이지](src/pages/hq/rules/index.html)와 [한국어 규칙 페이지](src/pages/ko/hq/rules/index.html)에서 공개한다. 중대별 규율은 이 공통 규칙 아래 적용한다.
 
@@ -11,6 +11,7 @@
 - 공책 분류 코드와 필기 기호는 [src/notation.xml](src/notation.xml)을 기준으로 사용한다. 새 글은 `src/notes/<작품 ID>.xml`에 쓰고, 해당 페이지에서 `<pv-note ref="<작품 ID>"></pv-note>`로 불러온다. 예제는 [src/notes/notation-example.xml](src/notes/notation-example.xml)에 있다.
 - 날짜·그림 및 표 캡션·분류 태그에는 공통 디테일 서체인 고정폭 산세리프를 사용한다. [공통 CSS](public/css/style.css)의 Type units에서 `--mono`를 적용한다. 날짜는 `<time datetime="…">`, 캡션은 `<figcaption>` 또는 `<caption>`, 인라인 분류 태그는 `.notation-tag`로 표시한다.
 - 사이트 분류와 공개 작품 ID는 [public/catalog.xml](public/catalog.xml)로 관리한다. 공책 분류 코드와 공개 작품의 카테고리는 독립적이다. 이미 공유한 문단·그림 ID는 유지한다.
+- 본부중대 지정색은 검정(`--hq-black`), 상징 무늬는 8px 주기 사인파다. 본부 소속 페이지와 편집기는 검정 사인파, 각 중대 대문은 중대색 사인파를 배경에 불투명도 25%로 적용한다. 그림자는 HQ 사인파, 1중대 세모, 2중대 동그라미, 3중대 네모를 쓴다. 펼친 메뉴 링크에는 밑줄을 쓰지 않는다.
 - 1co Projects uses ProjectsGreen, 2co Essays uses TheoryBlue, and 3co Miscellany uses Miscbeige. Apply these identities to the company landing pages, HQ panels, interactive accents, and Welcome symbols. On the HQ front page, Projects and Essays use their company color for labels and screentones. Hover or keyboard focus fills those panels with the company color, uses contrasting label text, and switches the screentone to site ink. Miscellany uses a Miscbeige fill, dark lettering, and a site-ink shadow at rest. Hover or keyboard focus restores the page background and applies Miscbeige to the label and screentone.
 - 밝은 테마 팔레트는 Miscbeige `#EDE8D0` (`--beige`), TheoryBlue `#0000CD` (`--blue`), ProjectsGreen `#2E6F40` (`--accent`), BackgroundWhite `#FAFAFA` (`--bg`), AlertRed `#E95000` (`--alert`)를 쓴다. 링크 기본 글자색은 `--link`로 본문색을 참조한다. 일반 본문 링크는 실선 밑줄, 개념 링크는 점선 밑줄로 표시한다.
 - 공통 푸터의 모든 글자는 Helvetica를 우선 사용하고, 링크에는 밑줄을 표시하지 않는다. Projects 세모, Essays 동그라미, Miscellany 네모는 각각 초록, 파랑, 베이지로 표시한다. 세 도형의 외곽선과 마우스·키보드 선택 시 채워지는 동작을 유지한다.

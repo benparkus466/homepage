@@ -12,7 +12,7 @@ import xml.etree.ElementTree as ET
 PALETTE_PATH = 'css/palette.css'
 APPROVED_COLORS = {
     'bg': '#FAFAFA', 'beige': '#EDE8D0', 'blue': '#0000CD', 'accent': '#2E6F40', 'alert': '#E95000',
-    'link': 'var(--ink)',
+    'hq-black': '#000000', 'link': 'var(--ink)',
     'paper': 'var(--beige)', 'shade': 'var(--paper)',
     'emblem-projects': 'var(--accent)', 'emblem-essays': 'var(--blue)',
     'pb-paper': '#fff', 'pb-ink': '#000',
@@ -206,7 +206,7 @@ class Notation:
 
     def palette_table(self, strings):
         rows = []
-        for label, token in (('Miscbeige', 'beige'), ('TheoryBlue', 'blue'), ('ProjectsGreen', 'accent'),
+        for label, token in (('HQ Black', 'hq-black'), ('Miscbeige', 'beige'), ('TheoryBlue', 'blue'), ('ProjectsGreen', 'accent'),
                              ('BackgroundWhite', 'bg'), ('AlertRed', 'alert')):
             hex_value = escape(self.colors[token]['light'])
             rows.append('<tr><th scope="row"><code>%s</code></th><td>'

@@ -195,3 +195,10 @@
 .rules-drawing .rd-end { fill: var(--muted); }
 .rules-drawing .rd-tone-dot { fill: var(--rule-strong); }
 .rules-drawing text { fill: var(--ink); }
+
+.rules-states__company--hq { --rs-company: var(--hq-black); --rs-fill: var(--hq-black); --rs-on: var(--pb-paper); }
+.rules-states__company--hq .rules-states__panel::before,
+.rules-states__company--hq .rules-states__panel::after {
+  background-image: var(--wave); background-size: 8px 4px;
+}
+:root[data-theme="dark"] .rules-states__company--hq .rules-states__panel:not(.is-active) { --rs-label: var(--ink); }

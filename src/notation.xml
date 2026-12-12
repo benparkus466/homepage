@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <notation version="1">
   <palette>
+    <color name="hq-black" light="#000000"/>
     <color name="bg" light="#FAFAFA" dark="#191916" print="#fff"/>
     <color name="beige" light="#EDE8D0"/>
     <color name="paper" light="var(--beige)" dark="#20201c" print="#fff"/>

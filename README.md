@@ -1,6 +1,6 @@
 # PARKUS
 
-The site is divided into Headquarters (`/hq/`), Projects (`/1co/`), Essays (`/2co/`), and Miscellany (`/3co/`). Headquarters includes the home page, Index, Wiki, Contact, CV, and Archives. Each company has its own rules at `#rules`. Korean editions use the same paths under `/ko/`. Earlier versions are frozen under `/archive/ARCHIVE-*/`.
+The site is divided into Headquarters (`/hq/`), Projects (`/1co/`), Essays (`/2co/`), and Miscellany (`/3co/`). Headquarters includes the home page, Index, Wiki, Contact, CV, and Archives. The HQ directory is at `/hq/home/`. Company rules are collected at `/hq/rules/`. Legacy `#rules` links on company pages lead to the corresponding section. Korean editions use the same paths under `/ko/`. Earlier versions are frozen under `/archive/ARCHIVE-*/`.
 
 Build: `python build.py` (Python 3.8+, standard library only) compiles `src/pages/` into plain static HTML in `public/`: shared header and footer, everything from `public/catalog.xml` pre-rendered, Open Graph tags. `python build.py --check` exits 1 if `public/` is out of date.
 

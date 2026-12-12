@@ -1,0 +1,32 @@
+---
+title: Headquarters — PARKUS
+description: Index, Wiki, Contact, CV, Archives, and Rules. Browse recent writing and the subject index.
+---
+<main class="page hq-directory" id="main-content">
+  <header id="welcome">
+    <p class="kicker">Headquarters</p>
+    <h1>HQ</h1>
+    <div class="bar"></div>
+  </header>
+  <nav class="hq-links" aria-label="Headquarters">
+    <a href="../index/">Index</a>
+    <a href="../wiki/">Wiki</a>
+    <a href="../contact/">Contact</a>
+    <a href="../cv/">CV</a>
+    <a href="../archives/">Archives</a>
+    <a href="../rules/">Rules</a>
+  </nav>
+  <section class="folio-section" id="recent" aria-labelledby="recent-title">
+    <header class="section-heading">
+      <h2 id="recent-title">Recent writing</h2>
+      <a href="../index/">Full index</a>
+    </header>
+    <div class="recent-works" data-recent-works></div>
+  </section>
+
+  <section class="folio-section" id="subjects" aria-labelledby="subjects-title">
+    <header class="section-heading"><h2 id="subjects-title">Subject index</h2></header>
+    <div class="subject-grid" data-subject-directory></div>
+  </section>
+</main>
+<script>if (location.hash === '#rules') location.replace('../rules/#rules');</script>

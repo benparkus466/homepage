@@ -12,7 +12,7 @@ styles: rules
     <p>Use CATEGORY-SUBCATEGORY-YYYYMMDD. When multiple works share both category codes and the same date, append -1, -2, -3 in publication order. <code>ESSAYS-AIGENERATED-20261210-1</code></p>
     <h3>Site structure</h3>
     <ul>
-      <li><strong>HQ</strong> holds the home page, the <a href="../index/">Index</a>, <a href="../wiki/">Wiki</a>, <a href="../contact/">Contact</a>, <a href="../cv/">CV</a>, and <a href="../archives/">Archives</a>.</li>
+      <li><strong>HQ</strong> maintains the <a href="../home/">HQ directory</a>, the <a href="../index/">Index</a>, <a href="../wiki/">Wiki</a>, <a href="../contact/">Contact</a>, <a href="../cv/">CV</a>, and <a href="../archives/">Archives</a>.</li>
       <li><a href="../../1co/">1st Company</a> holds projects and empirical work, <a href="../../2co/">2nd Company</a> holds theory and essays, and <a href="../../3co/">3rd Company</a> holds literary work.</li>
     </ul>
     <h3>Four type units</h3>
@@ -25,18 +25,43 @@ styles: rules
     <div class="rules-data" role="group" aria-label="The four type units drawn as squares; each side is the unit's size in pixels at a 16px root">
       <div class="rules-scale"><div class="rules-scale__sq rules-scale__sq--title"></div><div class="rules-scale__sq rules-scale__sq--header"></div><div class="rules-scale__sq rules-scale__sq--body"></div><div class="rules-scale__sq rules-scale__sq--detail"></div><p class="rules-scale__label rules-scale__label--title">Title 75.1 = body × 4.1743</p><p class="rules-scale__label rules-scale__label--header">Header 56.9</p><p class="rules-scale__label rules-scale__label--body">Body 18</p><p class="rules-scale__label rules-scale__label--detail">Information 13.5</p></div>
     </div>
+    <h3 id="hq">HQ · Black and sine waves</h3>
+    <p>Black (<code>#000000</code>) is the color of Headquarters. Its mark is a sine wave with an 8 px period. The front page, HQ directory, Index, Wiki, Contact, CV, Archives, Rules, and editor use black waves at 25% opacity. HQ frame shadows repeat the same wave at full strength.</p>
+    <p>Each company landing page uses the same wave at 25% opacity in its own color. Frame shadows use triangles for Projects, circles for Essays, and squares for Miscellany.</p>
     <h3 id="colors">Colors</h3>
-    <p>1co Projects uses ProjectsGreen, 2co Essays uses TheoryBlue, and 3co Miscellany uses Miscbeige. On the HQ front page, Projects and Essays use their company colors for the label and screentone shadow. Hover or keyboard focus fills the panel with the company color and switches the shadow to site ink. Miscellany uses a Miscbeige fill, dark lettering, and a site-ink shadow at rest. Hover or keyboard focus restores the page background and applies Miscbeige to the label and screentone.</p>
+    <p>1co Projects uses ProjectsGreen, 2co Essays uses TheoryBlue, and 3co Miscellany uses Miscbeige. On the PARKUS front page, Projects and Essays use their company colors for the label and screentone shadow. Hover or keyboard focus fills the panel with the company color and switches the shadow to site ink. Miscellany uses a Miscbeige fill, dark lettering, and a site-ink shadow at rest. Hover or keyboard focus restores the page background and applies Miscbeige to the label and screentone.</p>
     <figure class="rules-figure rules-figure--wide">
     <div class="rules-states">
       <div class="rules-states__company rules-states__company--projects"><p class="rules-states__state">At rest</p><div class="rules-states__panel">Projects</div><p class="rules-states__state">Hover <span class="notation-or">or</span> focus</p><div class="rules-states__panel is-active">Projects</div></div>
       <div class="rules-states__company rules-states__company--essays"><p class="rules-states__state">At rest</p><div class="rules-states__panel">Essays</div><p class="rules-states__state">Hover <span class="notation-or">or</span> focus</p><div class="rules-states__panel is-active">Essays</div></div>
       <div class="rules-states__company rules-states__company--misc"><p class="rules-states__state">At rest</p><div class="rules-states__panel">Miscellany</div><p class="rules-states__state">Hover <span class="notation-or">or</span> focus</p><div class="rules-states__panel is-active">Miscellany</div></div>
+      <div class="rules-states__company rules-states__company--hq"><p class="rules-states__state">At rest</p><div class="rules-states__panel">HQ</div><p class="rules-states__state">Hover <span class="notation-or">or</span> focus</p><div class="rules-states__panel is-active">HQ</div></div>
     </div>
     <figcaption><svg class="rules-figure__br" viewBox="0 0 4.73 24" aria-hidden="true" focusable="false"><path d="M4.73 0 0 12l4.73 12"/></svg><span class="rules-figure__cap">[박] FIGURE(1)</span><svg class="rules-figure__br" viewBox="0 0 4.73 24" aria-hidden="true" focusable="false"><path d="M0 0l4.73 12L0 24"/></svg></figcaption>
     </figure>
     <pv-palette></pv-palette>
     <p>Keep work IDs and citations stable across companies. Preserve published archive snapshots at their original addresses.</p>
+  </section>
+  <section class="folio-section" id="company-rules" aria-labelledby="company-rules-title">
+    <h2 id="company-rules-title">Company rules</h2>
+    <h3 id="1co">1st Company · Projects</h3>
+    <ol>
+      <li>State the question, the method, and what was observed.</li>
+      <li>Record datasets, code, and limitations where they apply.</li>
+      <li>Distinguish proposals, interim results, and finished work.</li>
+    </ol>
+    <h3 id="2co">2nd Company · Essays</h3>
+    <ol>
+      <li>State the central claim and the meaning of its key terms.</li>
+      <li>Distinguish assumptions, arguments, and objections.</li>
+      <li>Keep proposition numbers and links stable when revising.</li>
+    </ol>
+    <h3 id="3co">3rd Company · Miscellany</h3>
+    <ol>
+      <li>Classify each piece as prose, poetry, or fiction.</li>
+      <li>Preserve the author's original language, line breaks, and punctuation.</li>
+      <li>Label excerpts and revisions as such.</li>
+    </ol>
   </section>
   <section class="folio-section secondary-rules" aria-labelledby="secondary-rules">
     <h2 id="secondary-rules" class="secondary-rules__heading">Secondary rules</h2>

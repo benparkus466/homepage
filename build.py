@@ -471,7 +471,7 @@ class Renderer:
             h += '</ul></li>'
         h += '</ul><ul class="map__site">%s</ul>' % ''.join(
             '<li><a href="%s">%s</a></li>' % (u, esc(n))
-            for n, u in [(self.T['headquarters'], self.page('hq/index.html'))] + self.site_links())
+            for n, u in [(self.T['headquarters'], self.page('hq/home/index.html'))] + self.site_links())
         soc = self.social()
         if soc:
             h += '<ul class="map__social">%s</ul>' % ''.join(
@@ -486,7 +486,7 @@ class Renderer:
                 c['code'], self.section_href(c), self.ct(c), FOOT_SHAPES.get(c['code'], ''), self.ct(c),
                 ''.join('<li><a href="%s">%s</a></li>' % (self.section_href(c, s), esc(s['title'])) for s in c['subs']))
         h += '<div class="foot__col foot__col--site"><h2><a href="%s">%s</a></h2><ul>%s</ul></div>' % (
-            self.page('hq/index.html'), T['headquarters'],
+            self.page('hq/home/index.html'), T['headquarters'],
             ''.join('<li><a href="%s">%s</a></li>' % (u, esc(n)) for n, u in self.site_links()))
         soc = self.social()
         if soc:
@@ -665,15 +665,22 @@ def build_page(src, M, site, partials, strings, rels):
             extra.append('<style>:root { %s }</style>' % decl)
 
     body = ''
-    if fm.get('body_class'):
-        body += ' class="%s"' % esc(fm['body_class'])
+    route = rel[3:] if rel.startswith('ko/') else rel
+    classes = fm.get('body_class', '').split()
+    if route.startswith('hq/'):
+        classes.append('hq-page')
+    elif route in (company + '/index.html' for company in COMPANIES.values()):
+        classes.append('company-cover')
+    if classes:
+        body += ' class="%s"' % esc(' '.join(classes))
     if cat:
         body += ' data-cat="%s"' % esc(cat)
 
     notation = M['notation']
     values = {'root': root, 'lang': esc(doc_lang), 'title': esc(title), 'meta': '\n'.join(meta),
               'theme_color': notation.colors['bg']['light'],
-              'palette_version': '?v=' + hashlib.sha256(notation.palette_css().encode()).hexdigest()[:12] if 'company-gate' in fm.get('styles', '').split() else '',
+              'style_version': hashlib.sha256((OUT / 'css/style.css').read_bytes()).hexdigest()[:12],
+              'palette_version': '?v=' + hashlib.sha256(notation.palette_css().encode()).hexdigest()[:12],
               'fonts': 'https://fonts.googleapis.com/css2?%s&display=swap' % fonts, 'body_attrs': body,
               'extra_head': '\n'.join(extra), 'mark': MARK.format(src=rel),
               'href_home': R.page('hq/index.html'), 'href_index': R.page('hq/index/index.html'),
@@ -768,6 +775,7 @@ def main():
     built = dict(build_page(p, M, site, partials, strings, rels) for p in sources)
     check_preserved_ui(built)
     built[PALETTE_PATH] = M['notation'].palette_css()
+    built['images/hq-wave.svg'] = (SRC / 'hq-editor/wave.svg').read_text(encoding='utf-8')
     built['hq/editor/index.html'] = owner_editor(built[PALETTE_PATH])
     for w in M['works']:
         if w['shelf'] != 'archive' and w['path'] not in built:

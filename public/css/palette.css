@@ -1,5 +1,6 @@
 /* Generated from src/notation.xml by build.py. */
 :root {
+  --hq-black: #000000;
   --bg: #FAFAFA;
   --beige: #EDE8D0;
   --paper: var(--beige);

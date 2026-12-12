@@ -12,7 +12,7 @@ styles: rules
     <p>작품 ID는 대분류-소분류-YYYYMMDD 형식으로 쓴다. 대분류와 소분류가 같은 작품을 같은 날짜에 여러 편 공개하면 발행 순서대로 날짜 뒤에 -1, -2, -3을 붙인다. <code>ESSAYS-AIGENERATED-20261210-1</code></p>
     <h3>사이트 구조</h3>
     <ul>
-      <li><strong>본부중대</strong>는 이 대문과 <a href="../index/">색인</a>, <a href="../wiki/">위키</a>, <a href="../contact/">연락처</a>, <a href="../cv/">CV</a>, <a href="../archives/">아카이브</a>를 관리한다.</li>
+      <li><strong>본부중대</strong>는 <a href="../home/">본부 대문</a>과 <a href="../index/">색인</a>, <a href="../wiki/">위키</a>, <a href="../contact/">연락처</a>, <a href="../cv/">CV</a>, <a href="../archives/">아카이브</a>를 관리한다.</li>
       <li><a href="../../1co/">실증 1중대</a>는 프로젝트와 실증 작업, <a href="../../2co/">이론 2중대</a>는 이론과 에세이, <a href="../../3co/">문학 3중대</a>는 문학 작품을 맡는다.</li>
     </ul>
     <h3>글자의 네 단위</h3>
@@ -25,18 +25,43 @@ styles: rules
     <div class="rules-data" role="group" aria-label="글자의 네 단위를 정사각형으로 그린 그래프. 한 변이 16px 기준의 크기(px)다">
       <div class="rules-scale"><div class="rules-scale__sq rules-scale__sq--title"></div><div class="rules-scale__sq rules-scale__sq--header"></div><div class="rules-scale__sq rules-scale__sq--body"></div><div class="rules-scale__sq rules-scale__sq--detail"></div><p class="rules-scale__label rules-scale__label--title">제목 75.1 = 본문 × 4.1743</p><p class="rules-scale__label rules-scale__label--header">헤더 56.9</p><p class="rules-scale__label rules-scale__label--body">본문 18</p><p class="rules-scale__label rules-scale__label--detail">정보 13.5</p></div>
     </div>
+    <h3 id="hq">본부중대 · 검정과 사인파</h3>
+    <p>본부중대(HQ)의 지정색은 검정(<code>#000000</code>), 상징 무늬는 주기 8px의 사인파(sine wave)다. 사이트 첫 화면과 본부 대문, 색인, 위키, 연락처, 이력서, 아카이브, 규칙, 편집기에는 검정 사인파 스크린톤을 불투명도 25%로 깐다. 본부의 프레임 그림자에는 같은 사인파를 100% 농도로 쓴다.</p>
+    <p>각 중대 대문에는 해당 중대 색의 사인파를 불투명도 25%로 깐다. 프레임 그림자에는 실증 1중대는 세모, 이론 2중대는 동그라미, 문학 3중대는 네모를 쓴다.</p>
     <h3 id="colors">색상</h3>
-    <p>1중대 Projects의 지정색은 ProjectsGreen, 2중대 Essays는 TheoryBlue, 3중대 Miscellany는 Miscbeige다. HQ 대문의 Projects와 Essays는 제목과 스크린톤 그림자에 중대 색을 쓴다. 마우스를 올리거나 키보드 포커스가 들어오면 패널 전체를 중대 색으로 채우고 그림자는 사이트 잉크색으로 바꾼다. Miscellany는 기본 상태에서 Miscbeige 배경에 짙은 글씨와 사이트 잉크색 그림자를 쓴다. 마우스를 올리거나 키보드 포커스가 들어오면 페이지 배경색으로 바뀌고 글씨와 스크린톤 그림자는 Miscbeige로 표시한다.</p>
+    <p>1중대 Projects의 지정색은 ProjectsGreen, 2중대 Essays는 TheoryBlue, 3중대 Miscellany는 Miscbeige다. 사이트 첫 화면의 Projects와 Essays는 제목과 스크린톤 그림자에 중대 색을 쓴다. 마우스를 올리거나 키보드 포커스가 들어오면 패널 전체를 중대 색으로 채우고 그림자는 사이트 잉크색으로 바꾼다. Miscellany는 기본 상태에서 Miscbeige 배경에 짙은 글씨와 사이트 잉크색 그림자를 쓴다. 마우스를 올리거나 키보드 포커스가 들어오면 페이지 배경색으로 바뀌고 글씨와 스크린톤 그림자는 Miscbeige로 표시한다.</p>
     <figure class="rules-figure rules-figure--wide">
     <div class="rules-states">
       <div class="rules-states__company rules-states__company--projects"><p class="rules-states__state">기본</p><div class="rules-states__panel">Projects</div><p class="rules-states__state">Hover <span class="notation-or">or</span> 포커스</p><div class="rules-states__panel is-active">Projects</div></div>
       <div class="rules-states__company rules-states__company--essays"><p class="rules-states__state">기본</p><div class="rules-states__panel">Essays</div><p class="rules-states__state">Hover <span class="notation-or">or</span> 포커스</p><div class="rules-states__panel is-active">Essays</div></div>
       <div class="rules-states__company rules-states__company--misc"><p class="rules-states__state">기본</p><div class="rules-states__panel">Miscellany</div><p class="rules-states__state">Hover <span class="notation-or">or</span> 포커스</p><div class="rules-states__panel is-active">Miscellany</div></div>
+      <div class="rules-states__company rules-states__company--hq"><p class="rules-states__state">기본</p><div class="rules-states__panel">HQ</div><p class="rules-states__state">Hover <span class="notation-or">or</span> 포커스</p><div class="rules-states__panel is-active">HQ</div></div>
     </div>
     <figcaption><svg class="rules-figure__br" viewBox="0 0 4.73 24" aria-hidden="true" focusable="false"><path d="M4.73 0 0 12l4.73 12"/></svg><span class="rules-figure__cap">[박] FIGURE(1)</span><svg class="rules-figure__br" viewBox="0 0 4.73 24" aria-hidden="true" focusable="false"><path d="M0 0l4.73 12L0 24"/></svg></figcaption>
     </figure>
     <pv-palette></pv-palette>
     <p>중대가 달라도 작품 ID와 인용 주소를 유지한다. 공개한 보관본은 원래 보관 주소에서 제공한다.</p>
+  </section>
+  <section class="folio-section" id="company-rules" aria-labelledby="company-rules-title">
+    <h2 id="company-rules-title">중대별 규율</h2>
+    <h3 id="1co">1중대 · 실증</h3>
+    <ol>
+      <li>검증할 질문, 사용한 방법, 관찰한 결과를 밝힌다.</li>
+      <li>해당하는 경우 데이터·코드·한계를 기록한다.</li>
+      <li>연구 제안, 중간 결과, 완료한 작업을 구분한다.</li>
+    </ol>
+    <h3 id="2co">2중대 · 이론</h3>
+    <ol>
+      <li>핵심 주장과 주요 개념의 뜻을 밝힌다.</li>
+      <li>전제, 논증, 반론을 구분한다.</li>
+      <li>개정할 때 이미 공개한 명제 번호와 주소를 유지한다.</li>
+    </ol>
+    <h3 id="3co">3중대 · 문학</h3>
+    <ol>
+      <li>작품을 산문·시·소설 중 알맞은 곳에 둔다.</li>
+      <li>원문의 언어, 행갈이, 문장부호를 보존한다.</li>
+      <li>발췌본과 개정본은 각각 표시한다.</li>
+    </ol>
   </section>
   <section class="folio-section secondary-rules" aria-labelledby="secondary-rules">
     <h2 id="secondary-rules" class="secondary-rules__heading">보조 규칙</h2>

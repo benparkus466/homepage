@@ -1,0 +1,32 @@
+---
+title: 본부중대 — PARKUS
+description: 본부중대의 색인, 위키, 연락처, 이력서, 아카이브와 규칙. 최근 글과 주제별 색인을 한곳에서 볼 수 있습니다.
+---
+<main class="page hq-directory" id="main-content">
+  <header id="welcome">
+    <p class="kicker">본부중대</p>
+    <h1>HQ</h1>
+    <div class="bar"></div>
+  </header>
+  <nav class="hq-links" aria-label="본부중대">
+    <a href="../index/">색인</a>
+    <a href="../wiki/">위키</a>
+    <a href="../contact/">연락처</a>
+    <a href="../cv/">이력서</a>
+    <a href="../archives/">아카이브</a>
+    <a href="../rules/">규칙</a>
+  </nav>
+  <section class="folio-section" id="recent" aria-labelledby="recent-title">
+    <header class="section-heading">
+      <h2 id="recent-title">최근 글</h2>
+      <a href="../index/">전체 색인</a>
+    </header>
+    <div class="recent-works" data-recent-works></div>
+  </section>
+
+  <section class="folio-section" id="subjects" aria-labelledby="subjects-title">
+    <header class="section-heading"><h2 id="subjects-title">주제별 색인</h2></header>
+    <div class="subject-grid" data-subject-directory></div>
+  </section>
+</main>
+<script>if (location.hash === '#rules') location.replace('../rules/#rules');</script>

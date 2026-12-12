@@ -259,3 +259,14 @@
 
   .company-gate__panel { aspect-ratio: 16 / 9; }
 }
+
+.company-gate__panel--hq {
+  --company-color: var(--hq-black);
+  --panel-fill: var(--hq-black);
+  --gate-tone: var(--wave);
+}
+.company-gate__panel--hq::before, .company-gate__panel--hq::after {
+  background-size: 8px 4px;
+  background-repeat: repeat;
+}
+:root[data-theme="dark"] .company-gate__panel--hq:not(:hover, :focus-within) { --label-color: var(--ink); }
