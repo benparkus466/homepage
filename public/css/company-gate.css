@@ -163,10 +163,16 @@
 .company-gate__welcome {
   margin-block-start: clamp(2rem, 6vw, 5rem);
   padding: 19px 10px 58px;
-  background: var(--bg);
   color: var(--ink);
   font: 400 1.125rem/1.6 Inter, var(--font-text);
+  /* Engraved lettering: the sine field stops 2px around each glyph, painted in the page's own colour. */
+  --halo: var(--bg);
+  text-shadow:
+    1px 0 var(--halo), -1px 0 var(--halo), 0 1px var(--halo), 0 -1px var(--halo),
+    1px 1px var(--halo), -1px -1px var(--halo), 1px -1px var(--halo), -1px 1px var(--halo),
+    2px 0 var(--halo), -2px 0 var(--halo), 0 2px var(--halo), 0 -2px var(--halo);
 }
+:root[data-theme="dark"] .company-gate__welcome { --halo: color-mix(in srgb, var(--bg) 83%, var(--ink)); }
 
 .company-gate__welcome h1 {
   margin: 0;
@@ -182,6 +188,7 @@
   margin-block-start: 29px;
   border-radius: 3px;
   background: var(--ink);
+  box-shadow: 0 0 0 2px var(--halo);
 }
 
 .company-gate__welcome ul {
