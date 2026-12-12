@@ -104,5 +104,57 @@ test('Intaglio processes, plate exports and matching targets', async t => {
   await ready();
   assert.equal(await page.inputValue('#target'), 'photo');
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.click('#processes a[href="#engrave"]');
+  await page.waitForSelector('#engraveControls:visible');
+  await ready();
+  await checkHighlights(page, ready, download);
   assert.deepEqual(errors, []);
 });
+
+// Check a pure white stripe bounded by dark areas, in both raster and vector output.
+async function checkHighlights(page, ready, download) {
+  const testImage = '<svg xmlns="http://www.w3.org/2000/svg" width="700" height="150"><rect width="700" height="150" fill="#555"/><rect x="200" width="300" height="150" fill="white"/></svg>';
+  await page.setInputFiles('#file', {name:'white-stripe.svg', mimeType:'image/svg+xml', buffer: Buffer.from(testImage)});
+  await page.waitForFunction(() => document.querySelector('#src').textContent === 'white-stripe.svg');
+  async function settings(params) {
+    await page.evaluate(values => {
+      for (const [key,val] of Object.entries(values)) {
+        const el = document.getElementById(key);
+        if (typeof val === 'boolean') el.checked = val;
+        else el.value = val;
+        el.dispatchEvent(new Event('input', {bubbles:true}));
+      }
+    }, params);
+    await ready();
+  }
+  await settings({res:'700', frame:'none', cross:false, dots:false, angle:0, mode:'straight',
+    spacing:2.5, hair:0, cut:0, amp:0, tamp:0, outline:false, custom0:'#000000',custom1:'#ffffff'});
+  const inkColumns = () => page.evaluate(() => {
+    const c = document.querySelector('#out');
+    const w = c.width, h = c.height;
+    const data = c.getContext('2d').getImageData(0,0,w,h).data;
+    let count = 0;
+    for (let x = 0; x < w; x++) {
+      for (let i = x*4; i < data.length; i += 4*w) {
+        if (data[i] < 250) { count++; break; }
+      }
+    }
+    return {count, w};
+  });
+  const svgRibbons = async () => {
+    const svg = await download('svg');
+    const body = svg.match(/<path fill="#000000" d="([^"]+)"/);
+    assert(body);
+    return body[1].split('M').length - 1;
+  };
+  const full = await inkColumns();
+  assert.equal(full.count, full.w);
+  assert.equal(await svgRibbons(), 60);
+  await settings({continuous:false});
+  assert((await inkColumns()).count < full.w * .8);
+  assert.equal(await svgRibbons(), 120);
+  await settings({continuous:true, mode:'clean', cut:.4, hair:.35});
+  assert.equal((await inkColumns()).count, full.w);
+  await settings({mode:'hedcut'});
+  assert(await page.isHidden('#continuous'));
+}

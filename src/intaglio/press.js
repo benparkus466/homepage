@@ -36,6 +36,7 @@ function showOut(e) { const o = e.parentElement.querySelector('output'); if (o) 
 function readParams() { for (const e of inputs) P[e.id] = val(e); }
 function syncVis() {
   const m = $('mode').value;
+  $('cut').closest('label').hidden = m !== 'hedcut' && $('continuous').checked;
   document.querySelectorAll('[data-m]').forEach(el => { el.dataset.hm = el.dataset.m.split(' ').includes(m) ? '' : '1'; });
   document.querySelectorAll('[data-if]').forEach(el => { el.dataset.hi = $(el.dataset.if).checked ? '' : '1'; });
   document.querySelectorAll('[data-m],[data-if]').forEach(el => { el.hidden = el.dataset.hm === '1' || el.dataset.hi === '1'; });
@@ -662,12 +663,19 @@ function capsule(x, y, tx, ty, w, l) {
 }
 function widthFn(layer, s) {
   const cut = P.cut, hair = P.hair, wmax = Math.max(hair, s * P.maxw);
+  if (layer === 1 && P.continuous) {
+    // Keep a hairline even at zero darkness (clipped white). Only shadow hatching may drop out.
+    return d => hair + (wmax - hair) * clamp(d, 0, 1);
+  }
   if (layer === 1) return d => d <= cut ? 0 : hair + (wmax - hair) * Math.min(1, (d - cut) / (1 - cut));
   const ct = P.ct, w2 = s * P.maxw * 0.85;
   return d => d <= ct ? 0 : w2 * Math.pow(Math.min(1, (d - ct) / (1 - ct)), 0.8);
 }
 function build(lines, layer, s, T) {
   const polys = [], keep = [], wf = widthFn(layer, s), k = 2 * Math.PI / P.wlen, tl = s * 1.5;
+  // The SVG grid is 0.1 px. Stay above its diagonal after local spacing correction,
+  // but before intentional tapering at the ends of hand-cut strokes.
+  const floor = layer === 1 && P.continuous ? 0.18 : 0;
   const wave = P.amp > 0 || P.tamp > 0;
   for (const ln of lines) {
     const n = ln.x.length;
@@ -688,6 +696,7 @@ function build(lines, layer, s, T) {
     for (let i = 0; i < n; i++) {
       let w = wf(D[i]);
       if (ln.ws) w *= ln.ws[i];
+      w = Math.max(floor, w);
       if (taper && w > 0) { const e = Math.min(i, n - 1 - i) * ln.h; if (e < tl) w *= Math.sin(Math.PI / 2 * e / tl); }
       Wd[i] = w;
     }
@@ -1289,7 +1298,7 @@ $('samples').addEventListener('click', ev => { const b = ev.target.closest('butt
 function applyPreset(name) {
   const p = PRESETS[name] || {};
   for (const e of inputs) {
-    if ((e.id === 'ink' && e.value === 'custom') || e.id === 'res' || plateKeys.has(e.id) || e.type === 'color') continue;
+    if ((e.id === 'ink' && e.value === 'custom') || e.id === 'continuous' || e.id === 'res' || plateKeys.has(e.id) || e.type === 'color') continue;
     setVal(e, e.id === 'style' ? name : e.id in p ? p[e.id] : e.id in BASE ? BASE[e.id] : DEF[e.id]);
     if (e.type === 'range') showOut(e);
   }
