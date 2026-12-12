@@ -4,7 +4,7 @@
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const out = $('out'), orig = $('orig'), busy = $('busy'), stat = $('stat');
-const inputs = [...document.querySelectorAll('#panel input, #panel select')].filter(e => e.id && e.type !== 'file');
+const inputs = [...document.querySelectorAll('#panel input, #panel select')].filter(e => e.id && e.type !== 'file' && !e.closest('#typeTools'));
 const P = {}, C = {}, DEF = {};
 const KEY = 'line-engraver-v1', ADV = 'line-engraver-adv';
 // Sample photos in the picker; the files sit next to the page (public/intaglio/samples/).
@@ -36,6 +36,7 @@ function showOut(e) { const o = e.parentElement.querySelector('output'); if (o) 
 function readParams() { for (const e of inputs) P[e.id] = val(e); }
 function syncVis() {
   const m = $('mode').value;
+  $('accent').disabled = $('cadence').value === '0';
   $('cut').closest('label').hidden = m !== 'hedcut' && $('continuous').checked;
   document.querySelectorAll('[data-m]').forEach(el => { el.dataset.hm = el.dataset.m.split(' ').includes(m) ? '' : '1'; });
   document.querySelectorAll('[data-if]').forEach(el => { el.dataset.hi = $(el.dataset.if).checked ? '' : '1'; });
@@ -286,7 +287,7 @@ function genConcentric(W, H, s, cx, cy, wlen) {
       const a = segs.pop(), b = segs[0], off = nw * wlen;
       segs[0] = {x: a.x.concat(b.x.slice(1)), y: a.y.concat(b.y.slice(1)), u: a.u.concat(b.u.slice(1).map(u => u + off))};
     }
-    for (const g of segs) if (g.x.length > 2) lines.push({x: Float32Array.from(g.x), y: Float32Array.from(g.y), u: Float32Array.from(g.u), taper: false, h: 1.5});
+    for (const g of segs) if (g.x.length > 2) lines.push({x: Float32Array.from(g.x), y: Float32Array.from(g.y), u: Float32Array.from(g.u), taper: false, h: 1.5, rank: Math.floor(r / s)});
   }
   return lines;
 }
@@ -543,7 +544,9 @@ function phaseContours(pf, s) {
     if (m < 4) continue;
     const ws = new Float32Array(m);
     for (let i = 0; i < m; i++) ws[i] = clamp(1 / (s * Math.max(pf.grad(r.x[i], r.y[i]), 1e-6)), 0.35, 2);
-    lines.push({x: r.x, y: r.y, u: r.u, taper: false, h: 1.5, ws});
+    // Pieces of one phase contour must share a rank even if the image edge splits them.
+    const rank = Math.floor(pf.at(cxs[0] * pf.fx, cys[0] * pf.fy));
+    lines.push({x: r.x, y: r.y, u: r.u, taper: false, h: 1.5, ws, rank});
   }
   return lines;
 }
@@ -671,13 +674,39 @@ function widthFn(layer, s) {
   const ct = P.ct, w2 = s * P.maxw * 0.85;
   return d => d <= ct ? 0 : w2 * Math.pow(Math.min(1, (d - ct) / (1 - ct)), 0.8);
 }
+// A softened, scale-normalised luminance gradient distinguishes the main
+// contours from flat passages without moving or splitting any stroke.
+function contourStrength(pr) {
+  const key = pr.key + '|' + P.spacing;
+  if (C.strength?.key === key) return C.strength.at;
+  const {W, H} = pr, radius = Math.max(1, P.spacing * .52);
+  const light = gauss(pr.lum, W, H, radius), mag = new Float32Array(W*H);
+  for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) {
+    const dx = light[x < W-1 ? i+1 : i] - light[x ? i-1 : i];
+    const dy = light[y < H-1 ? i+W : i] - light[y ? i-W : i];
+    mag[i] = Math.sqrt(dx*dx + dy*dy);
+  }
+  const peak = Math.max(.08 / radius, quantile(mag, .965));
+  for (let i = 0; i < mag.length; i++) mag[i] = Math.min(1, mag[i] / peak);
+  const at = sampler(gauss(mag,W,H,radius*.7),W,H);
+  C.strength = {key, at};
+  return at;
+}
+function lineFactor(T, x, y, rhythm) {
+  const edge = T.edge ? T.edge(x,y) : 0;
+  return rhythm * (1 + P.edgeWeight * (edge * .95 - .16));
+}
 function build(lines, layer, s, T) {
   const polys = [], keep = [], wf = widthFn(layer, s), k = 2 * Math.PI / P.wlen, tl = s * 1.5;
   // The SVG grid is 0.1 px. Stay above its diagonal after local spacing correction,
   // but before intentional tapering at the ends of hand-cut strokes.
   const floor = layer === 1 && P.continuous ? 0.18 : 0;
   const wave = P.amp > 0 || P.tamp > 0;
-  for (const ln of lines) {
+  const period = P.weighted && ['clean','straight','concentric'].includes(P.mode) ? +P.cadence : 0;
+  for (let index = 0; index < lines.length; index++) {
+    const ln = lines[index];
+    // Balance each accent by distributing the lost weight over the other lines.
+    const rhythm = period ? 1 + P.accent * ((ln.rank ?? index) % period === 0 ? 1 : -1/(period-1)) : 1;
     const n = ln.x.length;
     let X = ln.x, Y = ln.y;
     const NX = new Float32Array(n), NY = new Float32Array(n), Wd = new Float32Array(n), D = new Float32Array(n);
@@ -695,6 +724,9 @@ function build(lines, layer, s, T) {
     const taper = ln.taper && P.taper;
     for (let i = 0; i < n; i++) {
       let w = wf(D[i]);
+      if (P.weighted && w > 0) {
+        w = layer === 1 ? Math.min(.97*s, w * lineFactor(T,X[i],Y[i],rhythm)) : w * P.secondary;
+      }
       if (ln.ws) w *= ln.ws[i];
       w = Math.max(floor, w);
       if (taper && w > 0) { const e = Math.min(i, n - 1 - i) * ln.h; if (e < tl) w *= Math.sin(Math.PI / 2 * e / tl); }
@@ -717,7 +749,9 @@ function hedcutMarks(grid, T) {
   for (let k = 0; k < grid.length; k += 6) {
     const x = grid[k], y = grid[k + 1], tx = grid[k + 2], ty = grid[k + 3], a = grid[k + 4], b = grid[k + 5], d = T.at(x, y);
     if (d <= P.cut) continue;
-    const A = (d - P.cut) / (1 - P.cut) * a * b, wmax = a * P.maxw, w1 = Math.min(wmax, 0.7 * Math.min(a, b));
+    const area = (d - P.cut) / (1 - P.cut);
+    const A = (P.weighted ? Math.min(1,area * lineFactor(T,x,y,1)) : area) * a * b;
+    const wmax = a * P.maxw, w1 = Math.min(wmax, 0.7 * Math.min(a, b));
     let w = 2 * Math.sqrt(A / Math.PI), l = 0;
     if (w > w1) {
       w = w1; l = (A - Math.PI * w1 * w1 / 4) / w1;
@@ -727,7 +761,7 @@ function hedcutMarks(grid, T) {
     L1.push(capsule(x, y, tx, ty, Math.max(w, minD), l));
     if (P.cross && d > P.ct) {
       const w2 = b * P.maxw * 0.7 * Math.pow((d - P.ct) / (1 - P.ct), 0.8);
-      if (w2 > 0.3) L2.push(capsule(x, y, -ty, tx, w2, a));
+      if (w2 > 0.3) L2.push(capsule(x, y, -ty, tx, w2 * (P.weighted ? P.secondary : 1), a));
     }
   }
   return {L1: {polys: L1, keep: []}, L2: {polys: L2, keep: []}};
@@ -846,7 +880,8 @@ function render() {
   if (!src) return;
   const t0 = performance.now();
   readParams();
-  const pr = prep(), T = tone(pr), s = P.spacing, g = geometry(pr);
+  const pr = prep(), s = P.spacing, g = geometry(pr);
+  const T = {...tone(pr), edge: P.weighted && P.edgeWeight ? contourStrength(pr) : null};
   let L1, L2;
   if (g.grid) ({L1, L2} = hedcutMarks(g.grid, T));
   else { L1 = build(g.l1, 1, s, T); L2 = g.l2 ? build(g.l2, 2, s, T) : {polys: [], keep: []}; }
@@ -885,7 +920,7 @@ function render() {
   if (dots.length) parts.push(`${dots.length.toLocaleString()} dots`);
   stat.textContent = `${pr.W}×${pr.H} · ${parts.join(' · ')} · ${Math.round(performance.now() - t0).toLocaleString()} ms`;
 }
-function svgText() {
+function plateSVG() {
   if (last.svg) return last.svg;
   const {pr, L1, L2, dots, outl, ink, paper, fr} = last, f = v => Math.round(v * 10) / 10, path = p => {
     const a = [];
@@ -1131,7 +1166,7 @@ async function renderPlate(id) {
     out.getContext('2d').putImageData(new ImageData(pixels,width,height),0,0);
   }
   Object.assign(orig.style,{left:'0',top:'0',width:'100%',height:'100%',objectFit:'contain',background:'var(--bg)'});
-  last = {svg};
+  last = {svg, width, height};
   stat.textContent = `${out.width}×${out.height} PNG · ${processNames[process]} · ${Math.round(performance.now()-t0)} ms`;
 }
 
@@ -1151,7 +1186,7 @@ function schedule(delay) {
       readParams();
       if (process === 'engrave') render();
       else await renderPlate(id);
-      if (id === version) exportState(!loading);
+      if (id === version) { drawType(); exportState(!loading); }
     } catch (e) {
       if (id === version) { stat.textContent = 'Error: ' + e.message; console.error(e); }
     } finally { if (id === version) busy.hidden = true; }
@@ -1267,7 +1302,7 @@ $('samples').addEventListener('click', ev => { const b = ev.target.closest('butt
 function applyPreset(name) {
   const p = PRESETS[name] || {};
   for (const e of inputs) {
-    if ((e.id === 'ink' && e.value === 'custom') || e.id === 'continuous' || e.id === 'res' || plateKeys.has(e.id) || e.type === 'color') continue;
+    if (e.closest('#hierarchy') || (e.id === 'ink' && e.value === 'custom') || e.id === 'continuous' || e.id === 'res' || plateKeys.has(e.id) || e.type === 'color') continue;
     setVal(e, e.id === 'style' ? name : e.id in p ? p[e.id] : e.id in BASE ? BASE[e.id] : DEF[e.id]);
     if (e.type === 'range') showOut(e);
   }
@@ -1318,6 +1353,160 @@ function setAdv(open) {
 }
 $('advBtn').addEventListener('click', () => setAdv($('adv').hidden));
 
+/* Editable type is separate from the plate, so dragging never runs the renderer.
+   Keep the words in memory only. SVG, PNG and the preview share one text tree. */
+const lettering = $('lettering'), textLayers = [];
+const typeFaces = {
+  serif: 'Georgia, "Times New Roman", "Noto Serif CJK KR", serif',
+  sans: 'Arial, Helvetica, "Noto Sans CJK KR", sans-serif',
+  mono: 'Consolas, "Courier New", monospace'
+};
+const typeKeys = ['Content','Face','Align','Bold','Italic','Size','Angle','X','Y','Ink','Halo','Stroke'];
+let selected = -1, drag = null;
+
+function drawType() {
+  const w = out.width, h = out.height;
+  lettering.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+  lettering.replaceChildren();
+  $('svgBox').hidden = true;
+  for (const [index, t] of textLayers.entries()) {
+    if (!t.Content.trim()) continue;
+    const size = t.Size * Math.min(w,h);
+    const group = document.createElementNS(lettering.namespaceURI, 'g');
+    const attrs = {
+      'data-layer': index, transform: 'translate(' + (w*t.X) + ' ' + (h*t.Y) + ') rotate(' + t.Angle + ')',
+      'text-anchor': t.Align, 'font-family': typeFaces[t.Face], 'font-size': size,
+      'font-weight': t.Bold ? '700' : '400', 'font-style': t.Italic ? 'italic' : 'normal',
+      fill: t.Ink, stroke: t.Stroke ? t.Halo : 'none', 'stroke-width': size*t.Stroke,
+      'paint-order':'stroke fill', 'stroke-linejoin':'round'
+    };
+    for (const [key, value] of Object.entries(attrs)) group.setAttribute(key,value);
+    const rows = t.Content.split('\n');
+    rows.forEach((str,i) => {
+      const node = document.createElementNS(lettering.namespaceURI,'text');
+      node.setAttribute('y', size*((i-(rows.length-1)*.5)*1.18 + .34));
+      node.setAttributeNS('http://www.w3.org/XML/1998/namespace','xml:space','preserve');
+      node.textContent = str.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '');
+      group.append(node);
+    });
+    lettering.append(group);
+  }
+}
+function layerName(t,i) {
+  return (i+1) + ' · ' + (t.Content.trim().replace(/\s+/g, ' ').slice(0,26) || 'Text');
+}
+function typeReadout(el) {
+  if (el.type === 'range') {
+    const unit = el.dataset.u;
+    el.parentElement.querySelector('output').textContent = +(el.value*(unit === '%' ? 100 : 1)).toFixed(1) + unit;
+  }
+  if (el.type === 'color') el.parentElement.querySelector('output').textContent = el.value;
+}
+function selectType(i) {
+  selected = i;
+  const list = $('typeLayer');
+  list.replaceChildren(...textLayers.map((t,k) => new Option(layerName(t,k), k)));
+  list.hidden = $('typeFields').hidden = i < 0;
+  if (i < 0) return;
+  list.value = i;
+  for (const key of typeKeys) {
+    const el = $('type' + key);
+    setVal(el, textLayers[i][key]);
+    typeReadout(el);
+  }
+}
+function addType(t) {
+  textLayers.push(t);
+  selectType(textLayers.length-1);
+  orig.hidden = true;
+  $('cmpBtn').setAttribute('aria-pressed','false');
+  drawType();
+  $('typeContent').focus();
+  $('typeContent').select();
+}
+$('addType').addEventListener('click', () => addType({
+  Content:'Your text', Face:'serif', Align:'middle', Bold:true, Italic:false, Size:.08,
+  Angle:0, X:.5, Y:.78 - (textLayers.length%5)*.12, Stroke:.12,
+  Ink:process === 'engrave' ? $('custom0').value : '#121212',
+  Halo:process === 'engrave' ? $('custom1').value : '#ffffff'
+}));
+$('duplicateType').addEventListener('click', () => {
+  const t = textLayers[selected];
+  addType({...t, Y:t.Y > .8 ? t.Y-.1 : t.Y+.1});
+});
+$('removeType').addEventListener('click', () => {
+  textLayers.splice(selected,1);
+  selectType(Math.min(selected,textLayers.length-1));
+  drawType();
+});
+$('typeLayer').addEventListener('change', e => selectType(+e.target.value));
+for (const key of typeKeys) {
+  $('type'+key).addEventListener('input', e => {
+    const t = textLayers[selected];
+    t[key] = val(e.target);
+    typeReadout(e.target);
+    if (key === 'Content') $('typeLayer').options[selected].text = layerName(t,selected);
+    drawType();
+  });
+}
+lettering.addEventListener('pointerdown', e => {
+  const target = e.target.closest('[data-layer]');
+  if (!target || e.button !== 0 || drag) return;
+  e.preventDefault();
+  selectType(+target.dataset.layer);
+  const t = textLayers[selected];
+  drag = {id:e.pointerId, x:e.clientX, y:e.clientY, X:t.X, Y:t.Y};
+  lettering.setPointerCapture(e.pointerId);
+  lettering.classList.add('moving');
+});
+lettering.addEventListener('pointermove', e => {
+  if (drag?.id !== e.pointerId) return;
+  const r = lettering.getBoundingClientRect();
+  const t = textLayers[selected];
+  t.X = clamp(drag.X+(e.clientX-drag.x)/r.width,0,1);
+  t.Y = clamp(drag.Y+(e.clientY-drag.y)/r.height,0,1);
+  for (const key of ['X','Y']) {
+    const el = $('type'+key);
+    el.value = t[key];
+    typeReadout(el);
+  }
+  drawType();
+});
+lettering.addEventListener('lostpointercapture', () => {
+  drag = null;
+  lettering.classList.remove('moving');
+});
+
+function svgText() {
+  const svg = plateSVG();
+  if (!lettering.childElementCount) return svg;
+  const w = last.fr?.TW ?? last.width, h = last.fr?.TH ?? last.height;
+  const serializer = new XMLSerializer();
+  const labels = Array.from(lettering.children, child => serializer.serializeToString(child)).join('');
+  const group = '<g id="lettering" transform="scale(' + w/out.width + ' ' + h/out.height + ')">' + labels + '</g>';
+  return svg.slice(0,-6) + group + '</svg>';
+}
+async function pngBlob() {
+  let surface = out;
+  if (lettering.childElementCount) {
+    surface = document.createElement('canvas');
+    surface.width = out.width; surface.height = out.height;
+    const ctx = surface.getContext('2d');
+    ctx.drawImage(out,0,0);
+    const layer = lettering.cloneNode(true);
+    layer.setAttribute('width',surface.width);
+    layer.setAttribute('height',surface.height);
+    const xml = new XMLSerializer().serializeToString(layer);
+    const img = new Image(), url = URL.createObjectURL(new Blob([xml],{type:'image/svg+xml'}));
+    try {
+      img.src = url;
+      await img.decode();
+      ctx.drawImage(img,0,0);
+    } finally { URL.revokeObjectURL(url); }
+  }
+  return new Promise((resolve,reject) => surface.toBlob(b => b ? resolve(b) : reject(new Error('PNG encoding failed')), 'image/png'));
+}
+
 /* ---------- export ---------- */
 function saveFile(name, data, type) {
   const url = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], {type})), a = document.createElement('a');
@@ -1328,12 +1517,12 @@ function saveFile(name, data, type) {
 }
 $('pngBtn').addEventListener('click', () => { if (!last) return;
   const name = process === 'engrave' ? 'engraving.png' : process + '.png';
-  out.toBlob(b => { if (b) saveFile(name, b, 'image/png'); else toast("Couldn't make the PNG."); }, 'image/png'); });
+  pngBlob().then(b => saveFile(name, b, 'image/png')).catch(() => toast("Couldn't make the PNG.")); });
 $('svgBtn').addEventListener('click', () => { if (last) saveFile(process === 'engrave' ? 'engraving.svg' : process + '.svg', svgText(), 'image/svg+xml'); });
 $('copyImgBtn').addEventListener('click', async () => {
   try {
     if (!window.ClipboardItem || !navigator.clipboard || !navigator.clipboard.write) throw new Error('no clipboard');
-    await navigator.clipboard.write([new ClipboardItem({'image/png': new Promise((res, rej) => out.toBlob(b => b ? res(b) : rej(new Error('blob')), 'image/png'))})]);
+    await navigator.clipboard.write([new ClipboardItem({'image/png': pngBlob()})]);
     toast('Image copied. Paste it anywhere.');
   } catch (e) { toast('This browser blocked copying the image. Use Download PNG instead.'); }
 });

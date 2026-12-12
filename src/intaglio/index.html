@@ -63,6 +63,17 @@ button, input, select, textarea { color: inherit; font: inherit; }
   filter: drop-shadow(0 1px 1px var(--shadow-strong)) drop-shadow(0 8px 18px var(--shadow-strong));
 }
 #orig { position: absolute; }
+#lettering { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
+#lettering text { pointer-events: bounding-box; cursor: grab; touch-action: none; user-select: none; }
+#lettering.moving text { cursor: grabbing; }
+.paper:has(#orig:not([hidden])) #lettering { visibility: hidden; }
+#typeTools { padding-top: .8rem; margin-top: .85rem; border-top: 1px solid var(--rule); }
+#typeTools .row { margin-top: 0; }
+#typeTools .row > select { flex: 1; min-width: 0; }
+#typeContent { height: 4.5rem; font: inherit; line-height: 1.3; }
+#typeFields { margin-top: .7rem; }
+.typePair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .75rem; }
+#weightTools { border-left: 2px solid var(--ink); padding-left: .85rem; margin: .2rem 0 .75rem; }
 .stage__bar { justify-self: stretch; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem 1rem; color: var(--muted); line-height: 1.3; }
 #stat { font-variant-numeric: tabular-nums; }
 #busy { position: absolute; top: 1rem; left: 50%; transform: translateX(-50%); padding: .35rem .9rem; border-radius: 99px; background: var(--ink); color: var(--bg); line-height: 1.4; }
@@ -194,6 +205,7 @@ textarea { font-family: var(--mono); font-size: var(--fs-detail); text-transform
     <section id="stage" aria-label="Preview">
       <div class="paper">
         <canvas id="out" width="720" height="900" aria-label="Print preview"></canvas>
+        <svg id="lettering" xmlns="http://www.w3.org/2000/svg" aria-label="Text layers"></svg>
         <canvas id="orig" hidden aria-label="Original image"></canvas>
       </div>
       <div class="stage__bar"><span id="src"></span><span id="stat" role="status">Preparing…</span></div>
@@ -216,6 +228,39 @@ textarea { font-family: var(--mono); font-size: var(--fs-detail); text-transform
         <button type="button" data-s="pomeranian" aria-pressed="false"><img src="samples/pomeranian-thumb.jpg" alt="" width="120" height="120"><span>Pomeranian</span></button>
       </div>
 
+      <section id="typeTools" aria-label="Lettering">
+        <div class="row">
+          <button type="button" id="addType">+ Add text</button>
+          <select id="typeLayer" aria-label="Text layer" hidden></select>
+        </div>
+        <div id="typeFields" hidden>
+          <textarea id="typeContent" aria-label="Text" maxlength="800" placeholder="Type your text…"></textarea>
+          <p class="hint">Drag the text on the print. Use a new line for each row.</p>
+          <div class="typePair">
+            <label class="s"><span>Typeface</span><select id="typeFace"><option value="serif">Serif</option><option value="sans">Sans serif</option><option value="mono">Mono</option></select></label>
+            <label class="s"><span>Alignment</span><select id="typeAlign"><option value="middle">Centre</option><option value="start">Left</option><option value="end">Right</option></select></label>
+          </div>
+          <div class="typePair">
+            <label class="c"><input id="typeBold" type="checkbox"> Bold</label>
+            <label class="c"><input id="typeItalic" type="checkbox"> Italic</label>
+          </div>
+          <label class="r"><span>Size</span><output></output><input id="typeSize" type="range" min=".01" max=".4" step=".005" data-u="%"></label>
+          <label class="r"><span>Rotation</span><output></output><input id="typeAngle" type="range" min="-180" max="180" step="1" data-u="°"></label>
+          <div class="typePair">
+            <label class="r"><span>X</span><output></output><input id="typeX" type="range" min="0" max="1" step=".001" data-u="%"></label>
+            <label class="r"><span>Y</span><output></output><input id="typeY" type="range" min="0" max="1" step=".001" data-u="%"></label>
+          </div>
+          <div class="colours">
+            <label><input type="color" id="typeInk"><span>Text</span><output></output></label>
+            <label><input type="color" id="typeHalo"><span>Halo</span><output></output></label>
+          </div>
+          <label class="r"><span>Halo width</span><output></output><input id="typeStroke" type="range" min="0" max=".35" step=".01" data-u="%"></label>
+          <div class="row">
+            <button type="button" id="duplicateType">Duplicate</button>
+            <button type="button" id="removeType">Remove text</button>
+          </div>
+        </div>
+      </section>
 <div id="plates">
         <div data-plate="halftone" hidden>
           <h2>Colour halftone</h2>
@@ -261,6 +306,18 @@ textarea { font-family: var(--mono); font-size: var(--fs-detail); text-transform
       <label class="r"><span>Line spacing</span><output></output><input type="range" id="spacing" min="2.5" max="14" step="0.5" value="5" data-u=" px"></label>
       <label class="c" data-m="clean flow straight concentric spiral" title="Keep the main lines at least 0.18 px wide in bright areas. Turn off to adjust Blank highlights."><input type="checkbox" id="continuous" checked> Keep lines through highlights</label>
       <label class="r"><span>Line weight</span><output></output><input type="range" id="maxw" min="0.2" max="1" step="0.05" value="0.8" data-u="%"></label>
+      <div id="hierarchy">
+        <label class="c"><input type="checkbox" id="weighted"> Thick–thin line hierarchy</label>
+        <div id="weightTools" data-if="weighted">
+          <p class="hint">Emphasise strong contours and lighten secondary hatching.</p>
+          <label class="r"><span>Contour emphasis</span><output></output><input type="range" id="edgeWeight" min="0" max="1" step=".05" value=".65" data-u="%"></label>
+          <label class="r" data-if="cross"><span>Cross-hatch weight</span><output></output><input type="range" id="secondary" min=".15" max="1" step=".05" value=".55" data-u="%"></label>
+          <label class="s" data-m="clean straight concentric"><span>Accent rhythm</span><select id="cadence">
+            <option value="0">Contours only</option><option value="2">Every second line</option><option value="3" selected>Every third line</option><option value="4">Every fourth line</option><option value="5">Every fifth line</option>
+          </select></label>
+          <label class="r" data-m="clean straight concentric"><span>Accent strength</span><output></output><input type="range" id="accent" min="0" max="1" step=".05" value=".55" data-u="%"></label>
+        </div>
+      </div>
       <label class="r"><span>Brightness</span><output></output><input type="range" id="bright" min="-0.4" max="0.4" step="0.02" value="0"></label>
       <label class="r"><span>Contrast</span><output></output><input type="range" id="contrast" min="0.5" max="2.5" step="0.05" value="1.15" data-u="×"></label>
       <div class="inks" id="inks" role="group" aria-label="Ink colour">

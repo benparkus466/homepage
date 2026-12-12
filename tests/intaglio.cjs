@@ -44,7 +44,10 @@ test('Intaglio processes, plate exports and matching targets', async t => {
   async function download(format) {
     const [file] = await Promise.all([page.waitForEvent('download'), page.click('#' + format + 'Btn')]);
     const bytes = await fs.readFile(await file.path());
-    if (format === 'png') assert.equal(bytes.subarray(1,4).toString(), 'PNG');
+    if (format === 'png') {
+      assert.equal(bytes.subarray(1,4).toString(), 'PNG');
+      return bytes;
+    }
     else {
       const svg = bytes.toString();
       assert.match(svg, /<svg /);
@@ -53,6 +56,35 @@ test('Intaglio processes, plate exports and matching targets', async t => {
     }
   }
   const before = await ready();
+  await page.check('#weighted');
+  const accented = await ready();
+  assert.notEqual(accented, before);
+  await page.selectOption('#cadence','0');
+  assert.notEqual(await ready(), accented);
+  await page.uncheck('#weighted');
+  assert.equal(await ready(), before);
+  await page.click('#addType');
+  await page.fill('#typeContent', '서울 & <Print>\n2026');
+  const label = page.locator('#lettering text').first();
+  const bounds = await label.boundingBox();
+  const x = bounds.x + bounds.width/2, y = bounds.y + bounds.height/2;
+  await page.mouse.move(x,y);
+  await page.mouse.down();
+  await page.mouse.move(x+20,y-35,{steps:5});
+  await page.mouse.up();
+  assert(+await page.inputValue('#typeX') > .5);
+  await page.click('#duplicateType');
+  await page.fill('#typeContent','Copy');
+  assert.equal(await page.locator('#lettering text').count(),3);
+  await page.click('#removeType');
+  const labelled = await download('svg');
+  assert.match(labelled, /서울 &amp; &lt;Print&gt;/);
+  assert.doesNotMatch(labelled, />Copy</);
+  const withType = await download('png');
+  await page.click('#removeType');
+  const plain = await download('png');
+  assert(!withType.equals(plain));
+  assert.equal(await ready(),before);
   await page.click('[data-ink="violet"]');
   assert.notEqual(await ready(), before);
   assert.match(await download('svg'), /#552877/i);
@@ -147,6 +179,10 @@ async function checkHighlights(page, ready, download) {
   const full = await inkColumns();
   assert.equal(full.count, full.w);
   assert.equal(await svgRibbons(), 60);
+  await settings({weighted:true, cadence:'3', edgeWeight:.65});
+  assert.equal((await inkColumns()).count, full.w);
+  assert.equal(await svgRibbons(), 60);
+  await settings({weighted:false});
   await settings({continuous:false});
   assert((await inkColumns()).count < full.w * .8);
   assert.equal(await svgRibbons(), 120);
