@@ -51,7 +51,7 @@
   <rules>
     <rule tag="note" mark="[유형]-[세부 정보]" label="노트 분류" syntax="&lt;note id=&quot;...&quot; type=&quot;나&quot; detail=&quot;...&quot; title=&quot;...&quot;&gt;…&lt;/note&gt;"/>
     <rule tag="date" mark="年·月·日 / DD.MM.YYYY" label="날짜 표기" syntax="&lt;date value=&quot;2026-04-02&quot; format=&quot;dmy&quot;/&gt;"/>
-    <rule tag="figure" mark="〈날짜〉[유형] FIGURE〈N〉" label="그림과 맥락별 번호" syntax="&lt;figure id=&quot;fig-01&quot; src=&quot;...&quot; alt=&quot;...&quot;&gt;…&lt;/figure&gt;"/>
+    <rule tag="figure" mark="〈FIGURE N〉" label="그림 번호(논문·서적 관행)" syntax="&lt;figure id=&quot;fig-01&quot; src=&quot;...&quot; alt=&quot;...&quot;&gt;…&lt;/figure&gt;"/>
     <rule tag="list" mark="목록 + 날짜" label="날짜가 붙은 목록" syntax="&lt;list date=&quot;2026-04-02&quot;&gt;&lt;item&gt;…&lt;/item&gt;&lt;/list&gt;"/>
     <rule tag="link" mark="·····" label="문단·페이지 연결" syntax="&lt;link href=&quot;#target&quot;&gt;…&lt;/link&gt;"/>
     <rule tag="entity" mark="( )" label="개체 호출" syntax="&lt;entity ref=&quot;concept-id&quot;&gt;…&lt;/entity&gt;"/>

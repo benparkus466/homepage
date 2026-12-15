@@ -49,7 +49,7 @@
 .secondary-rules__table tbody th { font-weight: 400; }
 
 /* ===== Drawings (2026-12-10). Each follows the grammar it sits in: a picture takes the figure frame and its
-   〈date [type] FIGURE(N)〉 caption, information read as values takes the brackets. Lines: solid for structure,
+   〈FIGURE N〉 caption, information read as values takes the brackets. Lines: solid for structure,
    dotted for connection, dashed for insertion. Colours are palette roles only. ===== */
 
 /* The figure frame itself is in style.css (essays use it too). */

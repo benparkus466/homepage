@@ -252,8 +252,7 @@ class Notation:
             nonlocal number
             tag = node.tag
             identity = ' id="%s"' % escape(node.get('id')) if 'id' in node.attrib else ''
-            if tag == 'topic':
-                number = 0
+            if tag == 'topic':   # a topic is a turn inside one entry, not a chapter: figures count on through it
                 return '<h3%s>%s</h3>' % (identity, mixed(node))
             if tag in ('p', 'item', 'remove', 'embed', 'insert'):
                 element, attributes = {
@@ -277,9 +276,10 @@ class Notation:
                 return '<div class="notation-list"%s>%s<ul>%s</ul></div>' % (identity, time_html(node.get('date')), items)
             if tag == 'figure':
                 number += 1
-                label = '%s [%s] FIGURE %02d' % (time_html(node.get('date') or written), escape(type_code), number)
-                return ('<figure%s><img src="%s" alt="%s"><figcaption>%s · %s</figcaption></figure>'
-                        % (identity, url(node.get('src')), escape(node.get('alt')), label, mixed(node)))
+                label = 'FIGURE %d' % number   # the number only: no date, no type (secondary rules, 3 · Figures)
+                text = mixed(node).strip()   # a description is reading text under the figure, never in its caption
+                return ('<figure%s><img src="%s" alt="%s"><figcaption>%s</figcaption></figure>%s'
+                        % (identity, url(node.get('src')), escape(node.get('alt')), label, '<p>%s</p>' % text if text else ''))
             raise ValueError('cannot render <%s>' % tag)
 
         metadata = '[%s]' % escape(type_code)
