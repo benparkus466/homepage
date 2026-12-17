@@ -20,16 +20,15 @@ function mountParkusWiki(env) {
   }
   const idTarget = v => list('[id]',wiki).find(e=>e.id===v || e.dataset.alias===v)
   const all = find('#all'), articleDocs=list('[data-entry]',wiki)
-  const first = articleDocs[0].id
   const entries = articleDocs.concat(list('[data-concepts] .concept',wiki))
   const toc = find('.wk-toc'), links = find('#wiki-contents'), tools = list('.wk-tools',wiki)
   const form=find('.wk-search'), input=find('input',form), suggestions=find('#suggestions',form)
   const dialog=find('.wk-dialog'), dialogBody=find('.wk-detail'), title=find('#detail-heading')
   const small=matchMedia('(max-width: 57rem)'), phone=matchMedia('(max-width: 38rem)')
   const langLink=find('.langswitch'), readHash=() => {
-    try {return decodeURIComponent(location.hash.slice(1)) || first} catch {return first}
+    try {return decodeURIComponent(location.hash.slice(1)) || all.id} catch {return all.id}
   }
-  let article=articleDocs[0], where='', items=[], tab='article', hideTimer
+  let article=all, where='', items=[], tab='article', hideTimer
   let selected=-1, matches=[]
   const displayName=(e,which=lang)=>e.dataset[which] || e.dataset.en || e.id
   const link = (e, tag='a') => {
@@ -47,11 +46,11 @@ function mountParkusWiki(env) {
     c.dataset.overview=gloss?.textContent||''
   }
   const sorted=entries.slice().sort((a,b)=>displayName(a).localeCompare(displayName(b),lang))
-  for(const e of sorted) {
+  find('.wk-list',all).replaceChildren(...sorted.map(e=>{
     const a=link(e)
     if(e.dataset.overview) a.append(make('p',e.dataset.overview))
-    find('.wk-list').append(a)
-  }
+    return a
+  }))
   function relocateFigures() {
     for(const e of articleDocs) {
       const fig=find('.wk-box',e), read=find('.wk-read',e)
@@ -184,12 +183,12 @@ function mountParkusWiki(env) {
     }
   }
   function show(id,initial=false) {
-    if(!id || id==='top' || id==='main-content') id=first
+    if(!id || id==='top' || id==='main-content') id=all.id
     const node=idTarget(id)
-    let target=node?.closest('[data-entry],.concept,#all')
-    if(!target)target=articleDocs[0]
+    const parent=node?.closest('[data-entry],.concept,#all')
+    const target=parent || all
     const isAll=target===all, isShort=target.matches('.concept')
-    const active=node?.closest('[data-entry],.concept,#all')?node:target
+    const active=parent?node:target
     const isWorks=!!node?.matches('.wk-works')
     article=target
     where=active.id
@@ -357,7 +356,7 @@ function mountParkusWiki(env) {
   if(!env.inline)on(window,'hashchange',()=>show(readHash()))
   on(window,'scroll',spy,{passive:true})
   on(small,'change',()=>setToc(false))
-  const initial=env.initial || (env.inline?first:readHash())
+  const initial=env.initial || (env.inline?all.id:readHash())
   show(initial,true)
   return {current:()=>where,go:navigate,side:setSide,reading}
 }

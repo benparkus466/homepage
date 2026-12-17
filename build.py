@@ -520,8 +520,16 @@ def prerender(content, R):
                      lambda m: '<div%s>%s</div>' % (m.group(1), R.tree(attrs_of(m.group(1)))), content)
     # A full wiki article owns its concept's anchor. Render glossary fallbacks only for other entries.
     if 'data-concepts' in content:
-        expanded = {attrs.get('id') for attrs in map(attrs_of, re.findall(r'<article\b([^>]*)>', content))
-                    if 'data-entry' in attrs}
+        expanded = {attrs['id']: attrs for attrs in map(attrs_of, re.findall(r'<article\b([^>]*)>', content))
+                    if 'data-entry' in attrs and 'id' in attrs}
+        # Put a usable directory first, even before the client takes over navigation.
+        def entry_label(entry):
+            return html.unescape(entry.get('data-' + R.lang) or entry.get('data-en') or entry['id'])
+        directory = ''.join(
+            '<a href="#%s"><strong>%s</strong><p>%s</p></a>' % (
+                esc(entry['id']), esc(entry_label(entry)), esc(html.unescape(entry.get('data-overview', ''))))
+            for entry in sorted(expanded.values(), key=lambda item: entry_label(item).casefold()))
+        content = content.replace('<div class="wk-list"></div>', '<div class="wk-list">%s</div>' % directory)
         content = re.sub(r'<div([^>]*\bdata-concepts\b[^>]*)>\s*</div>',
                          lambda m: '<div%s>%s</div>' % (m.group(1), R.concepts(expanded)), content)
     content = re.sub(r'<div([^>]*\bdata-bookshelf\b[^>]*)>\s*</div>',

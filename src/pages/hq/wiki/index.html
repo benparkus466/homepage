@@ -7,7 +7,7 @@ scripts: catalog wiki-plates wiki
 ---
 <main class="page wiki" id="main-content">
   <div class="wk-bar">
-    <a class="wk-brand logo" href="#self-reference" aria-label="Wiki home"><svg viewBox="0 0 48 48" class="wk-world" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><g transform="rotate(-23 24 24)"><circle cx="24" cy="24" r="22.3" stroke-width="1.8"/><ellipse cx="24" cy="24" rx="8.3" ry="22.3"/><ellipse cx="24" cy="24" rx="15.6" ry="22.3"/><ellipse cx="24" cy="24" rx="20.4" ry="22.3"/><path d="M24 1.7V46.3"/><path d="M14.9 3.63q9.1 1.2 18.1 0"/><path d="M8.0 8.51q16.0 3.9 32.1 0"/><path d="M3.3 15.65q20.7 6.4 41.4 0"/><path d="M1.7 24.0q22.3 7.5 44.6 0"/><path d="M3.3 32.35q20.7 6.4 41.4 0"/><path d="M8.0 39.49q16.0 3.9 32.1 0"/><path d="M14.9 44.37q9.1 1.2 18.1 0"/></g></svg>Wiki</a>
+    <a class="wk-brand logo" href="#all" aria-label="Wiki home"><svg viewBox="0 0 48 48" class="wk-world" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><g transform="rotate(-23 24 24)"><circle cx="24" cy="24" r="22.3" stroke-width="1.8"/><ellipse cx="24" cy="24" rx="8.3" ry="22.3"/><ellipse cx="24" cy="24" rx="15.6" ry="22.3"/><ellipse cx="24" cy="24" rx="20.4" ry="22.3"/><path d="M24 1.7V46.3"/><path d="M14.9 3.63q9.1 1.2 18.1 0"/><path d="M8.0 8.51q16.0 3.9 32.1 0"/><path d="M3.3 15.65q20.7 6.4 41.4 0"/><path d="M1.7 24.0q22.3 7.5 44.6 0"/><path d="M3.3 32.35q20.7 6.4 41.4 0"/><path d="M8.0 39.49q16.0 3.9 32.1 0"/><path d="M14.9 44.37q9.1 1.2 18.1 0"/></g></svg>Wiki</a>
     <form class="wk-search" role="search" autocomplete="off">
       <div class="wk-input"><svg viewBox="0 0 24 24" class="wk-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></svg><input type="search" aria-label="Search the wiki" placeholder="Search the wiki" aria-expanded="false" aria-controls="suggestions" role="combobox" aria-autocomplete="list" spellcheck="false"><kbd class="notation-tag">/</kbd></div>
       <button type="submit">Search</button>
@@ -25,6 +25,11 @@ scripts: catalog wiki-plates wiki
     </nav>
     <div class="wk-pages">
       <button class="wk-reopen sheet__label" data-action="open-toc"><svg viewBox="0 0 24 24" class="wk-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx=".7"/><path d="M9 4v16"/></svg>Show contents</button>
+      <section class="wk-all" id="all">
+        <h1>All articles</h1>
+        <div class="wk-list"></div>
+        <div data-concepts></div>
+      </section>
       <article class="wk-entry" data-entry id="self-reference" data-ko="자기 참조" data-en="Self-reference" data-synonyms="자기 언급 자기참조 자기참조성 自己參照" data-overview="A sentence or program refers to itself.">
       <h1>Self-reference</h1>
       <nav class="wk-strip" aria-label="Article menu">
@@ -445,11 +450,6 @@ scripts: catalog wiki-plates wiki
         <ul><li><a href="#parexistence-ref-1">Notes on ontology</a><p class="sheet__label">Unpublished manuscript · 10–12 December 2026</p></li><li><a href="../../2co/w/ESSAYS-PHILOSOPHY-20261130.html#proposition-xii" target="_blank" rel="noopener">The Good and the World of Ideas <svg viewBox="0 0 24 24" class="wk-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a><p class="sheet__label">Proposition XII</p></li><li><a href="#parexistence-ref-6">Research notes on language and meaning</a><p class="sheet__label">Unpublished manuscript · December 2026</p></li></ul>
       </section>
     </article>
-      <section class="wk-all" id="all">
-        <h1>All articles</h1>
-        <div class="wk-list"></div>
-        <div data-concepts></div>
-      </section>
     </div>
   </div>
   <dialog class="wk-dialog" aria-labelledby="detail-heading">
