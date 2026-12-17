@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wiki — PARKUS</title>
-<meta name="description" content="Concepts used across PARKUS works.">
+<meta name="description" content="Concepts across PARKUS works.">
 <link rel="canonical" href="https://parkuslabs.com/hq/wiki/">
 <link rel="alternate" hreflang="en" href="https://parkuslabs.com/hq/wiki/">
 <link rel="alternate" hreflang="ko" href="https://parkuslabs.com/ko/hq/wiki/">
@@ -14,7 +14,7 @@
 <meta property="og:site_name" content="PARKUS">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Wiki — PARKUS">
-<meta property="og:description" content="Concepts used across PARKUS works.">
+<meta property="og:description" content="Concepts across PARKUS works.">
 <meta property="og:url" content="https://parkuslabs.com/hq/wiki/">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#FAFAFA">
@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="../../css/palette.css?v=5b7d88af849f">
 <link rel="stylesheet" href="../../css/style.css?v=0da56c34a192">
 <link rel="stylesheet" href="../../css/language-switch.css">
-
+<link rel="stylesheet" href="../../css/wiki.css">
 </head>
 <body class="hq-page">
 <a class="skip-content" href="#main-content">Skip to content</a>
@@ -58,11 +58,308 @@
     </div>
   </div>
 </header>
-<main id="main-content" class="page">
-  <h1>Wiki</h1>
-  <p class="lede">Concepts used across the works. Hover or focus a linked term in an essay to preview its definition, or follow the link to its entry here.</p>
-  <p><a href="../home/">HQ home page</a></p>
-  <div data-concepts><dl class="glossary"><div class="concept" id="semiotic-density"><dt><span class="concept__en">Semiotic density</span><span class="concept__ko" lang="ko">기호 밀도</span><a class="concept__anchor" href="#semiotic-density" aria-label="Link to Semiotic density">#</a></dt><dd class="concept__gloss">Definition pending.</dd><dd class="concept__uses">Not yet cited in any work.</dd></div></dl></div>
+<main class="page wiki" id="main-content">
+  <div class="wk-bar">
+    <a class="wk-brand logo" href="#self-reference" aria-label="Wiki home"><svg viewBox="0 0 48 48" class="wk-world" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><g transform="rotate(-23 24 24)"><circle cx="24" cy="24" r="22.3" stroke-width="1.8"/><ellipse cx="24" cy="24" rx="8.3" ry="22.3"/><ellipse cx="24" cy="24" rx="15.6" ry="22.3"/><ellipse cx="24" cy="24" rx="20.4" ry="22.3"/><path d="M24 1.7V46.3"/><path d="M14.9 3.63q9.1 1.2 18.1 0"/><path d="M8.0 8.51q16.0 3.9 32.1 0"/><path d="M3.3 15.65q20.7 6.4 41.4 0"/><path d="M1.7 24.0q22.3 7.5 44.6 0"/><path d="M3.3 32.35q20.7 6.4 41.4 0"/><path d="M8.0 39.49q16.0 3.9 32.1 0"/><path d="M14.9 44.37q9.1 1.2 18.1 0"/></g></svg>Wiki</a>
+    <form class="wk-search" role="search" autocomplete="off">
+      <div class="wk-input"><svg viewBox="0 0 24 24" class="wk-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></svg><input type="search" aria-label="Search the wiki" placeholder="Search the wiki" aria-expanded="false" aria-controls="suggestions" role="combobox" aria-autocomplete="list" spellcheck="false"><kbd class="notation-tag">/</kbd></div>
+      <button type="submit">Search</button>
+      <div id="suggestions" class="wk-drop" role="listbox" aria-label="Results" hidden></div>
+    </form>
+    <nav class="wk-shortcuts" aria-label="Explore">
+      <a href="#all" aria-label="All articles"><svg viewBox="0 0 24 24" class="wk-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="M3 5h1m-1 7h1m-1 7h1M8 5h13m-13 7h13M8 19h13"/></svg><span>All<span class="wk-optional"> articles</span></span></a>
+      <button data-action="random" aria-label="Random article"><svg viewBox="0 0 24 24" class="wk-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2c2.1 0 3.5-1.6 5.1-4.1M14 9c1.2-2 2.6-3 4-3h3m-3-3 3 3-3 3"/></svg><span>Random<span class="wk-optional"> article</span></span></button>
+    </nav>
+  </div>
+  <div class="wk-grid">
+    <nav class="wk-toc" aria-label="Contents">
+      <div class="wk-toc-head"><button data-action="toc" aria-expanded="true" aria-controls="wiki-contents"><svg viewBox="0 0 24 24" class="wk-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg><b>Contents</b><svg viewBox="0 0 24 24" class="wk-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="m5.5 9 6.5 6.5L18.5 9"/></svg></button><button class="sheet__label" data-action="hide-toc">Hide</button></div>
+      <div id="wiki-contents"></div>
+    </nav>
+    <div class="wk-pages">
+      <button class="wk-reopen sheet__label" data-action="open-toc"><svg viewBox="0 0 24 24" class="wk-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx=".7"/><path d="M9 4v16"/></svg>Show contents</button>
+      <article class="wk-entry" data-entry id="self-reference" data-ko="자기 참조" data-en="Self-reference" data-synonyms="자기 언급 자기참조 자기참조성 自己參照" data-overview="A sentence or program refers to itself.">
+      <h1>Self-reference</h1>
+      <nav class="wk-strip" aria-label="Article menu">
+        <button data-action="article" aria-current="page">Article</button>
+        <button data-action="works" aria-label="Linked works"><span><span class="wk-optional">Linked </span>works</span> <span class="notation-tag">2</span></button>
+        <span class="wk-spacer"></span>
+        <button class="wk-copy" data-action="copy" aria-label="Copy link"><svg viewBox="0 0 24 24" class="wk-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="m9.5 14.5 5-5M10 7.5 13.1 4.4a4.6 4.6 0 0 1 6.5 6.5L16.5 14M14 16.5l-3.1 3.1a4.6 4.6 0 0 1-6.5-6.5L7.5 10"/></svg><span>Copy link</span></button>
+        <details class="wk-tools"><summary>Tools<svg viewBox="0 0 24 24" class="wk-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="m5.5 9 6.5 6.5L18.5 9"/></svg></summary>
+          <div class="wk-drop">
+           <button data-action="reading">Focus on text</button>
+           <button data-action="cite">Cite this page</button>
+           <button data-action="info">Page information</button>
+          </div>
+        </details>
+      </nav>
+      <div class="wk-read">
+        <aside class="wk-box" aria-label="Infobox">
+        <figure class="rules-figure rules-figure--wide">
+          <button type="button" class="wk-plate" aria-label="Enlarge figure · Möbius strip, one half-twist" data-title="Möbius strip, one half-twist" data-action="zoom"><span data-engrave data-params=".055,.555,-.355,.665"></span><svg viewBox="0 0 24 24" class="wk-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+          <figcaption><svg class="rules-figure__br" viewBox="0 0 4.73 24" aria-hidden="true"><path d="M4.73 0 0 12l4.73 12"/></svg><span class="rules-figure__cap">Figure 1</span><svg class="rules-figure__br" viewBox="0 0 4.73 24" aria-hidden="true"><path d="M0 0l4.73 12L0 24"/></svg></figcaption>
+        </figure>
+        <p class="sheet__label wk-caption">Möbius strip, one half-twist</p>
+        <dl class="spec wk-meta">
+          <div><dt>Section</dt><dd><a class="wk-source" href="../../2co/#ESSAYS.AIGENERATED">Essays</a></dd></div>
+          <div><dt>Field</dt><dd>Logic · Computing</dd></div>
+          <div><dt>See also</dt><dd><a href="#strange-loop" class="term" data-ko="이상한 고리" data-en="Strange loop" data-gloss="A path through different levels of a hierarchy that returns to its starting point." data-n="1">Strange loop</a>, <a href="#quine" class="term" data-ko="콰인" data-en="Quine" data-gloss="A program that takes no input and prints its own source code." data-n="1">Quine</a></dd></div>
+        </dl>
+      </aside>
+        <p><b>Self-reference</b> occurs when a sentence or a program refers to itself. Consider “This sentence has five words.” The first two words point to the whole sentence, including themselves.</p>
+        <p>The reference can also be indirect. In M. C. Escher’s <i>Drawing Hands</i>, each hand draws the other. Douglas Hofstadter called this kind of structure a <a href="#strange-loop" class="term" data-ko="이상한 고리" data-en="Strange loop" data-gloss="A path through different levels of a hierarchy that returns to its starting point." data-n="1">strange loop</a>.&#8288;<sup id="self-reference-note-1"><a href="#self-reference-ref-1" class="notation-tag">[1]</a></sup></p>
+        <h2 id="self-reference-logic"><a href="#self-reference-logic">In logic</a></h2>
+        <p>Suppose “This sentence is false” is true. Then what it says holds, so it is false. If it is false, it says exactly what is the case and must be true. This is the <a href="#liar-paradox" class="term" data-ko="거짓말쟁이 역설" data-en="Liar paradox" data-gloss="The difficulty of assigning truth or falsity to a sentence that calls itself false." data-n="1">liar paradox</a>.&#8288;<sup id="self-reference-note-2"><a href="#self-reference-ref-2" class="notation-tag">[2]</a></sup></p>
+        <p>Counting the five words settles the first example. The second sentence makes a claim about its own truth, so trying to check it leads back to the same question.</p>
+        <h2 id="self-reference-computing"><a href="#self-reference-computing">In computing</a></h2>
+        <p>A <a href="#quine" class="term" data-ko="콰인" data-en="Quine" data-gloss="A program that takes no input and prints its own source code." data-n="1">quine</a> is a program that prints its own source code without reading its source file. A short quine can store instructions as text and print them twice, once as instructions and once as quoted data.&#8288;<sup id="self-reference-note-3"><a href="#self-reference-ref-3" class="notation-tag">[3]</a></sup></p>
+        <h2 id="self-reference-mathematics"><a href="#self-reference-mathematics">In mathematics</a></h2>
+        <p>A <a href="#fixed-point" class="term" data-ko="고정점" data-en="Fixed point" data-gloss="An input that a function maps to itself." data-n="2">fixed point</a> of a function is a value the function leaves unchanged. If we treat running a program as a map from source text to output text, a quine is a fixed point of that map.&#8288;<sup id="self-reference-note-4"><a href="#self-reference-ref-4" class="notation-tag">[4]</a></sup></p>
+        <h2 id="self-reference-see"><a href="#self-reference-see">See also</a></h2>
+        <ul class="wk-see"><li><a href="#strange-loop" class="term" data-ko="이상한 고리" data-en="Strange loop" data-gloss="A path through different levels of a hierarchy that returns to its starting point." data-n="1">Strange loop</a></li><li><a href="#quine" class="term" data-ko="콰인" data-en="Quine" data-gloss="A program that takes no input and prints its own source code." data-n="1">Quine</a></li><li><a href="#fixed-point" class="term" data-ko="고정점" data-en="Fixed point" data-gloss="An input that a function maps to itself." data-n="2">Fixed point</a></li><li><a href="#diagonal-argument" class="term" data-ko="대각선 논법" data-en="Diagonal argument" data-gloss="A construction that differs from each entry in a list at a chosen position." data-n="1">Diagonal argument</a></li></ul>
+        <h2 id="self-reference-references"><a href="#self-reference-references">References</a></h2>
+        <ol class="wk-refs"><li id="self-reference-ref-1"><a class="notation-tag" href="#self-reference-note-1" aria-label="Note 1">↑ [1]</a> <span lang="en"><a href="../../2co/w/ESSAYS-AIGENERATED-20261210-1.html#:~:text=2.1%20Three%20strands%20of%20a%20braid" target="_blank" rel="noopener"><cite>The Loop and the Breath</cite></a>, § 2.1 Three strands of a braid.</span></li><li id="self-reference-ref-2"><a class="notation-tag" href="#self-reference-note-2" aria-label="Note 2">↑ [2]</a> <span lang="en"><a href="../../2co/w/ESSAYS-AIGENERATED-20261210-2.html#:~:text=1.4%20From%20the%20liar%20to%20G%C3%B6del" target="_blank" rel="noopener"><cite>The Machine That Swallowed a Mirror</cite></a>, § 1.4 From the liar to Gödel.</span></li><li id="self-reference-ref-3"><a class="notation-tag" href="#self-reference-note-3" aria-label="Note 3">↑ [3]</a> <span lang="en"><a href="../../2co/w/ESSAYS-AIGENERATED-20261210-2.html#:~:text=2.3%20Dissecting%20a%20quine" target="_blank" rel="noopener"><cite>The Machine That Swallowed a Mirror</cite></a>, § 2.3 Dissecting a quine.</span></li><li id="self-reference-ref-4"><a class="notation-tag" href="#self-reference-note-4" aria-label="Note 4">↑ [4]</a> <span lang="en"><a href="../../2co/w/ESSAYS-AIGENERATED-20261210-2.html#:~:text=2.4%20Kleene%E2%80%99s%20recursion%20theorem" target="_blank" rel="noopener"><cite>The Machine That Swallowed a Mirror</cite></a>, § 2.4 Kleene’s recursion theorem.</span></li></ol>
+      </div>
+      <section class="wk-works" hidden>
+        <h2>Works discussing this concept</h2>
+        <ul><li><a lang="en" href="../../2co/w/ESSAYS-AIGENERATED-20261210-1.html" target="_blank" rel="noopener">The Loop and the Breath <svg viewBox="0 0 24 24" class="wk-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a><p class="sheet__label" lang="en">§ 2.1 Three strands of a braid</p></li><li><a lang="en" href="../../2co/w/ESSAYS-AIGENERATED-20261210-2.html" target="_blank" rel="noopener">The Machine That Swallowed a Mirror <svg viewBox="0 0 24 24" class="wk-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a><p class="sheet__label" lang="en">§ 1.4 From the liar to Gödel · § 2.3 Dissecting a quine · § 2.4 Kleene’s recursion theorem</p></li></ul>
+      </section>
+    </article>
+    <article class="wk-entry" data-entry id="strange-loop" data-ko="이상한 고리" data-en="Strange loop" data-synonyms="호프스태터 Hofstadter Escher 에셔" data-overview="A path through different levels of a hierarchy that returns to its starting point.">
+      <h1>Strange loop</h1>
+      <nav class="wk-strip" aria-label="Article menu">
+        <button data-action="article" aria-current="page">Article</button>
+        <button data-action="works" aria-label="Linked works"><span><span class="wk-optional">Linked </span>works</span> <span class="notation-tag">1</span></button>
+        <span class="wk-spacer"></span>
+        <button class="wk-copy" data-action="copy" aria-label="Copy link"><svg viewBox="0 0 24 24" class="wk-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="m9.5 14.5 5-5M10 7.5 13.1 4.4a4.6 4.6 0 0 1 6.5 6.5L16.5 14M14 16.5l-3.1 3.1a4.6 4.6 0 0 1-6.5-6.5L7.5 10"/></svg><span>Copy link</span></button>
+        <details class="wk-tools"><summary>Tools<svg viewBox="0 0 24 24" class="wk-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="m5.5 9 6.5 6.5L18.5 9"/></svg></summary>
+          <div class="wk-drop">
+           <button data-action="reading">Focus on text</button>
+           <button data-action="cite">Cite this page</button>
+           <button data-action="info">Page information</button>
+          </div>
+        </details>
+      </nav>
+      <div class="wk-read">
+        <aside class="wk-box" aria-label="Infobox">
+        <figure class="rules-figure rules-figure--wide">
+          <button type="button" class="wk-plate" aria-label="Enlarge figure · A loop represented by a twisted strip" data-title="A loop represented by a twisted strip" data-action="zoom"><span data-engrave data-params="1.05,.47,.3,.41,3"></span><svg viewBox="0 0 24 24" class="wk-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+          <figcaption><svg class="rules-figure__br" viewBox="0 0 4.73 24" aria-hidden="true"><path d="M4.73 0 0 12l4.73 12"/></svg><span class="rules-figure__cap">Figure 1</span><svg class="rules-figure__br" viewBox="0 0 4.73 24" aria-hidden="true"><path d="M0 0l4.73 12L0 24"/></svg></figcaption>
+        </figure>
+        <p class="sheet__label wk-caption">A loop represented by a twisted strip</p>
+        <dl class="spec wk-meta">
+          <div><dt>Section</dt><dd><a class="wk-source" href="../../2co/#ESSAYS.AIGENERATED">Essays</a></dd></div>
+          <div><dt>Field</dt><dd>Cognitive science · Philosophy</dd></div>
+          <div><dt>See also</dt><dd><a href="#self-reference" class="term" data-ko="자기 참조" data-en="Self-reference" data-gloss="A sentence or program refers to itself." data-n="2">Self-reference</a>, <a href="#fixed-point" class="term" data-ko="고정점" data-en="Fixed point" data-gloss="An input that a function maps to itself." data-n="2">Fixed point</a></dd></div>
+        </dl>
+      </aside>
+        <p>A <b>strange loop</b> is a route through a hierarchy that leads back to the starting point. Douglas Hofstadter used the term to connect examples in art, music and mathematical logic.&#8288;<sup id="strange-loop-note-1"><a href="#strange-loop-ref-1" class="notation-tag">[1]</a></sup></p>
+        <h2 id="strange-loop-drawing"><a href="#strange-loop-drawing">Drawing hands</a></h2>
+        <p>In M. C. Escher’s <i>Drawing Hands</i>, a hand rises from a sheet of paper and draws another hand. Follow the second pencil and it is drawing the cuff of the first hand. Each hand is both artist and drawing.</p>
+        <h2 id="strange-loop-music"><a href="#strange-loop-music">A loop in music</a></h2>
+        <p>One canon in Bach’s <i>Musical Offering</i> ends a whole tone higher than it begins. After six such rises, the music reaches its original key an octave higher.</p>
+        <h2 id="strange-loop-self"><a href="#strange-loop-self">The self as a symbol</a></h2>
+        <p>Hofstadter describes “I” as one symbol among many in the mind. It stands for the very system that handles those symbols. The self-image shapes an action, and the action changes the self-image. This is a form of <a href="#self-reference" class="term" data-ko="자기 참조" data-en="Self-reference" data-gloss="A sentence or program refers to itself." data-n="2">self-reference</a>.&#8288;<sup id="strange-loop-note-2"><a href="#strange-loop-ref-2" class="notation-tag">[2]</a></sup></p>
+        <h2 id="strange-loop-see"><a href="#strange-loop-see">See also</a></h2>
+        <ul class="wk-see"><li><a href="#self-reference" class="term" data-ko="자기 참조" data-en="Self-reference" data-gloss="A sentence or program refers to itself." data-n="2">Self-reference</a></li><li><a href="#fixed-point" class="term" data-ko="고정점" data-en="Fixed point" data-gloss="An input that a function maps to itself." data-n="2">Fixed point</a></li><li><a href="#liar-paradox" class="term" data-ko="거짓말쟁이 역설" data-en="Liar paradox" data-gloss="The difficulty of assigning truth or falsity to a sentence that calls itself false." data-n="1">Liar paradox</a></li></ul>
+        <h2 id="strange-loop-references"><a href="#strange-loop-references">References</a></h2>
+        <ol class="wk-refs"><li id="strange-loop-ref-1"><a class="notation-tag" href="#strange-loop-note-1" aria-label="Note 1">↑ [1]</a> <span lang="en"><a href="../../2co/w/ESSAYS-AIGENERATED-20261210-1.html#:~:text=2.1%20Three%20strands%20of%20a%20braid" target="_blank" rel="noopener"><cite>The Loop and the Breath</cite></a>, § 2.1 Three strands of a braid.</span></li><li id="strange-loop-ref-2"><a class="notation-tag" href="#strange-loop-note-2" aria-label="Note 2">↑ [2]</a> <span lang="en"><a href="../../2co/w/ESSAYS-AIGENERATED-20261210-1.html#:~:text=2.2%20The%20I%20as%20a%20strange%20loop" target="_blank" rel="noopener"><cite>The Loop and the Breath</cite></a>, § 2.2 The I as a strange loop.</span></li></ol>
+      </div>
+      <section class="wk-works" hidden>
+        <h2>Works discussing this concept</h2>
+        <ul><li><a lang="en" href="../../2co/w/ESSAYS-AIGENERATED-20261210-1.html" target="_blank" rel="noopener">The Loop and the Breath <svg viewBox="0 0 24 24" class="wk-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a><p class="sheet__label" lang="en">§ 2.1 Three strands of a braid · § 2.2 The I as a strange loop</p></li></ul>
+      </section>
+    </article>
+    <article class="wk-entry" data-entry id="quine" data-ko="콰인" data-en="Quine" data-synonyms="퀸 quines 자기 복제 프로그램" data-overview="A program that takes no input and prints its own source code.">
+      <h1>Quine</h1>
+      <nav class="wk-strip" aria-label="Article menu">
+        <button data-action="article" aria-current="page">Article</button>
+        <button data-action="works" aria-label="Linked works"><span><span class="wk-optional">Linked </span>works</span> <span class="notation-tag">1</span></button>
+        <span class="wk-spacer"></span>
+        <button class="wk-copy" data-action="copy" aria-label="Copy link"><svg viewBox="0 0 24 24" class="wk-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="m9.5 14.5 5-5M10 7.5 13.1 4.4a4.6 4.6 0 0 1 6.5 6.5L16.5 14M14 16.5l-3.1 3.1a4.6 4.6 0 0 1-6.5-6.5L7.5 10"/></svg><span>Copy link</span></button>
+        <details class="wk-tools"><summary>Tools<svg viewBox="0 0 24 24" class="wk-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="m5.5 9 6.5 6.5L18.5 9"/></svg></summary>
+          <div class="wk-drop">
+           <button data-action="reading">Focus on text</button>
+           <button data-action="cite">Cite this page</button>
+           <button data-action="info">Page information</button>
+          </div>
+        </details>
+      </nav>
+      <div class="wk-read">
+        <aside class="wk-box" aria-label="Infobox">
+        <figure class="rules-figure rules-figure--wide">
+          <button type="button" class="wk-plate" aria-label="Enlarge figure · Source and output coincide" data-title="Source and output coincide" data-action="zoom"><svg viewBox="0 0 256 184" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.7"><g transform="translate(128 92) rotate(-12) scale(1.0)"><rect x="-79" y="-72" width="158" height="144" stroke-width="2.65" fill="var(--bg)"/><path d="M-79 -59h158 M-74 -65h4m4 0h4m4 0h4"/></g><g transform="translate(128 92) rotate(1) scale(0.77)"><rect x="-79" y="-72" width="158" height="144" stroke-width="2.65" fill="var(--bg)"/><path d="M-79 -59h158 M-74 -65h4m4 0h4m4 0h4"/></g><g transform="translate(128 92) rotate(14) scale(0.5929)"><rect x="-79" y="-72" width="158" height="144" stroke-width="2.65" fill="var(--bg)"/><path d="M-79 -59h158 M-74 -65h4m4 0h4m4 0h4"/></g><g transform="translate(128 92) rotate(27) scale(0.456533)"><rect x="-79" y="-72" width="158" height="144" stroke-width="2.65" fill="var(--bg)"/><path d="M-79 -59h158 M-74 -65h4m4 0h4m4 0h4"/></g><g transform="translate(128 92) rotate(40) scale(0.35153041)"><rect x="-79" y="-72" width="158" height="144" stroke-width="2.65" fill="var(--bg)"/><path d="M-79 -59h158 M-74 -65h4m4 0h4m4 0h4"/></g><g transform="translate(128 92) rotate(53) scale(0.2706784157)"><rect x="-79" y="-72" width="158" height="144" stroke-width="2.65" fill="var(--bg)"/><path d="M-79 -59h158 M-74 -65h4m4 0h4m4 0h4"/></g><g transform="translate(128 92) rotate(66) scale(0.20842238008900002)"><rect x="-79" y="-72" width="158" height="144" stroke-width="2.65" fill="var(--bg)"/><path d="M-79 -59h158 M-74 -65h4m4 0h4m4 0h4"/></g><g transform="translate(128 92) rotate(79) scale(0.16048523266853001)"><rect x="-79" y="-72" width="158" height="144" stroke-width="2.65" fill="var(--bg)"/><path d="M-79 -59h158 M-74 -65h4m4 0h4m4 0h4"/></g></svg><svg viewBox="0 0 24 24" class="wk-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+          <figcaption><svg class="rules-figure__br" viewBox="0 0 4.73 24" aria-hidden="true"><path d="M4.73 0 0 12l4.73 12"/></svg><span class="rules-figure__cap">Figure 1</span><svg class="rules-figure__br" viewBox="0 0 4.73 24" aria-hidden="true"><path d="M0 0l4.73 12L0 24"/></svg></figcaption>
+        </figure>
+        <p class="sheet__label wk-caption">Source and output coincide</p>
+        <dl class="spec wk-meta">
+          <div><dt>Section</dt><dd><a class="wk-source" href="../../2co/#ESSAYS.AIGENERATED">Essays</a></dd></div>
+          <div><dt>Field</dt><dd>Computer science</dd></div>
+          <div><dt>See also</dt><dd><a href="#self-reference" class="term" data-ko="자기 참조" data-en="Self-reference" data-gloss="A sentence or program refers to itself." data-n="2">Self-reference</a>, <a href="#fixed-point" class="term" data-ko="고정점" data-en="Fixed point" data-gloss="An input that a function maps to itself." data-n="2">Fixed point</a></dd></div>
+        </dl>
+      </aside>
+        <p>A <b>quine</b> is a program that takes no input and prints its own source code, character for character. A program that reads and prints its own source file is excluded.&#8288;<sup id="quine-note-1"><a href="#quine-ref-1" class="notation-tag">[1]</a></sup></p>
+        <h2 id="quine-expression"><a href="#quine-expression">Instructions and quotations</a></h2>
+        <p>Consider an instruction to write a phrase twice, enclosing the second copy in quotation marks. Give it the text of the instruction as its phrase. The result reproduces both the instruction and its quotation. A program can use the same device.&#8288;<sup id="quine-note-2"><a href="#quine-ref-2" class="notation-tag">[2]</a></sup></p>
+        <h2 id="quine-program"><a href="#quine-program">Structure of a program</a></h2>
+        <p>One string contains instructions with a gap in them. The program fills that gap with a quoted copy of the string. Quotation marks, spaces and line breaks all matter to an exact match.</p>
+        <h2 id="quine-point"><a href="#quine-point">Fixed points</a></h2>
+        <p>Think of execution as a function taking program text to output text. A quine is a <a href="#fixed-point" class="term" data-ko="고정점" data-en="Fixed point" data-gloss="An input that a function maps to itself." data-n="2">fixed point</a> because its output is the same text that was supplied to the interpreter.</p>
+        <h2 id="quine-see"><a href="#quine-see">See also</a></h2>
+        <ul class="wk-see"><li><a href="#self-reference" class="term" data-ko="자기 참조" data-en="Self-reference" data-gloss="A sentence or program refers to itself." data-n="2">Self-reference</a></li><li><a href="#fixed-point" class="term" data-ko="고정점" data-en="Fixed point" data-gloss="An input that a function maps to itself." data-n="2">Fixed point</a></li><li><a href="#strange-loop" class="term" data-ko="이상한 고리" data-en="Strange loop" data-gloss="A path through different levels of a hierarchy that returns to its starting point." data-n="1">Strange loop</a></li></ul>
+        <h2 id="quine-references"><a href="#quine-references">References</a></h2>
+        <ol class="wk-refs"><li id="quine-ref-1"><a class="notation-tag" href="#quine-note-1" aria-label="Note 1">↑ [1]</a> <span lang="en"><a href="../../2co/w/ESSAYS-AIGENERATED-20261210-2.html#:~:text=2.1%20Photographing%20the%20camera%20with%20itself" target="_blank" rel="noopener"><cite>The Machine That Swallowed a Mirror</cite></a>, § 2.1 Photographing the camera with itself.</span></li><li id="quine-ref-2"><a class="notation-tag" href="#quine-note-2" aria-label="Note 2">↑ [2]</a> <span lang="en"><a href="../../2co/w/ESSAYS-AIGENERATED-20261210-2.html#:~:text=2.3%20Dissecting%20a%20quine" target="_blank" rel="noopener"><cite>The Machine That Swallowed a Mirror</cite></a>, § 2.3 Dissecting a quine.</span></li></ol>
+      </div>
+      <section class="wk-works" hidden>
+        <h2>Works discussing this concept</h2>
+        <ul><li><a lang="en" href="../../2co/w/ESSAYS-AIGENERATED-20261210-2.html" target="_blank" rel="noopener">The Machine That Swallowed a Mirror <svg viewBox="0 0 24 24" class="wk-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a><p class="sheet__label" lang="en">§ 2.1 Photographing the camera with itself · § 2.3 Dissecting a quine</p></li></ul>
+      </section>
+    </article>
+    <article class="wk-entry" data-entry id="fixed-point" data-ko="고정점" data-en="Fixed point" data-synonyms="부동점 fixed-point Markov 마르코프" data-overview="An input that a function maps to itself.">
+      <h1>Fixed point</h1>
+      <nav class="wk-strip" aria-label="Article menu">
+        <button data-action="article" aria-current="page">Article</button>
+        <button data-action="works" aria-label="Linked works"><span><span class="wk-optional">Linked </span>works</span> <span class="notation-tag">2</span></button>
+        <span class="wk-spacer"></span>
+        <button class="wk-copy" data-action="copy" aria-label="Copy link"><svg viewBox="0 0 24 24" class="wk-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="m9.5 14.5 5-5M10 7.5 13.1 4.4a4.6 4.6 0 0 1 6.5 6.5L16.5 14M14 16.5l-3.1 3.1a4.6 4.6 0 0 1-6.5-6.5L7.5 10"/></svg><span>Copy link</span></button>
+        <details class="wk-tools"><summary>Tools<svg viewBox="0 0 24 24" class="wk-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="m5.5 9 6.5 6.5L18.5 9"/></svg></summary>
+          <div class="wk-drop">
+           <button data-action="reading">Focus on text</button>
+           <button data-action="cite">Cite this page</button>
+           <button data-action="info">Page information</button>
+          </div>
+        </details>
+      </nav>
+      <div class="wk-read">
+        <aside class="wk-box" aria-label="Infobox">
+        <figure class="rules-figure rules-figure--wide">
+          <button type="button" class="wk-plate" aria-label="Enlarge figure · Intersection with the line y = x" data-title="Intersection with the line y = x" data-action="zoom"><svg viewBox="0 0 256 184" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.7"><path opacity=".22" stroke-width=".8" d="M44 12v160M44 12h160"/><path opacity=".22" stroke-width=".8" d="M64 12v160M44 32h160"/><path opacity=".22" stroke-width=".8" d="M84 12v160M44 52h160"/><path opacity=".22" stroke-width=".8" d="M104 12v160M44 72h160"/><path opacity=".22" stroke-width=".8" d="M124 12v160M44 92h160"/><path opacity=".22" stroke-width=".8" d="M144 12v160M44 112h160"/><path opacity=".22" stroke-width=".8" d="M164 12v160M44 132h160"/><path opacity=".22" stroke-width=".8" d="M184 12v160M44 152h160"/><path opacity=".22" stroke-width=".8" d="M204 12v160M44 172h160"/><path d="M26 152h206m-168 25V4" stroke="var(--ink)" stroke-width="1.35"/><path d="M44 172 204 12" stroke-dasharray="5 3"/><path d="M20 30 Q64 274 224 30" stroke="none"/><path stroke-width="3" d="M30 140.44Q107 192.8 184 8"/><circle cx="64" cy="152" r="5" fill="currentColor"/><circle cx="164" cy="52" r="5" fill="currentColor"/></svg><svg viewBox="0 0 24 24" class="wk-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+          <figcaption><svg class="rules-figure__br" viewBox="0 0 4.73 24" aria-hidden="true"><path d="M4.73 0 0 12l4.73 12"/></svg><span class="rules-figure__cap">Figure 1</span><svg class="rules-figure__br" viewBox="0 0 4.73 24" aria-hidden="true"><path d="M0 0l4.73 12L0 24"/></svg></figcaption>
+        </figure>
+        <p class="sheet__label wk-caption">Intersection with the line y = x</p>
+        <dl class="spec wk-meta">
+          <div><dt>Section</dt><dd><a class="wk-source" href="../../2co/#ESSAYS.AIGENERATED">Essays</a></dd></div>
+          <div><dt>Field</dt><dd>Mathematics · Computing</dd></div>
+          <div><dt>See also</dt><dd><a href="#self-reference" class="term" data-ko="자기 참조" data-en="Self-reference" data-gloss="A sentence or program refers to itself." data-n="2">Self-reference</a>, <a href="#quine" class="term" data-ko="콰인" data-en="Quine" data-gloss="A program that takes no input and prints its own source code." data-n="1">Quine</a></dd></div>
+        </dl>
+      </aside>
+        <p>A <b>fixed point</b> of a function <i>f</i> is a value <i>x</i> such that <i>f</i>(<i>x</i>) = <i>x</i>. On a graph, fixed points occur where the function meets the line <i>y</i> = <i>x</i>.</p>
+        <h2 id="fixed-point-example"><a href="#fixed-point-example">Example</a></h2>
+        <p>Squaring a real number has two fixed points. Zero squared is zero, and one squared is one. Adding one to a real number has no fixed point.</p>
+        <h2 id="fixed-point-distribution"><a href="#fixed-point-distribution">Probability distributions</a></h2>
+        <p>In a Markov chain, a stationary distribution stays the same after one transition. Individual states can change even when the distribution is a fixed point of the transition operator.&#8288;<sup id="fixed-point-note-1"><a href="#fixed-point-ref-1" class="notation-tag">[1]</a></sup></p>
+        <h2 id="fixed-point-program"><a href="#fixed-point-program">Computation</a></h2>
+        <p>The relation between a program and its output offers another example. Running a <a href="#quine" class="term" data-ko="콰인" data-en="Quine" data-gloss="A program that takes no input and prints its own source code." data-n="1">quine</a> returns the text of the program itself.&#8288;<sup id="fixed-point-note-2"><a href="#fixed-point-ref-2" class="notation-tag">[2]</a></sup></p>
+        <h2 id="fixed-point-see"><a href="#fixed-point-see">See also</a></h2>
+        <ul class="wk-see"><li><a href="#self-reference" class="term" data-ko="자기 참조" data-en="Self-reference" data-gloss="A sentence or program refers to itself." data-n="2">Self-reference</a></li><li><a href="#quine" class="term" data-ko="콰인" data-en="Quine" data-gloss="A program that takes no input and prints its own source code." data-n="1">Quine</a></li><li><a href="#diagonal-argument" class="term" data-ko="대각선 논법" data-en="Diagonal argument" data-gloss="A construction that differs from each entry in a list at a chosen position." data-n="1">Diagonal argument</a></li></ul>
+        <h2 id="fixed-point-references"><a href="#fixed-point-references">References</a></h2>
+        <ol class="wk-refs"><li id="fixed-point-ref-1"><a class="notation-tag" href="#fixed-point-note-1" aria-label="Note 1">↑ [1]</a> <span lang="en"><a href="../../2co/w/ESSAYS-AIGENERATED-20261210-1.html#:~:text=6.1%20Fixed%20points%20of%20a%20process" target="_blank" rel="noopener"><cite>The Loop and the Breath</cite></a>, § 6.1 Fixed points of a process.</span></li><li id="fixed-point-ref-2"><a class="notation-tag" href="#fixed-point-note-2" aria-label="Note 2">↑ [2]</a> <span lang="en"><a href="../../2co/w/ESSAYS-AIGENERATED-20261210-2.html#:~:text=2.3%20Dissecting%20a%20quine" target="_blank" rel="noopener"><cite>The Machine That Swallowed a Mirror</cite></a>, § 2.3 Dissecting a quine.</span></li></ol>
+      </div>
+      <section class="wk-works" hidden>
+        <h2>Works discussing this concept</h2>
+        <ul><li><a lang="en" href="../../2co/w/ESSAYS-AIGENERATED-20261210-1.html" target="_blank" rel="noopener">The Loop and the Breath <svg viewBox="0 0 24 24" class="wk-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a><p class="sheet__label" lang="en">§ 6.1 Fixed points of a process</p></li><li><a lang="en" href="../../2co/w/ESSAYS-AIGENERATED-20261210-2.html" target="_blank" rel="noopener">The Machine That Swallowed a Mirror <svg viewBox="0 0 24 24" class="wk-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a><p class="sheet__label" lang="en">§ 2.3 Dissecting a quine</p></li></ul>
+      </section>
+    </article>
+    <article class="wk-entry" data-entry id="diagonal-argument" data-ko="대각선 논법" data-en="Diagonal argument" data-synonyms="칸토어 대각선 논법 Cantor diagonalization" data-overview="A construction that differs from each entry in a list at a chosen position.">
+      <h1>Diagonal argument</h1>
+      <nav class="wk-strip" aria-label="Article menu">
+        <button data-action="article" aria-current="page">Article</button>
+        <button data-action="works" aria-label="Linked works"><span><span class="wk-optional">Linked </span>works</span> <span class="notation-tag">1</span></button>
+        <span class="wk-spacer"></span>
+        <button class="wk-copy" data-action="copy" aria-label="Copy link"><svg viewBox="0 0 24 24" class="wk-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="m9.5 14.5 5-5M10 7.5 13.1 4.4a4.6 4.6 0 0 1 6.5 6.5L16.5 14M14 16.5l-3.1 3.1a4.6 4.6 0 0 1-6.5-6.5L7.5 10"/></svg><span>Copy link</span></button>
+        <details class="wk-tools"><summary>Tools<svg viewBox="0 0 24 24" class="wk-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="m5.5 9 6.5 6.5L18.5 9"/></svg></summary>
+          <div class="wk-drop">
+           <button data-action="reading">Focus on text</button>
+           <button data-action="cite">Cite this page</button>
+           <button data-action="info">Page information</button>
+          </div>
+        </details>
+      </nav>
+      <div class="wk-read">
+        <aside class="wk-box" aria-label="Infobox">
+        <figure class="rules-figure rules-figure--wide">
+          <button type="button" class="wk-plate" aria-label="Enlarge figure · One position selected from each row" data-title="One position selected from each row" data-action="zoom"><svg viewBox="0 0 256 184" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.7"><circle cx="51" cy="15" r="6.4" fill="currentColor"/><circle cx="73" cy="15" r="6.4" fill="none"/><circle cx="95" cy="15" r="6.4" fill="none"/><circle cx="117" cy="15" r="6.4" fill="none"/><circle cx="139" cy="15" r="6.4" fill="none"/><circle cx="161" cy="15" r="6.4" fill="none"/><circle cx="183" cy="15" r="6.4" fill="none"/><circle cx="205" cy="15" r="6.4" fill="none"/><circle cx="51" cy="37" r="6.4" fill="none"/><circle cx="73" cy="37" r="6.4" fill="currentColor"/><circle cx="95" cy="37" r="6.4" fill="none"/><circle cx="117" cy="37" r="6.4" fill="none"/><circle cx="139" cy="37" r="6.4" fill="none"/><circle cx="161" cy="37" r="6.4" fill="none"/><circle cx="183" cy="37" r="6.4" fill="none"/><circle cx="205" cy="37" r="6.4" fill="none"/><circle cx="51" cy="59" r="6.4" fill="none"/><circle cx="73" cy="59" r="6.4" fill="none"/><circle cx="95" cy="59" r="6.4" fill="currentColor"/><circle cx="117" cy="59" r="6.4" fill="none"/><circle cx="139" cy="59" r="6.4" fill="none"/><circle cx="161" cy="59" r="6.4" fill="none"/><circle cx="183" cy="59" r="6.4" fill="none"/><circle cx="205" cy="59" r="6.4" fill="none"/><circle cx="51" cy="81" r="6.4" fill="none"/><circle cx="73" cy="81" r="6.4" fill="none"/><circle cx="95" cy="81" r="6.4" fill="none"/><circle cx="117" cy="81" r="6.4" fill="currentColor"/><circle cx="139" cy="81" r="6.4" fill="none"/><circle cx="161" cy="81" r="6.4" fill="none"/><circle cx="183" cy="81" r="6.4" fill="none"/><circle cx="205" cy="81" r="6.4" fill="none"/><circle cx="51" cy="103" r="6.4" fill="none"/><circle cx="73" cy="103" r="6.4" fill="none"/><circle cx="95" cy="103" r="6.4" fill="none"/><circle cx="117" cy="103" r="6.4" fill="none"/><circle cx="139" cy="103" r="6.4" fill="currentColor"/><circle cx="161" cy="103" r="6.4" fill="none"/><circle cx="183" cy="103" r="6.4" fill="none"/><circle cx="205" cy="103" r="6.4" fill="none"/><circle cx="51" cy="125" r="6.4" fill="none"/><circle cx="73" cy="125" r="6.4" fill="none"/><circle cx="95" cy="125" r="6.4" fill="none"/><circle cx="117" cy="125" r="6.4" fill="none"/><circle cx="139" cy="125" r="6.4" fill="none"/><circle cx="161" cy="125" r="6.4" fill="currentColor"/><circle cx="183" cy="125" r="6.4" fill="none"/><circle cx="205" cy="125" r="6.4" fill="none"/><circle cx="51" cy="147" r="6.4" fill="none"/><circle cx="73" cy="147" r="6.4" fill="none"/><circle cx="95" cy="147" r="6.4" fill="none"/><circle cx="117" cy="147" r="6.4" fill="none"/><circle cx="139" cy="147" r="6.4" fill="none"/><circle cx="161" cy="147" r="6.4" fill="none"/><circle cx="183" cy="147" r="6.4" fill="currentColor"/><circle cx="205" cy="147" r="6.4" fill="none"/><circle cx="51" cy="169" r="6.4" fill="none"/><circle cx="73" cy="169" r="6.4" fill="none"/><circle cx="95" cy="169" r="6.4" fill="none"/><circle cx="117" cy="169" r="6.4" fill="none"/><circle cx="139" cy="169" r="6.4" fill="none"/><circle cx="161" cy="169" r="6.4" fill="none"/><circle cx="183" cy="169" r="6.4" fill="none"/><circle cx="205" cy="169" r="6.4" fill="currentColor"/><path d="M36 0l184 184"/></svg><svg viewBox="0 0 24 24" class="wk-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+          <figcaption><svg class="rules-figure__br" viewBox="0 0 4.73 24" aria-hidden="true"><path d="M4.73 0 0 12l4.73 12"/></svg><span class="rules-figure__cap">Figure 1</span><svg class="rules-figure__br" viewBox="0 0 4.73 24" aria-hidden="true"><path d="M0 0l4.73 12L0 24"/></svg></figcaption>
+        </figure>
+        <p class="sheet__label wk-caption">One position selected from each row</p>
+        <dl class="spec wk-meta">
+          <div><dt>Section</dt><dd><a class="wk-source" href="../../2co/#ESSAYS.AIGENERATED">Essays</a></dd></div>
+          <div><dt>Field</dt><dd>Set theory · Logic</dd></div>
+          <div><dt>See also</dt><dd><a href="#self-reference" class="term" data-ko="자기 참조" data-en="Self-reference" data-gloss="A sentence or program refers to itself." data-n="2">Self-reference</a>, <a href="#fixed-point" class="term" data-ko="고정점" data-en="Fixed point" data-gloss="An input that a function maps to itself." data-n="2">Fixed point</a></dd></div>
+        </dl>
+      </aside>
+        <p>A <b>diagonal argument</b> uses a table to construct an object missing from a proposed list. Georg Cantor used this method to compare the sizes of infinite sets.&#8288;<sup id="diagonal-argument-note-1"><a href="#diagonal-argument-ref-1" class="notation-tag">[1]</a></sup></p>
+        <h2 id="diagonal-argument-list"><a href="#diagonal-argument-list">The proposed list</a></h2>
+        <p>Suppose every infinite sequence of zeros and ones could be listed, one sequence on each row. Read the first digit of the first row, the second digit of the second row and so on.</p>
+        <h2 id="diagonal-argument-difference"><a href="#diagonal-argument-difference">Building another sequence</a></h2>
+        <p>For each digit read, write down its opposite. The new sequence differs from row one at the first position, from row two at the second position and from any row at that row’s own position.</p>
+        <h2 id="diagonal-argument-result"><a href="#diagonal-argument-result">Conclusion</a></h2>
+        <p>The new sequence is itself an infinite binary sequence and yet it cannot appear on any row. This contradicts the claim that the list was complete.</p>
+        <h2 id="diagonal-argument-see"><a href="#diagonal-argument-see">See also</a></h2>
+        <ul class="wk-see"><li><a href="#self-reference" class="term" data-ko="자기 참조" data-en="Self-reference" data-gloss="A sentence or program refers to itself." data-n="2">Self-reference</a></li><li><a href="#fixed-point" class="term" data-ko="고정점" data-en="Fixed point" data-gloss="An input that a function maps to itself." data-n="2">Fixed point</a></li><li><a href="#liar-paradox" class="term" data-ko="거짓말쟁이 역설" data-en="Liar paradox" data-gloss="The difficulty of assigning truth or falsity to a sentence that calls itself false." data-n="1">Liar paradox</a></li></ul>
+        <h2 id="diagonal-argument-references"><a href="#diagonal-argument-references">References</a></h2>
+        <ol class="wk-refs"><li id="diagonal-argument-ref-1"><a class="notation-tag" href="#diagonal-argument-note-1" aria-label="Note 1">↑ [1]</a> <span lang="en"><a href="../../2co/w/ESSAYS-AIGENERATED-20261210-2.html#:~:text=1.1%20An%20endless%20guest%20list%20and%20one%20ghost" target="_blank" rel="noopener"><cite>The Machine That Swallowed a Mirror</cite></a>, § 1.1 An endless guest list and one ghost.</span></li></ol>
+      </div>
+      <section class="wk-works" hidden>
+        <h2>Works discussing this concept</h2>
+        <ul><li><a lang="en" href="../../2co/w/ESSAYS-AIGENERATED-20261210-2.html" target="_blank" rel="noopener">The Machine That Swallowed a Mirror <svg viewBox="0 0 24 24" class="wk-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a><p class="sheet__label" lang="en">§ 1.1 An endless guest list and one ghost</p></li></ul>
+      </section>
+    </article>
+    <article class="wk-entry" data-entry id="liar-paradox" data-ko="거짓말쟁이 역설" data-en="Liar paradox" data-synonyms="거짓말쟁이의 역설 liar paradox" data-overview="The difficulty of assigning truth or falsity to a sentence that calls itself false.">
+      <h1>Liar paradox</h1>
+      <nav class="wk-strip" aria-label="Article menu">
+        <button data-action="article" aria-current="page">Article</button>
+        <button data-action="works" aria-label="Linked works"><span><span class="wk-optional">Linked </span>works</span> <span class="notation-tag">1</span></button>
+        <span class="wk-spacer"></span>
+        <button class="wk-copy" data-action="copy" aria-label="Copy link"><svg viewBox="0 0 24 24" class="wk-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="m9.5 14.5 5-5M10 7.5 13.1 4.4a4.6 4.6 0 0 1 6.5 6.5L16.5 14M14 16.5l-3.1 3.1a4.6 4.6 0 0 1-6.5-6.5L7.5 10"/></svg><span>Copy link</span></button>
+        <details class="wk-tools"><summary>Tools<svg viewBox="0 0 24 24" class="wk-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="m5.5 9 6.5 6.5L18.5 9"/></svg></summary>
+          <div class="wk-drop">
+           <button data-action="reading">Focus on text</button>
+           <button data-action="cite">Cite this page</button>
+           <button data-action="info">Page information</button>
+          </div>
+        </details>
+      </nav>
+      <div class="wk-read">
+        <aside class="wk-box" aria-label="Infobox">
+        <figure class="rules-figure rules-figure--wide">
+          <button type="button" class="wk-plate" aria-label="Enlarge figure · Alternating truth values" data-title="Alternating truth values" data-action="zoom"><svg viewBox="0 0 256 184" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.7"><g transform="rotate(0 128 92)"><path d="M45 90a83 80 0 0 1 166 0" stroke-width="1.2"/><path d="M47 90a81 78 0 0 1 162 0" stroke-width="1.2"/><path d="M49 90a79 76 0 0 1 158 0" stroke-width="1.2"/><path d="M51 90a77 74 0 0 1 154 0" stroke-width="1.2"/><path d="M53 90a75 72 0 0 1 150 0" stroke-width="1.2"/><path d="M55 90a73 70 0 0 1 146 0" stroke-width="1.2"/><path d="M57 90a71 68 0 0 1 142 0" stroke-width="1.2"/><path d="M59 90a69 66 0 0 1 138 0" stroke-width="1.2"/><path d="M61 90a67 64 0 0 1 134 0" stroke-width="1.2"/><path d="M63 90a65 62 0 0 1 130 0" stroke-width="1.2"/><path d="M65 90a63 60 0 0 1 126 0" stroke-width="1.2"/><path d="M67 90a61 58 0 0 1 122 0" stroke-width="1.2"/><path d="M179 86h42l-21 30z" fill="currentColor"/></g><g transform="rotate(180 128 92)"><path d="M45 90a83 80 0 0 1 166 0" stroke-width="1.2"/><path d="M47 90a81 78 0 0 1 162 0" stroke-width="1.2"/><path d="M49 90a79 76 0 0 1 158 0" stroke-width="1.2"/><path d="M51 90a77 74 0 0 1 154 0" stroke-width="1.2"/><path d="M53 90a75 72 0 0 1 150 0" stroke-width="1.2"/><path d="M55 90a73 70 0 0 1 146 0" stroke-width="1.2"/><path d="M57 90a71 68 0 0 1 142 0" stroke-width="1.2"/><path d="M59 90a69 66 0 0 1 138 0" stroke-width="1.2"/><path d="M61 90a67 64 0 0 1 134 0" stroke-width="1.2"/><path d="M63 90a65 62 0 0 1 130 0" stroke-width="1.2"/><path d="M65 90a63 60 0 0 1 126 0" stroke-width="1.2"/><path d="M67 90a61 58 0 0 1 122 0" stroke-width="1.2"/><path d="M179 86h42l-21 30z" fill="currentColor"/></g></svg><svg viewBox="0 0 24 24" class="wk-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+          <figcaption><svg class="rules-figure__br" viewBox="0 0 4.73 24" aria-hidden="true"><path d="M4.73 0 0 12l4.73 12"/></svg><span class="rules-figure__cap">Figure 1</span><svg class="rules-figure__br" viewBox="0 0 4.73 24" aria-hidden="true"><path d="M0 0l4.73 12L0 24"/></svg></figcaption>
+        </figure>
+        <p class="sheet__label wk-caption">Alternating truth values</p>
+        <dl class="spec wk-meta">
+          <div><dt>Section</dt><dd><a class="wk-source" href="../../2co/#ESSAYS.AIGENERATED">Essays</a></dd></div>
+          <div><dt>Field</dt><dd>Logic · Philosophy of language</dd></div>
+          <div><dt>See also</dt><dd><a href="#self-reference" class="term" data-ko="자기 참조" data-en="Self-reference" data-gloss="A sentence or program refers to itself." data-n="2">Self-reference</a>, <a href="#diagonal-argument" class="term" data-ko="대각선 논법" data-en="Diagonal argument" data-gloss="A construction that differs from each entry in a list at a chosen position." data-n="1">Diagonal argument</a></dd></div>
+        </dl>
+      </aside>
+        <p>The <b>liar paradox</b> arises from sentences such as “This sentence is false.” Assigning either truth value to this example leads to the opposite value.&#8288;<sup id="liar-paradox-note-1"><a href="#liar-paradox-ref-1" class="notation-tag">[1]</a></sup></p>
+        <h2 id="liar-paradox-cases"><a href="#liar-paradox-cases">Two assumptions</a></h2>
+        <p>If the sentence is true, what it asserts must hold. It asserts its own falsity. If it is false, it accurately describes its own status and is therefore true.</p>
+        <h2 id="liar-paradox-indirect"><a href="#liar-paradox-indirect">Indirect expression</a></h2>
+        <p>A sentence can achieve <a href="#self-reference" class="term" data-ko="자기 참조" data-en="Self-reference" data-gloss="A sentence or program refers to itself." data-n="2">self-reference</a> without using the words “this sentence.” The philosopher W. V. Quine showed how a phrase, used once in quotation and once outside it, can refer to the whole sentence.&#8288;<sup id="liar-paradox-note-2"><a href="#liar-paradox-ref-2" class="notation-tag">[2]</a></sup></p>
+        <h2 id="liar-paradox-see"><a href="#liar-paradox-see">See also</a></h2>
+        <ul class="wk-see"><li><a href="#self-reference" class="term" data-ko="자기 참조" data-en="Self-reference" data-gloss="A sentence or program refers to itself." data-n="2">Self-reference</a></li><li><a href="#diagonal-argument" class="term" data-ko="대각선 논법" data-en="Diagonal argument" data-gloss="A construction that differs from each entry in a list at a chosen position." data-n="1">Diagonal argument</a></li><li><a href="#strange-loop" class="term" data-ko="이상한 고리" data-en="Strange loop" data-gloss="A path through different levels of a hierarchy that returns to its starting point." data-n="1">Strange loop</a></li></ul>
+        <h2 id="liar-paradox-references"><a href="#liar-paradox-references">References</a></h2>
+        <ol class="wk-refs"><li id="liar-paradox-ref-1"><a class="notation-tag" href="#liar-paradox-note-1" aria-label="Note 1">↑ [1]</a> <span lang="en"><a href="../../2co/w/ESSAYS-AIGENERATED-20261210-2.html#:~:text=1.4%20From%20the%20liar%20to%20G%C3%B6del" target="_blank" rel="noopener"><cite>The Machine That Swallowed a Mirror</cite></a>, § 1.4 From the liar to Gödel.</span></li><li id="liar-paradox-ref-2"><a class="notation-tag" href="#liar-paradox-note-2" aria-label="Note 2">↑ [2]</a> <span lang="en"><a href="../../2co/w/ESSAYS-AIGENERATED-20261210-2.html#:~:text=2.2%20The%20philosopher%E2%80%99s%20sentence" target="_blank" rel="noopener"><cite>The Machine That Swallowed a Mirror</cite></a>, § 2.2 The philosopher’s sentence.</span></li></ol>
+      </div>
+      <section class="wk-works" hidden>
+        <h2>Works discussing this concept</h2>
+        <ul><li><a lang="en" href="../../2co/w/ESSAYS-AIGENERATED-20261210-2.html" target="_blank" rel="noopener">The Machine That Swallowed a Mirror <svg viewBox="0 0 24 24" class="wk-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a><p class="sheet__label" lang="en">§ 1.4 From the liar to Gödel · § 2.2 The philosopher’s sentence</p></li></ul>
+      </section>
+    </article>
+      <section class="wk-all" id="all">
+        <h1>All articles</h1>
+        <div class="wk-list"></div>
+        <div data-concepts><dl class="glossary"><div class="concept" id="semiotic-density"><dt><span class="concept__en">Semiotic density</span><span class="concept__ko" lang="ko">기호 밀도</span><a class="concept__anchor" href="#semiotic-density" aria-label="Link to Semiotic density">#</a></dt><dd class="concept__gloss">Definition pending.</dd><dd class="concept__uses">Not yet cited in any work.</dd></div></dl></div>
+      </section>
+    </div>
+  </div>
+  <dialog class="wk-dialog" aria-labelledby="detail-heading">
+    <div class="wk-dialog-head"><h2 id="detail-heading"></h2><button aria-label="Close" data-action="close"><svg viewBox="0 0 24 24" class="wk-icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button></div>
+    <div class="wk-detail"></div>
+  </dialog>
+  <div class="wk-message sheet__label" role="status"></div>
 </main>
 <footer class="foot">
   <nav class="foot__map" aria-label="Site map"><div class="foot__col" data-cat="PROJECTS"><h2><a href="../../1co/" data-name="Projects"><svg class="foot__shape" viewBox="0 0 100 86.6025" aria-hidden="true" focusable="false"><polygon points="50,0 100,86.6025 0,86.6025"/></svg>Projects</a></h2><ul><li><a href="../../1co/#PROJECTS.ECONOMICS">Economics</a></li><li><a href="../../1co/#PROJECTS.APPLIEDAI">Applicative AI</a></li><li><a href="../../1co/#PROJECTS.STRATEGY">Business Strategies</a></li></ul></div><div class="foot__col" data-cat="ESSAYS"><h2><a href="../../2co/" data-name="Essays"><svg class="foot__shape" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="50"/></svg>Essays</a></h2><ul><li><a href="../../2co/#ESSAYS.POSTAGI">Post-AGI World</a></li><li><a href="../../2co/#ESSAYS.PHILOSOPHY">Philosophy</a></li><li><a href="../../2co/#ESSAYS.AIGENERATED">AI-generated essays</a></li></ul></div><div class="foot__col" data-cat="MISC"><h2><a href="../../3co/" data-name="Miscellany"><svg class="foot__shape" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect width="100" height="100"/></svg>Miscellany</a></h2><ul><li><a href="../../3co/#MISC.PROSE">Prose</a></li><li><a href="../../3co/#MISC.POEMS">Poems</a></li><li><a href="../../3co/#MISC.NOVELS">Novels</a></li></ul></div><div class="foot__col foot__col--site"><h2><a href="../../hq/home/">HQ</a></h2><ul><li><a href="../../hq/index/">Index</a></li><li><a href="../../hq/wiki/">Wiki</a></li><li><a href="../../hq/contact/">Contact</a></li><li><a href="../../hq/cv/">CV</a></li><li><a href="../../hq/archives/">Archives</a></li><li><a href="../../hq/rules/">Rules</a></li></ul></div><div class="foot__col foot__col--elsewhere"><h2>Elsewhere</h2><ul><li><a href="https://github.com/benparkus466" rel="me noopener">GitHub <span aria-hidden="true">↗</span></a></li><li><a href="https://www.linkedin.com/in/junyoung-park-4a58133b1" rel="me noopener">LinkedIn <span aria-hidden="true">↗</span></a></li></ul></div></nav>
@@ -72,5 +369,7 @@
   </div>
 </footer>
 <script src="../../js/catalog.js"></script>
+<script src="../../js/wiki-plates.js"></script>
+<script src="../../js/wiki.js"></script>
 </body>
 </html>
