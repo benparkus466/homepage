@@ -75,6 +75,18 @@
 .wk-read h2 a::after { content: ' #'; visibility: hidden; color: var(--faint); font-weight: 400; }
 .wk-read :is(h2,li,sup) { scroll-margin-top: .7rem; }
 .wk-read .wk-highlight, .wk-read .wk-highlight a { background: var(--shade); }
+.wk-read .wk-matrix { clear: both; width: calc(100% - 2 * var(--data-i)); line-height: var(--lh-ui); }
+.wk-matrix :is(th,td) { text-align: left; vertical-align: top; }
+@media (min-width: 41.01rem) {
+  .wk-matrix :is(th,td) { padding: .78rem .75rem; }
+  .wk-matrix :is(th,td):first-child { padding-left: 0; width: 23%; }
+  .wk-matrix tbody tr { border-top: 1px solid var(--rule); }
+  .wk-matrix thead th:not(:first-child) { width: 38.5%; }
+}
+@media (max-width: 41rem) {
+  .wk-read .wk-matrix tbody :is(th,td) { padding: .32rem 0; text-indent: 0; }
+  .wk-read .wk-matrix tbody [data-label]::before { display: block; width: auto; margin: 0 0 .16rem; color: var(--muted); }
+}
 .wk-box { float: right; width: min(var(--wk-right),39%); margin: .65rem 0 1.6rem clamp(1.6rem,3.15vw,2.75rem); }
 .wk-box .rules-figure { margin-block: 0 1.56rem; padding: 0; }
 .wk-plate { display: grid; width: 100%; position: relative; place-content: center stretch; }

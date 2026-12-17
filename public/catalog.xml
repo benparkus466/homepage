@@ -73,6 +73,7 @@
     <title>The Good and the World of Ideas</title>
     <kind>essay</kind>
     <scope>Sixteen propositions on the good, physicalism, and the world of ideas.</scope>
+    <uses ref="parexistence"/>
   </work>
 
   <work id="ESSAYS-AIGENERATED-20261210-1" status="issued">
@@ -142,10 +143,20 @@
   </work>
 
   <!-- ===== Concepts (the Wiki) ===== -->
+  <concept id="vpms">
+    <term lang="en">VPMS</term>
+    <term lang="ko">가상 공적 의미 공간</term>
+    <gloss>Virtual Public Meaning Space. The pattern of agreement in language use that lets speakers act as if they share a meaning.</gloss>
+  </concept>
   <concept id="semiotic-density">
-    <term lang="en">Semiotic density</term>
+    <term lang="en">Sign density</term>
     <term lang="ko">기호 밀도</term>
-    <gloss>Definition pending.</gloss>
+    <gloss>A proposed account of how abstract a sign is and how widely its uses spread around a point of convergence.</gloss>
+  </concept>
+  <concept id="parexistence">
+    <term lang="en">Parexistence</term>
+    <term lang="ko">병존</term>
+    <gloss>A relation in which two aspects of one whole complement each other and each points directly to the other.</gloss>
   </concept>
 
 </catalog>

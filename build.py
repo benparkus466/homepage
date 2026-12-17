@@ -412,12 +412,14 @@ class Renderer:
         return '<ul class="shelf__row">%s</ul>' % ''.join(out)
 
     # ----- the Wiki
-    def concepts(self):
+    def concepts(self, expanded=()):
         T = self.T
         if not self.M['concept_list']:
             return '<p class="empty">%s</p>' % T['no_entries']
         out = []
         for c in self.M['concept_list']:
+            if c['id'] in expanded:
+                continue
             uses = (T['appears_in'] + ' ' + ', '.join('<a href="%s">%s</a>' % (self.url(w['path']), w['id']) for w in c['used_by'])
                     if c['used_by'] else T['not_cited'])
             out.append('<div class="concept" id="%s"><dt><span class="concept__en">%s</span>%s'
@@ -426,7 +428,7 @@ class Renderer:
                            esc(c['id']), esc(c['terms'].get('en') or c['id']),
                            '<span class="concept__ko" lang="ko">%s</span>' % esc(c['terms']['ko']) if c['terms'].get('ko') else '',
                            esc(c['id']), esc(T['link_to']), esc(label(c)), esc(c['gloss'] or T['def_pending']), uses))
-        return '<dl class="glossary">%s</dl>' % ''.join(out)
+        return '<dl class="glossary">%s</dl>' % ''.join(out) if out else ''
 
     # ----- inline concept link: the hover card reads its data-* attributes, so no page needs catalog.xml at runtime
     def term(self, ref, inner):
@@ -516,8 +518,12 @@ def prerender(content, R):
                      lambda m: '<pv-work id="%s"%s>%s</pv-work>' % (m.group(1), m.group(2), R.work(m.group(1))), content, flags=re.S)
     content = re.sub(r'<div([^>]*\bdata-tree\b[^>]*)>\s*</div>',
                      lambda m: '<div%s>%s</div>' % (m.group(1), R.tree(attrs_of(m.group(1)))), content)
-    content = re.sub(r'<div([^>]*\bdata-concepts\b[^>]*)>\s*</div>',
-                     lambda m: '<div%s>%s</div>' % (m.group(1), R.concepts()), content)
+    # A full wiki article owns its concept's anchor. Render glossary fallbacks only for other entries.
+    if 'data-concepts' in content:
+        expanded = {attrs.get('id') for attrs in map(attrs_of, re.findall(r'<article\b([^>]*)>', content))
+                    if 'data-entry' in attrs}
+        content = re.sub(r'<div([^>]*\bdata-concepts\b[^>]*)>\s*</div>',
+                         lambda m: '<div%s>%s</div>' % (m.group(1), R.concepts(expanded)), content)
     content = re.sub(r'<div([^>]*\bdata-bookshelf\b[^>]*)>\s*</div>',
                      lambda m: '<div%s>%s</div>' % (m.group(1), R.bookshelf(attrs_of(m.group(1)))), content)
     content = re.sub(r'<div([^>]*\bdata-recent-works\b[^>]*)>\s*</div>',

@@ -48,4 +48,29 @@
     node.innerHTML=ribbon(...p)
   }
   document.querySelectorAll('[data-engrave]').forEach(mount)
+
+  // Illustrative profiles with equal peak heights and different spreads.
+  function profiles() {
+    const rows=[]
+    for (let j=0;j<=44;j++) {
+      const y=1-j/22, row=[]
+      for (let i=0;i<=100;i++) {
+        const x=i/50-1
+        const left=Math.exp(-((x+.52)**2+.34*y*y)/.013)
+        const right=Math.exp(-((x-.38)**2+.64*y*y)/.115)
+        const u=128+100*x+18*y, v=146-21*y+7*x-124*(left+right)
+        row.push(u.toFixed(1)+','+v.toFixed(1))
+      }
+      rows.push(row)
+    }
+    let result='<svg viewBox="0 0 256 184" aria-hidden="true" fill="var(--bg)" stroke="currentColor" stroke-width=".71" stroke-linejoin="round">'
+    for (let i=1;i<rows.length;i++) {
+      const prev=rows[i-1], cur=rows[i]
+      result+='<path d="M'+cur.join(' ')+' '+prev.slice().reverse().join(' ')+'Z"/>'
+      const grid=cur.map((p,j)=>j%2===0?'M'+p+' '+prev[j]:'').join('')
+      result+='<path fill="none" d="'+grid+'"/>'
+    }
+    return result+'</svg>'
+  }
+  document.querySelectorAll('[data-profiles]').forEach(node=>{node.innerHTML=profiles()})
 })()

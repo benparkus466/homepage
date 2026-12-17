@@ -18,7 +18,7 @@ function mountParkusWiki(env) {
     if (cls) e.className=cls
     return e
   }
-  const idTarget = v => list('[id]',wiki).find(e=>e.id===v)
+  const idTarget = v => list('[id]',wiki).find(e=>e.id===v || e.dataset.alias===v)
   const all = find('#all'), articleDocs=list('[data-entry]',wiki)
   const first = articleDocs[0].id
   const entries = articleDocs.concat(list('[data-concepts] .concept',wiki))
@@ -110,7 +110,7 @@ function mountParkusWiki(env) {
     } else {
       append(article,T('Beginning','처음 위치'))
       if(tab==='article')list('.wk-read h2',article).forEach((h,i)=>append(h,h.textContent,i+1))
-      else append(find('.wk-works',article),T('Linked works','연결된 글'),1)
+      else append(find('.wk-works',article),find('[data-action=works]',article).getAttribute('aria-label'),1)
     }
     spy()
   }
