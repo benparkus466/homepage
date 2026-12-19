@@ -30,7 +30,7 @@ ELEMENTS = {
     'note': ({'id', 'type', 'title'}, {'date', 'detail'}, BLOCK, False),
     'topic': ({'id'}, set(), set(), True),
     'p': (set(), {'id'}, INLINE, True),
-    'link': ({'href'}, set(), set(), True),
+    'link': ({'href'}, {'download'}, set(), True),   # download = the name the saved file gets
     'entity': ({'ref'}, set(), set(), True),
     'cite': (set(), {'href'}, set(), True),
     'insert': (set(), set(), INLINE, True),
@@ -261,7 +261,8 @@ class Notation:
                 }[tag]
                 return '<%s%s%s>%s</%s>' % (element, identity, attributes, mixed(node), element)
             if tag == 'link':
-                return '<a href="%s">%s</a>' % (url(node.get('href')), mixed(node))
+                save = ' download="%s"' % escape(node.get('download')) if 'download' in node.attrib else ''
+                return '<a href="%s"%s>%s</a>' % (url(node.get('href')), save, mixed(node))
             if tag == 'entity':
                 return renderer.term(node.get('ref'), mixed(node))
             if tag == 'cite':
