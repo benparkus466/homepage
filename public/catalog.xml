@@ -39,7 +39,7 @@
       <term lang="en"/> <term lang="ko"/>
       <gloss/>                       one or two sentences, shown on hover and in the Wiki
 -->
-<catalog updated="20261210" author="PARKUS">
+<catalog updated="20261220" author="PARKUS">
 
   <!-- ===== Categories ===== -->
   <category code="PROJECTS" title="Projects" title-ko="실증" shelf="work">
@@ -74,6 +74,15 @@
     <kind>essay</kind>
     <scope>Sixteen propositions on the good, physicalism, and the world of ideas.</scope>
     <uses ref="parexistence"/>
+  </work>
+
+  <work id="ESSAYS-PHILOSOPHY-20261220" status="draft" lang="ko">
+    <title>의미와 언어의 공적 작용</title>
+    <kind>unfinished preprint</kind>
+    <scope>나는 의미와 언어는 존재론적으로 내재적이고, 그것의 작용은 외재적이라고 주장한다.</scope>
+    <file href="2co/files/ESSAYS-PHILOSOPHY-20261220.pdf"/>
+    <uses ref="vpms"/>
+    <uses ref="semiotic-density"/>
   </work>
 
   <work id="ESSAYS-AIGENERATED-20261210-1" status="issued">

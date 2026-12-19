@@ -401,13 +401,14 @@ class Renderer:
                 '<li class="book" data-cat="%s"><a class="book__link" href="%s">'
                 '<span class="book__cover" aria-hidden="true">'
                 '<span class="book__id">%s</span>%s'
-                '<span class="book__title">%s</span><span class="book__by">%s</span>'
+                '<span class="book__title"%s>%s</span><span class="book__by">%s</span>'
                 '<span class="book__gloss"></span></span>'
                 '<span class="book__caption"><span class="book__name">%s</span><span class="book__meta">%s · %s · %s</span></span>'
                 '</a></li>' % (
                     w['cat']['code'], self.url(w['path']), w['id'].replace('-', '-<wbr>'),   # the call number breaks only at its hyphens
                     FOOT_SHAPES[w['cat']['code']].replace('foot__shape', 'book__shape') if w['cat']['code'] in FOOT_SHAPES
                     else '<span class="book__shape">%s</span>' % SHAPES.get(w['cat']['code'], '■'),
+                    '' if w['lang'] == self.lang else ' lang="%s"' % esc(w['lang']),   # its own language's line breaks
                     esc(w['title']), esc(by), esc(w['title']), esc(by), esc(w['kind']), w['date'][:4]))
         return '<ul class="shelf__row">%s</ul>' % ''.join(out)
 

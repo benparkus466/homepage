@@ -44,7 +44,7 @@
 
 :root[data-theme="dark"] { color-scheme: dark; }
 
-html[lang="ko"] { word-break: keep-all; }
+html[lang="ko"], .book__title[lang="ko"] { word-break: keep-all; }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-padding-top: calc(var(--header-h) + 1rem); }
