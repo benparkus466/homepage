@@ -112,7 +112,7 @@ def load_catalog():
                'idx': '%02d' % (i + 1), 'subs': [], 'sub': {}}
         for s in c.findall('sub'):
             sub = {'code': s.get('code'), 'title': s.get('title'), 'shelf': s.get('shelf', cat['shelf']),
-                   'cat': cat, 'topics': [], 'topic': {}}
+                   'cat': cat, 'topics': [], 'topic': {}, 'intro': s.find('intro')}
             for t in s.findall('topic'):
                 top = {'code': t.get('code'), 'title': t.get('title'), 'sub': sub}
                 sub['topics'].append(top)
@@ -284,6 +284,11 @@ class Renderer:
                 own = self.rows_at(c, s, None)
                 h += '<section class="tree__sub" id="%s"><h3 class="tree__subtitle">%s<code>%s-%s</code></h3>' % (
                     self.place_path(c, s), esc(s['title']), c['code'], s['code'])
+                # Section introductions belong to company pages, outside the shared index.
+                intro = s['intro']
+                if category and intro is not None:
+                    h += '<p class="tree__intro" lang="%s"><mark>%s</mark></p>' % (
+                        esc(intro.get('lang', self.lang)), esc((intro.text or '').strip()))
                 if own or not s['topics']:
                     h += self.rows_list(own)
                 for t in s['topics']:

@@ -9,3 +9,18 @@
   --cover: var(--pb-paper);
   --on-cover: var(--essays-fill);
 }
+
+.tree__intro {
+  margin: .65rem 0 .85rem;
+  font-size: clamp(calc(var(--fs-body) * 7 / 6), 2vw, calc(var(--fs-body) * 4 / 3));
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.tree__intro mark {
+  padding: .1em .3em;
+  background: var(--beige);
+  color: var(--pb-ink);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}

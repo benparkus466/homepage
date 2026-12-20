@@ -55,7 +55,9 @@
   <category code="ESSAYS" title="Essays" title-ko="이론" shelf="work">
     <sub code="POSTAGI" title="Post-AGI World"/>
     <sub code="PHILOSOPHY" title="Philosophy"/>
-    <sub code="AIGENERATED" title="AI-generated essays"/>
+    <sub code="AIGENERATED" title="AI-generated essays">
+      <intro lang="en">Can AI write a good book or essay? I put it to the test, and the answer is yes! Check out the essays below.</intro>
+    </sub>
   </category>
   <category code="MISC" title="Miscellany" title-ko="문학" shelf="letters">
     <sub code="PROSE" title="Prose"/>
