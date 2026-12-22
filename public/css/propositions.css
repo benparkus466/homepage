@@ -13,6 +13,9 @@
   -webkit-font-smoothing: antialiased;
 }
 .pb a { color: inherit; text-decoration: none; }
+/* Wiki terms take the Essays colour. --essays-fill stays #0000CD in both themes, because the window stays white. */
+.pb .term { color: var(--essays-fill); text-decoration: underline dotted 1px; text-underline-offset: .22em; }
+.pb .term:active { text-decoration-style: solid; }
 .pb a:focus-visible { outline: 2px dashed currentColor; outline-offset: -3px; border-radius: 0; }
 .pb h2, .pb p, .pb ol { margin: 0; }
 .pb h2 { color: var(--pb-ink); text-wrap: wrap; }
@@ -181,6 +184,7 @@
 @media (hover: hover) and (pointer: fine) {
   .pb .contents a:hover { text-decoration: underline; text-underline-offset: .2em; }
   .pb .contents [aria-current]:hover { text-decoration: none; }
+  .pb .term:hover { text-decoration-style: solid; }
 }
 
 @page { size: A4; margin: 18mm 22mm; }

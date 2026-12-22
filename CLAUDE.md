@@ -114,7 +114,7 @@ src/pages 안에서 쓰는 태그·속성(`build.py`가 내용을 채우고, `js
 
 | 태그 | 하는 일 |
 |---|---|
-| `<pv-term ref="semiotic-density">기호 밀도</pv-term>` | 위키백과식 파란 개념 링크. 마우스 올리거나 Tab → 정의 카드, 클릭 → `wiki/#id`. catalog에 없는 ref는 회색 점선 |
+| `<pv-term ref="semiotic-density">기호 밀도</pv-term>` | 위키백과식 파란 개념 링크. 마우스 올리거나 Tab → 정의 카드, 클릭 → `wiki/#id`. catalog에 없는 ref는 회색 점선. `at="telos-agency"`를 더하면 그 문서의 해당 절로 감(카드 없음) |
 | `<pv-work id="…"></pv-work>` | 작품 스펙 시트: ID(복사), 제목, 위치(카테고리›하위›topic), 종류, 날짜, 버전, 상태, 범위, 교차 등재, 개념, **인용문(복사)** |
 | `<div data-tree></div>` (+`data-shelf`, `data-search`, `data-filters`) | Index 트리. URL `#PROJECTS`, `#PROJECTS.APPLIEDAI`, `#PROJECTS.APPLIEDAI.NARRATIVE`로 해당 위치에 이동·필터 |
 | `<div data-concepts></div>` | Wiki |

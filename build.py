@@ -46,6 +46,7 @@ Markup that the build fills in (inside a page's content):
     <div data-bookshelf></div>              works with portfolio="yes", as book covers on a shelf
     <pv-work id="ID"></pv-work>             a work's spec sheet
     <pv-term ref="concept-id">text</pv-term>  concept link
+    <pv-term ref="concept-id" at="section-id">text</pv-term>  link to one section of that Wiki article (no hover card)
     <pv-notation></pv-notation>             the reference table from src/notation.xml
     <pv-note ref="note-id"></pv-note>       a validated note from src/notes/<note-id>.xml
     <b data-meta="updated|count" [data-shelf]></b>
@@ -437,12 +438,15 @@ class Renderer:
         return '<dl class="glossary">%s</dl>' % ''.join(out) if out else ''
 
     # ----- inline concept link: the hover card reads its data-* attributes, so no page needs catalog.xml at runtime
-    def term(self, ref, inner):
+    def term(self, ref, inner, at=None):
         c = self.M['concepts'].get(ref)
         href = self.page('hq/wiki/index.html') + '#' + esc(ref)
         if not c:
             return '<pv-term ref="%s"><a class="term term--missing" href="%s" title="Not in the Wiki yet: %s">%s</a></pv-term>' % (
                 esc(ref), href, esc(ref), inner)
+        if at:
+            return '<pv-term ref="%s"><a class="term" href="%s">%s</a></pv-term>' % (
+                esc(ref), self.page('hq/wiki/index.html') + '#' + esc(at), inner)
         return ('<pv-term ref="%s"><a class="term" href="%s" data-en="%s" data-ko="%s" data-gloss="%s" data-n="%d">%s</a></pv-term>' % (
             esc(ref), href, esc(c['terms'].get('en') or c['id']), esc(c['terms'].get('ko', '')),
             esc(c['gloss'] or self.T['def_pending']), len(c['used_by']), inner))
@@ -546,7 +550,8 @@ def prerender(content, R):
                      lambda m: '<div%s>%s</div>' % (m.group(1), R.subject_directory()), content)
     content = re.sub(r'<(\w+)([^>]*\bdata-meta="(updated|count)"[^>]*)>\s*</\1>',
                      lambda m: '<%s%s>%s</%s>' % (m.group(1), m.group(2), R.meta(m.group(3), attrs_of(m.group(2))), m.group(1)), content)
-    content = re.sub(r'<pv-term ref="([^"]*)">(.*?)</pv-term>', lambda m: R.term(html.unescape(m.group(1)), m.group(2)), content, flags=re.S)
+    content = re.sub(r'<pv-term ref="([^"]*)"(?: at="([^"]*)")?>(.*?)</pv-term>',
+                     lambda m: R.term(html.unescape(m.group(1)), m.group(3), m.group(2)), content, flags=re.S)
     return content
 
 
