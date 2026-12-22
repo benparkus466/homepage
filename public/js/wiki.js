@@ -158,7 +158,7 @@ function mountParkusWiki(env) {
   function describe(kind) {
     const head=displayName(article)
     if(kind==='cite'){
-      const citation='“'+head+'.” PARKUS Wiki. '+permalink()
+      const citation='“'+head+'.” Parkus Wiki. '+permalink()
       const group=make('div')
       const b=make('button',T('Copy citation','인용문 복사'),'wk-dialog-copy')
       b.type='button'
@@ -203,7 +203,7 @@ function mountParkusWiki(env) {
     for(const el of list('.is-target',all))el.classList.remove('is-target')
     if(isShort) {const term=find('dt',target); if(term) term.hidden=true}
     switchTab(isWorks?'works':'article')
-    const pageTitle=(isAll?T('All articles','모든 문서'):displayName(target))+' — '+T('Wiki','위키')+' — PARKUS'
+    const pageTitle=(isAll?T('All articles','모든 문서'):displayName(target))+' — '+T('Wiki','위키')+' — Parkus'
     if(!env.inline) document.title=pageTitle
     if(!env.host && langLink)langLink.hash='#'+where
     for(const x of list('.wk-highlight',wiki))x.classList.remove('wk-highlight')

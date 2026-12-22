@@ -1,4 +1,4 @@
-/* PARKUS HQ Wiki. All type, ink, frame, hatching and caption rules come from the site. */
+/* Parkus HQ Wiki. All type, ink, frame, hatching and caption rules come from the site. */
 .wiki { --wk-rail: 10.5rem; --wk-gap: clamp(1.7rem, 3.3vw, 2.8rem); --wk-right: 17rem; }
 .hq-page > main.page.wiki:not(.miscellany-page) { padding-top: clamp(1.6rem, 3.1vw, 2.55rem); padding-bottom: clamp(2.8rem, 5vw, 4.2rem); }
 .wiki button, .wk-tools summary { padding: 0; border: 0; border-radius: 0; margin: 0; background: none; color: inherit; cursor: pointer; }
@@ -82,6 +82,8 @@
   .wk-matrix :is(th,td):first-child { padding-left: 0; width: 23%; }
   .wk-matrix tbody tr { border-top: 1px solid var(--rule); }
   .wk-matrix thead th:not(:first-child) { width: 38.5%; }
+  .wk-matrix--four :is(th,td):first-child { width: 16%; }
+  .wk-matrix--four thead th:not(:first-child) { width: 28%; }
 }
 @media (max-width: 41rem) {
   .wk-read .wk-matrix tbody :is(th,td) { padding: .32rem 0; text-indent: 0; }
@@ -105,7 +107,7 @@
 .wk-refs, .wk-works ul { list-style: none; margin: 0; padding: 0; }
 .wk-refs > li { display: grid; grid-template-columns: 3.1rem minmax(0,1fr); gap: .4rem; align-items: baseline; padding: .3rem 0; line-height: var(--lh-ui); }
 .wk-refs .notation-tag { color: var(--blue); text-decoration: none; }
-.wk-refs cite { font-style: normal; }
+.wk-read cite { font-style: normal; }
 .wk-refs .notation-tag, .wk-read sup a { white-space: nowrap; }
 .wk-works { min-height: 18rem; }
 .wk-works h2 { margin-top: 0; }
@@ -134,9 +136,27 @@
 .wk-message:not(:empty) { position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%); padding: .72rem 1.3rem; background: var(--ink); color: var(--bg); z-index: 21; }
 .wiki.is-reading .wk-box { display: none; }
 .wiki.is-reading .wk-read { max-width: var(--measure); }
+/* A proposition quoted from an essay. Its numeral, in the column of the references, links to the source. */
+.wk-prop { display: grid; grid-template-columns: 3.1rem minmax(0,1fr); gap: .4rem; align-items: baseline; margin: 0 0 1.15rem; }
+.wk-prop > .notation-tag { color: var(--blue); text-decoration: none; }
+.wk-prop p { margin: 0; font-weight: 700; }
+.wk-prop p + p { margin-top: .3rem; font-weight: 400; color: var(--muted); }
+/* Symbol 6 of the notation: content added later stands in a dashed box and carries its date. */
+.wk-insert { margin: 1.3rem 0 1.45rem; padding: .85rem 1.05rem; border: 1px dashed var(--ink); }
+.wk-insert p { margin: 0; }
+/* A scene takes the full reading column, below the infobox. */
+.wk-scene { clear: both; padding-top: .1rem; }
+.wk-scene .rules-figure { margin-block: 1.6rem 1.56rem; padding: 1.6rem clamp(.9rem,3cqi,2rem) 2.1rem; }
+.wk-scene svg { display: block; width: 100%; color: var(--blue); }
+.wk-scene .rules-figure__br { width: var(--rf-beta); }
+.wk-scene__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .3rem 1.4rem; margin-bottom: 1.5rem; }
+.wk-read .wk-scene__foot p { margin: 0; color: var(--muted); }
+.wiki .wk-rebuild { min-height: 44px; padding: 0 .95rem; border: 1px solid var(--ink); color: var(--ink); }
+.wiki .wk-rebuild:active { background: var(--ink); color: var(--bg); }
+.wk-matrix .wk-blank { color: var(--muted); }
 @media (hover:hover) and (pointer:fine) {
   .wiki :is(button,.wk-tools summary,.wk-toc a):hover { color: var(--accent); }
-  .wiki .wk-search > button:hover { background: var(--ink); color: var(--bg); }
+  .wiki :is(.wk-search > button, .wk-rebuild):hover { background: var(--ink); color: var(--bg); }
   .wk-drop :is(a,button):hover, .wk-list a:hover { background: var(--shade); }
   .wk-read h2 a:hover::after { visibility: visible; }
   .wk-box .wk-plate:hover { color: var(--blue); }

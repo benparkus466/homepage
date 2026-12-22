@@ -1,4 +1,4 @@
-# PARKUS
+# Parkus
 
 The site is divided into Headquarters (`/hq/`), Projects (`/1co/`), Essays (`/2co/`), and Miscellany (`/3co/`). Headquarters includes the home page, Index, Wiki, Contact, CV, and Archives. The HQ directory is at `/hq/home/`. Company rules are collected at `/hq/rules/`. Legacy `#rules` links on company pages lead to the corresponding section. Korean editions use the same paths under `/ko/`. Earlier versions are frozen under `/archive/ARCHIVE-*/`.
 

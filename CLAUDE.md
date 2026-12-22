@@ -1,4 +1,4 @@
-# PARKUS — 개인 사이트 (handoff)
+# Parkus — 개인 사이트 (handoff)
 
 현재 편집에는 [AGENTS.md](AGENTS.md)와 [QUATERNIO 표기법](src/notation.xml)을 적용한다. 아래의 예전 대문과 디자인 설명은 보관된 판의 기록이다.
 
@@ -149,7 +149,7 @@ examples/fonts-ko.html  한국어 글꼴 비교 견본(noindex). 사용자가 �
 letters/index.html      MISCELLANY 임프린트
 letters/w/<ID>.html     Miscellany 작품 페이지 (현재 없음)
 w/<ID>.html             main 작품 페이지: ESSAYS-PHILOSOPHY-20261130(draft, 아래)
-archive/ARCHIVE-LANDING-20261029/   parkuslabs.com에 있던 PARKUS LABS 카드 페이지 — 동결
+archive/ARCHIVE-LANDING-20261029/   parkuslabs.com에 있던 Parkus Labs 카드 페이지 — 동결
 archive/ARCHIVE-LANDING-20261128/   원본 2패널 첫 화면(Essays/Technologies, 디자인 handoff, 미공개) — 동결, 자체 CSS/JS
 archive/ARCHIVE-LANDING-20261129/   3패널 세로 첫 화면(처음 공개된 버전) — 동결, 자체 CSS/JS
 archive/ARCHIVE-SITE-20261129/      빌드 도입 전 사이트 전체(커밋 d150eb6) — 동결. 자체 catalog.xml·CSS·JS, 목록은 브라우저가 그림.
@@ -211,7 +211,7 @@ examples/markup.html    태그 사용 예시(noindex)
 - GitHub 저장소: `benparkus466/homepage`. 이 폴더가 그 로컬 사본(git 연결됨). 커밋 → `git push origin main` → Cloudflare가 1분 안에 자동 배포.
 - 사용자 확정 전에는 push하지 말 것: 로컬 데모(`localhost:8000`)로 보여주고 "deploy" 확인 후 push.
 - Cloudflare Worker `homepage1`이 이 저장소 + `parkuslabs.com`에 연결됨. `wrangler.jsonc`의 `name`도 `homepage1`.
-- 예전 Worker `homepage`(빌드 실패), `tiny-forest-7e1c`(테스트), `green-king-f42e`(예전 PARKUS LABS 카드 — `archive/ARCHIVE-LANDING-20261029/`로 보관)는 지워도 됨.
+- 예전 Worker `homepage`(빌드 실패), `tiny-forest-7e1c`(테스트), `green-king-f42e`(예전 Parkus Labs 카드 — `archive/ARCHIVE-LANDING-20261029/`로 보관)는 지워도 됨.
 - 도메인: Worker → Settings → Domains & Routes → Custom domain.
 - Intaglio Press(`intaglio.parkuslabs.com`, 2026-12-13): 판화 도구 단독 페이지. 원본은 `src/intaglio/index.html`(틀·스타일)과 `press.js`(동작), 샘플 사진은 `public/intaglio/samples/`(메타데이터 제거). `build.py`가 한 장짜리 `public/intaglio/index.html`로 묶는다. 배포는 별도 Worker `intaglio`(설정 `intaglio/wrangler.jsonc`, 저장소 연결 시 루트 디렉터리 `intaglio`)가 `public/intaglio/`만 올린다. 본 사이트 Worker에는 코드를 넣지 않는다(`_redirects`·`_headers`가 Worker 응답에는 적용되지 않음).
 

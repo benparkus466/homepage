@@ -7,6 +7,6 @@
   <embed><p>별도 내용은 본문과 구분한 상자에 넣는다.</p></embed>
   <topic id="figures">날짜·그림·목록</topic>
   <p>같은 날짜를 <date value="2026-04-02" format="dmy"/> 또는 <date value="2026-04-02" format="hanja"/>로 적는다.</p>
-  <figure id="figure-example" src="favicon.svg" alt="PARKUS 사이트 아이콘">PARKUS 사이트 아이콘</figure>
+  <figure id="figure-example" src="favicon.svg" alt="Parkus 사이트 아이콘">Parkus 사이트 아이콘</figure>
   <list date="2026-04-02"><item>연결 대상 확인</item><item>그림 번호와 주소 확인</item></list>
 </note>

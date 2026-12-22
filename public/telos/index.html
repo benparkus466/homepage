@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What use is a sandcastle?</title>
+<meta name="description" content="One beach, seen in turn by the grass, a crab, a gull and a child. Parkus’s propositions on telos, XIII–XVI.">
+<meta name="theme-color" content="#dddcd8">
+<link rel="alternate" hreflang="en" href="https://parkuslabs.com/telos/">
+<link rel="alternate" hreflang="ko" href="https://parkuslabs.com/ko/telos/">
+<link rel="alternate" hreflang="x-default" href="https://parkuslabs.com/telos/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gasoek+One&family=Hanken+Grotesk:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap&text=%CE%A4%CE%95%CE%9B%CE%9F%CE%A3">
+<link rel="stylesheet" href="/telos/telos.css">
+</head>
+<body>
+
+<svg class="vh" aria-hidden="true"><defs>
+  <symbol id="kid" viewBox="0 0 200 206">
+    <path d="M44 146 18 190" stroke="var(--d)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M9 180 29 191 19 206 0 204Z" fill="var(--d)"/>
+    <path d="M150 178C166 172 176 184 170 200L128 202 128 186Z" fill="var(--dd)"/>
+    <path d="M90 100C126 82 178 118 170 170 166 186 140 190 118 184 92 168 80 130 90 100Z" fill="var(--c)"/>
+    <path d="M128 92C164 108 180 142 168 176 160 186 146 188 134 186 158 160 154 118 128 92Z" fill="var(--d)"/>
+    <path d="M146 184C118 186 104 168 88 156L82 190 58 192C50 193 48 204 56 204L102 204 108 184C122 196 140 198 146 184Z" fill="var(--l)"/>
+    <path d="M102 122C90 146 70 152 46 146" fill="none" stroke="var(--l)" stroke-width="15" stroke-linecap="round"/>
+    <path d="M58 62C52 92 66 108 88 106 112 106 122 88 118 62Z" fill="var(--l)"/>
+    <path d="M92 60C96 80 92 96 100 105 116 100 122 84 118 60Z" fill="var(--dd)"/>
+    <path d="M48 52C48 8 124 0 134 44Z" fill="var(--c)"/>
+    <path d="M100 11C118 16 130 28 134 44L112 47C112 32 108 20 100 11Z" fill="var(--d)"/>
+    <path d="M48 52C48 47 48 43 50 39 76 42 108 38 131 32 133 36 134 40 134 44Z" fill="var(--dd)"/>
+    <path d="M12 68C24 44 142 26 172 44 178 54 134 62 96 67 56 73 14 80 12 68Z" fill="var(--c)"/>
+    <path d="M12 68C14 80 56 73 96 67 134 62 178 54 172 44 160 54 60 72 12 68Z" fill="var(--d)"/>
+  </symbol>
+</defs></svg>
+
+<main>
+<div class="world" id="world">
+  <a class="lang" href="/ko/telos/" hreflang="ko" lang="ko">한국어</a>
+  <section class="step" data-eye="">
+    <div>
+      <h1><span>What use</span> <span>is a</span> <span>sandcastle?</span></h1>
+      <p>Tap anything on the beach to see the beach through its eyes.</p>
+    </div>
+  </section>
+  <section class="step" data-eye="bucket">
+    <div>
+      <h2 class="big">Nothing matters to a bucket</h2>
+      <p>A bucket fades in the sun and washes away with the tide. That does the bucket no harm. It is a loss only to whoever owns it.</p>
+    </div>
+  </section>
+  <section class="step" data-eye="plant">
+    <div>
+      <blockquote class="big" data-q>“In all life forms, differing from allopoietic systems, there are the useful and the harmful.”</blockquote>
+      <p>Through the eyes of the grass, the beach splits in two. Sunlight is useful, and seawater is harmful.</p>
+    </div>
+  </section>
+  <section class="step" data-eye="crab">
+    <div>
+      <h2 class="big">Same beach, different eyes</h2>
+      <p>The sunlight that feeds the grass dries out the crab. The seawater that kills the grass keeps the crab alive.</p>
+    </div>
+  </section>
+  <section class="step" data-eye="plant">
+    <div>
+      <blockquote class="big" data-q>“Life is nucleotides manifested as proteins, and DNA holds the ΤΕΛΟΣ.”</blockquote>
+      <p>Drag the sun left or right. The grass always leans toward it.</p>
+      <p class="said" data-q>“Telos isn’t some actual entity. It’s just what DNA dictates.”</p>
+    </div>
+  </section>
+  <section class="step" data-eye="child">
+    <div>
+      <blockquote class="big" data-q>“Why do little kids build sandcastles? Is it good for them? Is it useful? No, it’s just fun.”</blockquote>
+      <p>Until now, the sandcastle was neither useful nor harmful to anyone. Here it takes on a color for the first time.</p>
+    </div>
+  </section>
+  <section class="step last" data-eye="child">
+    <div>
+      <blockquote class="big" data-q>“We humans also have the useful and the harmful, but only we have the meaningful and the meaningless.”</blockquote>
+      <p>Tap the grass, the crab or the gull again. To them, the sandcastle is still gray.</p>
+    </div>
+  </section>
+
+  <div class="scene" id="scene">
+    <button class="e sun" id="sun" data-id="sun" aria-label="Sunlight. Move it with the left and right arrow keys"><span class="tag"></span></button>
+    <button class="e sea" data-id="sea" aria-label="Seawater"><span class="glint"><b style="width:86%"></b><b style="width:58%"></b><b style="width:70%"></b><b style="width:34%"></b></span><span class="tag"></span></button>
+    <div class="sand" aria-hidden="true">
+      <svg viewBox="0 0 1000 400" preserveAspectRatio="none">
+        <path d="M0 40C120 20 210 58 330 44S560 14 690 38 890 60 1000 30V400H0Z" fill="#f3f2ef"/>
+        <path d="M0 50C120 30 210 68 330 54S560 24 690 48 890 70 1000 40V400H0Z" fill="#aeada8"/>
+        <path d="M0 66C120 50 220 84 340 70S570 42 700 66 890 86 1000 58V400H0Z" fill="#c5c4bf"/>
+        <path d="M0 250C160 190 330 300 520 268S820 190 1000 252V400H0Z" fill="#bab9b4"/>
+        <path d="M0 340C200 300 380 372 600 342S880 312 1000 344V400H0Z" fill="#aeada8"/>
+      </svg>
+      <div class="grain" id="grain"></div>
+    </div>
+    <div class="ring" aria-hidden="true"><i id="ring"></i></div>
+
+    <button class="e thing weed" data-id="weed" aria-label="Seaweed washed ashore"><span class="tag"></span>
+      <svg viewBox="0 0 170 62" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-width="8"><path d="M6 54C34 30 48 60 76 44S120 20 164 34" stroke="var(--d)"/><path d="M20 56C40 58 60 34 86 52S132 58 156 50" stroke="var(--c)"/><path d="M44 46C50 24 70 30 74 10M100 38C106 20 124 24 132 6" stroke="var(--c)" stroke-width="7"/><path d="M68 48C80 36 92 38 98 22" stroke="var(--l)" stroke-width="6"/></g><g fill="var(--l)"><circle cx="75" cy="9" r="7"/><circle cx="133" cy="7" r="6"/><circle cx="99" cy="20" r="5"/><circle cx="162" cy="34" r="7"/></g></svg></button>
+
+    <button class="e thing gull" data-id="gull" aria-label="Gull"><span class="tag"></span>
+      <svg viewBox="0 0 170 250" aria-hidden="true"><path d="M66 134H104V250H66Z" fill="#8b8a85"/><path d="M90 134H104V250H90Z" fill="#6c6b67"/><path d="M62 126H108V138H62Z" fill="#9b9a95"/><path d="M78 108V128M92 108V128" stroke="var(--dd)" stroke-width="4"/><path d="M28 44C30 20 66 18 70 44 74 58 104 60 126 78L166 92C140 104 112 118 82 116 44 114 26 92 34 66Z" fill="var(--l)"/><path d="M34 80C44 108 74 112 100 112 92 118 78 118 68 114 46 110 34 98 34 80Z" fill="var(--c)"/><path d="M64 70C94 62 124 78 168 96 134 106 88 108 64 70Z" fill="var(--d)"/><path d="M118 80 168 96 136 99Z" fill="var(--dd)"/><path d="M31 40 4 50C6 56 18 56 32 53Z" fill="var(--dd)"/><circle cx="45" cy="40" r="3.6" fill="#151412"/></svg></button>
+
+    <button class="e thing plant" data-id="plant" aria-label="Grass"><span class="tag"></span>
+      <svg viewBox="0 0 160 170" aria-hidden="true" id="grass"></svg></button>
+
+    <button class="e thing castle" data-id="castle" aria-label="Sandcastle"><span class="tag"></span>
+      <svg viewBox="0 0 400 282" aria-hidden="true">
+        <path d="M200 70V4" stroke="#151412" stroke-width="4"/><path d="M202 5 236 15 202 27Z" fill="#151412"/>
+        <path d="M0 282C24 250 44 262 60 238L340 238C360 258 380 252 400 282Z" fill="var(--d)"/>
+        <path d="M160 62H174V72H184V62H198V72H204V62H218V72H228V62H242V240H156Z" fill="var(--l)"/>
+        <path d="M204 72V62H218V72H228V62H242L246 240H208Z" fill="var(--c)"/>
+        <path d="M194 104C194 92 208 92 208 104V122H194Z" fill="var(--dd)"/>
+        <path d="M94 150H112V160H124V150H142V160H154V150H172V160H184V150H214V160H226V150H244V160H256V150H274V160H286V150H306V250H94Z" fill="var(--c)"/>
+        <path d="M94 160H306V168H94Z" fill="var(--l)" opacity=".7"/>
+        <path d="M52 134H116L122 254H44Z" fill="var(--l)"/><path d="M88 134H116L122 254H92Z" fill="var(--c)"/>
+        <path d="M84 66 124 136H44Z" fill="var(--c)"/><path d="M84 66 124 136H92Z" fill="var(--d)"/>
+        <path d="M284 134H348L356 254H278Z" fill="var(--l)"/><path d="M322 134H348L356 254H326Z" fill="var(--c)"/>
+        <path d="M316 66 356 136H276Z" fill="var(--c)"/><path d="M316 66 356 136H324Z" fill="var(--d)"/>
+        <path d="M74 176C74 166 86 166 86 176V192H74ZM306 176C306 166 318 166 318 176V192H306Z" fill="var(--dd)"/>
+        <path d="M174 254V214C174 184 226 184 226 214V254Z" fill="var(--dd)"/>
+        <path d="M168 282 176 252H224L232 282Z" fill="var(--l)"/><path d="M173 263H227M170 273H230" stroke="var(--d)" stroke-width="3"/>
+        <path d="M20 282C50 258 76 270 100 256 130 246 150 262 172 266L168 282ZM232 282 228 266C260 258 290 252 316 260 344 266 366 262 384 282Z" fill="var(--c)"/>
+        <g fill="var(--d)" opacity=".55"><circle cx="64" cy="214" r="2.4"/><circle cx="72" cy="230" r="2"/><circle cx="60" cy="158" r="2"/><circle cx="132" cy="188" r="2.4"/><circle cx="146" cy="222" r="2"/><circle cx="118" cy="232" r="2"/><circle cx="256" cy="200" r="2.4"/><circle cx="244" cy="228" r="2"/><circle cx="300" cy="222" r="2.4"/><circle cx="294" cy="156" r="2"/><circle cx="174" cy="92" r="2.2"/><circle cx="182" cy="134" r="2"/><circle cx="230" cy="122" r="2.2"/><circle cx="266" cy="180" r="2"/></g>
+      </svg></button>
+
+    <button class="e thing child" data-id="child" aria-label="Child"><span class="tag"></span><svg viewBox="0 0 200 206" aria-hidden="true"><use href="#kid"/></svg></button>
+
+    <button class="e thing crab" data-id="crab" aria-label="Crab"><span class="tag"></span>
+      <svg viewBox="0 0 240 136" aria-hidden="true">
+        <g fill="none" stroke="var(--d)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M72 92 40 84 22 108M76 104 46 102 34 126M86 112 62 116 56 134"/><path d="M168 92 200 84 218 108M164 104 194 102 206 126M154 112 178 116 184 134"/></g>
+        <path d="M70 80C48 76 38 66 36 52M170 80C192 76 202 66 204 52" fill="none" stroke="var(--c)" stroke-width="13" stroke-linecap="round"/>
+        <path d="M44 60C18 62 6 38 20 16 22 30 30 34 36 34 36 24 42 14 54 10 66 28 64 56 44 60Z" fill="var(--c)"/>
+        <path d="M196 60C222 62 234 38 220 16 218 30 210 34 204 34 204 24 198 14 186 10 174 28 176 56 196 60Z" fill="var(--c)"/>
+        <path d="M54 10C66 28 64 56 44 60 54 46 56 28 54 10ZM220 16C234 38 222 62 196 60 212 54 222 38 220 16Z" fill="var(--d)"/>
+        <path d="M102 58V38M138 58V38" stroke="var(--d)" stroke-width="6"/><circle cx="102" cy="34" r="9" fill="var(--l)"/><circle cx="138" cy="34" r="9" fill="var(--l)"/><circle cx="101" cy="34" r="4" fill="#151412"/><circle cx="137" cy="34" r="4" fill="#151412"/>
+        <path d="M58 86C60 56 92 50 120 50S180 56 182 86C180 110 150 122 120 122S60 110 58 86Z" fill="var(--c)"/>
+        <path d="M58 86C60 110 90 122 120 122S180 110 182 86C172 102 146 108 120 108S68 102 58 86Z" fill="var(--d)"/>
+        <path d="M76 74C84 62 104 59 122 59" fill="none" stroke="var(--l)" stroke-width="6" stroke-linecap="round"/>
+        <path d="M106 94C114 99 126 99 134 94" fill="none" stroke="var(--dd)" stroke-width="4" stroke-linecap="round"/>
+      </svg></button>
+
+    <button class="e thing bucket" data-id="bucket" aria-label="Bucket"><span class="tag"></span>
+      <svg viewBox="0 0 130 140" aria-hidden="true"><path d="M20 42C22-8 108-8 110 42" fill="none" stroke="var(--dd)" stroke-width="5"/><path d="M18 42H112L98 138H32Z" fill="var(--c)"/><path d="M82 42H112L98 138H78Z" fill="var(--d)"/><path d="M18 42H34L44 138H32Z" fill="var(--l)"/><path d="M10 34H120V50H10Z" fill="var(--l)"/><path d="M84 34H120V50H84Z" fill="var(--c)"/><path d="M60 68 66 82 81 83 69 93 73 108 60 100 47 108 51 93 39 83 54 82Z" fill="var(--l)"/></svg></button>
+  </div>
+</div>
+<p class="vh" aria-live="polite" id="live"></p>
+
+<section class="gold">
+  <p data-q>“Humans also have ΤΕΛΟΣ, yet they also possess agency.”</p>
+  <blockquote class="big" data-q>“Life does have a set purpose, but how you fulfill it is yours to create!”</blockquote>
+</section>
+
+<section class="play" aria-label="Sandbox">
+  <div class="how">
+    <p>Now it’s your turn. The castle on the left belongs to another child, and the rest of the beach is empty. As you play, the line below that describes what you are doing lights up.</p>
+    <div class="tools" id="tools" role="group" aria-label="Tools"></div>
+  </div>
+  <div class="pit" id="pit">
+    <canvas id="beach" tabindex="0" role="img" aria-label="Sandbox. Press or drag to pile up sand. On a keyboard, move with the left and right arrows and build with the space bar."></canvas>
+    <div class="kid" id="other" aria-hidden="true"><svg viewBox="0 0 200 206"><use href="#kid"/></svg></div>
+    <p class="note" id="note" aria-live="polite"></p>
+  </div>
+  <ul class="four" id="four">
+    <li data-s="non" class="on"><b>Inagency</b><span data-q>“Inagency neither adds value nor takes it away.”</span></li>
+    <li data-s="act"><b>Agency</b><span data-q>“Because an active being, in itself, gives rise to value.”</span></li>
+    <li data-s="anti"><b>Anti-agency</b><span data-q>“Anti-agency takes value away.”</span></li>
+    <li data-s="back"><b>Repentant agency</b><span data-q>“Only this repentant agency can mitigate the anti-agency.”</span></li>
+  </ul>
+</section>
+
+<section class="end">
+  <blockquote class="big" data-q>“Anti-agency is a tool for ethics, but agency by itself is a matter of aesthetics, not morality.”</blockquote>
+  <div class="src">
+    <p>Everything in quotation marks is Parkus’s. The four propositions were written in English, and the other quotations are translated from Korean. The beach and the rest of the text illustrate them.</p>
+    <p>The propositions on life, DNA and humans are XIII–XVI of <cite>The Good and the World of Ideas</cite>, from the manuscript of December 8, 2026. The line about a set purpose comes from a memo written the same day.</p>
+    <p>The lines about sandcastles and DNA come from a conversation on December 9, 2026. The lines on inagency, anti-agency and repentant agency come from notes of September 13, the line on the active being from June 5, and the line on aesthetics from December 10.</p>
+    <p><a href="/hq/wiki/#telos">Telos in the wiki</a><br><a href="/ko/telos/" hreflang="ko" lang="ko">한국어</a></p>
+  </div>
+</section>
+</main>
+
+<script type="application/json" id="words">{
+ "name": {
+  "sun": "sunlight",
+  "sea": "seawater",
+  "weed": "seaweed",
+  "gull": "gull",
+  "plant": "grass",
+  "castle": "sandcastle",
+  "child": "child",
+  "crab": "crab",
+  "bucket": "bucket"
+ },
+ "eyes": {
+  "plant": {
+   "sun": [
+    "good",
+    "feeds it"
+   ],
+   "sea": [
+    "bad",
+    "kills the roots"
+   ],
+   "weed": [
+    "good",
+    "feeds the soil"
+   ],
+   "child": [
+    "bad",
+    "tramples it"
+   ]
+  },
+  "crab": {
+   "sun": [
+    "bad",
+    "too dry"
+   ],
+   "sea": [
+    "good",
+    "lets it breathe"
+   ],
+   "weed": [
+    "good",
+    "food"
+   ],
+   "gull": [
+    "bad",
+    "eats it"
+   ],
+   "child": [
+    "bad",
+    "catches it"
+   ],
+   "bucket": [
+    "bad",
+    "traps it"
+   ]
+  },
+  "gull": {
+   "sea": [
+    "good",
+    "full of fish"
+   ],
+   "weed": [
+    "good",
+    "full of bugs"
+   ],
+   "crab": [
+    "good",
+    "food"
+   ],
+   "child": [
+    "bad",
+    "chases it"
+   ]
+  },
+  "child": {
+   "sun": [
+    "good",
+    "warm"
+   ],
+   "sea": [
+    "bad",
+    "too deep"
+   ],
+   "crab": [
+    "bad",
+    "pinches"
+   ],
+   "gull": [
+    "bad",
+    "steals snacks"
+   ],
+   "bucket": [
+    "good",
+    "holds sand"
+   ],
+   "castle": [
+    "mean",
+    "it’s fun"
+   ]
+  }
+ },
+ "word": {
+  "good": "Useful",
+  "bad": "Harmful",
+  "mean": "Meaningful"
+ },
+ "say": {
+  "eye": "The {who}’s view",
+  "each": "{who}: {how}",
+  "none": "Nothing is useful, and nothing is harmful",
+  "count": "This beach has {n} grains of sand, counting those off screen. Build or smash, the number never changes.",
+  "after": "The wave has passed. The castles are gone, but all {n} grains are still here."
+ },
+ "tool": {
+  "pour": "Pour",
+  "tower": "Tower",
+  "gate": "Gate",
+  "wall": "Wall",
+  "cone": "Roof",
+  "stomp": "Stomp",
+  "wave": "Wave"
+ }
+}</script>
+<script src="/telos/telos.js"></script>
+</body>
+</html>

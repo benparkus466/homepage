@@ -20,8 +20,8 @@ Generated pages start with a "Built by build.py" comment: edit their source, not
 Page source format (src/pages/<same path as in public/>):
 
     ---
-    title: Index — PARKUS
-    description: Every PARKUS work in one searchable list.
+    title: Index — Parkus
+    description: Every Parkus work in one searchable list.
     ---
     <main class="page"> … </main>
 
@@ -104,7 +104,7 @@ def load_catalog():
     except ET.ParseError as e:
         errors.append('catalog.xml is not well-formed XML: %s' % e)
         return None
-    M = {'updated': root.get('updated', ''), 'author': root.get('author', 'PARKUS'),
+    M = {'updated': root.get('updated', ''), 'author': root.get('author', 'Parkus'),
          'cats': [], 'cat': {}, 'works': [], 'work': {}, 'concepts': {}, 'concept_list': []}
 
     for i, c in enumerate(root.findall('category')):
@@ -401,7 +401,7 @@ class Renderer:
             return '<p class="shelf__empty">%s</p>' % empty
         out = []
         for w in books:
-            by = w['author'] or self.M['author']   # a work's own <author> (an AI-generated essay names its model), else PARKUS
+            by = w['author'] or self.M['author']   # a work's own <author> (an AI-generated essay names its model), else Parkus
             out.append(
                 '<li class="book" data-cat="%s"><a class="book__link" href="%s">'
                 '<span class="book__cover" aria-hidden="true">'
@@ -757,6 +757,22 @@ def check_preserved_ui(pages):
         errors.append('css/propositions.css: the original 4px Proposition Browser screentone must be included')
 
 
+NAME_OK = re.compile(r'<a class="logo"[^>]*>PARKUS</a>|<header><b>HQ</b><div><span>PARKUS</span>|PARKUS-HQ-(?:Access|1)\b')
+
+
+def check_name():
+    """The name is written Parkus. Full capitals are only for the logo; headers and information get theirs from the CSS.
+    (NAME_OK also lets through the editor's logo and its key file, whose name is an identifier.)"""
+    files = [p for p in SRC.rglob('*') if p.suffix in ('.html', '.xml', '.json', '.js', '.css')]
+    files += [CATALOG] + sorted((OUT / 'js').glob('*.js')) + sorted((OUT / 'css').glob('*.css'))
+    files += [p for d in ('telos', 'ko/telos') for p in sorted((OUT / d).glob('*.*'))]
+    for p in files:
+        for i, line in enumerate(p.read_text(encoding='utf-8').splitlines(), 1):
+            if 'PARKUS' in NAME_OK.sub('', line):
+                errors.append('%s:%d: write the name as Parkus, not in full capitals (Top-priority rules, The name)'
+                              % (p.relative_to(ROOT).as_posix(), i))
+
+
 def owner_editor(palette):
     """Package a standalone encrypted editor without the site navigation or network scripts."""
     import base64
@@ -812,6 +828,7 @@ def main():
     check_styles(SRC, OUT, M['notation'].colors, errors)
     built = dict(build_page(p, M, site, partials, strings, rels) for p in sources)
     check_preserved_ui(built)
+    check_name()
     built[PALETTE_PATH] = M['notation'].palette_css()
     built['images/hq-wave.svg'] = (SRC / 'hq-editor/wave.svg').read_text(encoding='utf-8')
     built['hq/editor/index.html'] = owner_editor(built[PALETTE_PATH])

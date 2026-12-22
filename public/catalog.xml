@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  PARKUS catalogue — the one index of the site.
+  Parkus catalogue — the one index of the site.
   Every list, spec sheet, citation and concept link on the site is built from this file (python build.py).
 
   ID      CATEGORY-SUBCATEGORY-YYYYMMDD[-N]
@@ -39,7 +39,7 @@
       <term lang="en"/> <term lang="ko"/>
       <gloss/>                       one or two sentences, shown on hover and in the Wiki
 -->
-<catalog updated="20261220" author="PARKUS">
+<catalog updated="20261220" author="Parkus">
 
   <!-- ===== Categories ===== -->
   <category code="PROJECTS" title="Projects" title-ko="실증" shelf="work">
@@ -76,6 +76,7 @@
     <kind>essay</kind>
     <scope>Sixteen propositions on the good, physicalism, and the world of ideas.</scope>
     <uses ref="parexistence"/>
+    <uses ref="telos"/>
   </work>
 
   <work id="ESSAYS-PHILOSOPHY-20261220" status="draft" lang="ko">
@@ -122,9 +123,9 @@
 
   <!-- ===== Archives ===== -->
   <work id="ARCHIVE-LANDING-20261029" status="archived">
-    <title>Front page — PARKUS LABS card</title>
+    <title>Front page — Parkus Labs card</title>
     <kind>front page</kind>
-    <scope>A single dark card: PARKUS LABS, Research &amp; Engineering — algorithmic narrative synthesis, structural cognitive models and quantitative systems.</scope>
+    <scope>A single dark card: Parkus Labs, Research &amp; Engineering — algorithmic narrative synthesis, structural cognitive models and quantitative systems.</scope>
     <note>Served at parkuslabs.com until 2026-11-29. Date approximate.</note>
   </work>
   <work id="ARCHIVE-LANDING-20261128" status="archived">
@@ -168,6 +169,11 @@
     <term lang="en">Parexistence</term>
     <term lang="ko">병존</term>
     <gloss>A relation in which two aspects of one whole complement each other and each points directly to the other.</gloss>
+  </concept>
+  <concept id="telos">
+    <term lang="en">Telos</term>
+    <term lang="ko">텔로스</term>
+    <gloss>The purpose that DNA gives a living thing. Humans have agency too, and make what it means and how it is sought.</gloss>
   </concept>
 
 </catalog>
