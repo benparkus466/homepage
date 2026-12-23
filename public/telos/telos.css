@@ -2,7 +2,7 @@
 :root{color-scheme:light;--sky:#dddcd8;--ink:#151412;--good:#1f4dff;--bad:#ff4f1f;--mean:#ffc600;--sun:72;
   --display:'Gasoek One','Black Han Sans','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
   --text:'Gowun Dodum','Apple SD Gothic Neo','Malgun Gothic',sans-serif}
-html:lang(en){--display:'Gasoek One','Dela Gothic One','Arial Black',Impact,sans-serif;--text:'Hanken Grotesk','Helvetica Neue',Arial,sans-serif}
+html:lang(en){--display:'Gasoek One','Arial Black',Impact,sans-serif;--text:'Hanken Grotesk','Helvetica Neue',Arial,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--sky);color:var(--ink);font:17px/1.7 var(--text);word-break:keep-all;overflow-wrap:break-word;overflow-x:clip}
