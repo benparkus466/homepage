@@ -179,9 +179,23 @@ async function kraken(symbol) {
   if (data.error?.length || !book) throw new Error('Kraken book unavailable');
   return twoSides(book.asks, book.bids, seconds());
 }
+// Coinbase turns away some requests that come from shared addresses such as Cloudflare's.
+// It has two public doors, so knock on both, twice, before giving up.
 async function coinbase(code) {
-  const book = await json(`https://api.exchange.coinbase.com/products/${code}-EUR/book?level=2`);
-  return twoSides(book.asks.slice(0, 50), book.bids.slice(0, 50), seconds());
+  const doors = [
+    async () => {
+      const {pricebook: book} = await json(`https://api.coinbase.com/api/v3/brokerage/market/product_book?product_id=${code}-EUR&limit=50`);
+      return twoSides(book.asks.map(x => [x.price, x.size]), book.bids.map(x => [x.price, x.size]), seconds());
+    },
+    async () => {
+      const book = await json(`https://api.exchange.coinbase.com/products/${code}-EUR/book?level=2`);
+      return twoSides(book.asks.slice(0, 50), book.bids.slice(0, 50), seconds());
+    }];
+  for (const wait of [0, 0, 350, 0]) {
+    if (wait) await new Promise(done => setTimeout(done, wait));
+    try { return await doors[0](); } catch (e) { console.warn('Coinbase', code, e.message); doors.reverse(); }
+  }
+  throw new Error('Coinbase book unavailable');
 }
 
 /* Keeping: ask a source again only after `ttl` seconds, and fall back on its last good answer. */
