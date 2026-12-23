@@ -605,7 +605,6 @@ pre { max-width: 100%; overflow: auto; padding: .6rem .8rem; background: var(--s
   }
   .company-cover > main.page::after { mask-size: 8px 8px; }
   :is(.hq-page, .company-cover) .foot { background: var(--bg); }
-  .company-cover:not([data-cat="MISC"]) main > .kicker { color: var(--tone); }
   .hq-page .bar { height: 3px; background: var(--hq-black); }
   :root:not([data-theme="dark"]) .hq-page :is(.logo, .page h1) { color: var(--hq-black); }
   :root[data-theme="dark"] .hq-page { background: color-mix(in srgb, var(--bg) 83%, var(--ink)); }

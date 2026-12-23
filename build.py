@@ -321,7 +321,6 @@ class Renderer:
     def subject_directory(self):
         subjects = []
         for c in self.map_cats():
-            company = self.T[COMPANIES[c['code']]].format(subject=self.ct(c))
             links = []
             for s in c['subs']:
                 links.append('<li><a href="%s">%s</a>%s</li>' % (
@@ -329,7 +328,7 @@ class Renderer:
                     '<ul>%s</ul>' % ''.join('<li><a href="%s">%s</a></li>' % (
                         esc(self.section_href(c, s, t)), esc(t['title'])) for t in s['topics']) if s['topics'] else ''))
             subjects.append('<section class="subject"><h3><a href="%s">%s</a></h3><ul>%s</ul></section>' %
-                            (esc(self.section_href(c)), company, ''.join(links)))
+                            (esc(self.section_href(c)), self.ct(c), ''.join(links)))
         return '\n'.join(subjects)
 
     # ----- spec sheet
