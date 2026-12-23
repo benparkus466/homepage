@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Earth Today</title>
+<meta name="description" content="The Earth as it is this hour: daylight, clouds from weather satellites, earthquakes, weather, local time and distances.">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://parkuslabs.com/lightweight-globe/earth/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../shell.css">
+<link rel="modulepreload" href="../engine.js"><link rel="modulepreload" href="../shell.js">
+</head>
+<body>
+<a class="back" href="/globe/">Return to parkuslabs</a>
+<main>
+  <div id="stage" tabindex="0" role="application" aria-label="Globe. Arrow keys turn it, plus and minus zoom."><canvas id="globe"></canvas><canvas id="over" aria-hidden="true"></canvas></div>
+  <div class="side">
+    <a class="other" href="../">All explorations</a>
+    <h1>Earth Today</h1>
+    <div class="find"><label class="vh" for="q">Search a country or city</label><input id="q" type="text" placeholder="Search a country or city" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list"><ul id="hits" role="listbox" hidden></ul></div>
+    <div id="card"></div>
+    <div class="row"><button type="button" class="act quiet" id="measure" aria-pressed="false">Measure a distance</button><button type="button" class="act quiet" id="ring" aria-pressed="false">Draw a circle</button></div>
+    <h2>Show</h2>
+    <div class="tabs" id="surface"><button type="button" data-m="satellite" aria-pressed="true">Satellite</button><button type="button" data-m="relief" aria-pressed="false">Relief</button></div>
+    <div class="checks" id="layers">
+      <label class="check"><input type="checkbox" data-k="clouds" checked>Clouds</label><label class="check"><input type="checkbox" data-k="day" checked>Day and night</label>
+      <label class="check"><input type="checkbox" data-k="lights" checked>City lights</label><label class="check"><input type="checkbox" data-k="quakes" checked>Earthquakes</label>
+      <label class="check"><input type="checkbox" data-k="names" checked>Country names</label><label class="check"><input type="checkbox" data-k="cities">Cities</label>
+      <label class="check"><input type="checkbox" data-k="borders" checked>Borders</label><label class="check"><input type="checkbox" data-k="rivers">Rivers</label>
+    </div>
+    <h2>Date</h2>
+    <div class="row"><label class="vh" for="date">Date</label><input type="date" id="date"><button type="button" class="act quiet" id="now" aria-pressed="true">Now</button></div>
+    <div class="row"><button type="button" class="other" id="copy">Copy a link to this view</button><button type="button" class="other" id="save">Save as a picture</button></div>
+    <details id="engine"><summary>How much work is this?</summary><dl class="facts" id="numbers"></dl><label class="check"><input type="checkbox" id="lines">Draw with engraved lines</label></details>
+  </div>
+</main>
+<section class="proof" aria-labelledby="proof">
+  <h2 id="proof">Where the Sun stands is calculated</h2>
+  <p>No server tells this page where it is day. The position of the Sun follows from the date and the time alone, with the short formula of the Astronomical Almanac. Sunrise is the moment when the centre of the Sun stands 0.833° below the horizon: 0.567° because the air bends its light, and 0.266° for half its width.</p>
+  <p class="formula">cos H = (sin(−0.833°) − sin φ · sin δ) / (cos φ · cos δ)</p>
+  <p>H is the angle the Earth turns between sunrise and noon, φ the latitude of the place, δ the latitude over which the Sun stands. Your browser has just worked out the times below. Next to them are the official ones of the United States Naval Observatory, in Universal Time. The largest difference is one minute.</p>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">Place</th><th scope="col">Day</th><th scope="col">Sunrise, this page</th><th scope="col">Naval Observatory</th><th scope="col">Sunset, this page</th><th scope="col">Naval Observatory</th></tr></thead>
+    <tbody id="suns"></tbody>
+  </table></div>
+  <h3>Distances</h3>
+  <p>The page measures on a perfect ball with a radius of 6,371 km. The real Earth is 21 km flatter at each pole. The last column uses that true shape.</p>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">Route</th><th scope="col">This page</th><th scope="col">Flattened Earth</th><th scope="col">Difference</th></tr></thead>
+    <tbody id="ways"></tbody>
+  </table></div>
+  <h2>What is live and what is not</h2>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">Shown</th><th scope="col">Basis</th></tr></thead>
+    <tbody>
+      <tr><td>Clouds</td><td>Measured within the last few hours, by day and by night, as heat. High clouds are cold and stand out. Low cloud and fog can be missing. North and south of 70° there is no picture. Moving the clock does not move the clouds.</td></tr>
+      <tr><td>Earthquakes</td><td>All of magnitude 2.5 and more that the network found in the last 24 hours. Small ones outside the United States are often missed.</td></tr>
+      <tr><td>Weather at a place</td><td>From weather models, for the current quarter of an hour. It is loaded only when you click a place.</td></tr>
+      <tr><td>The Moon</td><td>Stands in its true direction and shows its true phase. It is drawn closer and larger. In reality it would be a dot 30 Earth widths away.</td></tr>
+      <tr><td>Ground and city lights</td><td>Not live. The ground is a cloudless mosaic from 2004, the lights are from 2016.</td></tr>
+      <tr><td>Population</td><td>Countries: last official estimate in Natural Earth. Cities: the built-up area, not the administrative city.</td></tr>
+    </tbody>
+  </table></div>
+  <h2>Sources</h2>
+  <ul>
+    <li>Ground seen from close by: <a href="https://s2maps.eu">Sentinel-2 cloudless</a> by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016 and 2017), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
+    <li>Clouds: <a href="https://nowcoast.noaa.gov/">NOAA nowCOAST</a>, global longwave infrared mosaic.</li>
+    <li>Earthquakes: <a href="https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php">United States Geological Survey</a>, real-time feed.</li>
+    <li>Weather: <a href="https://open-meteo.com/">Open-Meteo</a>, CC BY 4.0.</li>
+    <li>Sun and Moon: low-precision formulas of the <a href="https://aa.usno.navy.mil/faq/sun_approx">Astronomical Almanac</a>. Comparison: <a href="https://aa.usno.navy.mil/data/api">data services of the United States Naval Observatory</a>.</li>
+    <li>True distances: Vincenty’s formula on the ellipsoid WGS 84, <a href="https://doi.org/10.1179/sre.1975.23.176.88">Survey Review 1975</a>.</li>
+    <li>Cities and time zones: <a href="https://www.naturalearthdata.com/">Natural Earth</a>. The rest of the globe: <a href="../#sources">sources on the start page</a>.</li>
+  </ul>
+  <p class="home"><a href="../">What do you want to explore?</a></p>
+</section>
+<noscript><p class="fail">The globe needs JavaScript.</p></noscript>
+<script type="module" src="earth.js"></script>
+</body>
+</html>

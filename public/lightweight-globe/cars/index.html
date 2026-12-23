@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Electric Cars</title>
+<meta name="description" content="Electric share of new cars and number sold in 61 countries and regions from 2010 to 2025, on a globe.">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://parkuslabs.com/lightweight-globe/cars/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../shell.css">
+<link rel="modulepreload" href="../engine.js"><link rel="modulepreload" href="../shell.js">
+</head>
+<body>
+<a class="back" href="/globe/">Return to parkuslabs</a>
+<main>
+  <div id="stage" tabindex="0" role="application" aria-label="Globe. Arrow keys turn it, plus and minus zoom."><canvas id="globe"></canvas><canvas id="over" aria-hidden="true"></canvas></div>
+  <div class="side">
+    <a class="other" href="../">All explorations</a>
+    <h1>Electric Cars</h1>
+    <p class="lead">Colour shows how many of the new cars sold in a year were electric. The area of a car shows how many electric cars that was.</p>
+    <div id="card" aria-live="polite"></div>
+    <div class="scale" id="scale"></div>
+    <h2>Worth a look</h2>
+    <ul class="pick" id="stories"></ul>
+    <h2 id="ranked"></h2>
+    <ol class="log plain" id="rank"></ol>
+    <button type="button" class="other" id="more"></button>
+  </div>
+</main>
+<section class="proof" aria-labelledby="proof">
+  <h2 id="proof">Can the numbers be trusted?</h2>
+  <p>All figures come from one collection, the Global EV Outlook of the International Energy Agency. To test it, here are the same countries as counted at home by the offices and associations that register the cars.</p>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">Country</th><th scope="col">On this globe</th><th scope="col">Counted at home</th><th scope="col">By whom</th></tr></thead>
+    <tbody>
+      <tr><td>Germany, 2025</td><td>30%, 860,000 cars</td><td>30.0%, 856,589 cars</td><td>Federal Motor Transport Authority, <a href="https://ecomento.de/2026/01/06/2025-wurden-545-142-elektro-pkw-in-deutschland-neu-zugelassen/">KBA</a></td></tr>
+      <tr><td>China, 2025</td><td>53%, 13.3 million</td><td>53.9%, 12.8 million</td><td>China Passenger Car Association, <a href="https://autonews.gasgoo.com/articles/news/chinas-pv-retail-sales-exceed-2374-mln-units-in-2025-is-2026-under-pressure-2010717117689475073">CPCA</a>, sales to private buyers</td></tr>
+      <tr><td>Norway, 2025</td><td>97%</td><td>95.9% without plug-in hybrids</td><td>Norwegian Road Federation, <a href="https://www.electrive.com/2026/01/03/battery-electric-cars-dominate-norway-and-its-fleets">OFV</a></td></tr>
+      <tr><td>Nepal, 2024</td><td>74%</td><td>73% of imports, year to July 2025</td><td>Customs, in the <a href="https://kathmandupost.com/money/2025/07/28/nepal-shifts-gears-as-evs-hit-73-percent-of-4-wheeler-imports">Kathmandu Post</a>. Nepal imports all its cars.</td></tr>
+    </tbody>
+  </table></div>
+  <h2>What is exact and what is not</h2>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">Shown</th><th scope="col">Basis</th></tr></thead>
+    <tbody>
+      <tr><td>Electric</td><td>Cars with a plug: battery cars and plug-in hybrids. Hybrids that cannot be charged from outside do not count.</td></tr>
+      <tr><td>Cars</td><td>Passenger cars only, without vans, lorries, buses and two-wheelers.</td></tr>
+      <tr><td>Share and number</td><td>Rounded to about two digits by the agency. Between two years the globe draws a straight line.</td></tr>
+      <tr><td>Grey countries</td><td>No figure. That does not mean no electric cars. 59 countries have one for 2025.</td></tr>
+      <tr><td>Size of a car</td><td>Its area follows the number sold. Below about 240,000 cars a year all have the same smallest size, or they would vanish.</td></tr>
+      <tr><td>Share of cars in use</td><td>Always far behind the share of new cars, because a car stays on the road for many years.</td></tr>
+    </tbody>
+  </table></div>
+  <h2>Sources</h2>
+  <ul>
+    <li>Sales, shares and cars in use: <a href="https://www.iea.org/data-and-statistics/data-tools/global-ev-data-explorer">International Energy Agency, Global EV Data Explorer 2026</a>, CC BY 4.0, prepared by <a href="https://ourworldindata.org/electric-car-sales">Our World in Data</a>.</li>
+    <li>Iceland: <a href="https://www.icelandreview.com/news/reduced-incentives-for-electric-vehicle-ownership/">Reduced Incentives for Electric Vehicle Ownership</a>, Iceland Review.</li>
+    <li>Nepal: <a href="https://www.isas.nus.edu.sg/wp-content/uploads/2023/12/ISAS-Brief-1083.pdf">Environment versus Economy: Nepal’s Dilemma with Electric Vehicles</a>, Institute of South Asian Studies, Singapore, 2023.</li>
+    <li>The rest of the globe: <a href="../#sources">sources on the start page</a>.</li>
+  </ul>
+  <p class="home"><a href="../">What do you want to explore?</a></p>
+</section>
+<noscript><p class="fail">The globe needs JavaScript.</p></noscript>
+<script type="module" src="cars.js"></script>
+</body>
+</html>

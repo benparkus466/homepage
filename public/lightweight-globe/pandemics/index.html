@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pandemic Historical View</title>
+<meta name="description" content="The Black Death, cholera, the influenza of 1918, SARS and COVID-19, spreading day by day on a globe, with the evidence behind every date.">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://parkuslabs.com/lightweight-globe/pandemics/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../shell.css">
+<link rel="modulepreload" href="../engine.js"><link rel="modulepreload" href="../shell.js">
+</head>
+<body>
+<a class="back" href="/globe/">Return to parkuslabs</a>
+<main>
+  <div id="stage" tabindex="0" role="application" aria-label="Globe. Arrow keys turn it, plus and minus zoom."><canvas id="globe"></canvas><canvas id="over" aria-hidden="true"></canvas></div>
+  <div class="side">
+    <a class="other" href="../">All explorations</a>
+    <h1>Pandemic Historical View</h1>
+    <p class="lead">Watch six diseases cross the world. Each one travels at the speed of the people who carry it.</p>
+    <ul class="pick"></ul>
+  </div>
+</main>
+<section class="proof" aria-labelledby="proof">
+  <h2 id="proof">Why the spread of a disease can be replayed</h2>
+  <h3>A disease moves with its carriers</h3>
+  <p>Germs do not travel by themselves. If the dates of arrival are right, a disease can never be faster than the ships, trains or aircraft of its time. The table takes the dates used above and the length of each way as it is drawn.</p>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">Disease</th><th scope="col">From and to</th><th scope="col">Carried by</th><th scope="col">Distance</th><th scope="col">Days</th><th scope="col">Per day</th></tr></thead>
+    <tbody id="speeds"></tbody>
+  </table></div>
+  <p>By sea the Black Death kept the pace of trading ships that stop in every port. By land it was far slower than a traveller, because it had to become established in one town before it moved to the next. Five centuries later steamships carried influenza hundreds of kilometres a day, and an aircraft took SARS to another continent before anyone aboard felt ill.</p>
+  <p>The same idea can be tested exactly. Dirk Brockmann and Dirk Helbing replaced kilometres with an “effective distance” that counts air passengers instead: two cities are close if many people fly between them. On the map of 2003 and 2009 the arrivals of SARS and H1N1 look chaotic. Measured in effective distance they form simple waves, and arrival times can be predicted from the flight network.</p>
+  <h3>One number decides whether it grows</h3>
+  <p>If each ill person infects R others, the number of cases is multiplied by R once in every generation of the disease. Growth of deaths from week to week therefore reveals R. This table is worked out in your browser from the death counts used on the globe, with five days for a generation.</p>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">Country</th><th scope="col">First week with 20 deaths</th><th scope="col">Growth per week</th><th scope="col">R at the start</th><th scope="col">Change per week after the peak</th><th scope="col">R after the peak</th></tr></thead>
+    <tbody id="growth"></tbody>
+  </table></div>
+  <p>At the start every ill person infected several others. After the first restrictions the number fell below one, and a disease with R below one dies out. That is also how SARS ended in 2003 without a vaccine.</p>
+  <h3>Try the model</h3>
+  <p>The simplest model of an epidemic, by Kermack and McKendrick in 1927, sorts people into susceptible, infected and recovered. The infected meet the susceptible, and the epidemic burns out when too few are left.</p>
+  <p class="formula">dS/dt = −(R/D)·S·I &nbsp;&nbsp; dI/dt = (R/D)·S·I − I/D &nbsp;&nbsp; final share z = 1 − e<sup>−R·z</sup></p>
+  <div class="lab"><label for="r0">R <output id="rv"></output></label><input id="r0" type="range" min="0.8" max="6" step="0.1" value="2.5"><svg viewBox="0 0 600 200" preserveAspectRatio="none" id="sirs" role="img" aria-label="Share of people infected at the same time, and share ever infected, over 200 days"></svg><p class="note"><b class="k1">Ill at the same time</b> <b class="k2">Ever infected</b> over 200 days</p>
+  <dl class="facts"><dt>Most people ill at once</dt><dd id="peak"></dd><dt>Infected in the end, if nothing changes</dt><dd id="fin"></dd><dt>Must be immune to prevent an outbreak</dt><dd id="herd"></dd></dl></div>
+  <h3>The plague left its own record</h3>
+  <p>The bacterium changes by a small step every few years, so its family tree shows the direction of travel. DNA from graves near Lake Issyk-Kul, dated 1338 and 1339 by their tombstones, sits exactly at the fork from which the strains of the Black Death descend.</p>
+  <h3>A natural experiment in the Pacific</h3>
+  <p>In November 1918 the steamer Talune was allowed to land in Western Samoa, and 22% of the people died. American Samoa, 125 km away, turned ships back and lost nobody. The two island groups had the same people, climate and food. The only difference was the ship.</p>
+  <h2>What is recorded and what is drawn in between</h2>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">View</th><th scope="col">Recorded</th><th scope="col">Estimated here</th></tr></thead>
+    <tbody id="kept">
+      <tr><td>Black Death</td><td>Arrival in each city, from chronicles, church registers and letters, to the day, month or year that is written beside it. The small lights are 225 outbreaks from a digital catalogue, which gives only the year.</td><td>Which city infected which, and the lines between them. Historians still argue over several arrivals, often by a few months.</td></tr>
+      <tr><td>Later plague</td><td>6,846 outbreaks in 1,172 places.</td><td>Nothing. The catalogue is uneven, though. Western Europe kept and studied more records than the Ottoman lands, so a dark area does not mean a healthy one. Some places are located only roughly.</td></tr>
+      <tr><td>Cholera</td><td>Orenburg, Warsaw and Sunderland are dated in the sources below. The rest is known to the month or year.</td><td>The lines between the cities.</td></tr>
+      <tr><td>Influenza</td><td>Dates of first cases, first deaths or ships. Brest, Freetown and Boston within one week of August are documented.</td><td>The lines between the ports. Where the disease first appeared is not known, and the role of the Niagara in Auckland is disputed.</td></tr>
+      <tr><td>SARS</td><td>Dates and counts from the final table of the World Health Organization.</td><td>The lines, drawn along great circles.</td></tr>
+      <tr><td>COVID-19</td><td>Confirmed deaths, as reported by each government.</td><td>Values between two weeks. The peak in January 2023 is China reporting some 60,000 deaths at once. Many countries missed most of their deaths. The World Health Organization puts the true number for 2020 and 2021 alone near 15 million.</td></tr>
+    </tbody>
+  </table></div>
+  <h2>Sources</h2>
+  <ul>
+    <li>Origin of the Black Death: Spyrou and others, <a href="https://doi.org/10.1038/s41586-022-04800-3">The source of the Black Death in fourteenth-century central Eurasia</a>, Nature 2022.</li>
+    <li>Arrivals in Europe: Francis Aidan Gasquet, <a href="https://www.gutenberg.org/ebooks/45815">The Great Pestilence</a>, 1893, which prints the chronicles, and <a href="https://en.wikipedia.org/wiki/Black_Death">Black Death</a> for the Middle East and Russia.</li>
+    <li>Outbreaks 1347 to 1900: Büntgen, Ginzler and others, <a href="https://doi.org/10.16904/envidat.181">Digitizing historical plague</a>, EnviDat, after Jean-Noël Biraben. Open Database License. On its limits: Roosen and Curtis, <a href="https://doi.org/10.3201/eid2401.170477">Dangers of noncritical use of historical plague data</a>, Emerging Infectious Diseases 2018.</li>
+    <li>Cholera: <a href="https://en.wikipedia.org/wiki/1826%E2%80%931837_cholera_pandemic">1826–1837 cholera pandemic</a>.</li>
+    <li>Influenza: <a href="https://en.wikipedia.org/wiki/Spanish_flu">Spanish flu</a>, <a href="https://nzhistory.govt.nz/page/influenza-samoa">Influenza in Samoa</a>, and for Rio de Janeiro <a href="https://revistapesquisa.fapesp.br/en/a-time-of-chaos/">A time of chaos</a>, Pesquisa FAPESP.</li>
+    <li>SARS: <a href="https://www.who.int/publications/m/item/summary-of-probable-sars-cases-with-onset-of-illness-from-1-november-2002-to-31-july-2003">Summary of probable SARS cases</a>, World Health Organization.</li>
+    <li>COVID-19: Johns Hopkins University, through <a href="https://ourworldindata.org/coronavirus">Our World in Data</a>, CC BY 4.0.</li>
+    <li>Effective distance: Brockmann and Helbing, <a href="https://doi.org/10.1126/science.1245200">The hidden geometry of complex, network-driven contagion phenomena</a>, Science 2013.</li>
+    <li>The model: Kermack and McKendrick, <a href="https://doi.org/10.1098/rspa.1927.0118">A contribution to the mathematical theory of epidemics</a>, 1927.</li>
+    <li>The globe itself: <a href="../#sources">sources on the start page</a>.</li>
+  </ul>
+  <p class="home"><a href="../">What do you want to explore?</a></p>
+</section>
+<noscript><p class="fail">The globe needs JavaScript.</p></noscript>
+<script type="module" src="pandemics.js"></script>
+</body>
+</html>

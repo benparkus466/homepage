@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Age of Discovery</title>
+<meta name="description" content="Eight journeys that joined the world, drawn day by day on a globe: Polynesians, Norse, Mongols, Zheng He, Columbus, Vasco da Gama, Magellan and the first Atlantic flights.">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://parkuslabs.com/lightweight-globe/history/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../shell.css">
+<link rel="modulepreload" href="../engine.js"><link rel="modulepreload" href="../shell.js">
+</head>
+<body>
+<a class="back" href="/globe/">Return to parkuslabs</a>
+<main>
+  <div id="stage" tabindex="0" role="application" aria-label="Globe. Arrow keys turn it, plus and minus zoom."><canvas id="globe"></canvas><canvas id="over" aria-hidden="true"></canvas></div>
+  <div class="side">
+    <a class="other" href="../">All explorations</a>
+    <h1>Age of Discovery</h1>
+    <p class="lead">Follow people who crossed the world. Choose a journey and it sails in front of you.</p>
+    <ul class="pick"></ul>
+  </div>
+</main>
+<section class="proof" aria-labelledby="proof">
+  <h2 id="proof">Why these journeys can be replayed</h2>
+  <p>A voyage is a list of dated places. If a log says that a ship left one port on one day and reached the next on another, the average speed follows, and it has to be a speed that a ship of that time could make with the winds of that season. That is a test the records can fail. They pass it.</p>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">Crossing</th><th scope="col">Wind</th><th scope="col">Distance as drawn</th><th scope="col">Days</th><th scope="col">Average speed</th></tr></thead>
+    <tbody id="speeds"></tbody>
+  </table></div>
+  <p>The two crossings of Vasco da Gama are the clearest case. The same ships crossed the same sea in summer and in autumn. The monsoon blows from the south-west in summer and from the north-east in winter, because land heats and cools faster than water, and the ships were fast with it and almost at a stop without it. The Chinese fleet did it right: it waited in harbour until the wind had turned.</p>
+  <h3>A missing day proves the first circumnavigation</h3>
+  <p>When the Victoria reached Cape Verde her log said Wednesday 9 July 1522, and ashore it was Thursday. The crew had followed the Sun westwards around the Earth once, so they had seen it rise one time fewer than the people who stayed. No error in a log would give exactly one day.</p>
+  <h3>Wood that carries its own date</h3>
+  <p>In the year 993 a burst of particles from the Sun raised radiocarbon in every tree on Earth. The jump is visible in single growth rings. In three pieces of wood cut with metal blades at L’Anse aux Meadows the bark follows 28 rings after it: 1021.</p>
+  <h3>The great circle</h3>
+  <p>The shortest way between two places on a sphere is a great circle. Lindbergh cut it into 36 straight pieces of about 160 km and changed course every hour. As drawn here his route is <span class="mono" id="gc"></span> for the shortest possible, and his 33 and a half hours give <span class="mono" id="gcv"></span>, the cruising speed of his aircraft.</p>
+  <h2>What is recorded and what is drawn in between</h2>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">Journey</th><th scope="col">Recorded</th><th scope="col">Estimated here</th></tr></thead>
+    <tbody id="kept">
+      <tr><td>Settlement of the Pacific</td><td>Radiocarbon and coral dates of the first settlements. Tonga: 888 BCE, give or take 8 years. Society Islands: 1025 to 1120. All other islands of East Polynesia: 1190 to 1290.</td><td>The routes, and the single year shown for each island, which is a value inside its range. Who sailed from where is still debated.</td></tr>
+      <tr><td>Norse voyages</td><td>1021 in Newfoundland from tree rings. Iceland from an ash layer of the 870s. Greenland from the sagas and from graves.</td><td>The route and the time spent on each island.</td></tr>
+      <tr><td>Mongol conquests</td><td>The years, and often the days, of the sieges and battles.</td><td>The marches between them. The coloured area flows between four outlines, for 1206, 1227, 1259 and 1279. The first and last come from a map collection, the two in between are drawn by hand from the campaigns. Medieval frontiers were zones and not lines.</td></tr>
+      <tr><td>Zheng He</td><td>Every port and date of the seventh voyage.</td><td>The line at sea between ports, and the date on which the fleet left Liujiagang.</td></tr>
+      <tr><td>Columbus</td><td>Dates and places from the abstract of his journal.</td><td>The line at sea. Which island Guanahani was is not certain.</td></tr>
+      <tr><td>Vasco da Gama</td><td>Dates from the journal kept on board, as far as Guinea.</td><td>The wide curve through the Atlantic, reconstructed by later historians, and the way home from Guinea.</td></tr>
+      <tr><td>Magellan and Elcano</td><td>Dates from Pigafetta’s account and the log of Francisco Albo.</td><td>The line at sea. Sources differ by days on the Cape of Good Hope: 6 or 19 May 1522.</td></tr>
+      <tr><td>Atlantic flights</td><td>Take-off and landing times, and Lindbergh’s passage over St John’s.</td><td>The line, as a great circle between the known points.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Between two dated places the traveller moves along the line at an even speed. Dates before 1582 are in the Julian calendar, as they were written.</p>
+  <h2>Sources</h2>
+  <ul>
+    <li>Wilmshurst, Hunt, Lipo and Anderson, <a href="https://doi.org/10.1073/pnas.1015876108">High-precision radiocarbon dating shows recent and rapid initial human colonization of East Polynesia</a>, PNAS 2011.</li>
+    <li>Burley, Weisler and Zhao, <a href="https://doi.org/10.1371/journal.pone.0048769">High precision U/Th dating of first Polynesian settlement</a>, PLoS ONE 2012.</li>
+    <li>Kuitems and others, <a href="https://doi.org/10.1038/s41586-021-03972-8">Evidence for European presence in the Americas in AD 1021</a>, Nature 2021.</li>
+    <li>Outlines of 1206 and 1279: <a href="https://github.com/aourednik/historical-basemaps">historical-basemaps</a>, A. Ourednik and contributors.</li>
+    <li>Zheng He: the itinerary in Zhu Yunming’s Xia Xiyang, after J. V. G. Mills and E. L. Dreyer, as summarised in <a href="https://en.wikipedia.org/wiki/Ming_treasure_voyages">Ming treasure voyages</a>.</li>
+    <li>Vasco da Gama: <a href="https://www.gutenberg.org/ebooks/46440">A Journal of the First Voyage of Vasco da Gama</a>, translated by E. G. Ravenstein, 1898.</li>
+    <li>Columbus: <a href="https://en.wikipedia.org/wiki/Voyages_of_Christopher_Columbus">Voyages of Christopher Columbus</a>, after the abstract of his journal by Bartolomé de las Casas.</li>
+    <li>Magellan and Elcano: <a href="https://en.wikipedia.org/wiki/Magellan_expedition">Magellan expedition</a>, after Antonio Pigafetta and Francisco Albo.</li>
+    <li>Flights: <a href="https://en.wikipedia.org/wiki/Transatlantic_flight_of_Alcock_and_Brown">Alcock and Brown</a>, <a href="https://en.wikipedia.org/wiki/Spirit_of_St._Louis">Spirit of St. Louis</a> and <a href="https://en.wikipedia.org/wiki/Amelia_Earhart">Amelia Earhart</a>.</li>
+    <li>The globe itself: <a href="../#sources">sources on the start page</a>.</li>
+  </ul>
+  <p class="home"><a href="../">What do you want to explore?</a></p>
+</section>
+<noscript><p class="fail">The globe needs JavaScript.</p></noscript>
+<script type="module" src="history.js"></script>
+</body>
+</html>

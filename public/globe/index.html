@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lightweight Globe</title>
+<meta name="description" content="A globe drawn with lines, the way a banknote is printed. How the method works, how much computing it saves, and where it does not.">
+<meta name="theme-color" content="#FAFAFA">
+<link rel="canonical" href="https://parkuslabs.com/globe/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="globe.css">
+<link rel="modulepreload" href="/lightweight-globe/engine.js">
+</head>
+<body>
+<header><a href="/">parkuslabs</a></header>
+<main>
+<section class="top">
+  <h1>Lightweight Globe</h1>
+  <p class="lead">The whole Earth, drawn with lines like the portrait on a banknote. The green countries are where people buy electric cars.</p>
+  <a class="go" href="/lightweight-globe/"><span>Click the globe</span><svg viewBox="0 0 64 40" aria-hidden="true"><path d="M2 20h56M42 4l16 16-16 16" fill="none" stroke="currentColor" stroke-width="5"/></svg></a>
+  <a class="ball" id="ball" href="/lightweight-globe/" draggable="false" aria-label="Open Lightweight Globe"><canvas id="lines"></canvas><canvas id="cars" aria-hidden="true"></canvas></a>
+  <div class="years"><output id="year">2025</output><input id="t" type="range" min="0" max="15" step="any" value="15" aria-label="Year"><p id="told">25% of new cars worldwide were electric</p></div>
+</section>
+
+<section class="wide" aria-labelledby="ink">
+  <h2 id="ink">A banknote has no grey ink</h2>
+  <div class="two">
+    <div>
+      <p>An intaglio press prints one ink. A dark cheek on a banknote is a place where the engraver cut the lines wider, a bright one where they are thin. From a normal distance the eye turns widths into greys.</p>
+      <p>The globe above is drawn by the same rule. The program does not ask how bright each pixel is. It walks along each line, reads the map every few pixels and sets the width of the line there. The space between two lines costs nothing.</p>
+      <p class="formula">width of the line = darkness × distance to the next line</p>
+    </div>
+    <figure><canvas id="close" role="img" aria-label="Close-up of the engraved globe: Italy and the sea around it drawn with lines of changing width."></canvas><figcaption>Italy, enlarged. All ink here has the same colour.</figcaption></figure>
+  </div>
+</section>
+
+<section class="dark" aria-labelledby="split">
+  <h2 id="split">The same Earth, drawn twice</h2>
+  <p>Pull the bar. On the left the lines, on the right the usual way, where every pixel is computed.</p>
+  <div class="pair" id="pair"><canvas id="a"></canvas><canvas id="b"></canvas><i></i><input type="range" min="0" max="100" value="50" step=".1" aria-label="Position of the bar between lines and pixels"></div>
+  <dl class="count"><div><dt>Lines</dt><dd id="na"></dd><dd>readings of the map for this picture</dd></div><div><dt>Pixels</dt><dd id="nb"></dd><dd>readings of the map for this picture</dd></div></dl>
+</section>
+
+<section class="wide" aria-labelledby="proof">
+  <h2 id="proof">Is it really less work?</h2>
+  <p>On a computer without a graphics card, yes, once the picture is wider than about 750 pixels. A sharper screen has more pixels but not more lines, so the number of readings stays at 35,936 while the usual way goes up to 2.8 million. At the size of a 4K screen the lines are 3.7 times faster.</p>
+  <p>On a graphics card, no. It is built to compute millions of pixels at once, and there the usual way wins at every size. Both take less than a fifth of a millisecond, so nobody would notice.</p>
+  <div class="charts"><figure id="c1"></figure><figure id="c2"></figure><figure id="c3" hidden></figure></div>
+  <div class="run"><button type="button" id="run">Run it on this device</button><p id="ran" role="status">Takes about ten seconds.</p></div>
+  <details><summary>The numbers as a table</summary><div class="scroll"><table id="table"></table></div></details>
+  <h3>Do both show the same picture?</h3>
+  <p>They must, or the comparison would be unfair. Both pictures were averaged over 1,101 small squares. The mean brightness is 0.353 for both. A single square differs by 1.1% on average, and the correlation is 0.994.</p>
+  <h3>Then why do the explorations not use lines?</h3>
+  <p>Because a screen full of fine lines tires the eyes. The large globe computes every pixel and offers the lines as an option in Earth Today. The method pays off where there is no graphics card, in print and in pictures that must stay sharp at any size. The drawings at the end of this page are made with it.</p>
+</section>
+
+<section class="wide" aria-labelledby="maths">
+  <h2 id="maths">Six formulas that keep it light</h2>
+  <ul class="sums" id="sums"></ul>
+</section>
+
+<section class="wide" aria-labelledby="load">
+  <h2 id="load">What has to be downloaded</h2>
+  <p>The globe at the top of this page, compared with the example of a widely used globe library, which wraps a photograph of the Earth around a ball.</p>
+  <figure id="sizes"></figure>
+  <p class="small">Compressed sizes. For globe.gl 2.46.2: the program, the photograph of the Earth, the map of heights and the night picture from its own examples. A library can do many things this program cannot, and a smaller photograph would make it lighter.</p>
+</section>
+
+<section class="wide" aria-labelledby="why">
+  <h2 id="why">What the cars show</h2>
+  <ul class="found" id="found"></ul>
+  <p><a href="/lightweight-globe/cars/">All countries and years on the large globe</a></p>
+</section>
+
+<section class="dark" aria-labelledby="more">
+  <h2 id="more">What do you want to explore?</h2>
+  <ul class="icons">
+    <li><a href="/lightweight-globe/earth/"><img src="/lightweight-globe/icons/earth.svg" width="600" height="420" alt="" loading="lazy"><b>Earth Today</b></a></li>
+    <li><a href="/lightweight-globe/history/"><img src="/lightweight-globe/icons/ship.svg" width="600" height="420" alt="" loading="lazy"><b>Age of Discovery</b></a></li>
+    <li><a href="/lightweight-globe/steppe/"><img src="/lightweight-globe/icons/horse.svg" width="600" height="420" alt="" loading="lazy"><b>The Steppe Highway</b></a></li>
+    <li><a href="/lightweight-globe/pandemics/"><img src="/lightweight-globe/icons/virus.svg" width="600" height="420" alt="" loading="lazy"><b>Pandemics</b></a></li>
+    <li><a href="/lightweight-globe/space/"><img src="/lightweight-globe/icons/sputnik.svg" width="600" height="420" alt="" loading="lazy"><b>The Space Race</b></a></li>
+    <li><a href="/lightweight-globe/forces/"><img src="/lightweight-globe/icons/tank.svg" width="600" height="420" alt="" loading="lazy"><b>Tanks, Jets and Fleets</b></a></li>
+    <li><a href="/lightweight-globe/geology/"><img src="/lightweight-globe/icons/core.svg" width="600" height="420" alt="" loading="lazy"><b>Geology</b></a></li>
+    <li><a href="/lightweight-globe/cars/"><img src="/lightweight-globe/icons/car.svg" width="600" height="420" alt="" loading="lazy"><b>Electric Cars</b></a></li>
+    <li><a href="/lightweight-globe/armageddon/"><img src="/lightweight-globe/icons/rock.svg" width="600" height="420" alt="" loading="lazy"><b>Armageddon</b></a></li>
+  </ul>
+</section>
+
+<section class="wide last" aria-labelledby="data">
+  <h2 id="data">Data and limits</h2>
+  <div class="scroll"><table>
+    <tbody>
+      <tr><td>Electric cars</td><td><a href="https://www.iea.org/data-and-statistics/data-tools/global-ev-data-explorer">International Energy Agency, Global EV Data Explorer 2026</a>, CC BY 4.0, prepared by <a href="https://ourworldindata.org/electric-car-sales">Our World in Data</a>. Battery cars and plug-in hybrids. Between two years the globe draws a straight line. Countries without a figure stay black.</td></tr>
+      <tr><td>Size of a car</td><td>Its area follows the number of electric cars sold in that year. Very small numbers share one smallest size.</td></tr>
+      <tr><td>Land and heights</td><td><a href="https://www.naturalearthdata.com/">Natural Earth</a> and the elevation mosaic of the NOAA National Centers for Environmental Information. The two pictures in the comparison use Blue Marble and Black Marble by <a href="https://earthobservatory.nasa.gov/features/BlueMarble">NASA</a>.</td></tr>
+      <tr><td>Speed</td><td>Measured on 24 December 2026 in Chrome on a Ryzen 5 7500F and an RTX 5060. Each value is the median of seven runs with the globe turning. Two earlier runs without the graphics card gave 7 to 11 ms for the lines and 4 to 41 ms for the pixels.</td></tr>
+      <tr><td>Without a graphics card</td><td>The same computer with the drawing done by the processor alone, through SwiftShader, the software renderer of Chrome.</td></tr>
+      <tr><td>Fairness</td><td>Both ways use the same maps and the same formula for the tone. Only the places where it is computed differ.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+</main>
+<footer><a href="/">parkuslabs</a><a href="/lightweight-globe/">Lightweight Globe</a></footer>
+<noscript><p class="wide">The globe needs JavaScript.</p></noscript>
+<script type="module" src="globe.js"></script>
+</body>
+</html>

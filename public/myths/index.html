@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Common Beliefs, Tested · parkuslabs</title>
+<meta name="description" content="What large studies found when they tested 32 popular beliefs about supplements and psychology. Guess first, then see the numbers and the papers.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="myths.css">
+</head>
+<body>
+<a class="back" href="/">Return to parkuslabs</a>
+<header>
+<h1>Common Beliefs, Tested</h1>
+<p>Many things that everybody knows about vitamins and the mind come from small or weak studies. Later ones were larger and stricter. Pick a sentence, guess the result, and see what was found.</p>
+</header>
+<nav aria-label="Topics"><button data-t="s" aria-pressed="true">Supplements and food</button><button data-t="p" aria-pressed="false">Psychology</button><button id="all">Show all results</button></nav>
+<p class="key"><span><i class="m0">crossed out</i> did not hold up</span><span><i class="m1">half crossed out</i> much smaller than believed</span><span><i class="m2">dotted</i> still argued about</span></p>
+<main id="list"></main>
+<section id="why">
+<h2>How a false finding is made</h2>
+<div class="two">
+<div>
+<p>Each dot is a study of the same question. All of them are honest. Some find a large effect by luck, others find nothing. Journals prefer the ones with a clear result, so only the red dots get printed.</p>
+<p>Set the true effect to zero and look at the average of the printed studies. Then give every study more people.</p>
+<label>True effect <output id="o-d"></output><input id="i-d" type="range" min="0" max="0.8" step="0.05" value="0"></label>
+<label>People in each group <output id="o-n"></output><input id="i-n" type="range" min="10" max="500" step="10" value="20"></label>
+<button id="again">Run 400 new studies</button>
+</div>
+<div><canvas id="sim" role="img" aria-label="Simulated studies"></canvas><p id="simt" aria-live="polite"></p></div>
+</div>
+<div class="three">
+<div><h3>Healthy people take vitamins</h3><p>They also smoke less, move more and earn more. A survey that compares them with everyone else gives the credit to the pill. Only a trial in which chance decides who gets it can tell the two apart.</p></div>
+<div><h3>Things get better by themselves</h3><p>A cold ends, a knee has a better week, a cramp goes away. Whatever was taken shortly before looks like the reason. This is why a trial needs a group with a placebo.</p></div>
+<div><h3>Good stories travel faster</h3><p>In 2015 a large team repeated 100 studies from three leading journals of psychology. Of the originals, 97% had a statistically significant result. Of the repeats, 36% did. <a href="https://doi.org/10.1126/science.aac4716">Open Science Collaboration, 2015</a></p></div>
+</div>
+</section>
+<footer>
+<h2>About the numbers</h2>
+<p>Every figure comes from the paper listed with it, usually from its abstract. Where a trial reports how many people fell ill, the page converts this to 1,000 people in each group. Where a study reports only a relative risk, it is shown as cases for every 100 in the comparison group. The thin line around a point is the 95% confidence interval, for vitamin E the 99% interval. If it crosses 100, chance alone can explain the difference.</p>
+<p>Psychologists measure an effect in standard deviations. The page turns this into a question that is easier to picture. Of two people picked at random, one from each group, how often does the one with the treatment come out ahead? Without any effect the answer is 50%.</p>
+<p>The page is general information and no medical advice. Averages say little about one person. A deficiency, a pregnancy, an illness or a prescribed medicine is a matter for a doctor.</p>
+<p>The studies were looked up in December 2026.</p>
+</footer>
+<script type="module" src="myths.js"></script>
+</body>
+</html>

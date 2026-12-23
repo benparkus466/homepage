@@ -1,0 +1,32 @@
+:root { --side: 46vw; --cell: 29vh; --pic: 21vh; --big: 2.05; --out: 15vh; }
+.side { padding: 0 var(--edge) 0 0; }
+.side::before { opacity: 0; transition: opacity .3s; background: linear-gradient(90deg, transparent, rgb(0 0 0 / .80) 110px); } .near .side::before { opacity: 1; }
+.side h1 { position: sticky; top: 0; z-index: 3; margin: 0; padding: 26px 0 20px; font-size: clamp(32px, 3vw, 48px); pointer-events: none; }
+.side h1::before { content: ""; position: absolute; inset: 0 -40px -40px -60px; z-index: -1; background: linear-gradient(#000 58%, transparent); mask-image: linear-gradient(90deg, transparent, #000 60px); }
+/* each picture owns a fixed band of the column. The line between two bands is never drawn; whichever band the pointer is in is enlarged,
+   and the others step aside by transform only, so the bands themselves never move under the pointer */
+.icons { list-style: none; padding: 9vh 0 17vh; }
+.icons li { height: var(--cell); }
+.icons a { display: grid; align-items: center; height: 100%; text-decoration: none; outline: none; }
+.view { display: block; width: max-content; pointer-events: none; transform-origin: 0 50%; transition: transform .34s cubic-bezier(.2, .8, .2, 1), opacity .24s; opacity: .55; }
+.pic { position: relative; display: block; width: max-content; margin-left: calc(var(--pic) * -.06); }
+.icons img { display: block; height: var(--pic); width: auto; aspect-ratio: 10 / 7; }
+.icons video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; filter: url(#ink); opacity: 0; }
+.pic::before { content: ""; position: absolute; inset: -10% -8%; background: radial-gradient(closest-side, rgb(0 0 0 / .92) 55%, transparent); opacity: 0; transition: opacity .3s; } .on .pic::before { opacity: 1; } .icons img { position: relative; }
+.on[data-live] video { opacity: 1; } .on[data-live] img { visibility: hidden; }
+.pic i { position: absolute; font: 700 calc(var(--pic) * .042)/1 var(--sans); letter-spacing: .04em; opacity: 0; transition: opacity .3s; } .on .pic i { opacity: 1; } .su { left: 26%; top: 60%; } .us { left: 61%; top: 62%; }
+#opt { position: absolute; left: var(--edge); bottom: 18px; min-height: 44px; font-size: 15px; text-shadow: 0 0 6px #000, 0 0 2px #000; cursor: pointer; }
+.icons b { display: block; margin-top: .5vh; font-size: clamp(16px, 2.5vh, 24px); line-height: 1.15; letter-spacing: -.015em; }
+.up .view { transform: translateY(calc(var(--out) * -1)); }
+.down .view { transform: translateY(var(--out)); }
+.on .view { transform: scale(var(--big)); opacity: 1; }
+.icons a:focus-visible b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+@media (max-width: 1100px) and (min-width: 861px) { :root { --side: 46vw; --pic: min(21vh, 15vw); } .side h1 { font-size: 32px; } }
+@media (max-width: 860px) {
+  :root { --side: 0px; --cell: 21svh; --pic: 14.5svh; --big: 1.62; --out: 6.5svh; }
+  #stage { height: 46svh; }
+  .side { padding: 0 var(--edge); overflow-x: clip; }
+  .side h1 { position: static; padding: 22px 0 0; font-size: 30px; }
+  .side h1::before { content: none; }
+  .icons { padding: 8svh 0 14svh; }
+}

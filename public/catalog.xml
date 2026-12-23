@@ -39,7 +39,7 @@
       <term lang="en"/> <term lang="ko"/>
       <gloss/>                       one or two sentences, shown on hover and in the Wiki
 -->
-<catalog updated="20261220" author="Parkus">
+<catalog updated="20261224" author="Parkus">
 
   <!-- ===== Categories ===== -->
   <category code="PROJECTS" title="Projects" title-ko="실증" shelf="work">
@@ -51,6 +51,7 @@
       <topic code="NARRATIVE" title="Narrative"/>
     </sub>
     <sub code="STRATEGY" title="Business Strategies"/>
+    <sub code="INTERACTIVE" title="Interactive pages"/>
   </category>
   <category code="ESSAYS" title="Essays" title-ko="이론" shelf="work">
     <sub code="POSTAGI" title="Post-AGI World"/>
@@ -70,6 +71,33 @@
   </category>
 
   <!-- ===== Works ===== -->
+
+  <work id="PROJECTS-INTERACTIVE-20261224-1" status="issued">
+    <title>Lightweight Globe</title>
+    <kind>interactive page</kind>
+    <scope>The Earth in the browser, with electric cars, voyages, epidemics, satellites, geology, armies and the steppe.</scope>
+    <question>How much of the Earth can a web page show without a server that computes?</question>
+    <answer>All of it. Each view is calculated on the reader’s own device, and every page lists its sources.</answer>
+    <use>A place to look things up on a globe instead of in a table.</use>
+  </work>
+
+  <work id="PROJECTS-INTERACTIVE-20261224-2" status="issued">
+    <title>Common Beliefs, Tested</title>
+    <kind>interactive page</kind>
+    <scope>Thirty-two popular beliefs about supplements and psychology, and the large studies that tested them.</scope>
+    <question>Which well-known advice about health and the mind survives a strict test?</question>
+    <answer>Little of it. Most effects shrink or disappear in larger studies.</answer>
+    <use>For readers who want to see the numbers and the papers behind a headline.</use>
+  </work>
+
+  <work id="PROJECTS-INTERACTIVE-20261224-3" status="issued">
+    <title>Mathematics at Work</title>
+    <kind>interactive page</kind>
+    <scope>Eighteen fields, eighteen theories, and a small working model for each field.</scope>
+    <question>Which mathematics is used where?</question>
+    <answer>A few theories, such as linear algebra and probability, turn up almost everywhere.</answer>
+    <use>For students who ask what a theory is good for.</use>
+  </work>
 
   <work id="ESSAYS-PHILOSOPHY-20261130" status="draft">
     <title>The Good and the World of Ideas</title>

@@ -769,7 +769,8 @@ def check_name():
     (NAME_OK also lets through the editor's logo and its key file, whose name is an identifier.)"""
     files = [p for p in SRC.rglob('*') if p.suffix in ('.html', '.xml', '.json', '.js', '.css')]
     files += [CATALOG] + sorted((OUT / 'js').glob('*.js')) + sorted((OUT / 'css').glob('*.css'))
-    files += [p for d in ('telos', 'ko/telos') for p in sorted((OUT / d).glob('*.*'))]
+    files += [p for d in ('telos', 'ko/telos', 'globe', 'myths', 'maths', 'lightweight-globe', 'lightweight-globe/*')
+              for p in sorted(OUT.glob(d + '/*.*')) if p.suffix in ('.html', '.xml', '.json', '.js', '.css')]
     for p in files:
         for i, line in enumerate(p.read_text(encoding='utf-8').splitlines(), 1):
             if 'PARKUS' in NAME_OK.sub('', line):

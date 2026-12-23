@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tanks, Jets and Fleets</title>
+<meta name="description" content="Walk around the tanks, fighter jets, warships, air-defence systems and drones of 130 countries in a 3D hangar, and see why counting them says little.">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://parkuslabs.com/lightweight-globe/forces/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../shell.css">
+<link rel="stylesheet" href="forces.css">
+<link rel="modulepreload" href="../engine.js"><link rel="modulepreload" href="../shell.js">
+</head>
+<body>
+<a class="back" href="/globe/">Return to parkuslabs</a>
+<main>
+  <div id="stage" tabindex="0" role="application" aria-label="Globe. Arrow keys turn it, plus and minus zoom."><canvas id="globe"></canvas><canvas id="over" aria-hidden="true"></canvas></div>
+  <div class="side">
+    <a class="other" href="../">All explorations</a>
+    <h1>Tanks, Jets and Fleets</h1>
+    <div class="tabs main" id="kind"><button type="button" data-k="tanks">Tanks</button><button type="button" data-k="jets">Fighter jets</button><button type="button" data-k="warships">Warships</button><button type="button" data-k="air-defence">Air defence</button><button type="button" data-k="drones">Drones</button><button type="button" data-k="shipyards">Shipyards</button></div>
+    <p class="lead" id="lead"></p>
+    <div id="card" aria-live="polite"></div>
+  </div>
+</main>
+<section class="proof" aria-labelledby="proof">
+  <h2 id="proof">Why counting does not work</h2>
+  <p>Lists that rank armies by their number of tanks, jets and ships are popular. They compare things that never meet on equal terms. A fight is decided by who sees the other first, whose missile reaches further, and who can link radars, aircraft and launchers into one picture. That is why this page shows no totals and no ranking.</p>
+  <div class="cases">
+    <div><h3>Iraq, 26 February 1991</h3><p>An American cavalry troop with nine tanks ran into a much larger Iraqi force during a sandstorm. Its heat sights saw the T-72s through the dust, and the Iraqi crews could not see back. After 23 minutes dozens of Iraqi tanks were burning. The troop had lost none of its own. <a href="https://en.wikipedia.org/wiki/Battle_of_73_Easting">73 Easting</a></p></div>
+    <div><h3>Lebanon, June 1982</h3><p>Israel and Syria sent about a hundred jets each into the same valley. Israel had radar aircraft in the air and jammed the radio between the Syrian pilots and their controllers. Syria lost more than 80 jets, Israel none in the air battles. <a href="https://en.wikipedia.org/wiki/Operation_Mole_Cricket_19">Operation Mole Cricket 19</a></p></div>
+    <div><h3>Black Sea, 14 April 2022</h3><p>Ukraine had scuttled its only frigate and had no large warship left. Two missiles fired from a truck on the coast sank the Moskva, the flagship of Russia’s Black Sea Fleet. <a href="https://en.wikipedia.org/wiki/Sinking_of_the_Moskva">Sinking of the Moskva</a></p></div>
+    <div><h3>India and Pakistan, 7 May 2025</h3><p>Around a hundred jets fired at each other across the border without crossing it. American officials say that a Pakistani J-10C shot down at least one Rafale. According to Reuters, India had expected its missile to reach about 150 km. It was fired from about 200 km, guided by a radar aircraft further back. India has not confirmed the loss of a Rafale. <a href="https://www.rnz.co.nz/news/world/568868/how-pakistan-shot-down-india-s-cutting-edge-fighter-using-chinese-gear">Reuters, August 2025</a></p></div>
+    <div><h3>Russian air bases, 1 June 2025</h3><p>Ukraine drove small drones to the bases inside trucks. Satellite pictures show about a dozen destroyed aircraft, among them Tu-95 and Tu-22M3 bombers that Russia can no longer build. Ukraine says it hit 41. <a href="https://meduza.io/en/feature/2025/06/02/ukraine-says-it-destroyed-dozens-of-russian-warplanes-in-its-unprecedented-spiderweb-operation-here-s-what-the-open-source-footage-shows">Meduza</a></p></div>
+    <div><h3>Ukraine, since 2023</h3><p>A racing drone with an explosive charge costs a few hundred dollars and can stop a tank that costs millions. RUSI, a research institute in London, puts the share of Russian equipment hit by small drones at about two thirds. Tanks now hide far behind the front. <a href="https://www.rusi.org/explore-our-research/publications/special-resources/tactical-developments-during-third-year-russo-ukrainian-war">RUSI, February 2025</a></p></div>
+  </div>
+
+  <h2>Who sees whom first</h2>
+  <p>A radar hears its own echo. The echo has to travel out and back and thins out both ways, so the distance at which an aircraft appears grows only with the fourth root of its size on radar. To be seen at half the distance, an aircraft has to look sixteen times smaller. Stealth jets look thousands of times smaller.</p>
+  <p class="formula">distance = R₁ · σ<sup>¼</sup> &nbsp;&nbsp;&nbsp; R₁: distance at which the radar sees one square metre &nbsp;&nbsp; σ: size on radar in m²</p>
+  <div class="try" id="see"><label>How far this radar sees an object of one square metre <output></output><input type="range" min="60" max="400" step="10" value="180"></label><svg viewBox="0 0 1000 380" role="img" aria-label="Distance at which a radar sees each aircraft, with the reach of two missiles"></svg><p class="said" aria-live="polite"></p></div>
+  <p>The sizes on radar are estimates by outsiders, for a radar straight ahead. The real values are secret and change with angle and wavelength, and long-wave ground radars see stealth jets much further away. The order of the aircraft is far more certain than any single number.</p>
+
+  <h2>What numbers are worth</h2>
+  <p>In 1916 Frederick Lanchester worked out what happens when every vehicle can shoot at every other one. Strength then grows with the square of the number and only in step with quality. Three times as many opponents call for vehicles nine times as good.</p>
+  <p class="formula">strength = quality · number²</p>
+  <div class="try" id="num"><label>The smaller side <output></output><input type="range" min="5" max="50" step="1" value="10"></label><label>Each of its vehicles is better by <output></output><input type="range" min="1" max="60" step="1" value="30"></label><label>The larger side <output></output><input type="range" min="10" max="100" step="1" value="50"></label><svg viewBox="0 0 1000 290" role="img" aria-label="Vehicles left on both sides over time"></svg><p class="said" aria-live="polite"></p></div>
+  <p>So numbers are not worthless. Between equals they decide, and in a long war factories decide. The sum assumes that both sides see each other. When one side cannot see the other at all, as in the sandstorm of 1991, its number hardly matters any more.</p>
+
+  <h2>What separates the generations</h2>
+  <p>No treaty defines them. The word came up in the 1990s to sort jets by what their technology allows. This page assigns every type once.</p>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">Fighter jets</th><th scope="col">What is new</th><th scope="col">What it means against the generation before</th><th scope="col">Examples</th></tr></thead>
+    <tbody>
+      <tr><td>5</td><td>Shaped for stealth, weapons inside, all sensors joined into one picture</td><td>Shoots before it is seen</td><td>F-22, F-35, J-20, J-35, Su-57</td></tr>
+      <tr><td>4.5</td><td>AESA or PESA radar, data links, missiles that reach beyond 100 km</td><td>Sees more targets and passes them on to others</td><td>Rafale, Typhoon, Gripen, F-16V, F-15EX, KF-21, J-10C, J-16, Su-35</td></tr>
+      <tr><td>4</td><td>Computers in the controls, radar that can look down at low targets</td><td>Turns more tightly and finds what hides near the ground</td><td>F-15, F-16, F/A-18, MiG-29, Su-27, Mirage 2000, J-10A</td></tr>
+      <tr><td>3</td><td>First guided missiles and radars</td><td></td><td>F-4, F-5, MiG-21, MiG-23</td></tr>
+    </tbody>
+  </table></div>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">Radar</th><th scope="col">How it works</th><th scope="col">Strength</th><th scope="col">Weakness</th></tr></thead>
+    <tbody>
+      <tr><td>Swinging dish</td><td>A motor turns the antenna from side to side</td><td>Cheap and proven</td><td>Needs seconds for one sweep, follows few targets</td></tr>
+      <tr><td>PESA</td><td>One transmitter, the beam is steered by electronics</td><td>Jumps between targets at once</td><td>One strong signal that others notice and jam</td></tr>
+      <tr><td>AESA</td><td>Hundreds to thousands of small transmitters, each steered on its own</td><td>Searches, tracks, jams and talks at the same time</td><td>Expensive, needs strong cooling</td></tr>
+    </tbody>
+  </table></div>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">Long-range air-to-air missile</th><th scope="col">Published reach</th><th scope="col">Carried by</th></tr></thead>
+    <tbody>
+      <tr><td>R-37M</td><td>300 km and more, against large aircraft</td><td>MiG-31, Su-35, Su-57</td></tr>
+      <tr><td>PL-15</td><td>200 km and more, the export version 145 km</td><td>J-20, J-35, J-16, J-10C, JF-17 Block 3</td></tr>
+      <tr><td>AIM-120D</td><td>about 160 km</td><td>F-22, F-35, F-15, F-16, F/A-18E/F</td></tr>
+      <tr><td>Meteor</td><td>well over 100 km, with an engine that still pushes at the end</td><td>Rafale, Typhoon, Gripen, KF-21</td></tr>
+      <tr><td>R-77-1</td><td>about 110 km</td><td>Su-30, Su-35, MiG-35</td></tr>
+    </tbody>
+  </table></div>
+  <p>These are best cases, fired high and fast at a target that comes closer. Against a jet that turns away, a missile reaches a third or less of that distance.</p>
+
+  <h2>What is exact and what is not</h2>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">Shown</th><th scope="col">Basis</th></tr></thead>
+    <tbody>
+      <tr><td>Which country uses what</td><td>Inventories of armed forces as of December 2026. Types in storage or with very few vehicles can be missing, and countries at war change every month.</td></tr>
+      <tr><td>The colour of a country</td><td>It follows the best type in service, even if there are only a few. The four steps for each kind of weapon are this page’s own.</td></tr>
+      <tr><td>The models</td><td>81 were made by others and are credited below. 65 were built for this page from published dimensions, above all ships. They are true in size and proportion and simplified in detail. If a model shows a close relative, the hangar says so.</td></tr>
+      <tr><td>The paint</td><td>Typical colours of the country. Real units often differ.</td></tr>
+      <tr><td>Reach and height</td><td>Published maximum figures. Makers tend to round up, and some armies understate on purpose.</td></tr>
+      <tr><td>Rings around a country</td><td>They start in the middle of the country and only show scale. The page does not show where batteries stand.</td></tr>
+      <tr><td>Drones</td><td>Known sales. The colour only counts drones listed on this page. Many more countries build smaller series of their own.</td></tr>
+      <tr><td>Shipyards</td><td>Surface warships and landing ships by the year they entered service, from 2008 on. Submarines, patrol boats and minehunters are left out. Eleven Chinese destroyers have no published date.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Sources</h2>
+  <ul>
+    <li>Tanks: <a href="https://en.wikipedia.org/wiki/List_of_main_battle_tanks_by_country">List of main battle tanks by country</a>, Wikipedia, mostly after The Military Balance of the <a href="https://www.iiss.org/publications/the-military-balance/">International Institute for Strategic Studies</a>.</li>
+    <li>Jets, ships, air defence and drones: the inventories of 90 air forces and the pages of about 130 types on Wikipedia, read in December 2026, among them the <a href="https://en.wikipedia.org/wiki/List_of_current_ships_of_the_United_States_Navy">list of ships of the US Navy</a>.</li>
+    <li>First KF-21 for the South Korean air force: <a href="https://theaviationist.com/2026/09/23/first-production-kf-21-boramae-delivered-to-rokaf/">The Aviationist, September 2026</a>.</li>
+    <li>Type 076 Sichuan: <a href="https://www.chinadailyhk.com/article/643803">China Daily, 6 December 2026</a>.</li>
+    <li>Admiral Nakhimov: <a href="https://armyrecognition.com/news/navy-news/2026/admiral-nakhimov-sea-trials-russian-nuclear-battlecruiser">Army Recognition, 2026</a>.</li>
+    <li>L-SAM: <a href="https://euro-sd.com/2025/11/major-news/48022/hanwha-awarded-l-sam-contract/">European Security and Defence, November 2025</a>. KUS-FS: <a href="https://www.asianmilitaryreview.com/2026/04/south-korea-rolls-out-first-production-muav-foc/">Asian Military Review, April 2026</a>.</li>
+    <li>Chinese shipbuilding: <a href="https://www.csis.org/analysis/unpacking-chinas-naval-buildup">Unpacking China’s Naval Buildup</a> and <a href="https://csis-website-prod.s3.amazonaws.com/s3fs-public/2025-03/250311_Funaiole_Ship_Wars.pdf">Ship Wars</a>, Center for Strategic and International Studies.</li>
+    <li>The law of numbers: F. W. Lanchester, Aircraft in Warfare, London 1916.</li>
+    <li>Places of air bases: <a href="https://ourairports.com/data/">OurAirports</a>, public domain.</li>
+    <li>The hangar is drawn with <a href="https://threejs.org/">three.js</a>, MIT licence. Text and tables from Wikipedia are under CC BY-SA 4.0. The rest of the globe: <a href="../#sources">sources on the start page</a>.</li>
+  </ul>
+  <h3>3D models by others</h3>
+  <p>All from Sketchfab, under the licence named. They were made smaller, turned, cleaned of scenery and in part repainted.</p>
+  <ul class="cred"></ul>
+  <p class="home"><a href="../">What do you want to explore?</a></p>
+</section>
+<noscript><p class="fail">The globe needs JavaScript.</p></noscript>
+<script type="module" src="forces.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mathematics at Work · parkuslabs</title>
+<meta name="description" content="Which mathematics is used where, from medical scans to elections. A map of 18 fields and 18 theories, with a small working model for every field.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="maths.css">
+</head>
+<body>
+<a class="back" href="/">Return to parkuslabs</a>
+<header>
+<h1>Mathematics at Work</h1>
+<p><span class="wide">Fields on the left, theories on the right. Point at a name to see what connects them. Click a field to try the mathematics yourself.</span><span class="thin">Eighteen fields and the theories behind them. Tap one to try the mathematics yourself.</span></p>
+</header>
+<section id="map" aria-label="Fields and theories"><div class="col" id="F"></div><svg id="web" aria-hidden="true"></svg><div class="col" id="T"></div></section>
+<main id="demo">
+<div class="txt"><p class="where"></p><h2 tabindex="-1"></h2><p class="how"></p><div class="eq"></div><div id="ui"></div><p class="also"></p></div>
+<div class="pic"><canvas id="cv"></canvas><p id="say"></p></div>
+<nav aria-label="Other fields"><button id="prev"></button><button id="next"></button></nav>
+</main>
+<footer>
+<h2>About this page</h2>
+<p>Every model runs in your browser while you watch, and none of them is a recording. They are small versions of the real methods. A weather service works with billions of numbers instead of three, and an epidemic model for a ministry also knows ages, journeys and hospitals. The lines on the map show common uses, not all of them.</p>
+<h2>Where the methods were first described</h2>
+<ul id="refs"></ul>
+</footer>
+<script type="module" src="maths.js"></script>
+</body>
+</html>

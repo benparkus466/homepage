@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Geology</title>
+<meta name="description" content="Drifting continents, ice ages, rising seas, a river delta that builds itself, the deepest hole ever dug and a journey to the centre of the Earth, with the measurements behind them.">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://parkuslabs.com/lightweight-globe/geology/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../shell.css">
+<link rel="modulepreload" href="../engine.js"><link rel="modulepreload" href="../shell.js">
+</head>
+<body>
+<a class="back" href="/globe/">Return to parkuslabs</a>
+<main>
+  <div id="stage" tabindex="0" role="application" aria-label="Globe. Arrow keys turn it, plus and minus zoom."><canvas id="globe"></canvas><canvas id="over" aria-hidden="true"></canvas></div>
+  <div class="side">
+    <a class="other" href="../">All explorations</a>
+    <h1>Geology</h1>
+    <p class="lead">The ground under your feet is slow, but it is never still. Here are seven ways to see it move.</p>
+    <ul class="pick"></ul>
+  </div>
+</main>
+<section class="proof" aria-labelledby="proof">
+  <h2 id="proof">Why these pictures can be trusted</h2>
+  <h3>Continents: two clocks agree</h3>
+  <p>The reconstruction uses rocks. Lava that cools on the sea floor keeps the direction of the magnetic field of its time, and those stripes show where the plates were ten million years ago. Satellite navigation measures the same movement today, to a millimetre a year. The two methods share nothing. This table is worked out in your browser from the reconstruction shown above and from the plate rotations measured by GPS.</p>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">Plates</th><th scope="col">Rocks, mean of 10 million years</th><th scope="col">GPS, today</th></tr></thead>
+    <tbody id="rates"><tr><td>Loading</td><td></td><td></td></tr></tbody>
+  </table></div>
+  <p>Life left a trail too. Fossils of Mesosaurus, a small reptile that lived in shallow water, are found in Brazil and in Namibia and nowhere else. They lie side by side when the Atlantic is closed.</p>
+  <h3>Ice: the missing water is accounted for</h3>
+  <p>If the ice on land came out of the sea, its volume must match the fall of the sea. The model says how much more ice there was than today:</p>
+  <p class="formula" id="melt"></p>
+  <p>Corals that only grow near the surface were drilled off Barbados. Those from the coldest time now lie about 120 metres deep. Scandinavia and Hudson Bay are still rising by about a centimetre a year, because the weight that once pressed them down is gone.</p>
+  <h3>Rivers: counted, not estimated</h3>
+  <p>For every kilometre of land border the nearest large river was found. If it stayed within 2 km for at least 8 km, the border counts as a river border: 38,642 of 235,187 km, or 16%. A study based on satellite images, which also picked up rivers only 30 metres wide, found 23%. The coarser map used here misses the small ones.</p>
+  <p>Rivers move and borders do not. In 1864 the Rio Grande shifted south at El Paso, and Mexico and the United States argued over the land for a century. In 2018 Belgium and the Netherlands exchanged land after the Meuse had been straightened.</p>
+  <h3>The core: an earthquake is a lamp</h3>
+  <p>No drill has been deeper than 12 km. But waves from every large earthquake cross the whole planet, and they bend, slow down or stop according to what they meet. One table of density and wave speed at each depth, the Preliminary Reference Earth Model, explains all their arrival times. It can be checked against other measurements:</p>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">Quantity</th><th scope="col">Added up from the model</th><th scope="col">Measured</th><th scope="col">Measured by</th></tr></thead>
+    <tbody id="prem"></tbody>
+  </table></div>
+  <div class="quake"><canvas id="quake" width="640" height="640" role="img" aria-label="Paths of earthquake waves through the Earth. Waves of both kinds leave a ring between 103 and 143 degrees from the earthquake without direct waves."></canvas><div><p><button type="button" class="act" id="shake">Start an earthquake</button> <span class="mono" id="qt"></span></p><p><b style="color:#ffc66e">Pressure waves</b> pass through everything and bend sharply at the core. <b style="color:#6eaaff">Shear waves</b> cannot travel in a liquid and end there. The white arcs mark the zone between 103 and 143 degrees where neither arrives directly. Beno Gutenberg used this shadow in 1914 to find how deep the core begins, and in 1926 Harold Jeffreys showed that it is liquid. In 1936 Inge Lehmann found faint echoes inside the shadow and concluded that something solid lies at the centre. Every path is calculated with Snell’s law from the model.</p></div></div>
+  <h3>Heat: the rock really does flow</h3>
+  <p>The mantle in the cut is not an animation. Your computer solves the equations for a very thick liquid that is heated from below and from within and cooled from above, on a grid of 1,024 by 112 points. Inertia plays no part, because the rock is about 10²⁴ times thicker than water. All that is put in is the depth of the mantle, how well rock conducts heat and how strongly heat drives it, a Rayleigh number of 4 million. Out come thin cold sheets that sink, hot plumes with round heads that rise, and speeds of one to five centimetres a year. Satellite navigation measures two to ten for the plates at the surface.</p>
+  <p>Earthquake waves see the same pattern. They travel faster through cold rock, and pictures made with them show slabs of old sea floor under Asia and America, some of them all the way down to the core.</p>
+  <h3>The hole: what the drill found</h3>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">What</th><th scope="col">Depth</th><th scope="col">Where</th></tr></thead>
+    <tbody>
+      <tr><td>Deepest metro station</td><td class="mono">116 m</td><td>Hongyancun, Chongqing</td></tr>
+      <tr><td>Deepest well dug by hand</td><td class="mono">390 m</td><td>Woodingdean, England, 1862</td></tr>
+      <tr><td>Deepest open pit</td><td class="mono">1,210 m</td><td>Bingham Canyon, Utah</td></tr>
+      <tr><td>Deepest known cave</td><td class="mono">2,224 m</td><td>Krubera, Abkhazia. Its neighbour Veryovkina is 15 m shallower, less than the error of the surveys.</td></tr>
+      <tr><td>Deepest mine</td><td class="mono">about 4,000 m</td><td>Mponeng, South Africa. The rock is at 66 °C, and ice slurry is pumped down to cool the air.</td></tr>
+      <tr><td>Deepest hole in Germany</td><td class="mono">9,101 m</td><td>Windischeschenbach, 1994. Above 260 °C at the bottom.</td></tr>
+      <tr><td>Second deepest hole</td><td class="mono">10,910 m</td><td>Shenditake 1, Tarim Basin, China, 2025</td></tr>
+      <tr><td>Deepest hole</td><td class="mono">12,262 m</td><td>Kola SG-3, Russia, 1989</td></tr>
+    </tbody>
+  </table></div>
+  <p>Some oil wells are longer, up to 15 km, but they turn sideways and stay near the surface. In the picture the wells are drawn wider than they are, because a hole 23 cm wide would be invisible at this scale. Apart from that, everything has its true size, including the width of the pit.</p>
+  <h3>The sea: where 66 metres come from</h3>
+  <p>Radar flights have measured how thick the ice is and how high the rock lies beneath it. Ice that already floats, or that rests below sea level, counts for less.</p>
+  <p class="formula">Antarctica 57.9 m + Greenland 7.4 m + all other glaciers 0.3 m = 65.6 m</p>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">Emissions</th><th scope="col">Rise by 2100, likely range</th><th scope="col">Rise by 2300</th></tr></thead>
+    <tbody>
+      <tr><td>Fall fast (SSP1-2.6)</td><td class="mono">0.44 m (0.32 to 0.62)</td><td class="mono">0.3 to 3.1 m</td></tr>
+      <tr><td>Keep growing (SSP5-8.5)</td><td class="mono">0.77 m (0.63 to 1.01)</td><td class="mono">1.7 to 6.8 m, possibly far more</td></tr>
+    </tbody>
+  </table></div>
+  <p>The figures are those of the Intergovernmental Panel on Climate Change and count from the years 1995 to 2014. For the map, water starts at today’s sea and always goes on from the lowest point it has reached. That gives every place the level at which it floods for the first time. Hollows that the sea cannot reach stay dry and are marked in orange.</p>
+  <h3>The delta: no grain is lost</h3>
+  <p>The model sends 260 parcels of water and 200 of sediment through the river in every step. Water prefers deep, downhill routes and keeps some of its momentum. Where it is slow, mud settles, and where it is fast, the bed is dug out. Nobody draws the channels. The page shows how much of the mud stays in the delta, and the budget closes: what is not in the delta has left through the edge.</p>
+  <p>The Nile did the experiment for real. The Aswan High Dam has held back its mud since 1964. The coast at Rosetta had retreated by about 20 metres a year before, and by about 120 metres a year in the decades after. Choose the Nile, let the delta grow and press “Dam the river” to see the same.</p>
+  <h2>What is measured and what is modelled</h2>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">View</th><th scope="col">Certainty</th></tr></thead>
+    <tbody>
+      <tr><td>Drifting continents</td><td>Good for the last 200 million years, from which sea floor survives. Earlier latitudes come from magnetism in rocks. Longitudes are much less certain. The outlines are today’s coasts. Older seas and mountains are not shown.</td></tr>
+      <tr><td>Ice ages</td><td>A model fitted to old shorelines and traces of ice, with one map every 2,500 years. The dry sea floor uses today’s depths and the mean sea level, without the bending of the crust.</td></tr>
+      <tr><td>Rising seas</td><td>Good to a few metres. The heights come from radar, which sees roofs and treetops, so towns look higher and safer than they are. Dikes are often too narrow for the map. Land that would already be under water today is therefore taken to be protected until the sea has risen by 3 m. Tides, storms and the slow sinking of many deltas are left out. Greenland and Antarctica are drawn as they are today.</td></tr>
+      <tr><td>River delta</td><td>A simplified model. It shows how the forces shape a delta, not how a particular one will grow. One step stands for a flood, not for a fixed time.</td></tr>
+      <tr><td>Rivers and borders</td><td>Measured on a map at 1:10 million. Disputed borders are included as the map shows them.</td></tr>
+      <tr><td>Core</td><td>Thickness, density and pressure are known to about 1%. Temperatures are much less certain. Laboratory experiments put the edge of the inner core at about 6,000 °C, give or take 500.</td></tr>
+      <tr><td>Currents in the mantle and core</td><td>The mantle is calculated, but as a flat ring and with rock that is equally stiff everywhere. The plumes and plates show how it works, not where they are. The liquid iron is only drawn. Its bands follow the axis because the spin of the Earth forces them to.</td></tr>
+      <tr><td>Deepest hole</td><td>Depths are measured. The temperature on the way down is a straight line to the 180 °C found at the bottom. The rock is only drawn.</td></tr>
+    </tbody>
+  </table></div>
+  <h2>Sources</h2>
+  <ul>
+    <li>Plates: Merdith and others, <a href="https://doi.org/10.1016/j.earscirev.2020.103477">Extending full-plate tectonic models into deep time</a>, Earth-Science Reviews 2021. <a href="https://doi.org/10.5281/zenodo.10346399">Data</a>, CC BY 4.0.</li>
+    <li>Plate motion today: Altamimi and others, <a href="https://doi.org/10.1093/gji/ggx136">ITRF2014 plate motion model</a>, 2017.</li>
+    <li>Names and dates of the periods: <a href="https://stratigraphy.org/chart">International Chronostratigraphic Chart</a>.</li>
+    <li>Ice: Gowan and others, <a href="https://doi.org/10.1038/s41467-021-21469-w">A new global ice sheet reconstruction for the past 80 000 years</a>, Nature Communications 2021. <a href="https://doi.org/10.1594/PANGAEA.905800">PaleoMIST 1.0</a>, CC BY 4.0.</li>
+    <li>Corals: Fairbanks, <a href="https://doi.org/10.1038/342637a0">A 17,000-year glacio-eustatic sea level record</a>, Nature 1989.</li>
+    <li>Sea floor, land and rivers: ETOPO 2022, NOAA, and <a href="https://www.naturalearthdata.com/">Natural Earth</a>, public domain.</li>
+    <li>River borders: Popelka and Smith, <a href="https://doi.org/10.2166/wp.2020.041">Rivers as political borders</a>, Water Policy 2020, and <a href="https://science.nasa.gov/earth/earth-observatory/when-rivers-are-borders-147238/">When rivers are borders</a>, NASA.</li>
+    <li>Inner Earth: Dziewonski and Anderson, <a href="https://doi.org/10.1016/0031-9201(81)90046-7">Preliminary reference Earth model</a>, 1981. Temperature: Anzellini and others, <a href="https://doi.org/10.1126/science.1233514">Melting of iron at Earth’s inner core boundary</a>, Science 2013.</li>
+    <li>Mantle flow: Schubert, Turcotte and Olson, <a href="https://doi.org/10.1017/CBO9780511612879">Mantle Convection in the Earth and Planets</a>, 2001. Slabs seen by earthquake waves: van der Hilst, Widiyantoro and Engdahl, <a href="https://doi.org/10.1038/386578a0">Evidence for deep mantle circulation from global tomography</a>, Nature 1997.</li>
+    <li>Kola: <a href="https://pubs.usgs.gov/publication/ofr86517">The Kola, USSR, superdeep drill hole</a>, US Geological Survey 1986. <a href="https://www.bbc.com/future/article/20190503-the-deepest-hole-we-have-ever-dug">The deepest hole we have ever dug</a>, BBC 2019. <a href="https://en.wikipedia.org/wiki/Kola_Superdeep_Borehole">Kola Superdeep Borehole</a>, Wikipedia. Shenditake 1: <a href="https://english.www.gov.cn/news/202502/21/content_WS67b7d032c6d0868f4e8efdb5.html">Government of China</a>, February 2025.</li>
+    <li>Mines, caves and wells: <a href="https://www.guinnessworldrecords.com/world-records/66169-deepest-mine.html">Guinness World Records</a>. <a href="https://en.wikipedia.org/wiki/List_of_deepest_caves">List of deepest caves</a>. <a href="https://en.wikipedia.org/wiki/Bingham_Canyon_Mine">Bingham Canyon</a>. <a href="https://en.wikipedia.org/wiki/German_Continental_Deep_Drilling_Programme">German Continental Deep Drilling Programme</a>. <a href="https://en.wikipedia.org/wiki/Iceland_Deep_Drilling_Project">Iceland Deep Drilling Project</a>. Bacteria: Chivian and others, <a href="https://doi.org/10.1126/science.1155495">A single-species ecosystem deep within Earth</a>, Science 2008.</li>
+    <li>Ice on land: Morlighem and others, <a href="https://doi.org/10.1002/2017GL074954">Greenland</a>, 2017, and <a href="https://doi.org/10.1038/s41561-019-0510-8">Antarctica</a>, 2019. Farinotti and others, <a href="https://doi.org/10.1038/s41561-019-0300-3">all glaciers</a>, 2019.</li>
+    <li>Sea level to come: <a href="https://doi.org/10.1017/9781009157896.011">Ocean, Cryosphere and Sea Level Change</a>, IPCC, Sixth Assessment Report, chapter 9. People on low land: Kulp and Strauss, <a href="https://doi.org/10.1038/s41467-019-12808-z">New elevation data triple estimates of global vulnerability to sea-level rise</a>, Nature Communications 2019.</li>
+    <li>Heights near the coast: <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>, Mapzen and Amazon Web Services. Water today: Pekel and others, <a href="https://doi.org/10.1038/nature20584">High-resolution mapping of global surface water</a>, Nature 2016, data from the European Commission’s <a href="https://global-surface-water.appspot.com/">Joint Research Centre</a>. Flood method: Barnes and others, <a href="https://doi.org/10.1016/j.cageo.2013.04.024">Priority-flood</a>, 2014.</li>
+    <li>Ground seen from close by: <a href="https://s2maps.eu">Sentinel-2 cloudless</a> by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016 and 2017), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
+    <li>Delta: after Liang, Voller and Paola, <a href="https://doi.org/10.5194/esurf-3-67-2015">A reduced-complexity model for river delta formation</a>, Earth Surface Dynamics 2015. Shapes: W. E. Galloway, 1975.</li>
+    <li>Satellite pictures of the three deltas: Terra MODIS, <a href="https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api">NASA GIBS</a>, public domain.</li>
+    <li>Nile: <a href="https://www.mdpi.com/2073-445X/4/1/216">Detection of shoreline and land cover changes around Rosetta Promontory</a>, Land 2015.</li>
+    <li>The globe itself: <a href="../#sources">sources on the start page</a>.</li>
+  </ul>
+  <p class="home"><a href="../">What do you want to explore?</a></p>
+</section>
+<noscript><p class="fail">The globe needs JavaScript.</p></noscript>
+<script type="module" src="geology.js"></script>
+</body>
+</html>

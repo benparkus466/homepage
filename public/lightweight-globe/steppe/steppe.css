@@ -1,0 +1,18 @@
+#stage #map { background: #070d16; } #stage #over { background: none; pointer-events: none; }
+.side::before { background: linear-gradient(90deg, transparent, rgb(3 6 10 / .93) 64px); }
+#all { margin: 18px 0 0; }
+#dayn { min-width: 3ch; }
+.reach { margin-top: 18px; } .reach div { display: grid; grid-template-columns: 52px 1fr 86px; align-items: center; gap: 10px; min-height: 28px; } .reach span { color: #c9d1da; } .reach i { height: 6px; border-radius: 0 3px 3px 0; background: #e8edf2; } .reach b { font: 15px var(--mono); text-align: right; font-variant-numeric: tabular-nums; }
+.side section h2, .side h2.title { font-size: 22px; margin-top: 0; } .side h2.title { font-size: 28px; margin-top: 22px; }
+.side section h2 + .rows { margin-top: 8px; }
+.prof h3 { font-size: 17px; margin-top: 20px; } .prof svg { display: block; width: 100%; height: auto; margin-top: 6px; } .prof p { font-size: 15px; margin-top: 6px !important; }
+.kinds { margin-top: 24px; display: grid; gap: 10px; } .kinds div { display: grid; grid-template-columns: 34px 1fr; gap: 14px; align-items: start; font-size: 15px; line-height: 1.4; color: #c9d1da; } .kinds i { height: 18px; margin-top: 1px; }
+i.blood { background: var(--c, #c9d1da); } i.marriage { background: color-mix(in srgb, var(--c, #c9d1da) 42%, transparent); box-shadow: inset 0 0 0 2px var(--c, #c9d1da); } i.claim { box-shadow: inset 0 0 0 2px var(--c, #c9d1da); }
+#card { min-height: 104px; margin-top: 4px; } #card p { margin-top: 10px; color: #dfe5eb; }
+#tree section { margin-top: 28px; } #tree h2 { font-size: 17px; } #tree h2 i { display: inline-block; width: 12px; height: 12px; margin-right: 9px; background: var(--c); } #tree .dim { font-size: 15px; }
+.reigns { position: relative; margin-top: 8px; } .reigns::after { content: ""; position: absolute; top: 0; bottom: 0; left: var(--now); width: 1px; background: var(--lamp); pointer-events: none; }
+.reigns button { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 0 12px; width: 100%; padding: 6px 0 17px; text-align: left; align-items: baseline; color: #8b96a2; } .reigns button b { font-size: 16px; font-weight: 400; } .reigns button span { font: 14px var(--mono); font-variant-numeric: tabular-nums; } .reigns button i { position: absolute; bottom: 5px; height: 8px; opacity: .5; } .reigns button.on { color: var(--ink); } .reigns button.on b { font-weight: 700; } .reigns button.on i { opacity: 1; } .reigns button:hover b, .reigns [aria-pressed=true] b { color: var(--lamp); }
+.foot output { min-width: 9ch; } .foot output.long { min-width: 16ch; }
+@media (max-width: 860px) { #card { min-height: 0; } .foot { background: none; } }
+.note { margin-top: 12px; font-size: 15px; }
+#stage:active.turn { cursor: move; }

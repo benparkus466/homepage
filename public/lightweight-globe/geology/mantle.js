@@ -1,0 +1,31 @@
+// Heat turning over in the mantle, worked out in the browser. A ring of rock that creeps so slowly that inertia plays no part:
+//   ∇²ω = (Ra / r) ∂T/∂θ      ∇²ψ = −ω      ∂T/∂t + u·∇T = ∇²T + H
+// The ring covers 270 degrees and closes on itself, because the cut shows three quarter faces that meet in pairs.
+// Around the ring the equations fall apart into independent waves (a fast Fourier transform), and across it each wave is one tridiagonal system.
+const PI2 = Math.PI * 2;
+export class Mantle {
+  constructor(M = 1024, N = 112, Ra = 4e6, H = 9) {
+    Object.assign(this, { M, N, Ra, H, r0: .54622, r1: .990 }); const L = 1.5 * Math.PI; this.dt0 = L / M; this.dr = (this.r1 - this.r0) / (N - 1); this.D = this.r1 - this.r0; const n = M * N;
+    this.T = new Float32Array(n); this.B = new Float32Array(n); this.P = new Float32Array(n); this.u = new Float32Array(n); this.v = new Float32Array(n); this.R = Float64Array.from({ length: N }, (_, j) => (this.r0 + j * this.dr) / this.D); this.h = this.dr / this.D;
+    this.fr = new Float64Array(n); this.fi = new Float64Array(n); this.re = new Float64Array(M); this.im = new Float64Array(M); this.c = new Float64Array(M / 2); this.s = new Float64Array(M / 2); for (let i = 0; i < M / 2; i++) { this.c[i] = Math.cos(PI2 * i / M); this.s[i] = Math.sin(PI2 * i / M); }
+    // the tridiagonal systems never change, so their elimination is done once
+    const K = M / 2; this.K = K; this.lo = new Float64Array(N); this.up = new Float64Array(N); this.cp = new Float64Array(K * N); this.den = new Float64Array(K * N); const h2 = 1 / (this.h * this.h);
+    for (let j = 1; j < N - 1; j++) { this.lo[j] = h2 - .5 / (this.h * this.R[j]); this.up[j] = h2 + .5 / (this.h * this.R[j]); }
+    for (let k = 0; k < K; k++) { const w = k * 4 / 3; let c = 0; for (let j = 1; j < N - 1; j++) { const d = -2 * h2 - w * w / (this.R[j] * this.R[j]), q = 1 / (d - this.lo[j] * c); this.den[k * N + j] = q; c = this.up[j] * q; this.cp[k * N + j] = c; } }
+    for (let j = 0; j < N; j++) for (let i = 0; i < M; i++) { const z = j / (N - 1); this.T[j * M + i] = Math.min(1, Math.max(0, .5 + .5 * Math.exp(-z * 14) - .5 * Math.exp(-(1 - z) * 14) + .06 * Math.sin(PI2 * i / M * 9 + 3 * Math.sin(i * .013)) * Math.sin(Math.PI * z))); }
+    this.time = 0;
+  }
+  fft(sign) { const { re, im, M, c, s } = this; for (let i = 1, j = 0; i < M; i++) { let b = M >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+    for (let l = 2; l <= M; l <<= 1) { const q = l >> 1, st = M / l; for (let a = 0; a < M; a += l) for (let k = 0; k < q; k++) { const wr = c[k * st], wi = sign * s[k * st], x = a + k + q, y = a + k, tr = re[x] * wr - im[x] * wi, ti = re[x] * wi + im[x] * wr; re[x] = re[y] - tr; im[x] = im[y] - ti; re[y] += tr; im[y] += ti; } } }
+  flow() { const { M, N, K, T, fr, fi, re, im, R, Ra, lo, den, cp, P, u, v, h } = this; // two rows at a time through one transform, since the field is real
+    for (let j = 0; j < N; j += 2) { const y = j * M; for (let i = 0; i < M; i++) { re[i] = T[y + i]; im[i] = T[y + M + i]; } this.fft(-1); for (let k = 1; k < K; k++) { const m = M - k, w = -k * 4 / 3 * Ra / M * .5, a = w / R[j], b = w / R[j + 1], o = k * N + j; fr[o] = -a * (im[k] - im[m]); fi[o] = a * (re[k] + re[m]); fr[o + 1] = b * (re[k] - re[m]); fi[o + 1] = b * (im[k] + im[m]); } }
+    for (let k = 1; k < K; k++) for (const f of [fr, fi]) for (let pass = 0; pass < 2; pass++) { const o = k * N; f[o] = 0; let p = 0; for (let j = 1; j < N - 1; j++) p = f[o + j] = (f[o + j] - lo[j] * p) * den[o + j]; f[o + N - 1] = 0; for (let j = N - 3; j > 0; j--) f[o + j] -= cp[o + j] * f[o + j + 1]; }
+    for (let j = 0; j < N; j += 2) { re[0] = im[0] = re[K] = im[K] = 0; for (let k = 1; k < K; k++) { const o = k * N + j, a = fr[o], b = fi[o], c = fr[o + 1], d = fi[o + 1]; re[k] = a - d; im[k] = b + c; re[M - k] = a + d; im[M - k] = c - b; } this.fft(1); const y = j * M; for (let i = 0; i < M; i++) { P[y + i] = re[i]; P[y + M + i] = im[i]; } }
+    let top = 0; const da = this.dt0; for (let j = 0; j < N; j++) { const a = Math.max(0, j - 1), b = Math.min(N - 1, j + 1), k = 1 / ((b - a) * h), q = 1 / (2 * da * R[j]); for (let i = 0; i < M; i++) { const l = i ? i - 1 : M - 1, r = i < M - 1 ? i + 1 : 0, y = j * M; u[y + i] = -(P[b * M + i] - P[a * M + i]) * k; v[y + i] = (P[y + r] - P[y + l]) * q; const s = Math.abs(u[y + i]) + Math.abs(v[y + i]); if (s > top) top = s; } } this.top = top; }
+  step(courant = 1.6) { const { M, N, T, B, u, v, R, h, H } = this, da = this.dt0; this.flow(); const cell = Math.min(h, da * R[0]), dt = Math.min(courant * cell / Math.max(this.top, 1e-9), .22 * cell * cell); this.time += dt;
+    // follow every parcel back along the flow (semi-Lagrangian, with a cubic look-up so that thin plumes stay thin), then let heat spread
+    const cu = (a, b, c, d, f) => b + .5 * f * (c - a + f * (2 * a - 5 * b + 4 * c - d + f * (3 * (b - c) + d - a)));
+    for (let j = 1; j < N - 1; j++) { const ar = 1 / (da * R[j]); for (let i = 0; i < M; i++) { const y = j * M + i; let x = i - u[y] * dt * ar, z = j - v[y] * dt / h; if (z < 0) z = 0; if (z > N - 1) z = N - 1; const xi = Math.floor(x), fx = x - xi; let zi = Math.floor(z); if (zi > N - 2) zi = N - 2; const fz = z - zi; let s0, s1, s2, s3; const row = q => { const o = (q < 0 ? 0 : q > N - 1 ? N - 1 : q) * M; return cu(T[o + ((xi - 1) & (M - 1))], T[o + (xi & (M - 1))], T[o + ((xi + 1) & (M - 1))], T[o + ((xi + 2) & (M - 1))], fx); }; s0 = row(zi - 1); s1 = row(zi); s2 = row(zi + 1); s3 = row(zi + 2); const w = cu(s0, s1, s2, s3, fz); B[y] = w < 0 ? 0 : w > 1 ? 1 : w; } }
+    for (let i = 0; i < M; i++) { B[i] = 1; B[(N - 1) * M + i] = 0; }
+    const kr = dt / (h * h); for (let j = 1; j < N - 1; j++) { const ka = dt / (da * da * R[j] * R[j]), kc = dt / (2 * h * R[j]), y = j * M; for (let i = 0; i < M; i++) { const l = i ? i - 1 : M - 1, r = i < M - 1 ? i + 1 : 0, c = B[y + i]; T[y + i] = c + kr * (B[y + M + i] - 2 * c + B[y - M + i]) + kc * (B[y + M + i] - B[y - M + i]) + ka * (B[y + l] - 2 * c + B[y + r]) + H * dt; } } for (let i = 0; i < M; i++) { T[i] = 1; T[(N - 1) * M + i] = 0; } return dt; }
+}

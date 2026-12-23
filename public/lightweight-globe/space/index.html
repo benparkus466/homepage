@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Satellites and the Space Race</title>
+<meta name="description" content="Every satellite since Sputnik on a globe, by orbit and owner, and the firsts of the Space Race from 1957 to 1975.">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://parkuslabs.com/lightweight-globe/space/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../shell.css">
+<link rel="modulepreload" href="../engine.js"><link rel="modulepreload" href="../shell.js">
+<style>
+#engine { position: absolute; inset: 0; background: #000; z-index: 2; } #engine canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; } #engine canvas:active { cursor: grabbing; }
+.tags { position: absolute; inset: 0; pointer-events: none; overflow: hidden; } .tags span { position: absolute; left: 0; top: 0; font-size: 15px; white-space: nowrap; color: #fff; text-shadow: 0 0 4px #000, 0 0 2px #000, 0 1px 1px #000; transition: opacity .2s; padding: 2px 7px; margin: -.75em 0 0 9px; background: rgb(0 0 0 / .66); border-radius: 3px; } .tags span::before { content: ""; position: absolute; left: -13px; top: .42em; width: 8px; height: 8px; border-radius: 50%; background: #ffc66e; box-shadow: 0 0 0 2px #000; }
+.crowd { display: block; width: 100%; margin-top: 12px; } #burn p { margin-top: 16px; } #burn b { display: block; font-size: 30px; line-height: 1.1; font-variant-numeric: tabular-nums; } #burn span { color: #c9d1da; } #body .lead b { color: #fff; } .side .dim { margin-top: 10px; font-size: 14px; color: var(--dim); }
+</style>
+</head>
+<body>
+<a class="back" href="/globe/">Return to parkuslabs</a>
+<main>
+  <div id="stage" tabindex="0" role="application" aria-label="Globe. Arrow keys turn it, plus and minus zoom."><canvas id="globe"></canvas><canvas id="over" aria-hidden="true"></canvas></div>
+  <div class="side">
+    <a class="other" href="../">All explorations</a>
+    <h1>Satellites and the Space Race</h1>
+    <div class="tabs main"><button type="button" data-t="orbit" aria-pressed="true">In orbit</button><button type="button" data-t="race" aria-pressed="false">The Space Race</button><button type="button" data-t="rockets" aria-pressed="false">Rockets</button></div>
+    <div id="body"></div>
+  </div>
+</main>
+<section class="proof" aria-labelledby="proof">
+  <h2 id="proof">Why the orbits can be calculated</h2>
+  <p>A satellite is falling. It moves sideways so fast that the ground curves away beneath it. Its height alone decides how long one turn takes, and that is all this page needs to move every point.</p>
+  <p class="formula">T² = 4π² · a³ / GM &nbsp;&nbsp;&nbsp; E − e·sin E = 2π·t / T</p>
+  <p>The first line is Kepler’s third law with Newton’s constant. The second, Kepler’s equation, says where on its ellipse the satellite is. Your graphics card solves it by Newton’s method, four steps for each satellite in every frame.</p>
+  <h3>One number from a stone, a satellite and the Moon</h3>
+  <p>If the law is right, everything that falls towards the Earth must give the same product GM. The values below use measured distances and times only. The accepted value is 398,600 km³/s².</p>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">Falling object</th><th scope="col">Measured</th><th scope="col">GM in km³/s²</th><th scope="col">Difference</th></tr></thead>
+    <tbody id="kepler"></tbody>
+  </table></div>
+  <p>The Moon is so heavy that it moves the Earth as well. Its value is corrected for its own mass, 1.23% of ours. The rest of the difference is the pull of the Sun.</p>
+  <h3>Sputnik was tested by its listeners</h3>
+  <p>In October 1957 anyone with a short-wave radio could time the beeps from one pass to the next: 96 minutes. An orbit between 215 and 939 km must take 96.2 minutes by the formula. Its pitch fell as it flew past, and from that change alone two physicists in Maryland worked out the whole orbit. Turned round, the same method became satellite navigation.</p>
+  <h3>The air reaches higher than you think</h3>
+  <p>When the Sun is active it heats the upper atmosphere, which swells and slows down everything in low orbit. If that is true, more objects must fall in years with many sunspots. The catalogue shows it. The line is the share of all rocket stages in orbit that fell in each year, the shaded area is the number of sunspots.</p>
+  <svg id="drag" viewBox="0 0 800 180" preserveAspectRatio="none" role="img" aria-label="Share of rocket stages that fell each year from 1968 to 2025, against the number of sunspots. Both rise and fall together every eleven years."></svg>
+  <p class="axis"><span>1968</span><span>1987</span><span>2006</span><span>2025</span></p>
+  <p>The two move together with a correlation of <span class="mono" id="dr"></span>. In February 2022 a solar storm brought down 38 new Starlink satellites within days.</p>
+  <h3>A rocket pushes against its own exhaust</h3>
+  <p class="formula">F = ṁ · v &nbsp;&nbsp;&nbsp; Δv = v · ln(m₀ / m₁)</p>
+  <p>The force of an engine is the mass it throws out each second times the speed at which it leaves. The fuel flow and the speed of the jet were measured separately from the thrust, so the two can be compared.</p>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">Engine</th><th scope="col">Fuel and oxygen</th><th scope="col">Speed of the jet</th><th scope="col">Flow × speed</th><th scope="col">Recorded thrust</th></tr></thead>
+    <tbody id="push"></tbody>
+  </table></div>
+  <p>The recorded value of the РД-107 (RD-107) is higher, probably because it includes the two small steering engines. The second formula is the rocket equation of Konstantin Tsiolkovsky from 1903. With the recorded masses of the rocket of Спутник-1 (Sputnik 1) it gives <span class="mono" id="dv"></span> km/s. An orbit needs 7.8 km/s. The rest was spent against gravity and air on the way up.</p>
+  <h2>What is exact and what is not</h2>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">Shown</th><th scope="col">Basis</th></tr></thead>
+    <tbody>
+      <tr><td>Number, owner, launch and end of each object</td><td>The public catalogue of the United States Space Force, as of December 2026. Owner means the registered operator.</td></tr>
+      <tr><td>Height and tilt of each orbit</td><td>From the same catalogue. For objects that have fallen it is the last orbit on record, which is lower than the one they worked in.</td></tr>
+      <tr><td>Direction of the orbit in space</td><td>Real for some 17,000 satellites tracked in November and December 2026, all carried to 24 December 2026. For all others it is chosen at random, because the catalogue does not keep it.</td></tr>
+      <tr><td>Place along the orbit</td><td>Moves at the right speed, but it is not a forecast. Do not use it to look for a satellite in the sky.</td></tr>
+      <tr><td>Size of the points</td><td>Not to scale. At true size every satellite would be invisible.</td></tr>
+      <tr><td>Names of satellites</td><td>As in the catalogue. Soviet and Russian names are written in Cyrillic with the English name in brackets. A few small ones that are only known by an English name keep it.</td></tr>
+      <tr><td>Engines and rockets</td><td>Built from published heights, widths and numbers of parts. Pipes, frames and paint are simplified. The flames show the shape of the jet, not a flow calculation.</td></tr>
+      <tr><td>Flights to the Moon</td><td>Earth, Moon and the distance between them are to scale. The path is the simplest one, half an ellipse. The real flights bent it a little near the Moon.</td></tr>
+    </tbody>
+  </table></div>
+  <p>More than half of all satellites belong to one company. The catalogue lists 11,139 Starlink satellites in orbit on 21 December 2026.</p>
+  <h2>Sources</h2>
+  <ul>
+    <li>Satellite catalogue and orbital elements: <a href="https://celestrak.org/satcat/search.php">CelesTrak</a>, T. S. Kelso, from data of the United States Space Force.</li>
+    <li>Sunspot numbers: <a href="https://www.sidc.be/SILSO/">SILSO</a>, Royal Observatory of Belgium, CC BY-NC 4.0.</li>
+    <li>First orbits: the pages on <a href="https://en.wikipedia.org/wiki/Sputnik_1">Sputnik 1</a>, <a href="https://en.wikipedia.org/wiki/Explorer_1">Explorer 1</a>, <a href="https://en.wikipedia.org/wiki/Vostok_1">Vostok 1</a>, <a href="https://en.wikipedia.org/wiki/Telstar_1">Telstar 1</a>, <a href="https://en.wikipedia.org/wiki/Skylab">Skylab</a> and the other spacecraft, after the <a href="https://nssdc.gsfc.nasa.gov/nmc/">NASA Space Science Data Coordinated Archive</a>.</li>
+    <li>Order of the firsts: <a href="https://en.wikipedia.org/wiki/Timeline_of_the_Space_Race">Timeline of the Space Race</a>.</li>
+    <li>Launches a year: counted from the catalogue, launches with at least one payload in orbit.</li>
+    <li>Navigation from Sputnik’s pitch: Guier and Weiffenbach, <a href="https://en.wikipedia.org/wiki/Transit_(satellite)">Transit</a>.</li>
+    <li>Starlink and the storm of 2022: Dang and others, <a href="https://doi.org/10.1029/2022SW003152">Unveiling the space weather during the Starlink satellites destruction event on 4 February 2022</a>, Space Weather 2022.</li>
+    <li>F-1: <a href="https://en.wikipedia.org/wiki/Rocketdyne_F-1">Rocketdyne F-1</a> for flow, size and pump. Fuel and thrust of Apollo 11: NASA, Apollo by the Numbers, <a href="https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_18-23b_Launch_Vehicle_Propellant_Use.htm">propellant use</a>, <a href="https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_18-11_Launch_Vehicle-Spacecraft_Key_Facts.htm">key facts</a> and <a href="https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_18-19_Ground_Ignition_Weights.htm">weights</a>.</li>
+    <li>РД-107 (RD-107) and the rocket of Спутник-1 (Sputnik 1): Anatoly Zak, <a href="https://russianspaceweb.com/sputnik_lv.html">RussianSpaceWeb</a>. Size of the engine: <a href="https://en.wikipedia.org/wiki/RD-107">RD-107</a>.</li>
+    <li>Clouds: NOAA nowCOAST, of the last hours. The rest of the globe: <a href="../#sources">sources on the start page</a>.</li>
+  </ul>
+  <p class="home"><a href="../">What do you want to explore?</a></p>
+</section>
+<noscript><p class="fail">The globe needs JavaScript.</p></noscript>
+<script type="module" src="space.js"></script>
+</body>
+</html>

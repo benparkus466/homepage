@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lightweight Globe</title>
+<meta name="description" content="One light globe, nine things to explore: the Earth today, voyages, the steppe, pandemics, the space race, armies, geology, electric cars and falling things.">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://parkuslabs.com/lightweight-globe/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="shell.css">
+<link rel="stylesheet" href="home.css">
+<link rel="modulepreload" href="engine.js"><link rel="modulepreload" href="shell.js">
+</head>
+<body>
+<a class="back" href="/globe/">Return to parkuslabs</a>
+<main>
+  <div id="stage" tabindex="0" role="application" aria-label="Globe. Arrow keys turn it, plus and minus zoom."><canvas id="globe"></canvas><canvas id="over" aria-hidden="true"></canvas><label class="check" id="opt"><input type="checkbox" id="names">Country names</label></div>
+  <div class="side">
+    <h1>What do you want to explore?</h1>
+    <ul class="icons">
+      <li><a href="earth/"><span class="view"><span class="pic"><img src="icons/earth.svg" width="600" height="420" alt=""><video data-src="icons/earth.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></span><b>Earth Today</b></span></a></li>
+      <li><a href="history/"><span class="view"><span class="pic"><img src="icons/ship.svg" width="600" height="420" alt=""><video data-src="icons/ship.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></span><b>Age of Discovery</b></span></a></li>
+      <li><a href="steppe/"><span class="view"><span class="pic"><img src="icons/horse.svg" width="600" height="420" alt="" fetchpriority="low"><video data-src="icons/horse.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></span><b>The Steppe Highway</b></span></a></li>
+      <li><a href="pandemics/"><span class="view"><span class="pic"><img src="icons/virus.svg" width="600" height="420" alt="" fetchpriority="low"><video data-src="icons/virus.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></span><b>Pandemics</b></span></a></li>
+      <li><a href="space/"><span class="view"><span class="pic"><img src="icons/sputnik.svg" width="600" height="420" alt="" fetchpriority="low"><video data-src="icons/sputnik.mp4" muted loop playsinline preload="none" aria-hidden="true"></video><i class="su">СССР</i><i class="us">USA</i></span><b>The Space Race</b></span></a></li>
+      <li><a href="forces/"><span class="view"><span class="pic"><img src="icons/tank.svg" width="600" height="420" alt="" fetchpriority="low"><video data-src="icons/tank.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></span><b>Tanks, Jets and Fleets</b></span></a></li>
+      <li><a href="geology/"><span class="view"><span class="pic"><img src="icons/core.svg" width="600" height="420" alt="" fetchpriority="low"><video data-src="icons/core.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></span><b>Geology</b></span></a></li>
+      <li><a href="cars/"><span class="view"><span class="pic"><img src="icons/car.svg" width="600" height="420" alt="" fetchpriority="low"><video data-src="icons/car.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></span><b>Electric Cars</b></span></a></li>
+      <li><a href="armageddon/"><span class="view"><span class="pic"><img src="icons/rock.svg" width="600" height="420" alt="" fetchpriority="low"><video data-src="icons/rock.mp4" muted loop playsinline preload="none" aria-hidden="true"></video></span><b>Armageddon</b></span></a></li>
+    </ul>
+  </div>
+</main>
+<section class="proof" aria-labelledby="sources">
+  <h2 id="sources">Lightweight Globe: where everything comes from</h2>
+  <p>This section holds the sources for the globe itself. Each exploration has its own evidence and sources below its own globe.</p>
+  <ul>
+    <li>Ground: Blue Marble with shaded relief and sea floor, <a href="https://earthobservatory.nasa.gov/features/BlueMarble">NASA Earth Observatory</a>, through <a href="https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api">NASA GIBS</a>. When you zoom in, a sharper piece for the area on screen is fetched from NASA.</li>
+    <li>City lights: Black Marble, NASA.</li>
+    <li>Height of the land: NOAA National Centers for Environmental Information, global elevation mosaic.</li>
+    <li>Coasts, borders, lakes and rivers: <a href="https://www.naturalearthdata.com/">Natural Earth</a>, at 1:50 million from afar and 1:10 million up close. Borders follow Natural Earth’s de facto view.</li>
+    <li>Country names in their own languages: <a href="https://github.com/mledoze/countries">mledoze/countries</a> (ODbL), with corrections by hand. Where a country has several languages, one or two are shown.</li>
+    <li>Milky Way: <a href="https://svs.gsfc.nasa.gov/4851">Deep Star Maps 2020</a>, NASA Scientific Visualization Studio. Stars: Yale Bright Star Catalogue, 5th edition, down to magnitude 5.6.</li>
+    <li>Clouds of the last hour: <a href="https://nowcoast.noaa.gov/">NOAA nowCOAST</a>, global infrared mosaic from the weather satellites of several countries. High cloud is cold and shows best. Low cloud and fog can be missing, and beyond 70° north and south there is no picture.</li>
+    <li>Moon: <a href="https://svs.gsfc.nasa.gov/4720">CGI Moon Kit</a>, NASA Scientific Visualization Studio, from the Lunar Reconnaissance Orbiter.</li>
+    <li>The picture on this page is composed. The Moon is drawn closer and larger than it is, and the sky is turned so that the Milky Way stands behind the Earth. Sunlight falls where it falls now.</li>
+  </ul>
+  <p class="home"><a href="/globe/">How the globe works, and how light it is</a></p>
+</section>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.06 0 0 0 -.02"/></filter></svg>
+<noscript><p class="fail">The globe needs JavaScript.</p></noscript>
+<script type="module" src="home.js"></script>
+</body>
+</html>

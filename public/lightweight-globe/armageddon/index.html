@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Armageddon</title>
+<meta name="description" content="Drop asteroids, bombs, the Moon or the Empire State Building on the Earth and see what physics says will happen.">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://parkuslabs.com/lightweight-globe/armageddon/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../shell.css">
+<link rel="modulepreload" href="../engine.js"><link rel="modulepreload" href="../shell.js">
+</head>
+<body>
+<a class="back" href="/globe/">Return to parkuslabs</a>
+<main>
+  <div id="stage" tabindex="0" role="application" aria-label="Globe. Arrow keys turn it, plus and minus zoom."><canvas id="globe"></canvas><canvas id="over" aria-hidden="true"></canvas></div>
+  <div class="side">
+    <a class="other" href="../">All explorations</a>
+    <h1>Armageddon</h1>
+    <p class="lead">Choose something and drop it on the Earth. Every number is worked out from laws that have been checked against real events.</p>
+    <div id="arms" role="group" aria-label="What to drop"></div>
+    <div id="set"></div>
+    <div id="res" aria-live="polite"></div>
+    <p><button type="button" class="other" id="clear">Repair the Earth</button></p>
+    <h2>Load on your device</h2>
+    <div class="dial two"><span>Frames per second</span><output id="load"></output></div>
+    <div class="tabs" id="fps" role="group" aria-label="Frames per second"></div>
+    <div class="dial two"><span>Detail</span></div>
+    <div class="tabs" id="detail" role="group" aria-label="Detail"></div>
+    <h2>Tasks <span class="mono" id="score"></span></h2>
+    <ol class="log plain" id="tasks"></ol>
+  </div>
+</main>
+<section class="proof" aria-labelledby="proof">
+  <h2 id="proof">Why this can be calculated</h2>
+  <p>None of these disasters can be tried out, but most of them have happened on a smaller scale. The same formulas that run the game are set here against what was measured. The column in the middle is worked out in your browser.</p>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">Event</th><th scope="col">Quantity</th><th scope="col">This page</th><th scope="col">Observed</th><th scope="col">Put into the model</th></tr></thead>
+    <tbody id="check"></tbody>
+  </table></div>
+  <h3>Asteroids</h3>
+  <p>Energy grows with the mass and with the square of the speed. At 18 km/s a stone carries about forty times the energy of the same weight of TNT.</p>
+  <p class="formula">E = ½ m v²</p>
+  <p>On its way down the air presses on the body with the force ρv². Once that is more than the stone can bear, it breaks up and spreads like a pancake. A small one bursts high in the air, as at Chelyabinsk. A large or an iron one reaches the ground and digs a crater. Its width follows from size L, speed v, angle θ and density ρ, a law found by firing pellets into sand and rock:</p>
+  <p class="formula">D = 1.161 (ρ<sub>body</sub> / ρ<sub>ground</sub>)<sup>1/3</sup> L<sup>0.78</sup> v<sup>0.44</sup> g<sup>−0.22</sup> sin<sup>1/3</sup>θ</p>
+  <h3>Bombs</h3>
+  <p>A blast fills a volume, so its reach grows only with the cube root of the energy. Tsar Bomba had 3,300 times the energy of the Hiroshima bomb and wrecked houses about 15 times as far away. This rule was checked in more than 500 tests in the open air. Every bomb here goes off at the height at which its blast reaches furthest, so it leaves no crater.</p>
+  <p>These are distances on a map. In Hiroshima and Nagasaki between 110,000 and 210,000 people had died by the end of 1945.</p>
+  <h3>The Moon</h3>
+  <p>The Moon stays up because it moves sideways at 1 km/s. If it had only a part f of that speed, its orbit would become an ellipse that comes as close as</p>
+  <p class="formula">r = 384,400 km × f² / (2 − f²)</p>
+  <p>Below 15% it falls almost straight down and arrives after not quite five days. Closer than 18,400 km the tides of the Earth are stronger than the Moon’s own gravity. This was seen elsewhere: in 1992 Jupiter tore comet Shoemaker–Levy 9 into 21 pieces, and in 1994 they hit the planet one after another. In reality the Moon moves away by 3.8 cm a year, measured with mirrors that Apollo astronauts left there.</p>
+  <h3>The solar corona</h3>
+  <p>The corona has a temperature of a million degrees, but it is so thin that it would not warm your hand. It does harm through its magnetic field. If the field points south, it opens the shield of the Earth, and currents of millions of amperes start to flow around the planet. Speed and field are measured by satellites 1.5 million km ahead of the Earth. The game puts them into the same formulas that are used for forecasts.</p>
+  <h3>The laser</h3>
+  <p>To heat a cubic metre of rock, melt it and boil it away takes about 35 billion joules. The beam does nothing else here, and one second on the page stands for one minute. The setting it starts with, 10<sup>19</sup> watts, is sixty times all the sunlight that falls on the Earth. Such a beam would in truth turn the air into plasma and never reach the ground.</p>
+  <h3>Falling buildings and satellites</h3>
+  <p>A falling body stops getting faster when the air pushes back as hard as gravity pulls. The Empire State Building weighs 331,000 tonnes and falls on its tip, so that limit lies far above the speed of sound. The Forbidden City is spread over 0.72 km² and cannot fall faster than about 400 km/h, from whatever height. The path is worked out step by step with thinning air and weakening gravity. No weight is published for the Forbidden City. The page assumes 600,000 tonnes: 150,000 m² of halls at about 1.3 tonnes each, and stone terraces.</p>
+  <p>Between 10 and 40% of a large satellite survives the fall, according to NASA. The pieces come down in a narrow strip along the orbit. Skylab, with 76 tonnes, left a strip of 3,900 km across the Indian Ocean and Australia in 1979.</p>
+  <h3>The ground that is torn up</h3>
+  <p>For every impact the page fetches the heights and a satellite picture of the very place you clicked, with 10 m to a pixel, and lays them over a net of 83,000 points. The crater then moves these points. A small crater is a simple bowl. From about 3 km across the walls slump, the floor turns flat and the middle springs back into a peak, as on the Moon. The width and the depth come from the formulas above. Wide craters are so shallow that they would look flat, so they are drawn deeper, and the figure beside them says by how much.</p>
+  <p>A bomb digs a crater only if it goes off on the ground. In dry soil the hole of one kiloton is about 37 m wide and 9 m deep, and both grow with the power 0.3 of the yield.</p>
+  <h2>What is left out</h2>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">Item</th><th scope="col">How sure, and what is missing</th></tr></thead>
+    <tbody>
+      <tr><td>Fire, smoke and dust</td><td>Their size and height follow the formulas. Their shape is drawn, not simulated, and time runs faster: a mushroom cloud takes about ten minutes to rise, here ten seconds.</td></tr>
+      <tr><td>Forest and towns</td><td>Trees fall and houses burn inside the distances worked out above. Which spots are forest or town is guessed from the colour of the satellite picture.</td></tr>
+      <tr><td>Asteroids</td><td>Crater widths are good to about a third, blast to a factor of two or three. The ground is always taken as rock. At sea there would be a tsunami, which is not worked out.</td></tr>
+      <tr><td>Bombs</td><td>Good to about a quarter over flat ground. Radioactive fallout depends on the wind and is not shown.</td></tr>
+      <tr><td>The Moon</td><td>The orbit is exact. Whether it would break fully in one pass is not certain.</td></tr>
+      <tr><td>Solar corona</td><td>Good to about a fifth for storms that were measured. The largest storms lie outside that range.</td></tr>
+      <tr><td>Falling buildings</td><td>They are taken as rigid. A real one would break up on the way, spread out and arrive more slowly.</td></tr>
+      <tr><td>Satellites</td><td>The length of the strip is fitted to two cases, UARS in 2011 with 800 km and Skylab.</td></tr>
+    </tbody>
+  </table></div>
+  <h2>Sources</h2>
+  <ul>
+    <li>Impacts: Collins, Melosh and Marcus, <a href="https://doi.org/10.1111/j.1945-5100.2005.tb00157.x">Earth Impact Effects Program</a>, Meteoritics and Planetary Science 2005.</li>
+    <li>Global effects: Toon and others, <a href="https://doi.org/10.1029/96RG03038">Environmental perturbations caused by the impacts of asteroids and comets</a>, 1997.</li>
+    <li>Chelyabinsk: Brown and others, <a href="https://doi.org/10.1038/nature12741">A 500-kiloton airburst over Chelyabinsk</a>, Nature 2013. Popova and others, <a href="https://doi.org/10.1126/science.1242642">Chelyabinsk airburst</a>, Science 2013.</li>
+    <li>Chicxulub: Collins and others, <a href="https://doi.org/10.1038/s41467-020-15269-x">A steeply-inclined trajectory for the Chicxulub impact</a>, Nature Communications 2020.</li>
+    <li>Bombs: Glasstone and Dolan, <a href="https://www.osti.gov/biblio/6852629">The Effects of Nuclear Weapons</a>, 1977.</li>
+    <li>Solar storms: O’Brien and McPherron, <a href="https://doi.org/10.1029/1998JA000437">An empirical phase space analysis of ring current dynamics</a>, 2000. Shue and others, <a href="https://doi.org/10.1029/98JA01103">Magnetopause location under extreme solar wind conditions</a>, 1998. May 2024: <a href="https://arxiv.org/abs/2411.12490">First observations of a geomagnetic superstorm with a sub-L1 monitor</a>.</li>
+    <li>Heights: <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>, Mapzen and Amazon Web Services, from SRTM, GMTED2010, ETOPO1 and <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">national surveys</a>.</li>
+    <li>Ground seen from close by: <a href="https://s2maps.eu">Sentinel-2 cloudless</a> by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016 and 2017), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
+    <li>Skylab: <a href="https://www.nasa.gov/history/45-years-ago-skylab-reenters-earths-atmosphere/">Skylab reenters Earth’s atmosphere</a>, NASA.</li>
+    <li>Empire State Building: <a href="https://www.esbnyc.com/about/facts-figures">facts and figures</a>.</li>
+    <li>The globe itself: <a href="../#sources">sources on the start page</a>.</li>
+  </ul>
+  <p class="home"><a href="../">What do you want to explore?</a></p>
+</section>
+<noscript><p class="fail">The globe needs JavaScript.</p></noscript>
+<script type="module" src="armageddon.js"></script>
+</body>
+</html>

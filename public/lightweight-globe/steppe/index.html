@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Steppe Highway</title>
+<meta name="description" content="A relief map of Asia that shows how far a rider gets on the grass, who rode it from the Huns to the Kalmyks, and where the family of Chinggis Khan ruled until 1911.">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://parkuslabs.com/lightweight-globe/steppe/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../shell.css"><link rel="stylesheet" href="steppe.css">
+<link rel="modulepreload" href="text.js"><link rel="modulepreload" href="terrain.js"><link rel="preload" as="image" href="map.webp">
+</head>
+<body>
+<a class="back" href="/globe/">Return to parkuslabs</a>
+<main>
+  <div id="stage" tabindex="0" role="application" aria-label="Map of Asia and Europe. Arrow keys move it, plus and minus zoom."><canvas id="map"></canvas><canvas id="over" aria-hidden="true"></canvas>
+    <div class="foot"><button class="play" id="play">Play</button><input type="range" id="t" min="0" max="200" value="0" aria-label="Time"><output id="when"></output></div>
+    <div id="say" role="status"></div>
+  </div>
+  <div class="side">
+    <a class="other" href="../">All explorations</a>
+    <h1>The Steppe Highway</h1>
+    <div class="tabs main"><button data-t="highway">Speed</button><button data-t="riders">Riders</button><button data-t="lineage">Golden Lineage</button></div>
+    <div id="body"></div>
+  </div>
+</main>
+<section class="proof" aria-labelledby="proof">
+  <h2 id="proof">Why the map can say how long it took</h2>
+  <p>The map divides Asia into squares of a quarter degree and gives each a speed. Level grass counts as one. Desert, forest, mountains and thin air slow a rider down. The computer then finds the quickest way from one square to all others, as a navigation system does with roads.</p>
+  <p>The scale comes from one real ride. The friar Carpini left the Volga on 8 April 1246 and reached the great khan on 22 July, 105 days later. That makes 50.7 km a day on level grass. The friar Rubruck rode almost the same way seven years later and was not used to set the scale, so he can test it.</p>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">Ride</th><th scope="col">Written down</th><th scope="col">Map</th></tr></thead>
+    <tbody>
+      <tr><td>Carpini, Volga to Mongolia, 1246</td><td>105 days</td><td>105 days, sets the scale</td></tr>
+      <tr><td>Rubruck, Volga to Mongolia, 1253</td><td>102 or 103 days, with a rest of about twelve</td><td>107 days</td></tr>
+      <tr><td>Dzungars, Keriya to the Dam plain in Tibet, 1717</td><td>seven to eight months, mostly on foot after the horses died</td><td>91 days for a rider with fresh horses</td></tr>
+    </tbody>
+  </table></div>
+  <p>One test ride is not many. The numbers are good for comparing one direction with another, and a real traveller could be twice as slow. A people with herds and children moved much more slowly still.</p>
+  <h3>Grass as fuel</h3>
+  <p>A Mongolian horse weighs about 250 kg and eats about 2% of its weight in dry grass a day, which is 5 kg. An army of 10,000 men with five horses each needs</p>
+  <p class="formula">10,000 × 5 × 5 kg = 250 tonnes a day</p>
+  <p>A pack horse can carry about 100 kg. If it had to carry its own food and that of one horse with a rider, the load would be gone after ten days. That is as far as an army gets without pasture, and it is the reason why the great rides follow the grass.</p>
+  <h2>What is recorded and what is drawn in between</h2>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">On the map</th><th scope="col">Recorded</th><th scope="col">Estimated here</th></tr></thead>
+    <tbody>
+      <tr><td>Grass</td><td>Natural grassland of the temperate zone as ecologists map it today, before farming.</td><td>The belt moved a little with the climate. The Hungarian plain is counted as forest in this source, although it had much grass.</td></tr>
+      <tr><td>Speed</td><td>The dates of Carpini and Rubruck.</td><td>How much forest, desert, slope and height slow a rider. Rivers are ignored.</td></tr>
+      <tr><td>Riders</td><td>The places and dates in the lists.</td><td>The line between two places. It is the quickest way in the model.</td></tr>
+      <tr><td>Huns</td><td>Xiongnu until 91, Huns from 370. Shared DNA between some of the dead.</td><td>That they are one story. Most people buried in Hungary at that time had no such ancestors.</td></tr>
+      <tr><td>Golden Lineage</td><td>The years, families and marriages.</td><td>The borders. They are drawn soft because they were zones and moved every year. Some come from a map collection, others are drawn by hand.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Are millions of men descended from Chinggis Khan?</h3>
+  <p>In 2003 a study found one male line in about 8% of the men between the Pacific and the Caspian Sea and proposed that it began with him or his family. In 2018 the whole sequence of that line was read. It is older and more common among ordinary Mongols, so the authors think that it spread with the people and not from one man. His grave has not been found, so nobody can compare.</p>
+  <h2>Sources</h2>
+  <ul>
+    <li>Relief: <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>, from SRTM, GMTED2010 and ETOPO1. Heights are raised 24 times.</li>
+    <li>Colours of the land: <a href="https://visibleearth.nasa.gov/collection/1484/blue-marble">NASA Blue Marble Next Generation</a>.</li>
+    <li>Grass, desert and forest: <a href="https://doi.org/10.1093/biosci/bix014">Dinerstein and others, 2017</a>, Ecoregions 2017, CC BY 4.0.</li>
+    <li>Borders of 1200 to 1783: <a href="https://github.com/aourednik/historical-basemaps">historical-basemaps</a>, A. Ourednik and contributors.</li>
+    <li>Carpini: <a href="https://depts.washington.edu/silkroad/texts/carpini.html">his account</a>, translated by W. W. Rockhill, 1900.</li>
+    <li>Rubruck: <a href="https://depts.washington.edu/silkroad/texts/rubruck.html">his account</a>, same translator.</li>
+    <li>Weight of the horses: <a href="https://breeds.okstate.edu/horses/mongolian-horses.html">Oklahoma State University</a>.</li>
+    <li>Huns and Xiongnu: <a href="https://doi.org/10.1073/pnas.2418485122">Gnecchi-Ruscone and others, 2025</a>.</li>
+    <li>Avars: <a href="https://doi.org/10.1016/j.cell.2022.03.007">Gnecchi-Ruscone and others, 2022</a>.</li>
+    <li>The retreat from Hungary: <a href="https://doi.org/10.1038/srep25606">Büntgen and Di Cosmo, 2016</a>, and the answer of <a href="https://doi.org/10.1038/s41598-017-12128-6">Pinke and others, 2017</a>.</li>
+    <li>Torghuts in the army of 1717: <a href="https://d1i1jdw69xsqx0.cloudfront.net/digitalhimalaya/collections/journals/ret/pdf/ret_53_05.pdf">Hosung Shim, 2020</a>, Revue d’Etudes Tibétaines 53.</li>
+    <li>The return of 1771: <a href="https://www.repository.cam.ac.uk/handle/1810/302646">University of Cambridge</a>, Kalmyk collection.</li>
+    <li>Güshi Khan: <a href="https://en.wikipedia.org/wiki/G%C3%BCshi_Khan">Wikipedia</a>.</li>
+    <li>Blood and title after the Mongols: <a href="https://www.cambridge.org/core/books/in-the-shadow-of-the-mongol-empire/eurasia-after-the-fall/E1D086046BE9FCD69F9683554D391576">D. Robinson, In the Shadow of the Mongol Empire</a>.</li>
+    <li>Crimean khans and the Ottoman throne: <a href="https://www.husj.harvard.edu/uploads/files/HUS%2036%201-2_Baser.pdf">Harvard Ukrainian Studies 36</a>, and Kırımlı and Yaycıoğlu in Der Islam, 2017.</li>
+    <li>The seal of 1635: <a href="https://qsyj.ruc.edu.cn/CN/Y2021/V0/I1/1">Zhong Han, 2021</a>, in Chinese.</li>
+    <li>The male line: <a href="https://doi.org/10.1086/367774">Zerjal and others, 2003</a>, and <a href="https://doi.org/10.1038/s41431-017-0012-3">Wei and others, 2018</a>.</li>
+    <li>Years of the khanates: the articles on each in <a href="https://en.wikipedia.org/wiki/List_of_Mongol_states">Wikipedia</a>.</li>
+  </ul>
+  <p class="home"><a href="../">What do you want to explore?</a></p>
+</section>
+<noscript><p class="fail">The map needs JavaScript.</p></noscript>
+<script type="module" src="steppe.js"></script>
+</body>
+</html>
