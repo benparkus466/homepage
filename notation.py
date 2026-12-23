@@ -43,6 +43,8 @@ ELEMENTS = {
     'embed': (set(), {'id'}, {'p', 'list', 'figure'}, False),
 }
 
+# Notebook type marks such as [바] 지식 학습 are internal. Only the pages that explain the notation may show them.
+TAG_PAGES = ('examples/', 'hq/rules/', 'ko/hq/rules/')
 PV_NOTE = re.compile(r'<pv-note\s+ref="([A-Za-z][A-Za-z0-9-]*)"\s*>\s*</pv-note>')
 LEGACY_WORK = '2co/w/ESSAYS-PHILOSOPHY-20261130.html'
 
@@ -236,7 +238,7 @@ class Notation:
         return ''.join('<section class="folio-section"><h2>%s</h2><dl class="notation-lines">%s</dl></section>'
                        % (title, ''.join(rows)) for title, rows in (('분류 코드', types), ('표기 문법', rules), ('색상 규칙', colors)))
 
-    def note_html(self, note, renderer):
+    def note_html(self, note, renderer, tagged=False):
         type_code = self.codes[note.get('type')]
         title = escape(note.get('title'))
         written = note.get('date')
@@ -283,13 +285,16 @@ class Notation:
                         % (identity, url(node.get('src')), escape(node.get('alt')), label, '<p>%s</p>' % text if text else ''))
             raise ValueError('cannot render <%s>' % tag)
 
-        metadata = '[%s]' % escape(type_code)
-        if 'detail' in note.attrib:
-            metadata += '-[%s]' % escape(note.get('detail'))
-        metadata = '<span class="notation-tag">%s</span> %s' % (metadata, escape(self.types[type_code]['label']))
+        metadata = []
+        if tagged:   # the type is for the notebook: only a page that explains the notation shows it
+            tag = '[%s]' % escape(type_code)
+            if 'detail' in note.attrib:
+                tag += '-[%s]' % escape(note.get('detail'))
+            metadata.append('<span class="notation-tag">%s</span> %s' % (tag, escape(self.types[type_code]['label'])))
         if written:
-            metadata += ' · ' + time_html(written)
-        return ('<article class="notation-note" id="%s"><header><h2>%s</h2><p>%s</p></header>%s</article>'
+            metadata.append(time_html(written))
+        metadata = '<p>%s</p>' % ' · '.join(metadata) if metadata else ''
+        return ('<article class="notation-note" id="%s"><header><h2>%s</h2>%s</header>%s</article>'
                 % (escape(note.get('id')), title, metadata, '\n'.join(render(block) for block in note)))
 
     def render_page(self, html, renderer, page, work, errors):
@@ -304,7 +309,7 @@ class Notation:
             if note is None:
                 errors.append('%s: no valid src/notes/%s.xml' % (page, match[1]))
                 return ''
-            return self.note_html(note, renderer)
+            return self.note_html(note, renderer, tagged=page.startswith(TAG_PAGES))
 
         if '<pv-notation>' in html:
             html = html.replace('<pv-notation></pv-notation>', self.reference_html())

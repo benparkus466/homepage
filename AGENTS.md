@@ -5,6 +5,7 @@
 - 본부중대(`/hq/`)는 대문·색인·위키·연락처·CV·아카이브를 관리한다. 실증은 `/1co/`, 이론은 `/2co/`, 문학은 `/3co/`에 둔다. 본부 대문은 `/hq/home/`에 두고 메뉴와 푸터의 Headquarters 링크로 연결한다. 사이트 첫 화면(`/hq/`)에는 Projects·Essays·Miscellany 세 판만 둔다. 중대별 규율은 `/hq/rules/`에 모으고 각 대문의 기존 `#rules` 링크는 해당 규율로 연결한다. 한국어판은 `/ko/` 아래 같은 경로를 쓴다.
 - 글자는 헤더·제목·본문·정보의 네 단위로 편집한다. **헤더**와 로고의 영문 대문자는 [Parkus Blackboard](public/fonts/MANIFEST-parkus-blackboard.txt), **제목**은 Helvetica Bold, **본문**은 Helvetica Regular, **정보**는 고정폭 산세리프 IBM Plex Mono로 표시한다. 작품 제목은 넓은 화면에서 본문의 약 4.1743배이며 섹션 제목은 본문 크기의 굵은 글씨다. 날짜·캡션·태그는 정보에 속한다. 정보의 영문은 대문자고 `or`는 소문자다. HTML에는 일반 문자를 쓴다.
 - **이름을 전부 대문자로 쓰지 않는다(금지).** 본문·제목·각주·인용 표기·메타데이터·대화 어디서나 `Parkus`로 쓴다. 예외는 사이트 로고와, 헤더·정보처럼 글자 단위 규칙이 영문 대문자를 요구하는 자리뿐이다. 헤더·정보에서도 HTML에는 `Parkus`로 쓰고 변환은 CSS가 한다. `build.py`의 `check_name`이 어긴 파일을 오류로 막는다. 편집기 열쇠 파일 이름(`PARKUS-HQ-Access.txt`, `PARKUS-HQ-1`)은 식별자라서 그대로 둔다.
+- **공책 분류 표기를 공개 페이지에 쓰지 않는다(금지).** `[바] 지식 학습`, `[나] 철학`처럼 `src/notation.xml`에 정의한 유형 기호와 이름은 내부 분류다. 프로젝트, 에세이, 문학 작품, 대문, 색인, 인터랙티브 페이지 어디에도 표기하지 않는다. `src/notes/*.xml`의 `type` 속성에는 그대로 적되 화면에는 내보내지 않는다. 예외는 표기법을 설명하는 규칙 페이지와 `/examples/notation.html`뿐이다. `build.py`의 `check_type_marks`가 어긴 페이지를 오류로 막는다.
 - 공통 규칙은 [영문 규칙 페이지](src/pages/hq/rules/index.html)와 [한국어 규칙 페이지](src/pages/ko/hq/rules/index.html)에서 공개한다. 중대별 규율은 이 공통 규칙 아래 적용한다.
 
 ## 공통 편집 세부사항

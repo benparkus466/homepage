@@ -58,7 +58,7 @@ import pathlib
 import re
 import sys
 import xml.etree.ElementTree as ET
-from notation import LEGACY_WORK, Notation, PALETTE_PATH, check_styles
+from notation import LEGACY_WORK, Notation, PALETTE_PATH, TAG_PAGES, check_styles
 
 ROOT = pathlib.Path(__file__).resolve().parent
 SRC = ROOT / 'src'
@@ -772,13 +772,30 @@ def check_preserved_ui(pages):
 NAME_OK = re.compile(r'<a class="logo"[^>]*>PARKUS</a>|<header><b>HQ</b><div><span>PARKUS</span>|PARKUS-HQ-(?:Access|1)\b')
 
 
+def hand_made():
+    """Pages that are written straight into public/, with their scripts and styles."""
+    return [p for d in ('telos', 'ko/telos', 'globe', 'myths', 'maths', 'lightweight-globe', 'lightweight-globe/*')
+            for p in sorted(OUT.glob(d + '/*.*')) if p.suffix in ('.html', '.xml', '.json', '.js', '.css')]
+
+
+def check_type_marks(built, types):
+    """Notebook types such as [바] 지식 학습 are an internal filing system: no project, essay or other public page shows them."""
+    mark = re.compile(r'notation-tag"?>\s*\[[가-힣]|\[(?:%s)\](?:-\[[^\]]*\])?\s*(?:</[^>]+>)?\s*(?:%s)'
+                      % ('|'.join(map(re.escape, types)), '|'.join(re.escape(t['label']) for t in types.values())))
+    pages = [(rel, page) for rel, page in built.items() if rel.endswith('.html') and not rel.startswith(TAG_PAGES)]
+    pages += [(p.relative_to(OUT).as_posix(), p.read_text(encoding='utf-8')) for p in [CATALOG, *hand_made()]]
+    for rel, page in pages:
+        found = mark.search(page)
+        if found:
+            errors.append('public/%s: a notebook type mark (%s) is internal and never goes on a public page (Top-priority rules, Notebook type marks)'
+                          % (rel, re.sub('<[^>]+>', '', found[0].split('>', 1)[-1] if found[0].startswith('notation') else found[0])))
+
+
 def check_name():
     """The name is written Parkus. Full capitals are only for the logo; headers and information get theirs from the CSS.
     (NAME_OK also lets through the editor's logo and its key file, whose name is an identifier.)"""
     files = [p for p in SRC.rglob('*') if p.suffix in ('.html', '.xml', '.json', '.js', '.css')]
-    files += [CATALOG] + sorted((OUT / 'js').glob('*.js')) + sorted((OUT / 'css').glob('*.css'))
-    files += [p for d in ('telos', 'ko/telos', 'globe', 'myths', 'maths', 'lightweight-globe', 'lightweight-globe/*')
-              for p in sorted(OUT.glob(d + '/*.*')) if p.suffix in ('.html', '.xml', '.json', '.js', '.css')]
+    files += [CATALOG] + sorted((OUT / 'js').glob('*.js')) + sorted((OUT / 'css').glob('*.css')) + hand_made()
     for p in files:
         for i, line in enumerate(p.read_text(encoding='utf-8').splitlines(), 1):
             if 'PARKUS' in NAME_OK.sub('', line):
@@ -842,6 +859,7 @@ def main():
     built = dict(build_page(p, M, site, partials, strings, rels) for p in sources)
     check_preserved_ui(built)
     check_name()
+    check_type_marks(built, M['notation'].types)
     built[PALETTE_PATH] = M['notation'].palette_css()
     built['images/hq-wave.svg'] = (SRC / 'hq-editor/wave.svg').read_text(encoding='utf-8')
     built['hq/editor/index.html'] = owner_editor(built[PALETTE_PATH])

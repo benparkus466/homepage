@@ -195,6 +195,7 @@ examples/markup.html    태그 사용 예시(noindex)
   | 3 본문 | Helvetica 400 | 입력한 그대로 | `--fs-body` 1.125rem(18px) | 읽는 글, 페이지의 섹션 제목(`.page h2`, 700 — 2026-12-10 사용자 결정: 헤더가 가장 커야 함), 목록의 항목 이름(h3, 700), 메뉴·버튼·푸터 |
   | 4 디테일 | 고정폭 산세리프(IBM Plex Mono), 작게 | **ALL CAPS** (`or`만 소문자) | `--fs-detail` 0.84375rem(13.5px) | ID·날짜·그림 및 표 캡션·분류 태그·상태·라벨·메타·인용문·상단 메뉴 |
   날짜(`time[datetime]`), 캡션(`figcaption`, `caption`), 인라인 분류 태그(`.notation-tag`)는 `--mono`를 공통 적용한다.
+  **분류 태그(`[바] 지식 학습`, `[나] 철학` …)는 내부 분류라 프로젝트·에세이 등 공개 페이지에 표기 금지(2026-12-24 사용자 확정).** 규칙 페이지와 `/examples/notation.html`만 예외. 빌드(`check_type_marks`)가 막음.
   제목 : 본문 = 4.55 : 1.09 ≈ 4.1743 고정(ESSAYS-PHILOSOPHY-20261130의 에세이 제목 대 명제 본문, 넓은 화면 기준). `--fs-body`를 바꾸면 제목이 따라감.
   예외: 좁은 화면에서는 헤더에 10vw, 제목에 15vw 상한을 적용한다. 로고·언어 스위치·테마 버튼은 자기 크기의 표식(글꼴·대소문자만 단위를 따름). 코드(`code`, `pre`)는 고정폭, 본문 속에서는 대소문자 유지.
   Parkus Blackboard는 TeX Gyre Termes Math의 블랙보드 볼드를 영문 대문자에 매핑한 웹폰트다. 웹폰트가 로드되지 않으면 Georgia, 한글은 한국어 명조를 사용한다. Helvetica가 없으면 Arial을 사용한다.
