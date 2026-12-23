@@ -1,0 +1,41 @@
+/* The interactive paper and the full-page sheet use the same wave tile.
+   Only the page owns a second, offset impression. */
+.demo-print {
+  --demo-ink: var(--tone, var(--company-color, var(--hq-black)));
+  --demo-inset: 24px;
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  padding: var(--demo-inset);
+  background: var(--bg);
+}
+[data-cat="MISC"] .demo-print {
+  --demo-ink: color-mix(in srgb, var(--beige) 65%, var(--ink));
+}
+.demo-print::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--demo-ink);
+  opacity: var(--tint, .15);
+  mask-image: var(--wave, url("../images/hq-wave.svg"));
+  mask-size: 8px 4px;
+  mask-position: 0 0;
+  mask-repeat: repeat;
+}
+.demo-paper {
+  min-width: 0;
+  padding: var(--demo-inset);
+  background: var(--bg);
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  box-shadow: none;
+}
+:root[data-theme="dark"] .hq-page .demo-print {
+  background: color-mix(in srgb, var(--bg) 83%, var(--ink));
+}
+@media (max-width: 700px) {
+  .demo-print { --demo-inset: 12px; }
+}

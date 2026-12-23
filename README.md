@@ -6,7 +6,7 @@ Build: `python build.py` (Python 3.8+, standard library only) compiles `src/page
 
 Run: `python -m http.server 8000 --directory public`, open http://localhost:8000.
 
-No frontend framework, no runtime dependencies; what is deployed is `public/` as is. `catalog.xml` is the single index. See `CLAUDE.md` for the index format, the markup tags, how to add a work and how to deploy.
+No frontend framework, no runtime dependencies; what is deployed is `public/` as is, plus one small Worker, `worker/index.js`, which fetches the prices for FX Spread at `/api/*`. To see the whole site with prices on this computer, run `npx wrangler dev --port 8732`. `catalog.xml` is the single index. See `CLAUDE.md` for the index format, the markup tags, how to add a work and how to deploy.
 
 ## QUATERNIO notation
 

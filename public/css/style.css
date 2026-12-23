@@ -204,6 +204,17 @@ body[data-cat] .catalogue-page > .bar { height: 3px; background: var(--company-c
 
 /* Work records, terms, and ancillary pages */
 .crumb { display: flex; flex-wrap: wrap; gap: .3rem .58rem; align-items: baseline; margin-bottom: 1rem; color: var(--faint); line-height: 1.45; }
+/* The way from a record to the page it describes. */
+.work-open {
+  display: flex; align-items: center; justify-content: space-between; gap: 1.5rem;
+  max-width: var(--measure); min-height: clamp(6.5rem, 15vw, 8.5rem); margin-top: 1.9rem; padding: 1rem clamp(1.3rem, 4vw, 2.4rem);
+  background: var(--accent); color: var(--bg);
+  font: 700 clamp(1.7rem, 5vw, 3rem)/1.05 var(--font-text); letter-spacing: -.02em; text-decoration: none;
+}
+.work-open svg { flex: none; width: 1.4em; fill: none; stroke: currentColor; stroke-width: 5; transition: translate .2s; }
+.work-open:is(:hover, :focus-visible) { background: var(--ink); color: var(--bg); }
+.work-open:is(:hover, :focus-visible) svg { translate: .3rem 0; }
+.work-open + .work-meta { margin-top: 1.6rem; }
 .work-meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: .4rem .85rem; margin-top: .9rem; }
 .work-meta code { overflow-wrap: anywhere; }
 .work-record { max-width: var(--measure); margin: .9rem 0 0; padding-block: .42rem .45rem; border-block: 1px solid var(--rule); }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Lightweight Globe</title>
-<meta name="description" content="A globe drawn with lines, the way a banknote is printed. How the method works, how much computing it saves, and where it does not.">
+<meta name="description" content="A globe in the browser. Watch the Earth live, follow voyages, epidemics and satellites, move the continents, or drop an asteroid.">
 <meta name="theme-color" content="#FAFAFA">
 <link rel="canonical" href="https://parkuslabs.com/globe/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -18,10 +18,23 @@
 <main>
 <section class="top">
   <h1>Lightweight Globe</h1>
-  <p class="lead">The whole Earth, drawn with lines like the portrait on a banknote. The green countries are where people buy electric cars.</p>
+  <p class="lead">The whole Earth in your browser, drawn with lines like the portrait on a banknote.</p>
   <a class="go" href="/lightweight-globe/"><span>Click the globe</span><svg viewBox="0 0 64 40" aria-hidden="true"><path d="M2 20h56M42 4l16 16-16 16" fill="none" stroke="currentColor" stroke-width="5"/></svg></a>
-  <a class="ball" id="ball" href="/lightweight-globe/" draggable="false" aria-label="Open Lightweight Globe"><canvas id="lines"></canvas><canvas id="cars" aria-hidden="true"></canvas></a>
-  <div class="years"><output id="year">2025</output><input id="t" type="range" min="0" max="15" step="any" value="15" aria-label="Year"><p id="told">25% of new cars worldwide were electric</p></div>
+  <a class="ball" id="ball" href="/lightweight-globe/" draggable="false" aria-label="Open Lightweight Globe"><canvas id="lines"></canvas></a>
+</section>
+
+<section class="dark first" aria-labelledby="more">
+  <h2 id="more">What you can do here</h2>
+  <ul class="icons">
+    <li><a href="/lightweight-globe/earth/"><img src="/lightweight-globe/icons/earth.svg" width="600" height="420" alt="" loading="lazy"><b>Earth Today</b><span>See day and night, clouds and earthquakes as they are now.</span></a></li>
+    <li><a href="/lightweight-globe/history/"><img src="/lightweight-globe/icons/ship.svg" width="600" height="420" alt="" loading="lazy"><b>Age of Discovery</b><span>Sail with Zheng He, Columbus and Magellan.</span></a></li>
+    <li><a href="/lightweight-globe/steppe/"><img src="/lightweight-globe/icons/horse.svg" width="600" height="420" alt="" loading="lazy"><b>The Steppe Highway</b><span>See how far a Mongol rider gets, day by day.</span></a></li>
+    <li><a href="/lightweight-globe/pandemics/"><img src="/lightweight-globe/icons/virus.svg" width="600" height="420" alt="" loading="lazy"><b>Pandemics</b><span>Watch six diseases cross the world.</span></a></li>
+    <li><a href="/lightweight-globe/space/"><img src="/lightweight-globe/icons/sputnik.svg" width="600" height="420" alt="" loading="lazy"><b>The Space Race</b><span>Find any satellite in orbit and follow it.</span></a></li>
+    <li><a href="/lightweight-globe/forces/"><img src="/lightweight-globe/icons/tank.svg" width="600" height="420" alt="" loading="lazy"><b>Tanks, Jets and Fleets</b><span>Walk around 145 machines in 3D.</span></a></li>
+    <li><a href="/lightweight-globe/geology/"><img src="/lightweight-globe/icons/core.svg" width="600" height="420" alt="" loading="lazy"><b>Geology</b><span>Move the continents and travel to the core.</span></a></li>
+    <li><a href="/lightweight-globe/armageddon/"><img src="/lightweight-globe/icons/rock.svg" width="600" height="420" alt="" loading="lazy"><b>Armageddon</b><span>Drop an asteroid and see what is left.</span></a></li>
+  </ul>
 </section>
 
 <section class="wide" aria-labelledby="ink">
@@ -68,33 +81,10 @@
   <p class="small">Compressed sizes. For globe.gl 2.46.2: the program, the photograph of the Earth, the map of heights and the night picture from its own examples. A library can do many things this program cannot, and a smaller photograph would make it lighter.</p>
 </section>
 
-<section class="wide" aria-labelledby="why">
-  <h2 id="why">What the cars show</h2>
-  <ul class="found" id="found"></ul>
-  <p><a href="/lightweight-globe/cars/">All countries and years on the large globe</a></p>
-</section>
-
-<section class="dark" aria-labelledby="more">
-  <h2 id="more">What do you want to explore?</h2>
-  <ul class="icons">
-    <li><a href="/lightweight-globe/earth/"><img src="/lightweight-globe/icons/earth.svg" width="600" height="420" alt="" loading="lazy"><b>Earth Today</b></a></li>
-    <li><a href="/lightweight-globe/history/"><img src="/lightweight-globe/icons/ship.svg" width="600" height="420" alt="" loading="lazy"><b>Age of Discovery</b></a></li>
-    <li><a href="/lightweight-globe/steppe/"><img src="/lightweight-globe/icons/horse.svg" width="600" height="420" alt="" loading="lazy"><b>The Steppe Highway</b></a></li>
-    <li><a href="/lightweight-globe/pandemics/"><img src="/lightweight-globe/icons/virus.svg" width="600" height="420" alt="" loading="lazy"><b>Pandemics</b></a></li>
-    <li><a href="/lightweight-globe/space/"><img src="/lightweight-globe/icons/sputnik.svg" width="600" height="420" alt="" loading="lazy"><b>The Space Race</b></a></li>
-    <li><a href="/lightweight-globe/forces/"><img src="/lightweight-globe/icons/tank.svg" width="600" height="420" alt="" loading="lazy"><b>Tanks, Jets and Fleets</b></a></li>
-    <li><a href="/lightweight-globe/geology/"><img src="/lightweight-globe/icons/core.svg" width="600" height="420" alt="" loading="lazy"><b>Geology</b></a></li>
-    <li><a href="/lightweight-globe/cars/"><img src="/lightweight-globe/icons/car.svg" width="600" height="420" alt="" loading="lazy"><b>Electric Cars</b></a></li>
-    <li><a href="/lightweight-globe/armageddon/"><img src="/lightweight-globe/icons/rock.svg" width="600" height="420" alt="" loading="lazy"><b>Armageddon</b></a></li>
-  </ul>
-</section>
-
 <section class="wide last" aria-labelledby="data">
   <h2 id="data">Data and limits</h2>
   <div class="scroll"><table>
     <tbody>
-      <tr><td>Electric cars</td><td><a href="https://www.iea.org/data-and-statistics/data-tools/global-ev-data-explorer">International Energy Agency, Global EV Data Explorer 2026</a>, CC BY 4.0, prepared by <a href="https://ourworldindata.org/electric-car-sales">Our World in Data</a>. Battery cars and plug-in hybrids. Between two years the globe draws a straight line. Countries without a figure stay black.</td></tr>
-      <tr><td>Size of a car</td><td>Its area follows the number of electric cars sold in that year. Very small numbers share one smallest size.</td></tr>
       <tr><td>Land and heights</td><td><a href="https://www.naturalearthdata.com/">Natural Earth</a> and the elevation mosaic of the NOAA National Centers for Environmental Information. The two pictures in the comparison use Blue Marble and Black Marble by <a href="https://earthobservatory.nasa.gov/features/BlueMarble">NASA</a>.</td></tr>
       <tr><td>Speed</td><td>Measured on 24 December 2026 in Chrome on a Ryzen 5 7500F and an RTX 5060. Each value is the median of seven runs with the globe turning. Two earlier runs without the graphics card gave 7 to 11 ms for the lines and 4 to 41 ms for the pixels.</td></tr>
       <tr><td>Without a graphics card</td><td>The same computer with the drawing done by the processor alone, through SwiftShader, the software renderer of Chrome.</td></tr>

@@ -1,36 +1,23 @@
-import { Globe, bytes, lines, clamp, wrap } from '/lightweight-globe/engine.js';
+import { Globe, lines, clamp, wrap } from '/lightweight-globe/engine.js';
 const $ = q => document.querySelector(q), D = '/lightweight-globe/data/', calm = matchMedia('(prefers-reduced-motion: reduce)').matches, INK = '#211f1c', DIM = '#6b655d', GREEN = '#2E6F40', GREY = '#8a857d';
-const num = n => Math.round(n).toLocaleString('en-US'), pct = x => (x < 1 ? +x.toFixed(2) : x < 10 ? +x.toFixed(1) : Math.round(x)) + '%';
+const num = n => Math.round(n).toLocaleString('en-US');
 const near = (q, f, m = '500px') => { const o = new IntersectionObserver(e => { if (e.some(k => k.isIntersecting)) { o.disconnect(); f(); } }, { rootMargin: m }); o.observe($(q)); };
 
 // ---- the globe at the top
-const EV = fetch('ev.json').then(r => r.json()), ball = $('#ball'), pen = $('#cars').getContext('2d'), slider = $('#t');
-const G = new Globe($('#lines'), { transparent: true, pitch: 2.9, cross: .38, maxDpr: 2 }); G.mode = 3; G.lights = 0; Object.assign(G.view, { lo: 34, la: 30 });
-let ev = null, year = 15, dirty = false, on = false; const pic = src => { const i = new Image(); i.src = src; i.onload = ask; return i; }, BIG = pic('/lightweight-globe/cars/car-ink.webp'), SMALL = pic('/lightweight-globe/cars/car-ink-small.webp');
-const at = (r, t) => { const i = Math.min(15, Math.floor(t)), a = r[i], b = r[Math.min(15, i + 1)]; return a == null ? (t % 1 > .5 ? b : null) : b == null ? a : a + (b - a) * (t - i); };
+const ball = $('#ball'), G = new Globe($('#lines'), { transparent: true, pitch: 2.9, cross: .38, maxDpr: 2 }); G.mode = 3; G.lights = 0; Object.assign(G.view, { lo: 34, la: 26 });
+let dirty = false, on = false, grab = null, turned = false;
 function ask() { if (!dirty) { dirty = true; requestAnimationFrame(draw); } }
-function fit() { G.resize(); const w = ball.clientWidth, h = ball.clientHeight, r = Math.min(w * .46, h * .455) * G.dpr; G.view.range = Math.sqrt((G.focal() / r) ** 2 + 1) - 1; G.r = r / G.dpr; const c = $('#cars'); c.width = w * G.dpr; c.height = h * G.dpr; }
-function draw() {
-  dirty = false; if (!on) return; G.begin([0, 0, 0, 0]); G.engrave(); if (G.vect.far) { G.strokes('far', 0, [.13, .12, .11, .95], 1.1); G.strokes('far', 1, [.13, .12, .11, .5], .7); }
-  const d = G.dpr, w = ball.clientWidth; pen.setTransform(d, 0, 0, d, 0, 0); pen.clearRect(0, 0, w, ball.clientHeight); if (!ev) return;
-  pen.strokeStyle = INK; pen.lineWidth = 1.2; pen.beginPath(); pen.arc(w / 2, ball.clientHeight / 2, G.r, 0, 7); pen.stroke();
-  const L = ev.c.map(c => [c, at(c[6], year)]).filter(k => k[1] > 0).sort((a, b) => b[1] - a[1]);
-  for (const [c, n] of L) { const q = G.project(c[3], c[4]); if (!q.front || q.depth < .06) continue; const s = Math.max(20, 176 * Math.sqrt(n / 13.3e6)) * clamp(q.depth * 3 + .3, 0, 1) * clamp(G.r / 380, .55, 1.15), im = s > 100 ? BIG : SMALL; if (!im.naturalWidth) continue; const h = s * im.naturalHeight / im.naturalWidth; pen.globalAlpha = clamp(q.depth * 6, 0, 1); pen.drawImage(im, q.x - s / 2, q.y - h * .6, s, h); pen.globalAlpha = 1; }
-}
-function show(t, move = true) { year = t; const y = Math.round(t); if (move) slider.value = t; $('#year').textContent = 2010 + y; if (!ev) return; $('#told').textContent = `${pct(ev.world[0][y])} of new cars worldwide were electric, ${ev.world[1][y] > 1e6 ? (ev.world[1][y] / 1e6).toFixed(1) + ' million' : num(ev.world[1][y])}`; slider.setAttribute('aria-valuetext', String(2010 + y)); const u = new Uint8Array(256); for (const c of ev.c) { const v = at(c[5], t); if (v) for (const i of c[2]) u[i] = Math.round(255 * clamp(v / 100, 0, 1) ** .62); } G.texture('uShare', u, 256, 1, { one: true, near: true }); ask(); }
-slider.oninput = () => { playing = 0; show(+slider.value, false); }; slider.onchange = () => show(Math.round(+slider.value));
-let playing = 0; const play = () => { if (calm) return; const t0 = performance.now(), me = ++playing, lo = G.view.lo; const step = now => { if (playing !== me) return; const k = clamp((now - t0) / 4200, 0, 1), e = k < .5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2; if (!grab) G.view.lo = lo - 40 * (1 - e) + 40; show(15 * k); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); };
-let grab = null;
+function fit() { G.resize(); const r = Math.min(ball.clientWidth * .46, ball.clientHeight * .455) * G.dpr; G.view.range = Math.sqrt((G.focal() / r) ** 2 + 1) - 1; G.r = r / G.dpr; }
+function draw() { dirty = false; if (!on) return; G.begin([0, 0, 0, 0]); G.engrave(); G.strokes('far', 0, [.13, .12, .11, .95], 1.1); G.strokes('far', 1, [.13, .12, .11, .5], .7); }
+// One slow turn into place, then nothing runs until somebody touches the globe.
+function turn() { const t0 = performance.now(), step = now => { const k = clamp((now - t0) / 4200, 0, 1); if (grab || turned) return; G.view.lo = 34 + 40 * (1 - (1 - k) ** 3); ask(); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
 ball.addEventListener('pointerdown', e => { grab = { x: e.clientX, y: e.clientY, far: 0 }; ball.setPointerCapture(e.pointerId); });
 ball.addEventListener('pointermove', e => { if (!grab) return; const x = e.clientX - grab.x, y = e.clientY - grab.y; grab.far += Math.hypot(x, y); grab.x = e.clientX; grab.y = e.clientY; if (grab.far > 5) { ball.classList.add('held'); G.view.lo = wrap(G.view.lo - x / G.r * 57.3); if (e.pointerType !== 'touch') G.view.la = clamp(G.view.la + y / G.r * 57.3, -80, 80); ask(); } });
-let turned = false; const drop = () => { turned = grab?.far > 5; grab = null; ball.classList.remove('held'); }; ball.addEventListener('pointerup', drop); ball.addEventListener('pointercancel', drop);
+const drop = () => { turned = grab?.far > 5; grab = null; ball.classList.remove('held'); }; ball.addEventListener('pointerup', drop); ball.addEventListener('pointercancel', drop);
 ball.addEventListener('click', e => { if (turned) { e.preventDefault(); turned = false; } }); ball.addEventListener('dragstart', e => e.preventDefault());
 ball.addEventListener('keydown', e => { const k = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, 8], ArrowDown: [0, -8] }[e.key]; if (k) { e.preventDefault(); G.view.lo = wrap(G.view.lo + k[0]); G.view.la = clamp(G.view.la + k[1], -80, 80); ask(); } });
 new ResizeObserver(() => { fit(); ask(); }).observe(ball);
-const ids = u => { let i = 0; const vi = () => { let s = 0, v = 0, b; do { b = u[i++]; v |= (b & 127) << s; s += 7; } while (b > 127); return v; }, t = new Uint8Array(4096 * 2048); for (let y = 0; y < 2048; y++) { let k = vi(), x = 0; while (k--) { const e = x + vi(), id = u[i++]; if (id) t.fill(id, y * 4096 + x, y * 4096 + e); x = e; } } return t; };
-const HEIGHT = G.image('uHeight', D + 'height-1k.webp', { one: true });
-fit(); Promise.all([HEIGHT, lines(D + 'lines-far.dat', G.log)]).then(([, l]) => { G.addLines('far', l); on = true; draw(); });
-Promise.all([EV, bytes(D + 'ids.dat', G.log), HEIGHT]).then(([j, u]) => { ev = j; G.texture('uIds', ids(u), 4096, 2048, { one: true, near: true }); if (calm || location.hash) show(15); else { show(0); play(); } });
+fit(); Promise.all([G.image('uHeight', D + 'height-1k.webp', { one: true }), lines(D + 'lines-far.dat', G.log)]).then(([, l]) => { G.addLines('far', l); on = true; if (calm || location.hash) { G.view.lo = 74; ask(); } else turn(); });
 
 // ---- close-up
 near('#close', async () => { const c = new Globe($('#close'), { transparent: true, pitch: 6.5, step: 3, cross: .30, maxDpr: 2 }); c.mode = 3; c.lights = 0; c.exag = 0; const [, l] = await Promise.all([c.image('uHeight', D + 'height-4k.webp', { one: true }), lines(D + 'lines-near.dat')]); c.addLines('near', l); const f = () => { c.resize(); Object.assign(c.view, { lo: 12.6, la: 41.6, range: .27 }); c.begin([0, 0, 0, 0]); c.engrave(); c.strokes('near', 0, [.13, .12, .11, 1], 1.6); }; f(); new ResizeObserver(f).observe($('#close')); });
@@ -73,9 +60,7 @@ const SUMS = [
 $('#sums').innerHTML = SUMS.map(([h, f, t, d]) => `<li><svg viewBox="0 0 480 270" aria-hidden="true">${d()}</svg><h3>${h}</h3><p class="formula">${f}</p><p>${t}</p></li>`).join('');
 
 // ---- download
-const SIZE = [['This globe', [['program', 31], ['maps', 125], ['cars and sales', 74]], GREEN], ['globe.gl with its example pictures', [['program', 525], ['photograph of the Earth', 1462], ['heights', 378], ['night picture', 715]], GREY]], MAX = 3080;
+const SIZE = [['This globe', [['program', 30], ['maps', 48]], GREEN], ['globe.gl with its example pictures', [['program', 525], ['photograph of the Earth', 1462], ['heights', 378], ['night picture', 715]], GREY]], MAX = 3080;
 $('#sizes').innerHTML = SIZE.map(([n, p, c]) => { const s = p.reduce((a, k) => a + k[1], 0); return `<div style="--c:${c}"><b>${n}: ${s > 1000 ? (s / 1000).toFixed(1) + ' MB' : s + ' KB'}</b><i aria-hidden="true">${p.map(k => `<span style="width:${(k[1] / MAX * 100).toFixed(2)}%" title="${k[0]}: ${num(k[1])} KB"></span>`).join('')}</i><em>${p.map(k => `${k[0]} ${num(k[1])} KB`).join(', ')}</em></div>`; }).join('');
 
-// ---- what the cars show
-$('#found').innerHTML = [['97%', 'Norway', 'In 2010 it was 0.3%. No other country has come this far.'], ['63%', 'China', 'Its share of all electric cars sold in the world in 2025, 13.3 million of 21.2 million.'], ['74%', 'Nepal', 'Up from 10% within three years. Petrol cars are <a href="https://www.isas.nus.edu.sg/wp-content/uploads/2023/12/ISAS-Brief-1083.pdf">taxed at up to 317%</a>, electric ones far less.'], ['40%', 'Vietnam', 'In 2021 there were almost none, 0.04%.'], ['71 → 43%', 'Iceland', 'The fall came in 2024, when the <a href="https://www.icelandreview.com/news/reduced-incentives-for-electric-vehicle-ownership/">tax exemption ended</a>. In 2025 the share was back at 62%.'], ['11%', 'South Korea', 'It fell in 2023 and 2024 and then reached its highest value so far.']].map(([b, h, t]) => `<li><b>${b}</b><h3>${h}</h3><p>${t}</p></li>`).join('');
 window.G = G;

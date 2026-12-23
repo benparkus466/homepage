@@ -1,0 +1,97 @@
+/* Split flaps, the amount to send and the stock calculator. */
+[data-flap] { font-kerning: none; }
+.fl { position: relative; display: inline-block; white-space: pre; --flap: var(--bg); --on-flap: currentColor; }
+.fl.is-turning { -webkit-text-fill-color: transparent; }
+.fl i { position: absolute; inset: 0; font-style: normal; -webkit-text-fill-color: var(--on-flap); background: var(--flap); backface-visibility: hidden; }
+.fl i::before { content: attr(data-c); }
+.fl__top, .fl__flap { clip-path: inset(0 0 50% 0); }
+.fl__low, .fl__flap.is-low { clip-path: inset(50% 0 0 0); }
+.signal .fl { --flap: var(--alert); }
+.market-row.signal > :not(.net) .fl { --flap: var(--bg); }
+.market-row:is(:hover,:focus-visible) .fl { --flap: var(--shade); }
+.tiles { display: inline-flex; gap: .055em; letter-spacing: 0 !important; color: var(--bg) !important; font-variant-numeric: tabular-nums; }
+.tiles .fl { --flap: var(--ink); --on-flap: var(--bg); min-width: .72em; padding: .06em 0; text-align: center; background: var(--ink); }
+.tiles .fl i { padding: .06em 0; }
+.tiles .fl::after { content: ""; position: absolute; inset: calc(50% - .5px) 0 auto; height: 1px; background: var(--bg); opacity: .55; }
+.tiles .fl--mark { min-width: .24em; background: none; color: var(--ink); --flap: var(--bg); --on-flap: var(--ink); }
+.tiles .fl--mark::after { display: none; }
+.fx #ticker b.tiles { display: inline-flex; font-size: clamp(1.35rem,2.35vw,2.05rem); margin-block: .35rem .1rem; }
+.fx #ticker a:is(:hover,[aria-current]) .fl:not(.fl--mark) { --flap: var(--company-color); background: var(--company-color); }
+.market-focus > strong.tiles { font-size: clamp(1.8rem,3.9vw,3.4rem); }
+.fx-byline select { height: 2rem; max-width: 100%; padding: 0 .3rem; background: var(--bg); color: var(--ink); border: 0; border-bottom: 1px solid var(--ink); border-radius: 0; cursor: pointer; }
+.fx-heading svg[data-print="dollar"] { width: min(46%, 27rem); }
+#live-state { color: var(--muted); }
+
+/* Transfers: the amount is the headline. */
+.fx .tx-toolbar { align-items: end; padding-block: 1.6rem 1.3rem; }
+.fx .tx-toolbar .tx-send { display: grid; gap: .3rem; flex: 1 1 24rem; justify-content: start; font: 700 1.5rem/1.2 var(--font-text); color: var(--ink); text-transform: none; }
+#transfer-view .tx-send #tx-budget { width: min(100%, 9.5em); text-align: left; font: 700 clamp(2.5rem,5.4vw,4.3rem)/1.05 var(--font-text); letter-spacing: -.035em; border-bottom-width: 3px; padding: 0 0 .06em; }
+.fx .tx-row { grid-template-columns: 1.7fr .9fr 1.35fr 1fr; padding-block: .85rem; }
+.tx-row > span:nth-child(3) b { font-size: 1.4rem; letter-spacing: -.02em; }
+.fx .tx-row span:nth-child(4) b { font-size: 1rem; color: inherit; }
+.tx-row > span:nth-child(3) { color: var(--muted); }
+.tx-row > span:nth-child(3) b { color: var(--ink); }
+.fx .tx-row.tx-base { border-bottom: 2px solid var(--ink); }
+#live-board .tx-row > span:nth-child(3) b { display: inline; }
+.tx-row.signal .net, #transfer-line .signal { background: var(--alert); color: var(--pb-ink); padding: .3rem .4rem; }
+#tx-settings { margin-top: 1.4rem; }
+#tx-settings .tx-fields { margin-top: .9rem; }
+
+.tx-row > span:nth-child(3), .tx-row > span:nth-child(2) { white-space: nowrap; }
+.fx .fx-controls { padding-top: 1.1rem; }
+
+/* Stock position. */
+.sp-top { display: flex; justify-content: space-between; align-items: center; margin: 1.3rem 0 1rem; font-weight: 700; }
+#stocks-view :is(input,select) { background: var(--bg); color: var(--ink); border: 0; border-bottom: 1px solid var(--ink); border-radius: 0; font: 700 1.15rem/1.3 var(--font-text); padding: .35rem 0; width: 100%; min-width: 0; appearance: textfield; }
+#stocks-view select { appearance: auto; width: auto; margin-left: .4rem; }
+#stocks-view input::-webkit-inner-spin-button { display: none; }
+.sp-grid { display: grid; grid-template-columns: minmax(0,1.55fr) minmax(15rem,1fr); gap: clamp(1.4rem,3vw,2.6rem); align-items: start; }
+.sp-row { display: grid; grid-template-columns: .7fr 1fr 1.1fr 5.2rem 2rem; gap: .9rem; align-items: center; padding: .38rem 0; }
+.sp-head { font: 500 var(--fs-detail)/1.35 var(--mono); color: var(--muted); text-transform: uppercase; align-items: end; border-bottom: 2px solid var(--ink); }
+.sp-head small { display: block; font-size: .72rem; }
+.sp-sale { margin-top: 1.5rem; }
+.sp-row [data-gap] { font: 500 var(--fs-detail)/1.4 var(--mono); color: var(--company-color); text-align: right; white-space: nowrap; }
+.sp-row [data-gap].is-down { color: var(--ink); }
+.fx .sp-row button[data-drop] { font: 1.3rem/1 var(--font-text); padding: .2rem .45rem; }
+.fx #sp-add { padding-left: 0; color: var(--company-color); }
+.fx #sp-now { padding: .35rem .2rem; border: 1px solid var(--company-color); }
+.fx #sp-now[aria-pressed="true"] { background: var(--company-color); color: var(--bg); }
+.sp-fee { display: flex; align-items: center; gap: .6rem; margin-top: 1.1rem; white-space: nowrap; }
+#stocks-view .sp-fee input { width: 4.5rem; text-align: right; }
+.sp-result { border-left: 1px solid var(--rule-strong); padding-left: clamp(1.2rem,2.4vw,2rem); }
+.sp-result > strong { display: block; font-size: clamp(2rem,3.7vw,3.1rem); line-height: 1.12; letter-spacing: -.035em; color: var(--company-color); overflow-wrap: anywhere; }
+.sp-result > b { font-size: 1.25rem; }
+.sp-result dl { margin: 1.1rem 0 0; }
+.sp-result dl div { display: flex; justify-content: space-between; gap: .6rem; padding: .5rem 0; border-top: 1px solid var(--rule); line-height: 1.35; }
+.fx dt.none::before { display: none; }
+.sp-result dd { white-space: nowrap; }
+#sp-ruler { margin-top: 1.6rem; border-top: 1px solid var(--rule-strong); padding-top: .6rem; }
+#sp-ruler svg { display: block; max-width: 100%; }
+#sp-ruler text { font: 500 var(--fs-detail) var(--mono); fill: var(--muted); }
+.fx [hidden] { display: none !important; }
+
+@media (max-width: 860px) {
+  .sp-grid { grid-template-columns: minmax(0,1fr); }
+  .sp-result { grid-row: 1; border-left: 0; padding-left: 0; border-bottom: 1px solid var(--rule-strong); padding-bottom: .8rem; }
+}
+@media (max-width: 780px) {
+  .fx .tx-toolbar .tx-send { flex-basis: 100%; }
+  #transfer-view .tx-send #tx-budget { width: 100%; font-size: clamp(2.3rem,11vw,3.4rem); }
+  .fx .tx-row { grid-template-columns: 1fr auto; row-gap: .15rem; }
+  .fx .tx-row > span:first-child { grid-column: 1; display: block; }
+  .fx .tx-row > span:nth-child(2) { display: none; }
+  .fx .tx-row > span:nth-child(3) { text-align: right; }
+  .fx .tx-row > span:nth-child(4) { grid-column: 1/-1; text-align: right; font-size: .92rem; }
+  .fx #live-board .tx-row > span:not(:first-child) small { display: none; }
+}
+@media (max-width: 640px) {
+  .fx-heading svg[data-print] { width: 31%; height: 4.6rem; }
+  .fx .market-nav > div:first-child { flex-wrap: wrap; justify-content: flex-start; gap: .1rem .95rem; }
+  .fx .market-nav a { font-size: .98rem; }
+  .sp-row { grid-template-columns: .62fr .9fr 1.15fr 3.9rem 1.5rem; gap: .5rem; }
+  .fx .sp-head { font-size: .68rem; }
+  #stocks-view input { font-size: 1.02rem; }
+  .sp-row [data-gap] { font-size: .74rem; }
+  .fx #sp-now { font-size: .7rem; padding-inline: 0; }
+  #sp-ruler text { font-size: .72rem; }
+}

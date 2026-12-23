@@ -1,0 +1,21 @@
+/* Project links are browsable even without the catalogue script. */
+body[data-cat="PROJECTS"] #shelf:has(.shelf__empty) { display: none; }
+.tree__cat:has(> .project-tools:not([hidden])) > .cat__title { display: none; }
+.project-tools, .project-tools.tree__sub { margin-block: 1.6rem 2.3rem; }
+.project-plates { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; }
+.project-plates li { min-width: 0; margin-top: 1.1rem; }
+.project-plates li:first-child:has(+ li:not([hidden])) { padding-right: 1.5rem; border-right: 1px solid var(--rule-strong); }
+.project-plates li:not([hidden]) + li { padding-left: 1.5rem; }
+.project-plates a { display: block; height: 100%; line-height: 1.4; text-decoration: none; }
+.project-plates svg { width: 100%; display: block; color: var(--company-color); overflow: hidden; }
+.project-plates strong { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; font-size: 1.45em; margin: .55rem 0 .1rem; }
+.project-plates strong span { color: var(--company-color); }
+.project-plates a:is(:hover,:focus-visible) strong { text-decoration: underline; text-underline-offset: .14em; }
+.project-plates a:is(:hover,:focus-visible) svg { color: var(--ink); }
+.project-plates a:is(:hover,:focus-visible) { color: var(--company-color); }
+@media (max-width: 680px) {
+  .project-plates { grid-template-columns: 1fr; }
+  .project-plates li:first-child:has(+ li:not([hidden])) { padding: 0 0 1rem; border-right: 0; border-bottom: 1px solid var(--rule); }
+  .project-plates li:not([hidden]) + li { padding-left: 0; }
+  .project-plates svg { max-height: 7.2rem; }
+}

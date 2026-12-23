@@ -202,3 +202,50 @@
   background-image: var(--wave); background-size: 8px 4px;
 }
 :root[data-theme="dark"] .rules-states__company--hq .rules-states__panel:not(.is-active) { --rs-label: var(--ink); }
+
+/* The ink selector changes the actual printed margin as well as the two samples. */
+.wave-proof { margin-block: 1.5rem; }
+.wave-proof:has([value="projects"]:checked) { --demo-ink: var(--emblem-projects); }
+.wave-proof:has([value="essays"]:checked) { --demo-ink: var(--emblem-essays); }
+.wave-proof:has([value="misc"]:checked) { --demo-ink: color-mix(in srgb, var(--beige) 65%, var(--ink)); }
+.wave-proof fieldset {
+  min-width: 0; margin: 0; padding: 0 0 .8rem; border: 0; border-bottom: 1px solid var(--rule-strong);
+  display: flex; align-items: center; flex-wrap: wrap; gap: .3rem 1.6rem;
+}
+.wave-proof legend { float: left; padding: 0; margin-right: auto; font-weight: 700; }
+.wave-proof label, .wave-proof__samples, .wave-spec dt {
+  font: 500 var(--fs-detail)/1.45 var(--mono);
+  text-transform: uppercase;
+}
+.wave-proof label {
+  display: inline-flex; align-items: center; gap: .44rem;
+  cursor: pointer; min-height: 2.25rem;
+}
+.wave-proof input { width: 1rem; height: 1rem; margin: 0; cursor: pointer; accent-color: var(--demo-ink); }
+.wave-proof__samples { display: grid; grid-template-columns: 1fr 1.6fr; gap: 1.5rem; margin-top: 1.5rem; }
+.wave-proof__samples > div { display: grid; gap: .65rem; justify-items: center; text-align: center; }
+.wave-proof__tile, .wave-proof__field {
+  display: block; position: relative; background-color: var(--bg); width: 100%; height: 6rem;
+}
+.wave-proof__tile { max-width: 12rem; height: auto; aspect-ratio: 2; align-self: center; outline: 1px dashed var(--rule-strong); }
+.wave-proof__tile::before, .wave-proof__field::before {
+  content: ""; position: absolute; inset: 0;
+  background-color: var(--demo-ink);
+  mask-image: var(--wave);
+}
+.wave-proof__tile::before { mask-size: 100% 100%; }
+.wave-proof__field::before { mask-size: 8px 4px; opacity: var(--tint); }
+.wave-spec { margin-block: 1.7rem 2.6rem; }
+.wave-spec > div { display: grid; grid-template-columns: 9rem 1fr; gap: 1.5rem; border-top: 1px solid var(--rule); padding: .8rem 0; }
+.wave-spec dt { padding-top: .2rem; }
+.wave-spec dd { margin: 0; max-width: var(--measure); }
+@media (max-width: 860px) {
+  .wave-proof fieldset { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .2rem .65rem; }
+  .wave-proof legend { float: none; margin-bottom: .55rem; }
+  .wave-proof__samples { grid-template-columns: 1fr; }
+  .wave-spec > div { grid-template-columns: 1fr; gap: .25rem; }
+}
+@media (max-width: 540px) {
+  .wave-proof { margin-inline: calc(-1 * var(--demo-inset)); }
+  .wave-proof label { font-size: .75rem; }
+}

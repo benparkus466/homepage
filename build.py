@@ -148,7 +148,7 @@ def load_catalog():
         topic = sub['topic'].get(w.get('topic')) if w.get('topic') else None
         if w.get('topic') and not topic:
             errors.append('catalog.xml: %s: topic="%s" is not declared in %s.%s' % (wid, w.get('topic'), cat['code'], sub['code']))
-        f = w.find('file')
+        f, site = w.find('file'), w.find('site')
         o = {'id': wid, 'cat': cat, 'sub': sub, 'topic': topic, 'shelf': sub['shelf'], 'date': ymd(m.group(3)),
              'status': w.get('status', 'planned'), 'version': w.get('version', ''), 'lang': w.get('lang', 'en'),
              'portfolio': w.get('portfolio') == 'yes',
@@ -156,6 +156,7 @@ def load_catalog():
              'title': text(w, 'title'), 'kind': text(w, 'kind'), 'scope': text(w, 'scope'), 'note': text(w, 'note'),
              'question': text(w, 'question'), 'answer': text(w, 'answer'), 'use': text(w, 'use'),
              'file': f.get('href') if f is not None else '',
+             'site': site.get('href') if site is not None else '',   # the work is a web page of its own, public/<href>
              'uses': [u.get('ref') for u in w.findall('uses')], 'listed': []}
         for l in w.findall('listed'):
             pl = place(l.get('in'))
@@ -169,6 +170,8 @@ def load_catalog():
             warnings.append('catalog.xml: %s is %s but lacks <question>, <answer> or <use>' % (wid, o['status']))
         if o['file'] and not re.match(r'https?://', o['file']) and not (OUT / o['file']).exists():
             warnings.append('catalog.xml: %s: <file href="%s"> is not in public/' % (wid, o['file']))
+        if o['site'] and not (OUT / o['site'] / 'index.html').exists():
+            errors.append('catalog.xml: %s: <site href="%s"> has no index.html in public/' % (wid, o['site']))
         M['works'].append(o)
         M['work'][wid] = o
 
@@ -234,10 +237,13 @@ class Renderer:
         return base + '#' + self.place_path(c, s, t) if s else base
 
     # ----- Index tree
+    def opens(self, w):   # js/catalog.js opens this page in a new tab while the link itself goes to the work's record
+        return ' data-site="%s"' % esc(self.url(w['site'] + 'index.html')) if w['site'] else ''
+
     def row(self, w, via):
         hay = ' '.join([w['id'], w['title'], w['kind'], w['scope'], w['cat']['title'], w['cat']['title_ko'], w['sub']['title'],
                         w['topic']['title'] if w['topic'] else '', w['author'], w['question'], w['answer']]).lower()
-        return ('<li data-text="%s"><a class="row" href="%s">' % (esc(hay), self.url(w['path'])) +
+        return ('<li data-text="%s"><a class="row" href="%s"%s>' % (esc(hay), self.url(w['path']), self.opens(w)) +
                 '<span class="row__id">%s</span>' % w['id'] +
                 '<span class="row__title">%s' % esc(w['title']) +
                 ('<em class="row__via">→ %s › %s</em>' % (self.ct(w['cat']), esc(w['sub']['title'])) if via else '') +
@@ -310,9 +316,9 @@ class Renderer:
             entries.append(
                 '<article class="recent-entry"><div class="recent-entry__copy">'
                 '<p class="entry-subject"><a href="%s">%s</a></p>'
-                '<h3 lang="%s"><a href="%s">%s</a></h3>'
+                '<h3 lang="%s"><a href="%s"%s>%s</a></h3>'
                 '%s%s</div><p class="entry-date"><time datetime="%s">%s</time>%s</p></article>' %
-                (esc(self.section_href(c, s)), esc(s['title']), esc(w['lang']), esc(self.url(w['path'])),
+                (esc(self.section_href(c, s)), esc(s['title']), esc(w['lang']), esc(self.url(w['path'])), self.opens(w),
                  esc(w['title']), '<p class="entry-subject">%s</p>' % esc(w['author']) if w['author'] else '',
                  '<p class="entry-scope" lang="%s">%s</p>' % (esc(w['lang']), esc(w['scope'])) if w['scope'] else '',
                  w['date'], w['date'], self.badge(w['status'])))
@@ -369,6 +375,8 @@ class Renderer:
                 '<h1 id="work-title">%s</h1>' % esc(w['title']) +
                 ('<p class="work-meta">%s</p>' % esc(w['author']) if w['author'] else '') +
                 ('<p class="work-abstract">%s</p>' % esc(w['scope']) if w['scope'] else '') +
+                ('<a class="work-open" href="%s"><span>%s</span><svg viewBox="0 0 64 40" aria-hidden="true"><path d="M2 20h56M42 4l16 16-16 16"/></svg></a>' %
+                 (esc(self.url(w['site'] + 'index.html')), T['open_site']) if w['site'] else '') +
                 '<p class="work-meta">%s%s<code>%s</code>'
                 '<button type="button" class="btn" data-copy="%s">%s</button></p>' %
                 (work_date, self.badge(w['status']), w['id'], w['id'], T['copy_id']) +
@@ -403,14 +411,14 @@ class Renderer:
         for w in books:
             by = w['author'] or self.M['author']   # a work's own <author> (an AI-generated essay names its model), else Parkus
             out.append(
-                '<li class="book" data-cat="%s"><a class="book__link" href="%s">'
+                '<li class="book" data-cat="%s"><a class="book__link" href="%s"%s>'
                 '<span class="book__cover" aria-hidden="true">'
                 '<span class="book__id">%s</span>%s'
                 '<span class="book__title"%s>%s</span><span class="book__by">%s</span>'
                 '<span class="book__gloss"></span></span>'
                 '<span class="book__caption"><span class="book__name">%s</span><span class="book__meta">%s · %s · %s</span></span>'
                 '</a></li>' % (
-                    w['cat']['code'], self.url(w['path']), w['id'].replace('-', '-<wbr>'),   # the call number breaks only at its hyphens
+                    w['cat']['code'], self.url(w['path']), self.opens(w), w['id'].replace('-', '-<wbr>'),   # the call number breaks only at its hyphens
                     FOOT_SHAPES[w['cat']['code']].replace('foot__shape', 'book__shape') if w['cat']['code'] in FOOT_SHAPES
                     else '<span class="book__shape">%s</span>' % SHAPES.get(w['cat']['code'], '■'),
                     '' if w['lang'] == self.lang else ' lang="%s"' % esc(w['lang']),   # its own language's line breaks

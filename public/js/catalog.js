@@ -8,6 +8,8 @@
  *   [data-copy]       copy-to-clipboard buttons (IDs, citations)
  *   details.menu      the header menu: closes on Escape, on a click outside it, and after a link is chosen
  *   a[href="#top"]    back to top: scrolls the page to 0 (the sticky header can't be a jump target)
+ *   [data-site]       a work that is a web page of its own: one click opens that page in a new tab, and this tab
+ *                     goes on to the work's record
  *   --header-h        the header's real height (it wraps on narrow screens)
  */
 (function () {
@@ -149,6 +151,13 @@
     var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
     var logo = document.querySelector('.top .logo'); if (logo) logo.focus({ preventScroll: true });
+  });
+
+  /* ---------- a work that is a web page of its own ---------- */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[data-site]');
+    if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    window.open(a.dataset.site, '_blank', 'noopener');
   });
 
   /* ---------- copy buttons ---------- */

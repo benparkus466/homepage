@@ -2,12 +2,32 @@
 title: 실증 — Parkus
 description: 프로젝트·연구 제안·응용 작업을 모은다.
 cat: PROJECTS
-styles: company-shelf
+styles: company-shelf project-prints
+scripts: catalog project-prints
 ---
 <main class="page catalogue-page">
   <h1>실증</h1>
   <div class="bar"></div>
   <p class="lede">프로젝트·연구 제안·응용 작업을 모은다.</p>
+  <section class="project-tools" id="tools" aria-labelledby="tools-title">
+    <header class="section-heading"><h2 id="tools-title">인터랙티브 프로젝트</h2></header>
+    <ul class="project-plates">
+      <li data-text="intaglio press engraving image print halftone dithering 인탈리오 프레스 판화 이미지 망점 디더링">
+        <a href="https://intaglio.parkuslabs.com/">
+          <svg aria-hidden="true" data-print="press" viewBox="0 0 480 136"></svg>
+          <strong lang="en">Intaglio Press <span aria-hidden="true">↗</span></strong>
+          <span>이미지를 판화나 망점 인쇄물로 바꿉니다.</span>
+        </a>
+      </li>
+      <li data-text="fx spread exchange rates cash transfer won krw usd eur jpy 환율 스프레드 외환 현찰 송금 원화">
+        <a href="fx/">
+          <svg aria-hidden="true" data-print="fx" viewBox="0 0 480 136"></svg>
+          <strong>환율 스프레드 <span aria-hidden="true">→</span></strong>
+          <span>현금 환전과 가상화폐 송금 환전을 비교합니다.</span>
+        </a>
+      </li>
+    </ul>
+  </section>
   <section class="folio-section" id="shelf" aria-labelledby="shelf-title">
     <header class="section-heading"><h2 id="shelf-title">책장</h2></header>
     <div data-bookshelf data-category="PROJECTS"></div>

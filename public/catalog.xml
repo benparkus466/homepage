@@ -32,6 +32,8 @@
       <use/>                         who it is useful for, and for what      ┘
       <file href="files/….pdf"/>      optional: the work as a file (path inside public/, or a full URL)
       <listed in="CAT.SUB[.TOPIC]"/> also list the work in another place; it links back to its own page (repeatable)
+      <site href="…/"/>              optional: the work is a web page of its own, at public/…/. A link to the work then
+                                     opens that page in a new tab, and the record gets a large button to it
       <uses ref="concept-id"/>       concepts the work relies on (repeatable)
 
   Concepts (the Wiki)
@@ -75,7 +77,8 @@
   <work id="PROJECTS-INTERACTIVE-20261224-1" status="issued">
     <title>Lightweight Globe</title>
     <kind>interactive page</kind>
-    <scope>The Earth in the browser, with electric cars, voyages, epidemics, satellites, geology, armies and the steppe.</scope>
+    <scope>The Earth in the browser, with voyages, epidemics, satellites, geology, armies and the steppe.</scope>
+    <site href="globe/"/>
     <question>How much of the Earth can a web page show without a server that computes?</question>
     <answer>All of it. Each view is calculated on the reader’s own device, and every page lists its sources.</answer>
     <use>A place to look things up on a globe instead of in a table.</use>
@@ -85,6 +88,7 @@
     <title>Common Beliefs, Tested</title>
     <kind>interactive page</kind>
     <scope>Thirty-two popular beliefs about supplements and psychology, and the large studies that tested them.</scope>
+    <site href="myths/"/>
     <question>Which well-known advice about health and the mind survives a strict test?</question>
     <answer>Little of it. Most effects shrink or disappear in larger studies.</answer>
     <use>For readers who want to see the numbers and the papers behind a headline.</use>
@@ -94,6 +98,7 @@
     <title>Mathematics at Work</title>
     <kind>interactive page</kind>
     <scope>Eighteen fields, eighteen theories, and a small working model for each field.</scope>
+    <site href="maths/"/>
     <question>Which mathematics is used where?</question>
     <answer>A few theories, such as linear algebra and probability, turn up almost everywhere.</answer>
     <use>For students who ask what a theory is good for.</use>

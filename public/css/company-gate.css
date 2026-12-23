@@ -166,8 +166,8 @@
   background-color: var(--panel-fill, var(--company-color));
 }
 
-/* Intaglio Press: an engraving between the gate and Welcome, with the words above and below; it links to
-   intaglio.parkuslabs.com. The picture is a line mask drawn at the sine field's 4px pitch and laid on the
+/* Lightweight Globe and Intaglio Press: engravings between the gate and Welcome, with the words above and below; they
+   link to /globe/ and intaglio.parkuslabs.com. Each picture is a line mask drawn at the sine field's 4px pitch and laid on the
    field's lines by js/company-gate-press.js, so its lines run on from the background. */
 .company-gate__press {
   display: grid;
@@ -194,6 +194,12 @@
   mask: url("../images/intaglio-capital.webp") no-repeat;
   mask-size: 767px 520px;
   mask-position: var(--press-x, 50%) var(--press-y, 50%);
+}
+.company-gate__press + .company-gate__press { margin-block-start: 0; }
+/* The Earth, engraved on the field's own grid; a narrow screen gets a smaller engraving, so the whole disc fits and the lines keep their size. */
+.company-gate__press-plate--globe { mask-image: url("../images/intaglio-globe.webp"); mask-size: 520px 520px; }
+@media (max-width: 42rem) {
+  .company-gate__press-plate--globe { height: 304px; mask-image: url("../images/intaglio-globe-small.webp"); mask-size: 304px 304px; }
 }
 .company-gate__press:is(:focus-visible, :active) .company-gate__press-plate { background-color: var(--dollar); }
 @media (hover: hover) and (pointer: fine) {
