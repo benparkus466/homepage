@@ -133,6 +133,15 @@
     <answer>Sounds change by rule and old words are replaced, a little in every century.</answer>
     <use>For readers who wonder why English and Persian have words in common.</use>
   </work>
+  <work id="PROJECTS-INTERACTIVE-20261224-7" status="issued">
+    <title>Bach, Voice by Voice</title>
+    <kind>interactive page</kind>
+    <scope>Eleven pieces, the orthodox way on classical instruments or the blasphemous way on synthesizers with drums. Every voice has its own line in a moving score and its own sound, and can play alone or fall silent.</scope>
+    <site href="bach/"/>
+    <question>How many melodies does Bach play at the same time?</question>
+    <answer>Three to seven in these pieces, and each of them can be heard alone.</answer>
+    <use>For listeners who lose the middle voices when everything sounds the same.</use>
+  </work>
 
   <work id="ESSAYS-PHILOSOPHY-20261130" status="draft">
     <title>The Good and the World of Ideas</title>
