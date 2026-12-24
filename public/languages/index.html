@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How Languages Grow Apart · parkuslabs</title>
+<meta name="description" content="One word in 159 Indo-European languages, on a dated family tree and on a map, with recordings by native speakers.">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="languages.css">
+</head>
+<body>
+<a class="back" href="/">Return to parkuslabs</a>
+<header>
+<h1>How Languages Grow Apart</h1>
+<p>English, Persian, Russian and Hindi were once a single language. Pick a word and see how far it has come. Words that go back to the same old root have the same colour.</p>
+</header>
+<nav id="words" aria-label="Words"></nav>
+<main id="top">
+<section id="stage">
+<div class="bar"><div id="views" role="group" aria-label="View"><button data-v="tree" aria-pressed="true">Family tree</button><button data-v="map" aria-pressed="false">Map</button></div><label id="lab">Show <select id="show"></select></label></div>
+<div id="dock"><button id="mini" hidden></button><div id="time"><button id="play">Play</button><input id="t" type="range" min="0" max="8100" step="50" value="0" aria-label="Years ago"><output id="when" for="t">Today</output></div></div>
+<div id="fig"></div>
+</section>
+<aside id="card" aria-live="polite"></aside>
+</main>
+<section id="laws">
+<h2>Sounds change by rule</h2>
+<p>Languages do not grow apart word by word. A sound changes in all words at once, and so the difference between two languages can be written down as a short list of rules. Choose a pair and look at the marked letters.</p>
+<div id="pairs" role="group" aria-label="Pairs of languages"></div>
+<div id="law"></div>
+</section>
+<section id="origin">
+<h2>Where did it begin?</h2>
+<p>Nobody wrote the first language down, and its home is still disputed. Three answers are on the table.</p>
+<div id="homes"></div>
+<p>The dates in the tree above come from the study behind the third answer. In 2025 Alexei Kassian and George Starostin objected to both the dates and the order of the branches, and blamed in part the way in which related words were counted. An earlier study by Will Chang and others, which fixed some old languages as the ancestors of living ones, had arrived at the time of the steppe. So the outer branches of the tree are safe ground, and the centre is not.</p>
+</section>
+<footer>
+<h2>About this page</h2>
+<p>The words and their roots come from <a href="https://iecor.clld.org/">IE-CoR</a>, a database of 170 meanings in 160 Indo-European languages made by more than 80 specialists (CC BY 4.0). Old French has no place in the published tree, so 159 languages are shown. The page uses the most common word for each meaning in that database, and the first one where there are several.</p>
+<p>The tree and its dates are those of <a href="https://doi.org/10.1126/science.abg0818">Heggarty and others, 2023</a> (<a href="https://zenodo.org/record/8147476">files</a>, CC BY 4.0). It is a summary of many thousands of possible trees. A dashed branch was found in fewer than half of them, so the order of the earliest splits is not known. The colours of the inner branches are the simplest guess that fits the words at the ends.</p>
+<p>A place on the map stands for a whole language area. It shows where a language is or was spoken, and not where its ancestors lived. Forms with a star, such as *trei̯-, are reconstructed and were never written down.</p>
+<p>The coastline is from Natural Earth. The sound rules are standard ones and can be found in Benjamin Fortson’s <i>Indo-European Language and Culture</i> (2010).</p>
+<details id="voices"><summary>Recordings</summary><p>The recordings were made by the volunteers named here, most of them for the Lingua Libre project. They are played straight from Wikimedia Commons, which is asked for a file only when somebody clicks. A small triangle marks the languages that can be heard.</p><ul></ul></details>
+<h2>Sources on the origin</h2>
+<p><a href="https://doi.org/10.1038/nature14317">Haak and others, 2015</a>. <a href="https://doi.org/10.1038/s41586-024-08531-5">Lazaridis and others, 2025</a>. <a href="https://doi.org/10.1126/science.1219669">Bouckaert and others, 2012</a>. <a href="https://doi.org/10.1353/lan.2015.0005">Chang and others, 2015</a>. <a href="https://doi.org/10.1126/science.abg0818">Heggarty and others, 2023</a>. <a href="https://doi.org/10.1057/s41599-025-04986-7">Kassian and Starostin, 2025</a>.</p>
+</footer>
+<script type="module" src="languages.js"></script>
+</body>
+</html>

@@ -774,7 +774,7 @@ NAME_OK = re.compile(r'<a class="logo"[^>]*>PARKUS</a>|<header><b>HQ</b><div><sp
 
 def hand_made():
     """Pages that are written straight into public/, with their scripts and styles."""
-    return [p for d in ('telos', 'ko/telos', 'globe', 'myths', 'maths', 'lightweight-globe', 'lightweight-globe/*')
+    return [p for d in ('telos', 'ko/telos', 'globe', 'myths', 'maths', 'markov', 'philosophy', 'languages', 'lightweight-globe', 'lightweight-globe/*')
             for p in sorted(OUT.glob(d + '/*.*')) if p.suffix in ('.html', '.xml', '.json', '.js', '.css')]
 
 

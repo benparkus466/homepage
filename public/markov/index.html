@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Walk Without Memory · parkuslabs</title>
+<meta name="description" content="Markov chains you can touch. A thousand dots move by chance, and change the chances yourself to see where they settle.">
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="markov.css">
+</head>
+<body>
+<a class="back" href="/">Return to parkuslabs</a>
+<header>
+<h1>A Walk Without Memory</h1>
+<p>In a Markov chain the next step depends only on where you are, not on how you got there. Half of these dots start in one place and half in another. Watch whether it still matters after a while.</p>
+</header>
+
+<main>
+<div class="tabs" id="tabs" role="group" aria-label="Examples"></div>
+<section class="stage" aria-label="Markov chain">
+<div class="pic"><canvas id="cv" role="img"></canvas><p class="tip">Drag a percentage left or right to change it.</p></div>
+<div class="side">
+<p id="what"></p>
+<div class="run"><button id="play" class="big">Start</button><button id="one">One step</button><button id="again">Start over</button></div>
+<p class="n">Step <b id="n">0</b></p>
+<div id="bars"></div>
+<svg id="gap" viewBox="0 0 380 120" role="img" aria-label="Difference between the two halves at each step"></svg>
+<p class="cap">How different the two halves are. The line is the calculation, the dots are the walkers.</p>
+<p id="say" aria-live="polite"></p>
+</div>
+</section>
+<details class="mx"><summary>All chances as a table</summary><div id="table"></div><p>Each row adds up to 100%. Change one number and the others in its row make room. In symbols, the long run is the row of shares <i>π</i> that one more step leaves as it is: <math><mi>π</mi><mi>P</mi><mo>=</mo><mi>π</mi></math>.</p></details>
+</main>
+
+<section class="part" id="onegin">
+<div class="txt">
+<h2>It began with a poem</h2>
+<p>In 1913 Andrey Markov counted the first 20,000 letters of Pushkin’s <i>Eugene Onegin</i> by hand. He marked each one as a vowel or a consonant and asked how often one follows the other.</p>
+<p>His rival Pavel Nekrasov had claimed that averages settle down only when events do not depend on each other. Letters do depend on each other. A vowel is rarely followed by another vowel. Markov showed that the average settles down all the same.</p>
+<div class="run"><button id="read" class="big">Count the letters</button></div>
+</div>
+<div class="count">
+<div id="poem" lang="ru" aria-hidden="true"></div>
+<svg id="share" viewBox="0 0 640 170" role="img" aria-label="Share of vowels among the letters counted so far"></svg>
+<table><thead><tr><th></th><th>By hand, 1913</th><th>On this page</th></tr></thead><tbody>
+<tr><td>Letters</td><td>20,000</td><td id="c0">0</td></tr>
+<tr><td>Vowels</td><td>8,638</td><td id="c1">0</td></tr>
+<tr><td>Vowel after a vowel</td><td>1,104</td><td id="c2">0</td></tr>
+<tr><td>Chance of a vowel after a vowel</td><td>12.8%</td><td id="c3"></td></tr>
+<tr><td>Chance of a vowel after a consonant</td><td>66.3%</td><td id="c4"></td></tr>
+</tbody></table>
+</div>
+</section>
+
+<section class="part" id="write">
+<div class="txt">
+<h2>A chain that writes</h2>
+<p>Take a book and a memory of a few letters. Find every place in the book where these letters stand, look at what comes next, and pick one of them by chance. Then do it again.</p>
+<label for="mem">Memory<output id="memo"></output></label><input type="range" id="mem" min="0" max="8" value="3">
+<div class="run"><button id="go" class="big">Write</button><button id="wipe">Clear</button></div>
+<p id="copy"></p>
+<details><summary>Use another text</summary><textarea id="own" rows="5" placeholder="Paste a few pages in any language. The text stays on your device."></textarea></details>
+</div>
+<div class="paper">
+<p id="out" aria-live="off"></p>
+<div id="next"></div>
+</div>
+</section>
+
+<footer>
+<h2>About this page</h2>
+<p>Everything runs in your browser. The chances for the weather are made up, those for the letters come from the poem, and the web pages follow the rule that Google published in 1998, with 15% random jumps. Arrows below 5% are left out of the picture and stand in the table. Markov’s own count of vowels only comes out when the Russian letter й is counted as one, so this page does the same. The modern spelling explains the small remaining difference.</p>
+<h2>Sources</h2>
+<ul>
+<li>Markov, 1913, in English 2006. <a href="https://doi.org/10.1017/S0269889706001074">An Example of Statistical Investigation of the Text Eugene Onegin Concerning the Connection of Samples in Chains</a></li>
+<li>Hayes, 2013. <a href="https://www.americanscientist.org/article/first-links-in-the-markov-chain">First Links in the Markov Chain</a></li>
+<li>Brin and Page, 1998. <a href="https://doi.org/10.1016/S0169-7552(98)00110-X">The anatomy of a large-scale hypertextual Web search engine</a></li>
+<li>Shannon, 1948. <a href="https://doi.org/10.1002/j.1538-7305.1948.tb01338.x">A Mathematical Theory of Communication</a></li>
+<li>Pushkin, Eugene Onegin, <a href="https://ru.wikisource.org/wiki/Евгений_Онегин_(Пушкин)">Wikisource</a>. Carroll, Alice’s Adventures in Wonderland, <a href="https://www.gutenberg.org/ebooks/11">Project Gutenberg</a></li>
+</ul>
+</footer>
+<script type="module" src="markov.js"></script>
+</body>
+</html>
