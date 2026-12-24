@@ -9,6 +9,7 @@ header,#routes,.bar,main,footer{max-width:1640px;margin:0 auto;padding-left:32px
 header{padding-top:3vh;padding-bottom:36px}
 h1{font-size:clamp(42px,6.6vw,104px);line-height:.98;letter-spacing:-.045em;margin:0 0 24px}
 header p{max-width:680px;margin:0;font-size:20px}
+.two{display:flex;margin-top:26px}.two a{border:1px solid var(--ink);padding:9px 20px;font-size:18px;text-decoration:none}.two a+a{border-left:0}.two [aria-current]{background:var(--ink);color:#fff}.two a:not([aria-current]):hover{background:var(--b);border-color:var(--b);color:#fff}
 #routes{display:flex;flex-wrap:wrap;gap:4px 26px;font-size:18px}
 #routes button{padding:6px 0;border-bottom:2px solid transparent;color:var(--soft)}#routes button:hover{color:var(--ink)}#routes [aria-pressed=true]{color:var(--ink);font-weight:700;border-color:var(--ink)}
 .bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 30px;margin-top:14px;font-size:15px;color:var(--soft)}
@@ -31,7 +32,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:52px;padding-top
 #card ol{margin:0 0 14px;padding:0;list-style:none;counter-reset:s}#card ol li{counter-increment:s;position:relative;padding-left:26px;margin-bottom:7px}#card ol li:before{content:counter(s);position:absolute;left:0;color:var(--soft)}
 #card .w{font-size:15px;margin:0 0 18px;color:var(--soft)}#card .w a{color:var(--ink)}#card .w a:hover{color:var(--b)}
 #card h3{font-size:15px;font-weight:400;color:var(--soft);margin:18px 0 0;padding-top:12px;border-top:1px solid var(--line)}
-#card .e{margin:10px 0 0;font-size:16px;line-height:1.42}#card .e button{font-weight:700;border-bottom:1px solid;line-height:1.15}#card .e button:hover{color:var(--b)}
+#card .e{margin:10px 0 0;font-size:16px;line-height:1.42}#card .e button,#card .e a{font-weight:700;border-bottom:1px solid;line-height:1.15}#card .e button:hover{color:var(--b)}
 .walk{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid var(--line);font-size:15px;color:var(--soft)}.walk button{background:var(--ink);color:#fff;padding:9px 18px;font-size:16px}.walk button:hover{background:var(--b)}.walk button:disabled{background:#ccc;cursor:default}.walk div{display:flex;gap:8px}
 footer{padding-top:90px;padding-bottom:90px}footer h2{font-size:20px;margin:0 0 10px}footer p{max-width:740px;font-size:15px;color:#444;margin:0 0 14px}
 @media(max-width:1240px){main{grid-template-columns:minmax(0,1fr) 340px;gap:32px}.lane>button{font-size:14.5px}#card h2{font-size:31px}}

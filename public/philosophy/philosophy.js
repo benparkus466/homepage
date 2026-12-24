@@ -1,4 +1,5 @@
 import { F, N, E, R } from './data.js';
+import { P } from './positions/data.js';
 const $ = s => document.querySelector(s), ids = Object.keys(N), map = $('#map'), web = $('#web'), card = $('#card'), narrow = matchMedia('(max-width:960px)');
 $('#many').textContent = ids.length; const YEAR = [[1890, 0], [1910, .075], [1935, .13], [1948, .21], [1960, .41], [1970, .56], [1982, .79], [1990, .88], [2008, 1]];
 const at = y => { let i = 1; while (YEAR[i][0] < y) i++; const [a, p] = YEAR[i - 1], [b, q] = YEAR[i]; return p + (q - p) * (y - a) / (b - a); };
@@ -33,11 +34,13 @@ function light(id) {
 }
 
 // ================================================================ the card
+const sides = {}; for (const p of P) p.stops.forEach((s, i) => { if (s.idea) (sides[s.idea] ||= []).push([p, s, i]); });
 const SAY = { x: ['Against', 'Against it'], b: ['Builds on', 'Built on it'], d: ['Differs from', 'Differs from it'] };
 function open(id, still) {
   me = id; const [n, y, a, f, c, steps, work, link] = N[id], old = E.filter(e => e[0] === id), late = E.filter(e => e[1] === id).sort((p, q) => N[p[0]][1] - N[q[0]][1]), row = (e, k) => `<p class="e"><span class="${e[2]}">${SAY[e[2]][k]}</span> <button data-i="${e[k ? 0 : 1]}">${N[e[k ? 0 : 1]][0]}</button> ${N[e[k ? 0 : 1]][1]}. ${e[3]}</p>`;
   const path = road !== null ? R[road][1] : null, i = path ? path.indexOf(id) : -1;
-  card.innerHTML = (i >= 0 ? `<div class="walk"><span>${i + 1} of ${path.length}</span><div><button data-go="${i - 1}"${i ? '' : ' disabled'}>Back</button><button data-go="${i + 1}"${i < path.length - 1 ? '' : ' disabled'}>Next</button></div></div>` : '') + `<p class="f">${F[f]}</p><h2 tabindex="-1">${n}</h2><p class="a">${a}, ${y}</p><p class="c">${c}</p><ol>${steps.map(s => `<li>${s}</li>`).join('')}</ol><p class="w"><a href="${link}" target="_blank" rel="noopener">${work}</a></p>` + (old.length ? '<h3>What it answers</h3>' + old.map(e => row(e, 0)).join('') : '') + (late.length ? '<h3>What came after</h3>' + late.map(e => row(e, 1)).join('') : '');
+  card.innerHTML = (i >= 0 ? `<div class="walk"><span>${i + 1} of ${path.length}</span><div><button data-go="${i - 1}"${i ? '' : ' disabled'}>Back</button><button data-go="${i + 1}"${i < path.length - 1 ? '' : ' disabled'}>Next</button></div></div>` : '') + `<p class="f">${F[f]}</p><h2 tabindex="-1">${n}</h2><p class="a">${a}, ${y}</p><p class="c">${c}</p><ol>${steps.map(s => `<li>${s}</li>`).join('')}</ol><p class="w"><a href="${link}" target="_blank" rel="noopener">${work}</a></p>` + (old.length ? '<h3>What it answers</h3>' + old.map(e => row(e, 0)).join('') : '') + (late.length ? '<h3>What came after</h3>' + late.map(e => row(e, 1)).join('') : '')
+    + (sides[id] ? '<h3>The two sides</h3>' + sides[id].map(([p, s, i]) => `<p class="e"><a href="positions/#${p.id}-${i + 1}">${p.title || p.name.join(' and ').replace(/ and ./, m => m.toLowerCase())}</a> ${s.q}</p>`).join('') : '');
   if (narrow.matches) { btn[id].after(card); if (!still) btn[id].scrollIntoView({ block: 'start' }); } else if (card.parentElement !== $('main')) $('main').append(card);
   light(id); if (!still) history.replaceState(null, '', '#' + id);
 }
