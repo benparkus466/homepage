@@ -7,7 +7,7 @@ import { INST, strip, play, warm, fetchSound, fits, kit, beats } from './synth.j
 const $ = s => document.querySelector(s), U = 96, ink = '#111', COL = ['#257de0', '#f47230', '#00a888', '#d99400', '#e0558f', '#008a17', '#7d55d6'];
 const PIECES = [...FREE.slice(0, 3), ...ITALIAN, ...FREE.slice(3), ...CONCERTO, ...ARIOSO, AIR];
 for (const p of PIECES) {
-  p.v = p.v.map(a => { const n = []; for (let k = 0, t = 0; k < a.length; k += 3) { t += a[k]; n.push({ t: t / U, e: (t + a[k + 1]) / U, p: a[k + 2] }); } n.lo = Math.min(...n.map(x => x.p)); n.hi = Math.max(...n.map(x => x.p)); n.long = Math.max(...n.map(x => x.e - x.t)); n.mean = n.reduce((s, x) => s + x.p, 0) / n.length; return n; }); p.lo = Math.min(...p.v.map(v => v.lo)); p.hi = Math.max(...p.v.map(v => v.hi)); p.drums = beats(p); p.kicks = p.drums.filter(e => e.n === 'kick').map(e => e.b);
+  p.v = p.v.map(a => { const n = []; for (let k = 0, t = 0; k < a.length; k += 3) { t += a[k]; n.push({ t: t / U, e: (t + a[k + 1]) / U, p: a[k + 2] }); } n.lo = Math.min(...n.map(x => x.p)); n.hi = Math.max(...n.map(x => x.p)); n.long = Math.max(...n.map(x => x.e - x.t)); n.mean = n.reduce((s, x) => s + x.p, 0) / n.length; return n; }); p.lo = Math.min(...p.v.map(v => v.lo)); p.hi = Math.max(...p.v.map(v => v.hi)); p.drums = beats(p);
   // beats to seconds, with the slower places
   const cut = [0, ...p.slow.flatMap(s => s.slice(0, 2)), p.end].sort((a, b) => a - b); p.map = [[0, 0]]; for (let i = 1; i < cut.length; i++) { if (cut[i] === cut[i - 1]) continue; const m = (cut[i] + cut[i - 1]) / 2, f = p.slow.find(s => s[0] <= m && m < s[1])?.[2] || 1, l = p.map.at(-1); p.map.push([cut[i], l[1] + (cut[i] - l[0]) * 60 / p.bpm * f]); } p.sec = p.map.at(-1)[1];
 }
@@ -51,31 +51,19 @@ function stop() { pos = here(); on = false; clearInterval(timer); hush(); $('#pl
 let waits = false; async function toggle() { if (on) { stop(); return draw(); } if (waits) return; audio(); wire(); const p = P; waits = true; $('#play').textContent = 'Loading'; try { await ctx.resume(); await Promise.all(V.map(v => fetchSound(ctx, v.k))); } catch { } waits = false; $('#play').textContent = 'Play'; if (p === P && !on) start(pos >= P.sec - .05 ? 0 : pos); }
 function seek(s) { s = Math.max(0, Math.min(P.sec - .05, s)); if (on) { hush(); start(s); } else { pos = s; draw(); } }
 
-// ================================================================ the score
+// ================================================================ the strip with the whole piece
 const mix = (c, k) => { const n = parseInt(c.slice(1), 16); return `rgb(${[n >> 16, n >> 8 & 255, n & 255].map(x => Math.round(x + (255 - x) * k)).join()})`; }, LINE = COL.map(c => mix(c, .66));
-const score = $('#score'), whole = $('#whole'); let still;
+const whole = $('#whole'); let still;
 function fit(c) { const d = Math.min(2, devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); } const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); return [g, w, h]; }
 const quiet = v => v.mute || V.some(x => x.solo) && !v.solo;
 function overview() { const [g, w, h] = fit(whole); still = document.createElement('canvas'); still.width = whole.width; still.height = whole.height; const s = still.getContext('2d'), d = whole.width / w, pad = 32 * Math.min(1, w / 900); s.scale(d, d); whole.pad = pad; const X = b => pad + secAt(b) / P.sec * (w - 2 * pad), Y = p => h - 9 - (p - P.lo) / (P.hi - P.lo) * (h - 18); V.forEach((v, i) => { s.fillStyle = quiet(v) ? '#e6e6e6' : COL[i]; for (const n of v.n) { const x = X(n.t); s.fillRect(x, Y(n.p) - 1.1, Math.max(1, X(n.e) - x - .3), 2.2); } }); }
+const sounding = (v, b) => { let l = 0, r = v.n.length; while (l < r) { const m = l + r >> 1; if (v.n[m].t <= b) l = m + 1; else r = m; } for (let k = l - 1; k >= 0 && v.n[k].t >= b - v.n.long; k--) if (v.n[k].e > b) return true; return false; };
 function draw() {
-  const sec = heard(), b = beatAt(sec), [g, w, h] = fit(score), phone = w < 700, px = P.px * (phone ? .72 : 1), x0 = w * (phone ? .3 : .36), rows = P.hi - P.lo + 5, rh = h / rows, th = Math.min(11, Math.max(5, rh * .92)), X = t => x0 + (t - b) * px, Y = p => h - (p - P.lo + 2.2) * rh, from = b - x0 / px, to = b + (w - x0) / px;
-  let kick = 0; if (on && drums) { let l = 0, r = P.kicks.length; while (l < r) { const m = l + r >> 1; if (P.kicks[m] <= b) l = m + 1; else r = m; } if (l) kick = Math.exp(-(sec - secAt(P.kicks[l - 1])) / speed * 9); }
-  g.clearRect(0, 0, w, h); g.fillStyle = ink; g.fillRect(x0 - .75 - kick, 0, 1.5 + 2 * kick, h); g.font = `${phone ? 13 : 14.5}px Helvetica,Arial,sans-serif`; g.textBaseline = 'alphabetic'; const names = [];
-  V.forEach((v, i) => {
-    let k = 0, hiK = v.n.length; while (k < hiK) { const m = k + hiK >> 1; if (v.n[m].t < from - v.n.long) k = m + 1; else hiK = m; } const dim = quiet(v); let sounds = false;
-    g.strokeStyle = dim ? '#eee' : LINE[i]; g.lineWidth = 1.4; g.beginPath(); for (let j = k; j < v.n.length - 1 && v.n[j].t < to; j++) { const a = v.n[j], c = v.n[j + 1]; if (c.t >= a.e - .02 && c.t - a.e < .3) { g.moveTo(X(a.e) - 2, Y(a.p)); g.lineTo(X(c.t) + 1, Y(c.p)); } } g.stroke();
-    for (let j = k; j < v.n.length && v.n[j].t < to; j++) { const n = v.n[j], x = X(n.t), l = Math.max(2, (n.e - n.t) * px - 1.5), now = on && n.t <= b && n.e > b && !dim; if (now) sounds = true; const t = now ? th + 6 + 8 * kick : th; g.fillStyle = dim ? '#e4e4e4' : COL[i]; g.fillRect(x, Y(n.p) - t / 2, l, t); if (now) { g.strokeStyle = ink; g.lineWidth = 2; g.strokeRect(x, Y(n.p) - t / 2, l, t); } }
-    if (b < .01 && !on && v.n[0].t < 4) names.push([v.name, Y(v.n[0].p) + 5]);
-    if (v.lit !== sounds) { v.lit = sounds; v.el.classList.toggle('on', sounds); }
-  });
-  g.textAlign = 'right'; g.fillStyle = ink; let low = 0; for (const [t, y] of names.sort((a, c) => a[1] - c[1])) { low = Math.max(low + 17, y); g.fillText(t, x0 - 12, Math.min(low, h - 4)); } g.textAlign = 'left';
+  const sec = heard(), b = beatAt(sec); for (const v of V) { const x = on && !quiet(v) && sounding(v, b); if (v.lit !== x) { v.lit = x; v.el.classList.toggle('on', x); } }
   const [o, ow, oh] = fit(whole); o.clearRect(0, 0, ow, oh); if (still?.width) o.drawImage(still, 0, 0, ow, oh); const pd = whole.pad, xx = pd + sec / P.sec * (ow - 2 * pd); o.fillStyle = ink; o.fillRect(xx - 1, 0, 2, oh);
   const f = s => `${s / 60 | 0}:${String(Math.floor(s % 60)).padStart(2, 0)}`; $('#time').textContent = `${f(sec / speed)} / ${f(P.sec / speed)}`; whole.setAttribute('aria-valuemax', Math.round(P.sec)); whole.setAttribute('aria-valuenow', Math.round(sec)); whole.setAttribute('aria-valuetext', $('#time').textContent);
 }
 function frame() { if (!on) return; draw(); requestAnimationFrame(frame); }
-let drag; score.onpointerdown = e => { drag = { x: e.clientX, b: beatAt(here()), was: on, moved: false }; score.setPointerCapture(e.pointerId); };
-score.onpointermove = e => { if (!drag) return; const d = e.clientX - drag.x; if (!drag.moved && Math.abs(d) < 5) return; if (!drag.moved) { drag.moved = true; if (on) stop(); } const b = Math.max(0, Math.min(P.end - .1, drag.b - d / (P.px * (score.clientWidth < 700 ? .72 : 1)))); pos = secAt(b); draw(); };
-score.onpointerup = score.onpointercancel = e => { const d = drag; drag = null; if (!d) return; if (d.moved) { if (d.was) start(pos); } else if (e.type === 'pointerup') toggle(); };
 const spot = e => seek((e.clientX - whole.getBoundingClientRect().left - whole.pad) / (whole.clientWidth - 2 * whole.pad) * P.sec); let slide = false; whole.onpointerdown = e => { slide = true; whole.setPointerCapture(e.pointerId); spot(e); }; whole.onpointermove = e => { if (slide) spot(e); }; whole.onpointerup = whole.onpointercancel = () => slide = false;
 whole.onkeydown = e => { const d = { ArrowLeft: -5, ArrowRight: 5, PageDown: -20, PageUp: 20 }[e.key]; if (e.key === 'Home') seek(0); else if (d) seek(here() + d); else return; e.preventDefault(); };
 addEventListener('keydown', e => { if (e.key === ' ' && way && !e.target.closest('button,select,input,a')) { e.preventDefault(); toggle(); } });
@@ -106,5 +94,5 @@ function route() {
 $('#pieces').onclick = e => { const b = e.target.closest('button'); if (b) open(PIECES.find(p => p.id === b.dataset.i)); };
 $('#sets').onclick = e => { const b = e.target.closest('button'); if (b) { WAYS[way].set = b.textContent; choose(setOf(b.textContent)); } };
 $('#play').onclick = toggle; $('#drums').onclick = () => beat(!drums); $('#soft').onclick = () => gentle(!soft); $('#tempo input').oninput = e => { const s = here(); speed = e.target.value / 100; $('#tempo output').textContent = e.target.value + '%'; if (on) { hush(); start(s); } else draw(); };
-document.addEventListener('visibilitychange', tick); new ResizeObserver(() => { if (way) { overview(); draw(); } }).observe(score); addEventListener('hashchange', route); route();
+document.addEventListener('visibilitychange', tick); new ResizeObserver(() => { if (way) { overview(); draw(); } }).observe(whole); addEventListener('hashchange', route); route();
 export const player = { get now() { return { way, on, sec: here(), heard: heard(), live: live.size, ctx, V, P, soft, drums, bus }; }, open, choose, setOf, seek, toggle, secAt, beatAt, PIECES, INST, COL, LINE, sets, quiet, fetchSound }; // for the console

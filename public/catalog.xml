@@ -134,13 +134,13 @@
     <use>For readers who wonder why English and Persian have words in common.</use>
   </work>
   <work id="PROJECTS-INTERACTIVE-20261224-7" status="issued">
-    <title>Bach, Voice by Voice</title>
+    <title>Bach as a Map</title>
     <kind>interactive page</kind>
-    <scope>Eleven pieces, the orthodox way on classical instruments or the blasphemous way on synthesizers with drums. Every voice has its own line in a moving score and its own sound, and can play alone or fall silent.</scope>
+    <scope>Eleven pieces, the orthodox way on classical instruments or the blasphemous way on synthesizers with drums. One map shows the way from chord to chord, another joins the passages that come back. Every voice has its own sound and can play alone or fall silent.</scope>
     <site href="bach/"/>
-    <question>How many melodies does Bach play at the same time?</question>
-    <answer>Three to seven in these pieces, and each of them can be heard alone.</answer>
-    <use>For listeners who lose the middle voices when everything sounds the same.</use>
+    <question>Where does a piece by Bach go, and what does it come back to?</question>
+    <answer>It moves among eight to twenty chords and keeps returning to its home chord. In most of the pieces whole passages come back too.</answer>
+    <use>For listeners who want to see where they are in a piece without reading a score.</use>
   </work>
 
   <work id="ESSAYS-PHILOSOPHY-20261130" status="draft">

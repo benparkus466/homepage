@@ -3,39 +3,46 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bach, Voice by Voice · parkuslabs</title>
-<meta name="description" content="Bach the orthodox way, on classical instruments, or the blasphemous way, on synthesizers with drums. Every voice can have its own sound, play alone or be silent.">
+<title>Bach as a Map · parkuslabs</title>
+<meta name="description" content="Pieces by Bach as a map of chords and a circle of returning passages, the orthodox way on classical instruments or the blasphemous way on synthesizers with drums.">
 <link rel="icon" href="/favicon.svg">
 <link rel="stylesheet" href="bach.css">
 </head>
 <body>
-<a class="back" href="/">Return to parkuslabs</a>
-<header>
-<h1>Bach, Voice by Voice</h1>
-<nav id="way" class="in" aria-label="Way"><a href="#orthodox">The orthodox way</a><a href="#blasphemous">The blasphemous way</a></nav>
-<p>In most of Bach’s music several melodies run at the same time. <span class="out">There are two ways to hear them here.</span><span class="in or">Here each of them has an instrument of its own. Change an instrument while the music plays, hear one voice alone, or take it away.</span><span class="in bl">Here each of them has a synthesizer of its own. Change a sound while the music plays, hear one voice alone, or take it away. Drums can be added.</span></p>
+<a class="back out" href="/">Return to parkuslabs</a>
+<header class="out">
+<h1>Bach as a Map</h1>
+<p>The music is not drawn from left to right here. It walks from chord to chord and comes back to places where it has been. There are two ways to hear it.</p>
 </header>
 <nav id="ways" class="out" aria-label="Two ways to hear Bach">
 <a href="#orthodox"><b>The orthodox way</b><span>Strings, winds, brass, harpsichord, piano and organ. Eleven pieces.</span></a>
 <a href="#blasphemous"><b>The blasphemous way</b><span>Synthesizers, and drums if you want them. Ten pieces. Jesu, Joy of Man’s Desiring is strictly forbidden.</span></a>
 </nav>
-<nav id="pieces" class="in" aria-label="Pieces"></nav>
-<section id="stage" class="in" aria-label="Score">
-<div class="bar"><button id="play">Play</button><output id="time">0:00</output><label id="tempo">Speed <input type="range" min="50" max="150" step="5" value="100" aria-label="Speed in percent"><output>100%</output></label><button id="drums" aria-pressed="false">Drums</button><button id="soft" aria-pressed="false">Soft start</button></div>
-<canvas id="score" aria-hidden="true"></canvas>
-<canvas id="whole" role="slider" tabindex="0" aria-label="Place in the piece" aria-valuemin="0"></canvas>
-</section>
 <main class="in">
-<section aria-label="Voices"><div id="sets" role="group" aria-label="All voices together"></div><div id="voices"></div></section>
-<article id="text" aria-live="polite"></article>
+<section class="top">
+<a class="back" href="/">Return to parkuslabs</a>
+<h1>Bach as a Map</h1>
+<nav id="way" aria-label="Way"><a href="#orthodox">The orthodox way</a><a href="#blasphemous">The blasphemous way</a></nav>
+<nav id="pieces" aria-label="Pieces"></nav>
+<div class="bar"><button id="play">Play</button><output id="time">0:00</output><button id="drums" aria-pressed="false">Drums</button><button id="soft" aria-pressed="false">Soft start</button><label id="tempo">Speed <input type="range" min="50" max="150" step="5" value="100" aria-label="Speed in percent"><output>100%</output></label></div>
+<div id="views" role="group" aria-label="Kind of map"><button data-v="chords">Chords</button><button data-v="returns">Returns</button></div>
+</section>
+<section class="map" aria-label="Map"><canvas id="map" role="img" aria-label="Map of the piece"></canvas></section>
+<section class="rest" aria-label="Explanation and voices">
+<p id="say"></p>
+<p id="how"></p>
+<canvas id="whole" role="slider" tabindex="0" aria-label="Place in the piece" aria-valuemin="0"></canvas>
+<article id="text"></article>
+<div id="sets" role="group" aria-label="All voices together"></div><div id="voices"></div>
+</section>
 </main>
 <footer class="in">
 <h2>About this page</h2>
-<p>Each stripe is a note. The higher it lies, the higher it sounds, and the longer it is, the longer it lasts. Soft start lets every note swell instead of hitting at once.</p>
+<p>The chords and the returning passages were found by a program. It compares the notes of every beat with the 24 major and minor chords, so a musician may hear some places differently. In the small strip and in the ring of Returns every stripe is a note. Soft start lets every note swell instead of hitting at once.</p>
 <p>The orthodox way plays real recordings from <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noopener">VSCO 2 Community Edition</a> and the <a href="https://github.com/sgossner/VCSL" target="_blank" rel="noopener">Versilian Community Sample Library</a> (CC0). Every voice offers only the instruments that reach its notes. As written means a harpsichord for the keyboard pieces, strings for the Air, both for the concerto, and a cello and a piano for the Arioso. Jesu, Joy of Man’s Desiring has only four sounds: a piano, a pipe organ, a choir and bells.</p>
 <p>The blasphemous way makes all its sounds in the browser. The choir and the bells of the orthodox way are made there too. The drums are not by Bach. They were added for this page, and the tempos were chosen for it too. The notes are played as written, without trills. The bass sounds add a tone one octave below. Where one hand plays several melodies, the outermost note counts as one part and the rest as another.</p>
 <p>Jesu, Joy of Man’s Desiring was entered from the complete edition of Bach’s works, volume 30, 1884. Its dotted notes follow the triplets, as they are usually played. The sung bass is left out, because the bass of the orchestra plays nearly the same notes. All other scores come from the <a href="https://www.mutopiaproject.org/" target="_blank" rel="noopener">Mutopia Project</a>. The preludes and the partitas are in the public domain. The Italian Concerto is the edition by Boris Dušek and Jay Anderson (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), the keyboard concerto the one by Javier Ruiz-Alma (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>), the Arioso the one by Hermógenes Hebert Pereira Oliveira (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>) and the Air the one by jeff covey (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>). For this page they were turned into lists of notes, which are under the same licences. The first part of the Air is played once instead of twice.</p>
 </footer>
-<script type="module" src="bach.js"></script>
+<script type="module" src="map.js"></script>
 </body>
 </html>
