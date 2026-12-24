@@ -2,10 +2,10 @@ import { shell, $, $$, num, clamp, phone, D, EARTH, bytes, vec, dot, RAD, lonlat
 import { HEAD, CAMERA } from '../engine.js';
 import { ray, MASS, INERTIA } from './prem.js';
 import coreView, { FULL as CO_V } from './core.js';
-import riseView from './rise.js';
+import riseView from './rise.js'; import iceView from './ice.js';
 import holeView from './hole.js';
 const X = await shell({ set: { names: false, lights: false, day: 'fixed', states: false, mode: 3, rivers: false }, view: { lo: 10, la: 18 } }), { G, S } = X, gl = G.gl, side = $('.side'), home = side.innerHTML; X.foot = 90; let now = null, T = null;
-const V = [{ id: 'drift', n: 'Drifting continents', y: '540 million years' }, { id: 'ice', n: 'Ice ages', y: '80,000 years' }, { id: 'rise', n: 'Rising seas', y: '0 to 70 metres' }, { id: 'delta', n: 'Build a river delta', y: 'interactive' }, { id: 'rivers', n: 'Rivers and borders', y: 'today' }, { id: 'hole', n: 'The deepest hole ever dug', y: '12,262 m' }, { id: 'core', n: 'Journey to the core', y: '6,371 km' }];
+const V = [{ id: 'drift', n: 'Drifting continents', y: '540 million years' }, { id: 'ice', n: 'Ice ages', y: '80,000 years' }, { id: 'rise', n: 'Rising seas', y: '0 to 70 metres' }, { id: 'arctic', n: 'Arctic sea ice', y: '1979 to 2026' }, { id: 'delta', n: 'Build a river delta', y: 'interactive' }, { id: 'rivers', n: 'Rivers and borders', y: 'today' }, { id: 'hole', n: 'The deepest hole ever dug', y: '12,262 m' }, { id: 'core', n: 'Journey to the core', y: '6,371 km' }];
 const facts = l => l.map(([a, b, id]) => `<dt>${a}</dt><dd${id ? ` id="${id}"` : ''}>${b}</dd>`).join('');
 
 // ================================================================ drifting continents
@@ -60,7 +60,7 @@ const rivers = { mode: 1, view: [10, 25, 2.9], body: `<p class="lead">Blue lines
   under() { const r = G.view.range, k = clamp(1.6 / (r + .4), .7, 1.8); G.strokes('rv', 1, [1, 1, 1, .5], k); G.strokes('rv', 2, [.40, .72, 1, .9], 1.05 * k); G.strokes('rv', 0, [0, 0, 0, .7], 3.6 * k + 1.6); G.strokes('rv', 0, [1, .80, .36, 1], 2.3 * k); } };
 
 // ================================================================ the views with a file of their own
-const ctx = { X, G, S, gl, $, $$, num, clamp, phone, facts, vec, dot, D, RAD, lonlat, time: () => T?.value ?? 0, line: () => T, side }, core = coreView(ctx), rise = riseView(ctx), hole = holeView(ctx);
+const ctx = { X, G, S, gl, $, $$, num, clamp, phone, facts, vec, dot, D, RAD, lonlat, time: () => T?.value ?? 0, line: () => T, side }, core = coreView(ctx), frozen = iceView(ctx), rise = riseView({ ...ctx, ice: frozen }), hole = holeView(ctx);
 
 // ================================================================ the river delta
 const DE_F = HEAD + `in vec2 px; uniform vec2 uHalf; uniform vec4 uBox; uniform float uDpr; uniform sampler2D uShare; out vec4 o;
@@ -77,14 +77,14 @@ const delta = { mode: 0, body: `<p class="lead">A river slows down when it meets
     $('#dam').onclick = () => { P.river = P.river ? 0 : SET[cur][1].river; put(); dam(); }; const dam = () => { $('#dam').textContent = P.river ? 'Dam the river' : 'Open the dam'; };
     $('#set').onclick = e => { const b = e.target.closest('button'); if (b) pick(+b.dataset.i); }; $('.sliders').oninput = e => { P[e.target.dataset.k] = +e.target.value; W.postMessage({ set: P }); dam(); }; $('#run').onclick = () => { if (sky) return look(false); go(!on); }; $('#again').onclick = () => { W.postMessage({ reset: ++seed }); go(true); if (sky) look(false); }; $('#see').onclick = () => look(!sky); pick(0); },
   close() { W?.postMessage({ on: false }); $('#real')?.remove(); }, hide: () => !sky && !!pic, over() { if (sky || !pic) return; const old = G.tex.uShare, w = X.w - (phone() ? 0 : X.side ?? 440), h = X.h, k = Math.min((pic.W - 4) / (w + (phone() ? 0 : 60)), pic.H / h) / G.dpr; G.tex.uShare = G.tex.delta; const pr = G.program('delta', CO_V, DE_F); G.use(pr, { uBox: [pic.W / 2 - w * G.dpr * k / 2, 0, k, 1e6] }); gl.bindVertexArray(G.none); gl.drawArrays(gl.TRIANGLES, 0, 3); G.tex.uShare = old; X.pen.clearRect(0, 0, X.w, X.h); const p = X.pen, L = 50 / k / G.dpr; p.fillStyle = '#fff'; p.fillRect(28, h - 34, L, 2); X.text('5 km', 28 + L + 10, h - 33, '#fff', '14px "IBM Plex Mono", Consolas, monospace'); } };
-for (const v of V) v.v = { drift, ice: ages, rise, delta, rivers, hole, core }[v.id];
+for (const v of V) v.v = { drift, ice: ages, rise, arctic: frozen.arctic, delta, rivers, hole, core }[v.id];
 
 // ================================================================ one page for all five
 const blank = G.tex.uMaskA; X.before = () => { G.tex.uMaskA = G.tex.uMaskB = blank; if (now?.v.look) Object.assign(G.look, now.v.look()); now?.v.before?.(); }; X.under = () => now?.v.under?.(); X.over = () => now?.v.over?.(); X.click = ll => now?.v.click?.(ll);
-async function open(k) { now?.v.close?.(); now = k; const v = k.v; X.halt(); S.mode = v.mode; S.clouds = false; document.title = k.n + ' | Geology'; history.replaceState(null, '', '#' + k.id); side.innerHTML = `<button type="button" class="other">All of geology</button><h1>${k.n}</h1>` + v.body; $('.other', side).onclick = close; if (scrollY < innerHeight) scrollTo(0, 0);
+async function open(k) { now?.v.close?.(); now = k; const v = k.v; X.halt(); S.floe = { drift: -1, ice: -1, arctic: -1, rise: 8 }[k.id]; S.thaw = 0; S.mode = v.mode; S.clouds = false; document.title = k.n + ' | Geology'; history.replaceState(null, '', '#' + k.id); side.innerHTML = `<button type="button" class="other">All of geology</button><h1>${k.n}</h1>` + v.body; $('.other', side).onclick = close; if (scrollY < innerHeight) scrollTo(0, 0);
   T?.stop(); if (T) { T.el.remove(); T = null; document.body.classList.remove('timed'); } X.every = null; if (v.foot) { T = X.timeline({ ...v.foot, change: t => now === k && v.live(t) }); v.live(v.foot.value); }
   const w = v.view; if (w) X.ease({ lo: w[0], la: w[1], range: w[2] * (phone() ? 1.25 : 1), tilt: 0, yaw: 0 }, 1400); else X.ease({ range: X.fit(), lo: k.id === 'drift' ? 0 : G.view.lo, la: k.id === 'drift' ? 0 : G.view.la, tilt: 0, yaw: 0 }, 1200); X.ask(); await v.open(); if (now === k && T && k.id !== 'core') T.play(); else if (now === k && T) setTimeout(() => now === k && T?.play(), 1500); X.ask(); }
-function close() { now?.v.close?.(); T?.stop(); if (T) { T.el.remove(); T = null; } X.every = null; now = null; S.mode = 3; S.borders = true; document.title = 'Geology'; history.replaceState(null, '', location.pathname); side.innerHTML = home; list(); X.ease({ lo: 10, la: 18, range: X.fit(), tilt: 0, yaw: 0 }, 1200); }
+function close() { now?.v.close?.(); T?.stop(); if (T) { T.el.remove(); T = null; } X.every = null; now = null; S.floe = undefined; S.thaw = 0; S.mode = 3; S.borders = true; document.title = 'Geology'; history.replaceState(null, '', location.pathname); side.innerHTML = home; list(); X.ease({ lo: 10, la: 18, range: X.fit(), tilt: 0, yaw: 0 }, 1200); }
 function list() { $('.pick', side).innerHTML = V.map((v, i) => `<li><button type="button" data-i="${i}"><b>${v.n}</b><span>${v.y}</span></button></li>`).join(''); $('.pick', side).onclick = e => { const b = e.target.closest('button'); if (b) open(V[+b.dataset.i]); }; }
 list(); const byHash = () => V.find(v => '#' + v.id === location.hash); if (byHash()) open(byHash()); addEventListener('hashchange', () => { const v = byHash(); if (v && v !== now) open(v); });
 X.key = e => { if (e.key === 'Escape' && now) close(); else if (e.key === ' ' && T && document.activeElement.tagName !== 'BUTTON') { T.el.querySelector('.play').click(); e.preventDefault(); } };

@@ -20,6 +20,7 @@
 .up .view { transform: translateY(calc(var(--out) * -1)); }
 .down .view { transform: translateY(var(--out)); }
 .on .view { transform: scale(var(--big)); opacity: 1; }
+.icons b small { display: block; margin-top: .25em; font: 500 .68em/1.2 "IBM Plex Mono", ui-monospace, monospace; letter-spacing: 0; color: #ffb765; }
 .icons a:focus-visible b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 @media (max-width: 1100px) and (min-width: 861px) { :root { --side: 46vw; --pic: min(21vh, 15vw); } .side h1 { font-size: 32px; } }
 @media (max-width: 860px) {

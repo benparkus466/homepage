@@ -1,7 +1,7 @@
 /* the pictures of vehicles */
 .fleet { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; margin-top: 14px; }
 .fleet button { display: block; width: 100%; text-align: left; }
-.fleet img { display: block; width: 100%; height: auto; aspect-ratio: 12 / 7; background: linear-gradient(#1b2229, #10151a); }
+.fleet img { display: block; width: 100%; height: auto; aspect-ratio: 12 / 7; padding: 0 calc((1 - var(--s, 1)) * 50%); object-fit: contain; object-position: 50% 72%; background: linear-gradient(#1b2229, #10151a); }
 .fleet b { display: block; margin-top: 8px; font-size: 16px; line-height: 1.25; }
 .fleet span { display: block; margin-top: 2px; font-size: 14px; line-height: 1.35; color: var(--dim); }
 .fleet button:hover b { color: var(--lamp); } .fleet button:hover img { background: linear-gradient(#2a333c, #161d23); }
@@ -19,17 +19,18 @@
 #hangar { position: fixed; inset: 0; z-index: 20; background: #0b0e11; display: grid; grid-template-columns: minmax(0, 1fr) var(--side); opacity: 0; transition: opacity .25s; overflow: hidden; }
 #hangar.on { opacity: 1; }
 #hall { position: relative; min-width: 0; overflow: hidden; } #hall canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; outline-offset: -3px; } #hall canvas:active { cursor: grabbing; }
-#hall .leave { position: absolute; z-index: 2; left: 16px; top: 14px; padding: 8px 12px; text-shadow: 0 0 6px #000, 0 0 2px #000; text-decoration: underline; text-underline-offset: .28em; text-decoration-color: var(--dim); }
+#hall .leave { position: absolute; z-index: 2; left: 16px; top: 14px; min-height: 46px; padding: 10px 20px 10px 16px; font-size: 17px; background: #eef1f4; color: #0b0e11; } #hall .leave::before { content: '←'; margin-right: .6em; } #hall .leave:hover { background: var(--lamp); color: #0b0e11; }
 #hall .wait { position: absolute; left: 0; right: 0; top: 44%; text-align: center; pointer-events: none; transition: opacity .2s; text-shadow: 0 0 6px #000; } #hall .wait[hidden] { display: none; }
 #hall .hint { position: absolute; left: 0; right: 0; bottom: 118px; text-align: center; font-size: 15px; color: #dfe5ea; text-shadow: 0 0 6px #000, 0 0 2px #000; pointer-events: none; transition: opacity .6s; }
 #row { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 4px; overflow-x: auto; padding: 24px 16px 14px; background: linear-gradient(transparent, rgb(0 0 0 / .7) 40%); scrollbar-width: thin; scrollbar-color: #4a5560 transparent; }
-#row button { flex: 0 0 116px; opacity: .72; border-bottom: 2px solid transparent; } #row img { display: block; width: 116px; height: 68px; object-fit: contain; } #row button:hover, #row [aria-current=true] { opacity: 1; } #row [aria-current=true] { border-color: var(--lamp); }
+#row button { flex: 0 0 116px; opacity: .72; border-bottom: 2px solid transparent; } #row img { display: block; width: 116px; height: 68px; padding: 0 calc((1 - var(--s, 1)) * 58px); object-fit: contain; object-position: 50% 80%; } #row button:hover, #row [aria-current=true] { opacity: 1; } #row [aria-current=true] { border-color: var(--lamp); }
 #plate { overflow-y: auto; padding: 28px var(--edge) 48px 32px; border-left: 1px solid var(--line); background: #07090c; }
 #plate h2 { font-size: 38px; line-height: 1.06; letter-spacing: -.02em; font-weight: 700; text-wrap: balance; } #plate .lead { margin-top: 14px; color: #c9d1da; }
 #plate .from { color: var(--dim); margin-top: 8px; } #plate .shown { margin-top: 12px; font-size: 15px; color: var(--lamp); }
 #plate dl { margin-top: 26px; } #plate dl div { padding: 12px 0; border-top: 1px solid var(--line); } #plate dt { color: var(--dim); font-size: 15px; } #plate dd { font-size: 19px; line-height: 1.35; font-weight: 700; } #plate dd small { display: block; margin-top: 4px; font-size: 15px; line-height: 1.45; font-weight: 400; color: #aab4be; }
 #plate .users { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px 16px; } #plate .users button { padding: 4px 0; border-bottom: 1px solid var(--dim); } #plate .users button:hover, #plate .users [aria-pressed=true] { color: var(--lamp); border-color: var(--lamp); }
 #plate h3 { margin-top: 26px; font-size: 15px; font-weight: 400; color: var(--dim); } #plate .credit { margin-top: 30px; font-size: 14px; line-height: 1.5; color: var(--dim); } #plate .tabs { margin-top: 20px; }
+#hall .near { position: absolute; z-index: 2; right: 16px; top: 14px; padding: 8px 12px; text-shadow: 0 0 6px #000, 0 0 2px #000; text-decoration: underline; text-underline-offset: .28em; text-decoration-color: var(--dim); } #hall .near[hidden] { display: none; }
 .step { position: absolute; z-index: 2; top: 42%; width: 52px; height: 72px; font-size: 34px; line-height: 72px; text-align: center; color: #cfd6dd; text-shadow: 0 0 6px #000; } .step:hover { color: var(--lamp); } .step.l { left: 6px; } .step.r { right: 6px; }
 
 /* two sums to play with, below the globe */
@@ -41,7 +42,9 @@
 @media (max-width: 860px) {
   #yard { inset: 0; padding: 44px var(--edge) 56px; } #yard text { font-size: 11px; } #yard .who { font-size: 15px; }
   #hangar { grid-template-columns: minmax(0, 1fr); grid-template-rows: 58svh minmax(0, 1fr); } #hall .hint { bottom: 92px; font-size: 14px; } #row { padding: 18px 10px 8px; } #row button { flex-basis: 88px; } #row img { width: 88px; height: 52px; }
-  #plate { padding: 20px var(--edge) 48px; border-left: 0; border-top: 1px solid var(--line); } #plate h2 { font-size: 30px; } #hall .leave { left: 6px; top: 4px; }
+  #plate { padding: 20px var(--edge) 48px; border-left: 0; border-top: 1px solid var(--line); } #plate h2 { font-size: 30px; } #hall .leave { left: 8px; top: 8px; min-height: 44px; padding: 8px 14px 8px 12px; font-size: 16px; } #hall .near { right: 6px; top: 4px; }
   .cases { grid-template-columns: minmax(0, 1fr); } .proof .cred { columns: 1; }
 }
 .pair { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 15px; } .pair th { text-align: left; font-weight: 400; color: #c9d1da; } .pair th[scope=col] { color: var(--dim); text-align: right; } .pair :is(td, th) { padding: 6px 0; border-bottom: 1px solid var(--line); } .pair td { text-align: right; font: 15px var(--mono); }
+.log .src { display: inline-block; margin: -6px 0 10px; font: 13px/1.5 var(--mono); color: var(--dim); text-decoration: underline; text-underline-offset: 3px; }
+.log .src:hover { color: var(--lamp); }

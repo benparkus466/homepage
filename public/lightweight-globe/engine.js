@@ -24,19 +24,28 @@ export function sun(t) {
 
 const K = 32, A = K - 2, BETA = 30 * RAD, TB = tan(BETA), CB = cos(BETA);
 const BORDER = [-1, -.5, 0, .5, 1].flatMap(k => [[k, -1], [k, 1], [-1, k], [1, k]]);
-const TEX = ['uDay', 'uNight', 'uHeight', 'uCloud', 'uIds', 'uShare', 'uIcon', 'uTint', 'uPatch', 'uMilky', 'uMaskA', 'uMaskB', 'uShelf', 'uMoon', 'uNames', 'uNear'];
+const TEX = ['uDay', 'uNight', 'uHeight', 'uCloud', 'uIds', 'uShare', 'uIcon', 'uTint', 'uPatch', 'uMilky', 'uMaskA', 'uMaskB', 'uShelf', 'uMoon', 'uNames', 'uNear', 'uIce'];
 export const MODES = { satellite: 0, relief: 1, ev: 2, paper: 3 };
 
 const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
 const float PI = 3.141592653589793;`;
+// Share of the sea under ice, month by month: two maps seen from above the poles, 12 for the north and 12 for the south. uFloe is the month, 0 for the middle of January, and below 0 there is no ice.
+const FLOE = `
+uniform sampler2D uIce; uniform float uFloe, uThaw;
+float floeAt(float i, vec2 k) { vec2 g = vec2(mod(i, 4.), floor(i / 4.)); return textureLod(uIce, (g + k) / vec2(4., 6.), 0.).r; }
+float floe(vec3 P) {
+  float z = abs(P.z); if (uFloe < 0. || z < .65) return 0.; float r = 2. * sqrt(max(1. - z, 0.) / (1. + z)), a = atan(P.y, P.x);
+  vec2 k = clamp(vec2(.5 + r * sin(a) / 1.8652, .5 + r * cos(a) / 1.8652), .5 / 320., 1. - .5 / 320.); float m = floor(uFloe), s = P.z > 0. ? 0. : 12.;
+  return mix(floeAt(mod(m, 12.) + s, k), floeAt(mod(m + 1., 12.) + s, k), uFloe - m) - 1.1 * uThaw;
+}`;
 const CAMERA = `
 uniform vec3 uC, uR, uU, uB; uniform float uF; uniform vec2 uHalf, uOff;
 vec4 clip(vec2 px) { return vec4((px + uOff) / uHalf, 0., 1.); }
 vec3 rel(vec3 p) { vec3 d = p - uC; return vec3(dot(d, uR), dot(d, uU), -dot(d, uB)); }
 vec2 jac(vec3 d, vec3 q) { float b = dot(d, uB); return uF / q.z * vec2(dot(d, uR) + q.x / q.z * b, dot(d, uU) + q.y / q.z * b); }`;
 // The same tone function feeds the lines (once per sample) and the comparison renderer (once per pixel).
-const SHADE = `
+const SHADE = FLOE + `
 uniform sampler2D uDay, uNight, uHeight, uCloud, uIds, uShare;
 uniform vec3 uSun; uniform int uMode, uSel; uniform float uLodD, uLodN, uYear, uClouds, uLights, uLit, uExag;
 uniform vec3 uEye;
@@ -56,9 +65,9 @@ vec4 shade(vec3 P, vec2 uv) {
   }
   if (uMode == 0) {
     c = pow(textureLod(uDay, uv, uLodD).rgb, vec3(.62)) * 1.12;
-    if (!land) c = mix(c, vec3(.13, .30, .58), .42);
-    c = mix(c, vec3(.40, .62, .95), .55 * rim * rim * rim);
-    c *= noon * lit;
+    if (!land) c = mix(mix(c, vec3(.13, .30, .58), .42), vec3(.86, .92, .97), smoothstep(.10, .50, floe(P)));
+    float snow = smoothstep(.60, .90, min(c.r, min(c.g, c.b))); c = mix(c, vec3(.40, .62, .95), .55 * rim * rim * rim);
+    c *= noon * lit; c += snow * uLit * (1. - lit) * vec3(.19, .24, .32);
   } else if (uMode == 1) {
     float hx = height(uv + vec2(.0007, 0.)) - height(uv - vec2(.0007, 0.)), hy = height(uv + vec2(0., .0014)) - height(uv - vec2(0., .0014));
     c = land ? mix(vec3(.20, .34, .36), mix(vec3(.72, .60, .42), vec3(1.), smoothstep(.55, .95, h)), smoothstep(.1, .6, h)) * clamp(1. - 5. * (hx + hy), .35, 1.7) : vec3(.05, .13, .24);
@@ -185,7 +194,7 @@ const FULL_V = HEAD + `uniform vec2 uHalf; out vec2 px; void main() { vec2 p = v
 const FULL_F = HEAD + `
 in vec2 px; out vec4 o;
 uniform vec3 uC, uR, uU, uB, uSun; uniform vec2 uOff; uniform float uF, uSkyF, uSky, uLit, uLights, uClouds, uDayW, uCloudW, uBump, uFade, uSpec, uMix, uSeaLevel; uniform mat3 uCel; uniform int uMode, uSel, uKind;
-uniform vec4 uBox, uMaskCol; uniform vec3 uBase;
+uniform vec4 uBox, uMaskCol; uniform vec3 uBase;` + FLOE + `
 uniform sampler2D uDay, uNight, uHeight, uCloud, uIds, uTint, uPatch, uMilky, uMaskA, uMaskB, uShelf, uNear; uniform vec4 uBoxB;
 float grain(vec2 p) { vec2 i = floor(p), f = p - i; f *= f * (3. - 2. * f); vec4 h = fract(sin(vec4(dot(i, vec2(127.1, 311.7)), dot(i + vec2(1., 0.), vec2(127.1, 311.7)), dot(i + vec2(0., 1.), vec2(127.1, 311.7)), dot(i + 1., vec2(127.1, 311.7)))) * 43758.5453); return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y); }
 float hash(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }
@@ -217,9 +226,11 @@ void main() {
     else if (uMode == 1) c = mix(vec3(.035, .11, .22), mix(mix(vec3(.17, .33, .30), vec3(.55, .50, .33), smoothstep(.12, .42, h)), mix(vec3(.62, .47, .34), vec3(.98), smoothstep(.62, .95, h)), smoothstep(.36, .7, h)), land);
     else c = mix(uBase * .62, uBase * 1.9 + .02, land);
     if (uMode == 2 || uMode == 3 || uSel > 0) { int id = int(texelFetch(uIds, ivec2(fract(uv.x) * 4096., clamp(uv.y, 0., .9999) * 2048.), 0).r * 255. + .5); if (id > 0) { vec4 k = texelFetch(uTint, ivec2(id, 0), 0); c = mix(c, k.rgb, k.a); if (id == uSel) c = mix(c, vec3(1., .78, .42), .22); } }
+    float ice = 0.; if (sat && land < 1.) { ice = floe(P); if (ice > 0.) { vec2 g = P.xy * 420.; float fine = smoothstep(.006, .0012, foot), z = grain(g) * .5 + grain(g * 2.9 + 5.) * .3 + grain(g * 8.3 + 2.) * .2; ice = (1. - land) * smoothstep(.08, .46, ice + (z - .5) * mix(.10, .42, fine)); c = mix(c, vec3(.84, .90, .95) * (uMode == 3 ? .62 : 1.) * (.94 + .12 * z), ice); } }
     if (uSeaLevel < 0.) { float z = textureLod(uShelf, uv, 0.).r * 260. - 200.; float dry = smoothstep(uSeaLevel - 4., uSeaLevel + 4., z) * (1. - smoothstep(-1., 1., z)) * (1. - land); c = mix(c, vec3(.42, .37, .26), dry * .85); }
-    c *= sat || uMode == 1 ? dif : mix(1., .35 + .75 * dif, .6);
-    float spec = 0.; if (uSpec > 0. && uLit > 0.) { vec3 H = normalize(uSun - d); spec = uSpec * (1. - land) * day * pow(max(dot(P, H), 0.), 90.) * .55; }
+    float snow = uMode == 0 ? smoothstep(.55, .85, min(c.r, min(c.g, c.b))) : 0.;
+    c *= sat || uMode == 1 ? dif : mix(1., .35 + .75 * dif, .6); c += snow * uLit * (1. - day) * vec3(.19, .24, .32);   // snow and ice stay visible in the polar night
+    float spec = 0.; if (uSpec > 0. && uLit > 0.) { vec3 H = normalize(uSun - d); spec = uSpec * (1. - land) * (1. - ice) * day * pow(max(dot(P, H), 0.), 90.) * .55; }
     c += spec * vec3(1., .93, .8);
     if (uKind > 0) { float m = mix(textureLod(uMaskA, uv, 0.).r, textureLod(uMaskB, uv, 0.).r, uMix);
       if (uKind == 1) { float w = max(fwidth(m), .004), a = smoothstep(.5 - w, .5 + w, m), l = 1. - smoothstep(w, 3. * w, abs(m - .5)); c = mix(c, uMaskCol.rgb * (.45 + .55 * dif), a * uMaskCol.a); c = mix(c, uMaskCol.rgb * 1.3, l * .9); }
@@ -292,7 +303,7 @@ export class Globe {
   }
   use(q, more = {}) {
     const gl = this.gl, c = this.cam, T = TEX; gl.useProgram(q.p);
-    const all = { uC: c.C, uR: c.R, uU: c.U, uB: c.B, uF: c.F, uHalf: [this.W / 2, this.H / 2], uOff: c.off, uEye: c.C, uSun: this.sunAt, uMode: this.mode, uSel: this.sel, uYear: this.year, uClouds: this.clouds, uLights: this.lights, uLit: this.lit, uExag: this.exag, uDpr: this.dpr,
+    const all = { uC: c.C, uR: c.R, uU: c.U, uB: c.B, uF: c.F, uHalf: [this.W / 2, this.H / 2], uOff: c.off, uEye: c.C, uSun: this.sunAt, uMode: this.mode, uSel: this.sel, uYear: this.year, uClouds: this.clouds, uLights: this.lights, uLit: this.lit, uFloe: this.floe ?? -1, uThaw: this.thaw || 0, uExag: this.exag, uDpr: this.dpr,
       uLodD: max(0, log2(this.dayW / TAU / (this.stats.scale || 500) * this.o.step * this.dpr * .5)), uLodN: max(0, log2(2048 / TAU / (this.stats.scale || 500) * this.o.step * this.dpr * .75)), ...more };
     for (const n in q.u) { const [l, t] = q.u[n], v = all[n], i = T.indexOf(n);
       if (i >= 0) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, this.tex[n]); gl.uniform1i(l, i); }

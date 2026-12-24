@@ -89,6 +89,7 @@ td { border-top: 1px solid var(--line); padding: 13px 20px 13px 0; vertical-alig
 .icons img { display: block; width: 100%; height: auto; transition: scale .25s cubic-bezier(.2, .7, .2, 1); }
 .icons b { display: block; margin-top: 12px; font-size: 21px; letter-spacing: -.01em; }
 .icons span { display: block; margin-top: 4px; max-width: 26ch; font-size: 17px; line-height: 1.4; color: #c4ccd4; }
+.icons b small { margin-left: .35em; font: 500 .72em/1 "IBM Plex Mono", ui-monospace, monospace; letter-spacing: 0; color: #ffb765; white-space: nowrap; }
 .icons a:hover img { scale: 1.05; }
 .icons a:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
 footer { display: flex; justify-content: space-between; margin: 120px var(--edge) 0; padding: 26px 0 40px; border-top: 1px solid var(--line); }
