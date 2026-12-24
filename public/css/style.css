@@ -622,7 +622,9 @@ pre { max-width: 100%; overflow: auto; padding: .6rem .8rem; background: var(--s
   :root[data-theme="dark"] .hq-page .bar { background: var(--ink); }
   @media (max-width: 700px) {
     .hq-page, .company-cover { --offset: 8px; }
-    :is(.hq-page, .company-cover) > main.page { width: calc(100% - 30px); padding-inline: 1rem; }
+    /* On a phone the sheet is as wide as the screen: no strip of wave beside it, and the second impression shows only below. */
+    :is(.hq-page, .company-cover) > main.page { width: 100%; left: 0; margin-top: 0; padding-inline: 1rem; border-inline: 0; border-top: 0; }
+    :is(.hq-page, .company-cover) > main.page::after { inset-inline: 0; }
     :is(.hq-page, .company-cover) .page h1:not(#work-title) { font-size: min(var(--fs-header), 7.7vw); }
   }
 }

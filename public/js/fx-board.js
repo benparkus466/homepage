@@ -42,7 +42,8 @@
     // Old prices are shown only when there is nothing newer to show.
     const shown=legs.length?[...legs]:desks;
     const best=side=>shown.reduce((v,q)=> !v || (side==='buy'?q.buy<v.buy:q.sell>v.sell) ? q : v,null);
-    const book=row.book;
+    const book=row.book, buy=best('buy'), sell=best('sell');
+    const width=book?20000*(book.ask-book.bid)/(book.ask+book.bid):null;
     if(ko && book && ageOk(book.time) && !data.failed.includes('book')) {
       legs.push({key:'fx',buy:book.ask,sell:book.bid});
     }
@@ -55,9 +56,13 @@
         if(!cross||net>cross.net) cross={from:a.key,to:b.key,net};
       }
     }
-    return {...row,desks,buy:best('buy'),sell:best('sell'),cross,
+    return {...row,desks,buy,sell,cross,
       alert:!!cross&&cross.net>=.10-1e-9, mid:row.market?.price,
-      width:book?20000*(book.ask-book.bid)/(book.ask+book.bid):null};
+      width,
+      // Dollar rows print the best ask and the best bid of all sources, so their spread is the distance between those two.
+      // Below zero, one source buys for more than another sells: the gain that the arbitrage column counts before costs.
+      // Won rows print the shops beside the market, and their spread is the market's own.
+      gap:!ko&&buy&&sell?20000*(buy.buy-sell.sell)/(buy.buy+sell.sell):width};
   }
 
   function sellBuy(q,side,r,detail=false) {
@@ -77,7 +82,7 @@
     }).join('');
   }
   const columns = [
-    ['code',t('Currency','통화')],['mid',t('Market','시장가')],['width',t('Spread','호가 폭')],
+    ['code',t('Currency','통화')],['mid',t('Market','시장가')],['gap',t('Spread','시장 호가 폭')],
     ['buy',t('Ask','살 때')],['sell',t('Bid','팔 때')],['cross',t('Arbitrage','무위험차익')]
   ];
   function overview(rows) {
@@ -107,7 +112,7 @@
       html+='<a class="world-grid market-row'+(r.alert?' signal':'')+'" href="#'+detail+'/'+r.code+'">'+
         '<span><b>'+(ko?unit(r):'USD/'+r.code)+'</b><small>'+currencyName.of(r.code)+'</small></span>'+
         '<span>'+flap('mid:'+r.code,price(r.mid))+'<small>'+older(r.market?.time)+'</small></span>'+
-        '<span><b>'+(r.book?price(r.width,1)+' bp':'—')+'</b><small></small></span>'+
+        '<span><b>'+(r.gap==null?'—':price(r.gap,1).replace('-','−')+' bp')+'</b><small></small></span>'+
         sellBuy(r.buy,'buy',r)+sellBuy(r.sell,'sell',r)+
         '<span class="net"><b>'+(cross?(r.alert?'▲ ':'')+signed(cross.net)+'%':'—')+'</b><small>'+
         (cross?short[cross.from]+' → '+short[cross.to]:'')+'</small></span></a>';

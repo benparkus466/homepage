@@ -38,4 +38,7 @@
 }
 @media (max-width: 700px) {
   .demo-print { --demo-inset: 12px; }
+  /* Interactive paper reaches both edges of the screen, so its text lines up with the text around it. */
+  main.page .demo-print { margin-inline: -1rem; padding-inline: 0; }
+  main.page .demo-paper { border-inline: 0; padding-inline: 1rem; }
 }
