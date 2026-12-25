@@ -134,9 +134,9 @@
     return `<svg class="proof__marks" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${cut}"/>${target(w / 2, edge)}${target(w / 2, h - edge)}${target(edge, h / 2)}${target(w - edge, h / 2)}${bar}</svg>`;
   }
 
-  // ----- the imprint: the line at the foot of a print that names its maker and its publisher, on the lowest line of the paper, beside
-  // the target. It is an inscription in the capitals of the Panthéon, with the Latin of the engravers: invenit et delineavit, designed
-  // and drew it; excudit, published it. The number of a sheet stands inside the cut.
+  // ----- the imprint: the line at the foot of a print that names its maker and its publisher, on the lowest line inside the cut,
+  // so that it stays when the sheet is trimmed. It is an inscription in the capitals of the Panthéon, with the Latin of the engravers: invenit et delineavit, designed
+  // and drew it; excudit, published it. The number of a sheet stands between the two.
   const IMPRINT = ['Benjamin Parkus inv. et del.', 'parkuslabs.com exc.'], FACE = 'https://fonts.googleapis.com/css2?family=GFS+Didot&display=block';
   function inscription(doc, w, words, at) {   // `at`: the height of its middle on the sheet. In print the box itself must end before the paper does.
     const el = doc.createElement('p'), type = Math.min(w / 48, 11);
@@ -385,9 +385,9 @@
     const cut = set.marks ? 10 * MM : 0, trim = {x: cut, y: cut, w: w - 2 * cut, h: h - 2 * cut}, side = trim.w * (subject ? .06 : .1), top = trim.h * .07, foot = Math.max(trim.h * .085, 17 * MM), W = trim.w - 2 * side, H = trim.h - top - foot, G = 40;
     const finish = (sheet, number) => {
       if (set.marks) sheet.insertAdjacentHTML('beforeend', marks(w, h, trim, set.black));
-      const room = w - 2 * (cut || 8 * MM) - (cut ? 6 * MM : 0), low = h - (cut ? 5 : 7) * MM;
-      for (const [words, at] of [[IMPRINT, low], ...(number === undefined ? [] : [[[number], cut ? h - cut - 9 * MM : low]])]) {
-        const el = inscription(doc, room, words, at);
+      const room = trim.w - 16 * MM;
+      for (const words of number === undefined ? [IMPRINT] : [IMPRINT, [number]]) {
+        const el = inscription(doc, room, words, trim.y + trim.h - 7 * MM);
         el.style.left = px((w - room) / 2);
         sheet.append(el);
       }

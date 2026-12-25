@@ -30,4 +30,6 @@ Object.assign(G.view, to); addEventListener('resize', () => { if (!X.moved) { to
 if (!calm) { Object.assign(G.view, { lo: wrap(to.lo - 60), range: to.range * 1.25 }); X.ready.then(() => X.ease(to, 2200)); }
 X.note = () => document.body.classList.toggle('near', G.view.range < to.range * .62);
 X.click = ll => { const c = ll && X.country(...ll); X.S.sel = X.S.sel === c ? 0 : c; X.ask(); };
+// the atlas opens where the globe has been turned to, at the same scale
+$('#atlas').addEventListener('click', e => { if (X.moved) e.currentTarget.href = `atlas/#${G.view.lo.toFixed(2)},${G.view.la.toFixed(2)},${(X.focal() / G.view.range * Math.PI / 180).toFixed(1)}`; });
 $('#names').onchange = e => X.names(e.target.checked);

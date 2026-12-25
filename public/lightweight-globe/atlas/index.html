@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>General Atlas</title>
+<meta name="description" content="A map that draws itself in the way of a Victorian atlas. Pull it anywhere, and the frame, the names and the scales are worked out again.">
+<meta name="theme-color" content="#f3ead6">
+<link rel="canonical" href="https://parkuslabs.com/lightweight-globe/atlas/">
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bevan&family=GFS+Didot&family=Libre+Bodoni:ital,wght@1,700&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=block">
+<link rel="stylesheet" href="atlas.css">
+</head>
+<body>
+<canvas id="map" tabindex="0" role="application" aria-label="Map. Drag or use the arrow keys to move it, and the wheel or plus and minus to change its scale."></canvas>
+<p class="running">Parkus Labs General Atlas <a href="../">All explorations</a></p>
+<form class="index" role="search" autocomplete="off"><label for="find">Index</label><input id="find" type="text" enterkeyhint="go" spellcheck="false" aria-controls="found"><ol id="found"></ol></form>
+<section class="cartouche" aria-live="polite">
+<h1></h1>
+<p class="from">From <a href="https://www.naturalearthdata.com/">Natural Earth</a> and <a href="https://www.ncei.noaa.gov/products/etopo-global-relief-model">NOAA</a></p>
+<h2>Scales</h2>
+<p class="natural"></p>
+<div class="scales"></div>
+</section>
+<p class="imprint"><span>Benjamin Parkus inv. et del.</span><span>parkuslabs.com exc.</span></p>
+<script type="module" src="atlas.js"></script>
+</body>
+</html>

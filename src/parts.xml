@@ -36,7 +36,7 @@
     <part id="PRESS" css=".press" say="인쇄 모듈">The sheets before they go to the printer: a page or one picture of it, on real paper sizes.
       <part id="DESK" css=".press__desk" say="인쇄 설정">Paper, direction, ink, marks, and the size of the type or of the picture.</part>
       <part id="SHEET" css=".press__sheets" say="인쇄지">The sheets with crop marks, targets and a bar of the inks.</part>
-      <part id="CREDIT" css=".credit" say="크레딧">The lowest line of the paper: who designed the page, and the address of the site.</part>
+      <part id="IMPRINT" css=".imprint" say="간기">The lowest line inside the cut: who designed the page, and who publishes it.</part>
       <part id="RULER" css=".press__ruler" say="인쇄 자">The ruler of the press. Its unit is the sheet.</part>
     </part>
     <part id="SCROLL" css="::-webkit-scrollbar" say="스크롤바">The bar of what scrolls inside a page: a line, and a thick part of it for what is in view. The page itself is scrolled by the ruler.</part>
