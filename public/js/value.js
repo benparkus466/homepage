@@ -1,4 +1,4 @@
-// The valuation book (hq/value/). The asks are Parkus's, from the catalogue; the bids are the visitors', from
+// The valuation book (hq/value/). The asks are ours, from the catalogue; the bids are the visitors', from
 // worker/bids.js. A price that nobody has named is a dash. ?of=WORK-ID in the address chooses the work.
 (() => {
   const desk = document.querySelector('.desk');
@@ -114,7 +114,7 @@
     $('.desk__plane').setAttribute('aria-valuetext', $('.desk__reading').textContent);
   }
 
-  function show() { board(); ticket(); run(); stop = null; chart(); }
+  function show() { board(); ticket(); run(); stop = null; chart(); }   // the ticket itself changes only with the work or the right (head)
   async function load() {
     const of = work;
     try {
@@ -130,6 +130,7 @@
     book = {...book, trail: {}, levels: {}, days: {}};
     history.replaceState(null, '', '?of=' + work);
     show();
+    head();
     load();
   }
   $('.desk__table').addEventListener('click', e => { const line = e.target.closest('tbody tr'); if (line) choose(line.dataset.work); });
@@ -137,31 +138,147 @@
     const move = {ArrowDown: 1, ArrowUp: -1}[e.key], line = move && lines[lines.indexOf(e.target.closest('tr')) + move];
     if (line) { e.preventDefault(); choose(line.dataset.work); line.querySelector('button').focus(); }
   });
-  $('.desk__tabs').addEventListener('click', e => { const tab = e.target.closest('button'); if (tab) { letter = tab.dataset.letter; show(); } });
+  $('.desk__tabs').addEventListener('click', e => { const tab = e.target.closest('button'); if (tab) { letter = tab.dataset.letter; show(); head(); } });
 
-  const form = $('.desk__order'), field = form.elements.price, stub = $('.desk__stub');
-  const typed = () => Number(field.value.replace(/[\s,$]|USD/gi, ''));
+  /* The ticket (css/value.css says whose hand is whose). The figures are strokes, so a pen can write them. */
+  const FIGURES = ['M11 4C5 4 3 10 3 16S6 27 10 27 17 21 17 14 14 4 10 4.5', 'M6 9C8 8 10 6 11.5 3.5 11 11 10.5 19 10 27', 'M4 9C5 4 9 3 12 4.5 16 7 14.5 12 11.5 16 9 19.500 6.500 22.500 4 25.5 8 24.5 12 26 17 25',
+    'M5 6C8 3 14 3 14 8 14 12 10 14 8 14 13 13.5 16.5 17 15.5 21.5 14 27 7 28 3.5 24', 'M12.5 3.5C9 9 6 14 3.5 18.5 8 18 13 18 17.5 17.5M13.5 11C13 17 12.5 22 12 28',
+    'M15.5 4.5C12 4.5 9 4.5 6.5 5 6 8 5.500 11 5 13.5 9 11 15.5 12.5 15.5 19 15.5 26 8 28.5 3.5 25', 'M14 3.5C8 7 4 14 4 20.5 4 25 7 27.5 10.5 27 15 26.5 17 21.5 14.5 18 12 15 6.5 16 4.5 20',
+    'M3.5 5.5C8 5 12 5 16.5 4.5 13 11 9.5 19 8 27.5M6.5 15.5C9 15 11.5 15 14 14.5', 'M14.5 7.5C13 3 5.5 3 5.5 8 5.5 13.5 15.5 15 15.5 21.5 15.5 28 4.5 28.5 4.5 21.5 4.5 15.5 14 12.5 14.5 7.5',
+    'M15 8.5C13 3 5 4 4.5 10 4.5 15.5 12 16 15 9.5 15 16 14 22 11.5 28'];
+  const LETTERS = {a: 'M15 14.5C11 11.5 4.5 14 4.5 20.5 4.5 28 12 28 14.5 20L15 13.5C14.5 20 14.5 25 17 27', b: 'M5.5 4C5 12 5 20 5.5 27M5.3 19C7 13 15.5 12 15.5 19.5 15.5 28 7 29 5.4 23',
+    c: 'M15 15.5C12 11.5 4.5 14 4.5 20.5 4.5 28 12 28.5 15.5 25', d: 'M14.5 19C12.5 12.5 4.5 14 4.5 21 4.5 28.5 12.5 28.5 14.5 21M15 4C14.5 12 14.5 22 16 27', e: 'M5 20.5C10 20.5 15 19.5 14.5 16 13.5 12 4.5 13 4.5 20.5 4.5 28.5 12 28.5 16 24.5',
+    f: 'M15.5 6C12 2.5 9 5 9 10 9 17 9 22 8.5 27.5M4.5 14.5C8 14.2 11 14 14 13.6', g: 'M14.5 15C11 11.5 4.5 14 4.5 20 4.5 27 12.5 27 14.5 19L14.8 14C15 22 15 28 14 32 12.5 37 6.5 37 4.5 33.5', h: 'M5.5 4C5.2 12 5 20 5 27.5 5.5 20 8 14 11.5 14 15.5 14 14.5 21 15.5 27.5',
+    i: 'M10 14C9.8 19 9.5 24 11.5 27M10.2 7.5L10.5 8.3', j: 'M11.5 14C11.8 22 12 28 11 32 10 36 6.5 36.5 4.5 34M11.5 7.5L11.8 8.3', k: 'M5.5 4C5.2 12 5 20 5 27.5M14.5 14C11 17 8 19.5 5.5 21 9 22 12 25 15.5 27.5', l: 'M9.5 4C9.3 12 8.5 20 9.5 25 10 27.5 12 27.5 13.5 26',
+    m: 'M3 14.5C3.5 19 3.3 23 3.2 27.5 3.5 20 5 14 7.5 14 10.3 14 10 20 10 27 10.2 20 12 14 14.5 14 17.5 14 16.5 21 17.5 27.5', n: 'M5 14.5C5.4 19 5.2 23 5 27.5 5.5 20 8 14 11.5 14 15.5 14 14.5 21 15.5 27.5', o: 'M11 13.5C6 13 4 17.5 4.2 21.5 4.5 26 7 28 10 27.5 14.5 27 16.3 23 15.8 19 15.3 15 12.5 13 9.5 14',
+    p: 'M5 14.5C5.3 21 5.2 29 5 36M5.2 20C7 12.5 15.8 12.5 15.8 19.5 15.8 28 7.5 28.5 5.3 23.5', q: 'M14.5 15C11 11.5 4.5 14 4.5 20 4.5 27.5 12.5 27.5 14.5 19L14.8 14C14.8 22 14.8 29 15 35.5L17.5 33', r: 'M6 14.5C6.4 19 6.3 23 6 27.5 6.5 20 9 13.5 15 15',
+    s: 'M14.5 15.5C12 12.5 6 13 6 16.5 6 20.5 14.5 20 14.5 24 14.5 28.5 7 28.5 4.5 25.5', t: 'M10 6.5C9.5 13 8.5 20 9.5 25 10.2 28 13.5 27.8 15 25.8M4.5 14C8 13.7 11.5 13.5 15 13.2', u: 'M5 14C4.7 19 4.5 27.5 9 27.5 13 27.5 14.5 20 14.8 14 14.6 20 14.8 25 16.5 27.5', v: 'M4.5 14C6 19 8 23.5 10 27.5 12 23 14 18.5 15.8 13.5',
+    w: 'M3 14C3.8 19 5 23.5 6.5 27.5 8 23.5 9.3 20 10.2 16.5 11 20 12.2 23.5 13.8 27.5 15.3 23 16.5 18.5 17.3 13.5', x: 'M5 14C8.5 18.5 12 23 15.5 27.5M15 13.5C11.5 18.5 8 23 4.5 27.8', y: 'M5 14C5 19 6 24.5 9.5 24.5 12.8 24.5 14.5 19 14.8 14 15 22 15 28 14 32 12.5 37 6.5 37 4.5 33.5', z: 'M5 14.5C8.5 14.2 12 14 15 13.8 11.5 18.5 8 23 4.5 27.3 8.5 27 12 27 16 26.8',
+    '@': 'M13.5 15.5C10.5 12.5 6.8 15 6.8 19.5 6.8 24.5 11.5 24.5 13 19L13.6 15C13 20 13 23.5 15 23.5 18.5 23.5 18.5 9.5 10.5 9.5 2.5 9.5 1.500 22 4 27 6 31.5 12 32.5 16 30', '.': 'M10 26.3C9.2 26.3 9.2 27.6 10 27.6 10.8 27.6 10.8 26.3 10 26.3',
+    '-': 'M5 20.5C8.5 20.2 11.5 20 15 19.8', _: 'M3 30.5C8 30.2 12 30.2 17 30', '+': 'M10 13.5C10 18 9.9 22.5 9.8 27M4 20.5C8 20.2 12 20 16 19.8', ...FIGURES};
+  const CROSS = 'M3 4C7 8 11 13 17 18.5M16.5 2.5C12 8 7 13 3 19';
+  const pen = (path, i, fresh) => `<svg class="pen${fresh ? ' is-wet' : ''}" viewBox="0 0 20 ${path === CROSS ? 20 : 30}" focusable="false"><path pathLength="1" transform="rotate(${[-3, 2, -1, 4, 0, -4, 3][i % 7]} 10 15)" d="${path}"/></svg>`;
+  const form = $('.slip'), field = form.elements.price, email = form.elements.email, line = $('.slip__email span'), stub = $('.desk__stub'), comb = $('.slip__comb'), hand = form.querySelector('[type="submit"]'), BLANK = $('.slip__stamp').innerHTML;
+  const TERMS = 'Only we see the email, and only to answer this bid. Not a sale: both sides must agree in writing.';
+  let shown = '', crossed = '', signed = '';
+  $('.slip__rights').innerHTML = $$('.desk__tabs button').map(tab => `<button type="button" data-letter="${tab.dataset.letter}"><i></i>${tab.textContent}</button>`).join('');
+
+  const typed = () => Number(field.value);
+  function write() {   // the price into the boxes; only a figure that was not there before is written, the others are moved
+    const [dollars = '', cents = ''] = field.value.split('.'), n = Math.max(8, dollars.length), dot = field.value.includes('.'), added = field.value.length === shown.length + 1 && field.value.startsWith(shown);
+    comb.style.setProperty('--n', n);
+    let i = 0;
+    const box = (figure, name) => { i++; return `<i class="${name}">${figure === undefined ? '' : pen(FIGURES[figure], i + +figure, added ? i === last : field.value !== shown)}</i>`; };
+    const last = dot ? n + cents.length : n;
+    comb.innerHTML = Array.from({length: n}, (_, k) => box(dollars[k - n + dollars.length], (n - k) % 3 === 0 && k ? 'is-thousand' : k === n - 1 && !dot ? 'is-next' : '')).join('')
+      + '<b></b>' + [0, 1].map(k => box(cents[k], dot && k === Math.min(1, cents.length) ? 'is-next' : '')).join('');
+    shown = field.value;
+  }
+  function sign(fresh) {   // the email on its line; a letter the pen does not know is printed
+    const text = email.value, one = fresh && text.length === signed.length + 1 ? [...text].findIndex((c, i) => c !== signed[i]) : -1;
+    const tilt = i => `translate(${20 * i} 0) rotate(${[-3, 2, -1, 3, 0, -2, 2][i % 7]} 10 20)`;
+    line.innerHTML = text && `<svg class="pen" viewBox="0 0 ${20 * text.length} 40" preserveAspectRatio="xMinYMid" focusable="false">${[...text].map((c, i) => LETTERS[c]
+      ? `<path pathLength="1" transform="${tilt(i)}" d="${LETTERS[c]}"${i === one ? ' class="is-wet"' : ''}/>` : `<text x="${20 * i}" y="27">&#${c.codePointAt()};</text>`).join('')}</svg>`;
+    signed = text;
+    lay();
+  }
+  function lay() {   // under the caret while it is written; afterwards a long one is made to fit the line
+    const svg = line.firstChild, on = document.activeElement === email;
+    if (!svg) return;
+    svg.style.width = `calc(${signed.length} * .6em)`;
+    svg.style.maxWidth = on ? 'none' : '100%';
+    svg.style.translate = on ? -email.scrollLeft + 'px' : '';
+  }
+  email.addEventListener('input', e => {
+    if (!e.isComposing && email.value !== email.value.toLowerCase().replace(/\s/g, '')) {
+      const at = email.selectionStart - (email.value.slice(0, email.selectionStart).match(/\s/g)?.length ?? 0);
+      email.value = email.value.toLowerCase().replace(/\s/g, '');
+      email.setSelectionRange(at, at);
+    }
+    sign(true);
+  });
+  for (const type of ['scroll', 'keyup', 'select', 'pointerup', 'focus', 'blur', 'change']) email.addEventListener(type, () => { if (email.value !== signed) sign(); else requestAnimationFrame(lay); });
+
+  function blank() {   // the next ticket on the pad; the email is written on it already
+    form.classList.remove('is-copy', 'is-stamped');
+    $('.slip__sheet').textContent = 'Original';
+    $('.slip__no b').textContent = '';
+    $('.slip__stamp').innerHTML = BLANK;
+    stub.textContent = TERMS;
+    hand.textContent = 'Bid';
+    field.readOnly = email.readOnly = false;
+    field.value = '';
+    write();
+  }
+  function head() {   // the printed name and the cross for the right
+    if (form.classList.contains('is-copy')) blank();
+    $('[data-slip="work"]').textContent = lineOf(work).querySelector('button').textContent;
+    for (const b of $$('.slip__rights button')) {
+      const on = b.dataset.letter === letter;
+      b.setAttribute('aria-pressed', String(on));
+      b.firstChild.innerHTML = on ? pen(CROSS, 1, crossed && crossed !== letter) : '';
+    }
+    crossed = letter;
+  }
+  $('.slip__rights').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { letter = b.dataset.letter; show(); head(); } });
   $('.desk__fill').addEventListener('click', e => {
     const at = e.target.closest('button')?.dataset.at;
-    if (at) { field.value = money(at === 'bid' ? bidOf() : at === 'ask' ? askOf() : Math.round((bidOf() + askOf()) / 2)); field.focus(); }
+    if (!at) return;
+    if (form.classList.contains('is-copy')) blank();
+    field.value = ((at === 'bid' ? bidOf() : at === 'ask' ? askOf() : Math.round((bidOf() + askOf()) / 2)) / 100).toFixed(2);
+    write();
+    field.focus();
   });
-  field.addEventListener('blur', () => { if (typed() > 0) field.value = money(Math.round(typed() * 100)); });
+  field.addEventListener('input', () => {
+    const [dollars, ...rest] = field.value.replace(/[^\d.]/g, '').split('.');
+    field.value = dollars.replace(/^0+(?=\d)/, '').slice(0, 10) + (rest.length ? '.' + rest.join('').slice(0, 2) : '');
+    write();
+  });
+  field.addEventListener('blur', () => { if (typed() > 0) { field.value = typed().toFixed(2); write(); } });
   form.addEventListener('submit', async e => {
     e.preventDefault();
-    const price = typed(), cents = Math.round(price * 100), before = bidOf(), ask = askOf(), of = work, on = name(), button = form.querySelector('[type="submit"]');
-    if (!(price > 0)) { stub.textContent = 'Type a number, such as 40 or 1,200.'; field.focus(); return; }
-    button.disabled = true;
-    stub.textContent = 'Sending';
+    if (form.classList.contains('is-copy')) { blank(); field.focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(email.value)) { stub.textContent = 'Write your email first, so that we can answer the bid.'; email.focus(); return; }
+    const price = typed(), cents = Math.round(price * 100), before = bidOf(), ask = askOf(), of = work, side = letter;
+    if (!(price > 0)) { stub.textContent = 'Write a price in the boxes first.'; field.focus(); return; }
+    field.value = price.toFixed(2);
+    write();
+    stub.textContent = TERMS;
+    hand.disabled = true;
+    field.readOnly = email.readOnly = true;
+    let taken;
     try {
-      const answer = await fetch('/api/bids', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({work: of, right: claim(), price})});
-      const taken = await answer.json();
+      const answer = await fetch('/api/bids', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({work: of, right: RIGHTS[side].right, price, email: email.value})});
+      taken = await answer.json();
       if (!answer.ok) throw taken;
-      const place = ask && cents >= ask ? 'At the asked price' : before === null || cents > before ? 'Highest bid' : cents === before ? 'Joins the highest bid' : 'Below the highest bid', at = Date.now();
-      stub.textContent = `No. ${taken.n} · ${on} · Buy · ${money(cents)}\n${date(at)} ${clock(at, true)}\n${place}`;
-      field.value = '';
-      await load();
-    } catch (error) { stub.textContent = error?.error ?? 'The bid was not sent. Try again later.'; }
-    button.disabled = false;
+    } catch (error) {   // no stamp: the ticket stays on the pad as it was written
+      stub.textContent = error?.error ?? 'The bid was not sent. Try again later.';
+      hand.disabled = field.readOnly = email.readOnly = false;
+      return;
+    }
+    const at = Date.now();
+    $('.slip__no b').textContent = String(taken.n).padStart(6, '0');
+    $('.slip__stamp').innerHTML = BLANK + `<b><small>Received</small>${date(at)}<span>${clock(at, true)}</span></b>`;
+    form.classList.add('is-stamped');
+    await new Promise(r => setTimeout(r, still ? 0 : 1000));
+    if (!still) {   // the original is torn off and goes to the board
+      const gone = form.cloneNode(true);
+      gone.classList.remove('is-stamped');
+      gone.classList.add('slip--gone');
+      gone.inert = true;
+      gone.setAttribute('aria-hidden', 'true');
+      for (const el of [gone, ...gone.querySelectorAll('[id], [role], [name]')]) for (const name of ['id', 'role', 'name']) el.removeAttribute(name);
+      Object.assign(gone.style, {left: form.offsetLeft + 'px', top: form.offsetTop + 'px', width: form.offsetWidth + 'px'});
+      form.after(gone);
+      gone.addEventListener('animationend', a => { if (a.target === gone) gone.remove(); });
+    }
+    form.classList.remove('is-stamped');
+    form.classList.add('is-copy');
+    $('.slip__sheet').textContent = 'Duplicate';
+    stub.innerHTML = `${ask && cents >= ask ? 'At the asked price' : before === null || cents > before ? 'Highest bid' : cents === before ? 'Joins the highest bid' : 'Below the highest bid'}. We can now write to you about No. ${taken.n}. To have the email deleted, <a href="../contact/">write to us</a> with this number.`;
+    hand.textContent = 'New ticket';
+    hand.disabled = false;
+    setTimeout(load, still ? 0 : 650);   // the board changes when the ticket gets there
   });
 
   const plane = $('.desk__plane');
@@ -188,7 +305,8 @@
   const tick = () => { $('#desk-time').textContent = date(Date.now()) + ' ' + clock(Date.now()); };
   tick();
   setInterval(tick, 2e4);
-  stub.textContent = 'Buy · Limit\nOnly the number and the time are kept: no name, no address.';
+  blank();
+  head();
   show();
   load();
 })();

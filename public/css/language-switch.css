@@ -47,3 +47,46 @@
 @media (prefers-reduced-motion: reduce) {
   .langswitch * { transition: none; }
 }
+
+/* The five other designs of the buttons (js/switches.js): ink is plastic, fine lines are metal, beige is bare gold. */
+.part { -webkit-tap-highlight-color: transparent; }
+.langswitch.part { padding: 0; border-radius: 0; }
+.site-header .part svg { display: block; height: 2.25rem; }
+/* The middle of the window, and not of what the strip of the ruler leaves. */
+@media (min-width: 45.01rem) { .site-header > .langswitch { left: calc(var(--strip) / -2); } }
+@media (max-width: 45rem) { .site-header .part svg { height: 1.7rem; } }
+.ruler__keys > .part svg { display: block; height: 1.8rem; }
+.part svg { overflow: visible; fill: none; stroke: var(--ink); stroke-width: 1; }
+.part pattern path { stroke: color-mix(in srgb, var(--ink) 55%, var(--bg)); }
+.part :is(.metal, .face) { fill: var(--bg); }
+.part .metal { stroke: none; }
+.part .solid { fill: var(--ink); }
+.part .gold { fill: var(--gold, var(--beige)); }
+:root[data-theme="dark"] .part { --gold: color-mix(in srgb, var(--beige) 45%, var(--bg)); }
+.part .well { stroke: var(--bg); }
+.part .rim { stroke: var(--bg); }
+.part .shine { stroke: var(--bg); stroke-width: 1.4; stroke-linecap: round; }
+.part text { fill: var(--ink); stroke: none; font: 500 12px var(--mono); text-anchor: middle; dominant-baseline: central; }
+.part .part__ko { font: 600 13px var(--font-ko-sans), system-ui, sans-serif; }
+.part .on-ink { fill: var(--bg); }
+.part__moon path { fill: var(--ink); }
+.part .on-ink .part__moon { stroke: var(--bg); }
+.part .on-ink .part__moon path { fill: var(--bg); }
+.part :is(.part__move, .part__slide, .part__press, .part__lamp .glass, .part__pad *, .part__drop, .part__night, .part__is-en, .part__is-ko) { transition: translate .24s cubic-bezier(.3, 1.35, .5, 1), scale .12s, fill .16s, stroke .16s, opacity .12s; }
+.part[aria-checked="true"] .part__move { translate: var(--to); }
+.part__is-ko, .part[aria-checked="true"] .part__is-en { opacity: 0; }
+.part[aria-checked="true"] .part__is-ko { opacity: 1; }
+.part[aria-pressed="true"] .part__slide { translate: 0 7px; }
+.part__press { transform-box: fill-box; transform-origin: center; }
+.part:active .part__press { scale: .88; }
+.part .glass { fill: var(--bg); }
+.part:not([aria-checked="true"]) .part__lamp--en .glass, .part[aria-checked="true"] .part__lamp--ko .glass { fill: var(--alert); }
+.part:not([aria-checked="true"], [aria-pressed]) .part__pad--en, .part:is([aria-checked="true"], [aria-pressed="true"]) .part__pad--ko { --gold: var(--ink); stroke: var(--bg); }
+.part:not([aria-checked="true"], [aria-pressed]) .part__pad--en text, .part:is([aria-checked="true"], [aria-pressed="true"]) .part__pad--ko text { fill: var(--bg); }
+.part[aria-pressed="true"] .part__pad--ko .part__moon path { fill: var(--bg); }
+.part__pad rect { stroke: var(--ink); }
+.part__night { fill: var(--ink); }
+.part__drop { fill: var(--ink); stroke: none; opacity: 0; }
+.part[aria-pressed="true"] .part__drop { opacity: 1; }
+.part:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .part * { transition: none !important; } }

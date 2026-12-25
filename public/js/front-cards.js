@@ -1,14 +1,16 @@
 // The cards on the front page (css/front.css). Each company has a row of cards that go round without an end. The card before and
 // the card after show at the two sides of the window. The mouse on one of them brings it in; a swipe, a drag, a sideways wheel, a
-// click beside the card and the arrow keys turn the row too. There is nothing to read and no button. The screentone
+// click beside the card, a step of the wedge and the arrow keys turn the row too. There is nothing to read and no button. The screentone
 // (.front__tone) belongs to the page: it stays where it is, and the cards pass over it.
 (() => {
   const PEEK = 20, TONE = 18, AIR = 8;   // px: what shows of the next card, the screentone beside a card, the least gap
   const still = matchMedia('(prefers-reduced-motion: reduce)'), ruler = document.querySelector('.ruler'), rows = [];
+  const margin = document.querySelector('.front__margin'), STEPS = [100, 55, 28, 12, 5, 0];   // the ink of a step, by its distance from the card in front
 
-  document.querySelectorAll('.front__row').forEach(row => {
+  document.querySelectorAll('.front__row').forEach((row, nth) => {
     let cards = [...row.querySelectorAll('.front__card')];
     if (cards.length < 2) return;
+    const wedge = margin?.children[nth], steps = cards.map(() => wedge?.appendChild(document.createElement('i')));
     if (cards.length === 2) {   // a round needs three places: here, before and after
       cards.forEach(card => row.append(card.cloneNode(true)));
       cards = [...row.querySelectorAll('.front__card')];
@@ -17,9 +19,13 @@
     let at = 0, speed = 0, goal = 0, before = 0, after = 0, left = 0, right = 0, frame = 0, last = 0, now = -1;
 
     function measure() {
-      const box = row.getBoundingClientRect(), width = document.documentElement.clientWidth;
-      const from = ruler ? ruler.getBoundingClientRect().right + (ruler.offsetWidth > 60 ? 9 : 0) : 0;
-      after = Math.max(width - Math.min(PEEK, width * .036), box.right + TONE + AIR) - box.left;
+      const box = row.getBoundingClientRect(), paper = document.querySelector('.front__proof');
+      const bleed = paper ? parseFloat(getComputedStyle(paper).getPropertyValue('--bleed')) : 0, ink = paper?.getBoundingClientRect();   // a card runs to the edge of the ink
+      const width = document.documentElement.clientWidth, strip = margin?.getBoundingClientRect(), bar = wedge?.getBoundingClientRect();
+      const peek = strip ? strip.width / 2 + bar.width / 2 + 5 : Math.min(PEEK, width * .036);   // the next card shows behind its wedge, up to its first letter
+      const from = ink ? ink.left - bleed : ruler ? parseFloat(getComputedStyle(document.body).getPropertyValue('--strip')) * 16 : 0;
+      if (wedge) Object.assign(wedge.style, {top: box.top - margin.getBoundingClientRect().top + 'px', height: box.height + 'px'});
+      after = Math.max(width - peek, box.right + TONE + AIR) - box.left;
       before = box.right - Math.min(from + PEEK, box.left - TONE - AIR);
       left = box.right - before;   // where the card before ends and the card after begins
       right = box.left + after;
@@ -34,6 +40,10 @@
         card.style.visibility = seen ? 'visible' : 'hidden';
         if (seen) card.style.transform = `translate3d(${(d * (d > 0 ? after : before)).toFixed(2)}px, 0, 0)`;
         card.style.zIndex = i === middle ? 2 : 1;
+      });
+      steps.forEach((step, i) => {
+        const m = steps.length, far = Math.min(Math.abs(((i - at) % m + m) % m), Math.abs(((at - i) % m + m) % m)), k = Math.min(Math.floor(far), STEPS.length - 2);
+        step?.style.setProperty('--tint', (STEPS[k] + (STEPS[k + 1] - STEPS[k]) * Math.min(1, far - k)).toFixed(1));
       });
       if (middle !== now) {
         now = middle;
@@ -107,10 +117,16 @@
     row.addEventListener('pointercancel', drop);
     row.addEventListener('click', e => {
       if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; return; }
-      if (e.target.closest('a') || performance.now() - came < 450) return;
+      if (!e.detail) return;   // Enter on a link
+      // Only the card in front, at rest on its screentone, opens a page. On its left and right a click turns the row, also when
+      // a card is just passing under the mouse.
+      const box = row.getBoundingClientRect(), way = e.clientX > box.right ? 1 : e.clientX < box.left ? -1 : 0;
+      if (!way && Math.abs(at - Math.round(at)) < .12) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (!way || performance.now() - came < 450) return;
       clearTimeout(wait);
-      const box = cards[now].getBoundingClientRect();
-      if (e.clientX > box.right) go(Math.round(goal) + 1); else if (e.clientX < box.left) go(Math.round(goal) - 1);
+      go(Math.round(goal) + way);
     }, true);
     row.addEventListener('keydown', e => {
       const way = {ArrowRight: 1, ArrowLeft: -1}[e.key];
@@ -133,6 +149,14 @@
       clearTimeout(rest);
       rest = setTimeout(() => go(Math.round(at + Math.sign(e.deltaX) * .3)), 90);
     }, {passive: false});
+
+    // A step of the wedge brings its card, the short way round.
+    wedge?.addEventListener('click', e => {
+      const i = steps.indexOf(e.target), m = steps.length;
+      if (i < 0) return;
+      const here = Math.round(goal), far = ((i - here) % m + m) % m;
+      go(here + (far > m / 2 ? far - m : far));
+    });
 
     row.classList.add('is-ready');
     cards.forEach((card, i) => { card.setAttribute('role', 'group'); card.setAttribute('aria-label', `${i + 1} of ${n}`); });

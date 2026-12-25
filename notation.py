@@ -301,7 +301,7 @@ class Notation:
         refs = PV_NOTE.findall(html)
         if len(refs) != len(re.findall(r'<pv-note(?=[\s/>])', html)) or len(refs) > 1:
             errors.append('%s: use one <pv-note ref="note-id"></pv-note> per page' % page)
-        if page != LEGACY_WORK and page.startswith(('1co/w/', '2co/w/', '3co/w/', 'hq/w/')) and (not work or refs != [work]):
+        if page != LEGACY_WORK and page.startswith(('1co/w/', '2co/w/', '3co/w/', 'hq/w/')) and (not work or refs != [work]) and not renderer.M['work'].get(work, {}).get('pieces') and not renderer.M['work'].get(work, {}).get('korean'):
             errors.append('%s: a work must include the XML note with its catalog.xml work ID' % page)
 
         def render(match):

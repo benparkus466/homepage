@@ -6,7 +6,10 @@
 .design-figure__waves { stroke: var(--rule-strong); stroke-width: 1px; }
 .design-figure__sheet { fill: var(--bg); stroke-width: 3px; }
 .design-figure__ruler { stroke-width: 1.5px; }
-.design-figure__crop, .design-figure__line { stroke-width: 1px; }
+.design-figure__line { stroke-width: 1px; }
+.design-figure__name { stroke-width: 5px; }
+.design-figure .design-figure__step { stroke-width: 1px; fill: color-mix(in srgb, var(--ink) var(--tint), var(--bg)); }
+.design-alert { padding: .1em .4em; border: 2px solid var(--alert); }
 .design-figure__type { stroke-width: 10px; }
 .folio-section table { width: calc(100% - 2 * var(--data-i)); }
 .folio-section :is(th, td) { padding: .5rem 1rem .5rem 0; text-align: start; vertical-align: top; }

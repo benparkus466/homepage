@@ -95,9 +95,8 @@
   }
 
   // Use the existing catalogue's search and empty state for these links too.
-  const section = document.querySelector('.project-tools');
   const category = document.querySelector('[data-tree] .tree__cat');
-  if (section && category) {
+  for (const section of category ? [...document.querySelectorAll('.project-tools, .project-pages')].reverse() : []) {
     section.classList.add('tree__sub');
     category.querySelector('.cat__title').after(section);
   }

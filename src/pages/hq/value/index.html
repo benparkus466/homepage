@@ -11,7 +11,7 @@ scripts: catalog value
       <svg class="desk__engraving" viewBox="0 0 1200 132" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"></svg>
       <h1>Valuation book</h1>
     </div>
-    <p class="desk__line"><span>Indicative quotations</span><span>Bids are anonymous and not verified</span><span><a href="../contact/">Settlement by written agreement</a></span></p>
+    <p class="desk__line"><span>Indicative quotations</span><span>Bids are shown without names and not verified</span><span><a href="../contact/">Settlement by written agreement</a></span></p>
   </header>
   <div class="desk__tape" role="marquee" aria-label="The last bids" tabindex="0"><p></p></div>
 
@@ -39,12 +39,17 @@ scripts: catalog value
         <div><dt>Percent of asked</dt><dd data-side="percent"></dd></div>
       </dl>
       <table class="desk__depth"><thead><tr><th scope="col">Bids</th><th scope="col">Price</th><th scope="col">Last</th></tr></thead><tbody></tbody></table>
-      <form class="desk__order" autocomplete="off" novalidate>
-        <label for="desk-price">Limit price (USD)</label>
-        <div class="desk__fill" role="group" aria-label="Fill in a price"><button type="button" data-at="bid">At bid</button><button type="button" data-at="mid">Middle</button><button type="button" data-at="ask">At asked</button></div>
-        <input id="desk-price" name="price" type="text" inputmode="decimal" placeholder="0.00"><button type="submit">Bid</button>
+      <div class="desk__fill" role="group" aria-label="Fill in a price"><button type="button" data-at="bid">At bid</button><button type="button" data-at="mid">Middle</button><button type="button" data-at="ask">At asked</button></div>
+      <form class="desk__order slip" autocomplete="off" novalidate>
+        <p class="slip__head"><span>Parkus Labs</span><span class="slip__no" aria-hidden="true">No. <b></b></span></p>
+        <p class="slip__kind"><strong>Bid</strong><span class="slip__sheet">Original</span></p>
+        <dl class="slip__lines"><div><dt>Work</dt><dd data-slip="work"></dd></div><div><dt><label for="desk-email">Email</label></dt><dd class="slip__email"><span aria-hidden="true"></span><input id="desk-email" name="email" type="text" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" pattern="[^\s@]+@[^\s@]+\.[^\s@.]{2,}" required></dd></div></dl>
+        <div class="slip__rights" role="group" aria-label="Right"></div>
+        <label for="desk-price">Limit price, US dollars</label>
+        <div class="slip__figures"><span class="slip__comb" aria-hidden="true"></span><input id="desk-price" name="price" type="text" inputmode="decimal" maxlength="16"></div>
+        <div class="slip__foot"><p class="slip__stamp" aria-hidden="true"><span>Time received</span></p><button type="submit">Bid</button></div>
+        <p class="desk__stub" role="status"></p>
       </form>
-      <p class="desk__stub" role="status"></p>
     </section>
   </div>
 
@@ -55,7 +60,7 @@ scripts: catalog value
   </section>
 
   <div class="desk__notes">
-    <p>Asked is the price Parkus wants. Bid is the highest price a visitor has typed. To take a bid further, <a href="../contact/">write to Parkus</a> and give its number. Nothing is sold until both sides have agreed in writing. Maps, data and recordings from others keep their own licence and are not for sale here.</p>
+    <p>Asked is the price we want. Bid is the highest price a visitor has typed. To take a bid further, <a href="../contact/">write to us</a> and give its number. Nothing is sold until both sides have agreed in writing. Maps, data and recordings from others keep their own licence and are not for sale here.</p>
     <p id="james">The phrase “cash value” is from William James, <a href="https://www.gutenberg.org/files/5116/5116-h/5116-h.htm#link2H_4_0008">《Pragmatism》</a> 〈1907〉. <a href="../design/#cash-value">Why it is here</a>.</p>
   </div>
 </main>

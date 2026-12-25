@@ -1,13 +1,14 @@
-// The ruler on every page (css/ruler.css). It lies on top of everything, from the header to the footer, and the whole page is
-// drawn on it at the scale printed at its foot. It has two sides, as a real one does: a DTP ruler in centimetres (96 px = 2.54 cm)
+// The ruler on every page (css/ruler.css). It lies on top of everything, from the header to the footer. At rest it is a strip with
+// the scale and the contents; a click opens it. The whole page is drawn on it at the scale printed at its foot. It has two sides, as a real one does: a DTP ruler in centimetres (96 px = 2.54 cm)
 // and a pica ruler in picas and inches (6 picas = 72 points = 96 px). The marks are the contents, each at its place on the page;
 // build.py makes them from the title and the section headings.
 (() => {
   const ruler = document.querySelector('.ruler');
   if (!ruler) return;
   const CM = 96 / 2.54, PICA = 16, body = ruler.querySelector('.ruler__body'), scale = ruler.querySelector('.ruler__scale');
-  const cursor = ruler.querySelector('.ruler__cursor'), open = ruler.querySelector('.ruler__open'), turn = ruler.querySelector('.ruler__turn');
-  const slim = matchMedia('(max-width: 72rem)'), still = matchMedia('(prefers-reduced-motion: reduce)'), root = document.documentElement;
+  const keys = ruler.querySelector('.ruler__keys'), cursor = ruler.querySelector('.ruler__cursor'), open = ruler.querySelector('.ruler__open');
+  const more = ruler.querySelector('.ruler__more'), kit = ruler.querySelector('.ruler__kit'), sides = [...ruler.querySelectorAll('.ruler__sides button')];
+  const still = matchMedia('(prefers-reduced-motion: reduce)'), root = document.documentElement;
   const marks = [...ruler.querySelectorAll('.ruler__mark')].map(link => {
     const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
     return {link, item: link.parentElement, target};
@@ -69,7 +70,7 @@
     foot = shown.length ? shown.at(-1).at + shown.at(-1).high : zero;
   }
   function settle() {
-    const taken = [], end = body.clientHeight - (slim.matches && !ruler.classList.contains('is-open') ? 0 : 30);
+    const taken = [], end = body.clientHeight - (ruler.classList.contains('is-open') ? 30 : 0);
     for (const mark of now && shown.includes(now) ? [now, ...shown.filter(m => m !== now)] : shown) {
       const at = Math.min(mark.wish, end - mark.high), free = taken.every(([a, b]) => at >= b || at + mark.high <= a);
       mark.item.classList.toggle('is-line', !free);
@@ -81,10 +82,10 @@
   }
 
   function draw() {
-    const w = body.clientWidth, h = body.clientHeight, length = root.scrollHeight, full = !slim.matches || ruler.classList.contains('is-open');
+    const w = body.clientWidth, h = body.clientHeight, length = root.scrollHeight, full = ruler.classList.contains('is-open');
     if (!w || !h) return;
     const end = full ? h - 30 : h, pica = side === 'pica';
-    zero = 38;   // the round arrow stands above the zero
+    zero = keys.offsetHeight + 4;   // the buttons stand above the zero
     ratio = (end - zero) / length;
     arrange(end);
     let lines, words = '';
@@ -109,7 +110,7 @@
         gauge += `<path d="M7 ${y + (px % 2 ? .5 : 0)}h46" stroke-width="${px}"/>`;
         words += `<text x="60" y="${y}" dominant-baseline="central">${px * .75}</text>`;
       }
-      if (pica) gauge += '<circle cx="16" cy="19" r="6"/>';
+      if (pica) gauge += `<circle cx="${w - 16}" cy="${h - 14}" r="6"/>`;
     }
     scale.innerHTML = `<path d="${lines}"/>${gauge}${words}`;
     read();
@@ -130,23 +131,27 @@
   function lay(next) {
     side = next;
     ruler.dataset.side = side;
-    turn.setAttribute('aria-label', side === 'pica' ? 'Pica ruler. Turn it over to centimetres' : 'DTP ruler in centimetres. Turn it over to picas');
+    for (const button of sides) button.setAttribute('aria-pressed', String(button.dataset.side === side));
     draw();
   }
-  function toggle(on) {
+  function toggle(on, full = false) {   // `full` also shows what is behind More
     ruler.classList.toggle('is-open', on);
     open.setAttribute('aria-expanded', String(on));
+    kit.hidden = !full;
+    more.setAttribute('aria-expanded', String(full));
     draw();
   }
   const go = y => scrollTo({top: y, behavior: still.matches ? 'instant' : 'smooth'});
 
   ruler.addEventListener('click', e => {
     if (e.target.closest('.ruler__open')) { toggle(true); return; }
-    if (e.target.closest('.ruler__turn')) {
-      lay(side === 'pica' ? 'dtp' : 'pica');
+    if (e.target.closest('.ruler__more')) { toggle(true, kit.hidden); return; }
+    if (e.target.closest('.ruler__sides button')) {
+      lay(e.target.dataset.side);
       try { localStorage.setItem('ruler', side); } catch {}
       return;
     }
+    if (e.target.closest('.ruler__keys')) return;
     const mark = marks.find(m => m.link === e.target.closest('.ruler__mark'));
     if (mark) {
       if (e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -156,17 +161,17 @@
     } else {   // anywhere on the scale: that place on the page
       go((e.clientY - body.getBoundingClientRect().top - body.clientTop - zero) / ratio - innerHeight / 2);
     }
-    if (slim.matches) toggle(false);
+    toggle(false);
   });
   document.addEventListener('click', e => { if (ruler.classList.contains('is-open') && !ruler.contains(e.target)) toggle(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && ruler.classList.contains('is-open')) { toggle(false); open.focus(); } });
   let queued = false;
   addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; read(); }); } }, {passive: true});
   addEventListener('hashchange', () => requestAnimationFrame(draw));   // the wiki shows another article
-  slim.addEventListener('change', () => toggle(false));
   new ResizeObserver(draw).observe(document.body);
   new ResizeObserver(draw).observe(body);
+  new ResizeObserver(draw).observe(keys);
   document.fonts?.ready.then(draw);
-  turn.hidden = false;
+  more.hidden = false;
   lay(side);
 })();

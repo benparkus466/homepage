@@ -111,7 +111,7 @@
   }
   function show(a) {
     var k = ensureCard(), d = a.dataset, n = +d.n || 0; clearTimeout(hideT);
-    k.innerHTML = '<p class="termcard__terms"><strong>' + esc(d.en) + '</strong>' + (d.ko ? '<span lang="ko">' + esc(d.ko) + '</span>' : '') + '</p>' +
+    k.innerHTML = '<p class="termcard__terms"><strong>' + esc(d.en) + '</strong>' + (d.ko && location.pathname.startsWith('/ko/') ? '<span lang="ko">' + esc(d.ko) + '</span>' : '') + '</p>' +
       '<p class="termcard__gloss">' + esc(d.gloss) + '</p>' +
       '<p class="termcard__foot">' + (n ? T.works(n) + ' · ' : '') + T.wiki + '</p>';
     k.hidden = false; a.setAttribute('aria-describedby', 'termcard');

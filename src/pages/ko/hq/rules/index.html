@@ -12,29 +12,41 @@ styles: demo-print rules
     <p>작품 ID는 대분류-소분류-YYYYMMDD 형식으로 쓴다. 대분류와 소분류가 같은 작품을 같은 날짜에 여러 편 공개하면 발행 순서대로 날짜 뒤에 -1, -2, -3을 붙인다. <code>ESSAYS-AIGENERATED-20261210-1</code></p>
     <h3 id="name">이름 표기</h3>
     <p>이름은 본문, 제목, 각주, 인용 표기, 메타데이터 어디서나 Parkus로 쓴다. 전부 대문자로 쓰는 것은 금지한다. 사이트 로고, 그리고 헤더와 정보처럼 아래의 글자 단위 규칙이 영문 대문자를 요구하는 자리만 예외다. 헤더와 정보에서도 HTML에는 Parkus로 쓰고 대문자 변환은 CSS에 맡긴다.</p>
+    <h3 id="we">우리</h3>
+    <p>사이트는 “우리(we)”로 말한다. 사이트를 만든 사람을 문장에서 가리킬 때는 Parkus, 나, 저자라고 쓰지 않고 영어로는 we·our·us, 한국어로는 우리라고 쓴다. 로고, 페이지 제목, 작품의 저자 표시, 인용, Parkus Labs처럼 이름으로 쓰는 자리에만 이름을 남긴다. 작품 본문은 쓰인 말투를 그대로 둔다.</p>
+    <h3 id="languages">두 언어, 두 사이트</h3>
+    <p>영문 페이지는 영어로, 한국어 페이지는 한국어로 쓴다. 영문 페이지에는 한국어를 두지 않는다. 한국어 제목을 가진 작품은 영문 페이지에서 영어 제목을 쓰고, 한국어 본문은 <code>/ko/</code> 아래에 둔다. 언어 버튼의 글자와 규칙 페이지의 공책 표기만 예외다. 그 자리에서는 기호 자체가 설명의 대상이다.</p>
     <h3 id="type-marks">공책 분류 표기</h3>
     <p>[바] 지식 학습 같은 표기는 공책을 정리하려고 쓰는 내부 분류다. 프로젝트, 에세이, 문학 작품을 비롯한 공개 페이지에는 기호도 분류 이름도 표기하지 않는다. 표기법을 설명하는 이 규칙 페이지와 표기 예제에서만 보여 준다.</p>
     <div lang="en">
     <h3 id="proof">The proof</h3>
-    <p>A visitor gets the sheet that a publisher is about to print. Everything on the page has to fit that picture, and the reasons are in the <a href="../../../hq/design/">design philosophy</a>. The <a href="#ruler">ruler</a> lies on every page. On the front page four crop marks stand at the corners of the sheet, and no more than four.</p>
+    <p>A visitor gets the sheet that a publisher is about to print. Everything on the page has to fit that picture, and the reasons are in the <a href="../../../hq/design/">design philosophy</a>. The <a href="#ruler">ruler</a> lies on every page.</p>
     <p><strong>Card</strong> is the name of the largest unit on the front page: the frame, the large word (Projects, Essays or Miscellany) and the paper on it, all together. The paper alone is never called a card. Projects are written on notes, essays on stamps, and Miscellany on manuscript paper.</p>
-    <p>The cards of a company go round. The whole card moves, never the paper alone, and after the last one comes the first. The edges of the neighbouring cards show at both sides of the window, and the mouse on one of them brings it in. Show, don’t tell: no arrows, no count and no instruction. A new work in the catalogue gets its card by itself.</p>
+    <p>The cards of a company go round. The whole card moves, never the paper alone, and after the last one comes the first. The edges of the neighbouring cards show at both sides of the window, and the mouse on one of them brings it in. Only the card in front, at rest on its screentone, is a link. A click on its left or right turns the cards and never opens a page. Show, don’t tell: no arrows, no count and no instruction. A new work in the catalogue gets its card by itself.</p>
     <p>The screentone behind the cards (<code>FRONT.TONE</code>) belongs to the front page, not to a card. It is one full rectangle for each company, and it never moves. A card at rest covers all of it but two rows of marks at its right and lower edge. While the cards turn, the whole rectangle comes to light, and the next card covers it again. The neighbouring cards have no screentone.</p>
+    <p>Nothing on a page is there only to decorate it. What stands on the margin at the right (<code>FRONT.MARGIN</code>) is a tool of the press, and each tool works here as it does there. The waves run under it to the edge of the window.</p>
+    <ul>
+      <li>A <strong>step wedge</strong> for each company (<code>FRONT.WEDGE</code>) has one step for each card, in the ink of that company. The full step is the card in front, and the ink runs along the wedge while the cards turn. A click on a step brings its card.</li>
+      <li>A <strong>target</strong> (<code>FRONT.TARGET</code>) is printed in red, green and blue. In register the three give black. A click takes them apart and opens a slip that matches the inks of the site to the visitor’s screen. The browser keeps the match.</li>
+      <li><strong>Crop marks</strong> beside an engraving (<code>FRONT.CUT</code>) cut it out of the page and print it alone, with its own crop marks.</li>
+      <li>The <strong>bar of inks</strong> beside the three shapes (<code>FRONT.INKS</code>) shows each ink and what two of them give, one printed on the other. A patch prints its shapes while the mouse is on it. A click opens its ink for mixing, and the whole site takes the new ink until the visit ends.</li>
+    </ul>
+    <p>The note on the first card (<code>FRONT.CARD.NOTE</code>) is the only sheet of real paper. Every other project is set as the site sets its projects: a small drawing of the page, the title and one line (<code>FRONT.CARD.PRINT</code>). The same drawing is on the cover of its book on the shelf.</p>
     <p>A link in the header shows what is behind it while a mouse rests on it.</p>
     <h3 id="ruler">The ruler</h3>
-    <p>Every page has the same ruler (<code>SITE.RULER</code>), and the ruler is the contents of the page. It lies on top of everything, over the header and over the footer. The whole page is drawn on it to scale, and the thick part of its edge is what the window shows. A click on any place of the scale goes to that place.</p>
+    <p>Every page has the same ruler (<code>SITE.RULER</code>), and the ruler is the contents of the page. It lies on top of everything, over the header and over the footer. At rest it is a strip at the left edge with the scale along its edge and the names beside it, under two buttons, on every screen. A click on a name goes to its section. A click beside the names opens the ruler, and then the whole page is drawn on it to scale. The thick part of its edge is what the window shows.</p>
     <p>The marks are the title and the section headings, each at its own place. The build makes them from the headings, so no page has a second list to keep. A long heading may bring a shorter name in <code>data-mark</code>. A mark is printed in ink, and only the name of a company takes the color of that company. The section being read is printed in reverse.</p>
-    <p>A name has up to three lines, one line when there are many names, and only a short rule when there is no room. The whole name shows while a mouse rests on it. On a narrow screen the ruler is a strip at the left edge with the names turned along it, and a tap opens it.</p>
-    <p>It has a DTP side in centimetres and a pica side in picas and inches. The round arrow at its top turns it over; the arrow is always in view and has no word next to it. Lightweight Globe, Bach as a Map and the other pages outside this design have no ruler.</p>
+    <p>A name runs along the strip. On the open ruler it has up to three lines, one line when there are many names, and only a short rule when there is no room. The whole name shows while a mouse rests on it.</p>
+    <p>Every button on the strip works while the ruler is folded. The first changes between light and dark. The second, More, opens the ruler and shows six designs for the buttons of the site and the two scales, centimetres and picas. The browser keeps the choice. The language button is not on the ruler: it stands in the middle of the header. Lightweight Globe, Bach as a Map and the other pages outside this design have no ruler.</p>
     <h3 id="names">Names of the parts</h3>
     <p>Every part of the site has one name, and the same name is used here, in the code and in conversation. A name is the page and the part, joined by dots. Where a part comes more than once, the copies are numbered in the order of the page: <code>FRONT.CARD-1-3</code>. A new part gets its name before it is built.</p>
     <p>To see the names on the page itself, add <code>?names</code> to its address, as on the <a href="../../../hq/?names">front page</a>, a <a href="../../../1co/?names">company page</a> or the <a href="../../../1co/w/PROJECTS-INTERACTIVE-20261224-7?names">page of a work</a>.</p>
     <pv-parts></pv-parts>
     <h3 id="cash-value">Cash value</h3>
-    <p>The fourth fact of every work is its cash value: the ask and the bid, and nothing else. Parkus sets the ask in the catalogue. The bid is the highest number a visitor has typed. Both are in US dollars.</p>
+    <p>The fourth fact of every work is its cash value: the ask and the bid, and nothing else. We set the ask in the catalogue. The bid is the highest number a visitor has typed. Both are in US dollars.</p>
     <p>A click on the ask or the bid opens the <a href="../../../hq/value/">valuation book</a> at that work. A bid goes to the server the moment it is sent and is on the page at once. The server keeps the number, the work, the right and the time, and nothing about the visitor.</p>
     <p>There are four rights, and they have the same names everywhere: Usage License, IP License (Derivative), Brand &amp; Endorsement and Outright Assignment. A sale of the whole site is a line of its own, Parkus Labs (Entire Site).</p>
-    <p>Never invent a price, not even in a demo. Until there is one, a work’s own page says “No ask yet” and “No bids yet”, and the valuation book shows a dash. William James, whose phrase it is, is named in small type at the bottom and in the <a href="../../../hq/design/#cash-value">design philosophy</a>.</p>
+    <p>Never invent a price, not even in a demo. Until there is one, the valuation book shows a dash. William James, whose phrase it is, is named in small type at the bottom and in the <a href="../../../hq/design/#cash-value">design philosophy</a>.</p>
     <h3 id="valuation-book">The valuation book: an exception</h3>
     <p>The price page is the one page of the site that is dressed as something else: a security of the 1920s to the 1980s, with a quotation board and an order ticket. These things are allowed there and nowhere else:</p>
     <ul>
@@ -44,6 +56,15 @@ styles: demo-print rules
       <li>Tables without brackets, with leader dots from the name to the price. The order ticket lies on the sheet itself, without waves of its own.</li>
     </ul>
     <p>Prices have two decimals and line up on the right, and the currency stands above them and not beside each one. In the chart the ask is a broken line, the bid a solid one, and the hatching between them is the spread. The bars at the foot count the bids of each day. Everything else on the page follows the rules of the site: the header, the ruler, the colours, the small type.</p>
+    <h3 id="ticket">The paper ticket</h3>
+    <p>A bid is made on a paper ticket (<code>VALUE.TICKET.SLIP</code>). Three hands are on it, and each has its own letter, so a reader sees at once who said what:</p>
+    <ul>
+      <li>Printed: what the form asks. It never changes. Small type for the questions, a serif for the names.</li>
+      <li>Written: what the visitor decides, the email, the cross and the price. Letters and figures are strokes of a pen. The figures stand one to a box, with a heavier line at each thousand and a double line before the cents.</li>
+      <li>Stamped: what the server answers, the number of the bid and the time. Nothing is stamped before the bid is on the book. A bid that is refused gets no stamp, and the ticket stays on the pad as it was written.</li>
+    </ul>
+    <p>When the stamp is down, the original is torn off and goes to the board, and the carbon copy stays with the visitor. Everything that went through the carbon is grey and a little soft. The number on it is the one to give when writing to us.</p>
+    <p>A bid needs an email, because a bid that nobody can answer means nothing. It stands in a box of alert red until an email is written in it, because it is easy to pass over. A click anywhere in the box starts the writing. The email is for us alone: it goes to the server with the bid and is never on the board, the tape or any other page.</p>
     <h3>사이트 구조</h3>
     <ul>
       <li><strong>본부중대</strong>는 <a href="../home/">본부 대문</a>과 <a href="../index/">색인</a>, <a href="../wiki/">위키</a>, <a href="../contact/">연락처</a>, <a href="../cv/">CV</a>, <a href="../archives/">아카이브</a>를 관리한다.</li>
@@ -84,6 +105,7 @@ styles: demo-print rules
       <li>해당하는 경우 데이터·코드·한계를 기록한다.</li>
       <li>연구 제안, 중간 결과, 완료한 작업을 구분한다.</li>
     </ol>
+    <p>인터랙티브 페이지(<code>COMPANY.PAGES</code>)는 판화로 보여 준다. 한 가지 잉크로 그린 그림 하나, 제목, 한 줄 설명만 둔다. ID, 날짜, 상태는 적지 않는다. 이 페이지들은 에세이의 보조 자료다. 그림은 <code>src/plates/draw.py</code>로 만든다.</p>
     <h3 id="2co">2중대 · 이론</h3>
     <ol>
       <li>핵심 주장과 주요 개념의 뜻을 밝힌다.</li>

@@ -1,21 +1,24 @@
-// The bids typed on /hq/value/. A bid is a number, the work it is for and the right it is for; nothing about the visitor is kept.
+// The bids typed on /hq/value/. A bid is a number, the work and the right it is for, and the email of the visitor, so that Parkus can
+// answer. The email is only written here: no address of this server gives it out. Parkus reads it in the Cloudflare dashboard.
 //   GET  /api/bids   {"total": 3, "best": {"SITE": {"ownership": 120000}, …}}   the highest bid for each right, in US cents
 //        ?of=SITE or a work ID adds, for the whole book, "count" (bids for each right) and "tape" (the last 30 bids: work, right, cents,
 //        second, the highest bid before it or null), and for that work "trail" (each time the highest bid went up: second, cents),
 //        "levels" (the five highest prices of a right: cents, bids, second of the last) and "days" (bids a day in Korean time: days
 //        since 1970, bids). Every second is rounded down to the minute.
-//   POST /api/bids   {"work": "SITE" or a work ID, "right": "service", "price": 1200}   → {"n": 4, "total": 4, "best": …}
+//   POST /api/bids   {"work": "SITE" or a work ID, "right": "service", "price": 1200, "email": "a@b.com"}   → {"n": 4, "total": 4, "best": …}
 import {DurableObject} from 'cloudflare:workers';
 
 const RIGHTS = ['service', 'ip', 'goodwill', 'ownership'];
 const STRUCK = [];   // the numbers of bids that Parkus has taken off the book, such as [12, 40]
-const HOUR = 3600e3, MOST = 1e9, WORK = /^[A-Z0-9-]{4,60}$/;
+const HOUR = 3600e3, MOST = 1e9, WORK = /^[A-Z0-9-]{4,60}$/, EMAIL = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/i;
 
 export class Bids extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
-    this.sql.exec('CREATE TABLE IF NOT EXISTS bids (n INTEGER PRIMARY KEY AUTOINCREMENT, work TEXT NOT NULL, claim TEXT NOT NULL, cents INTEGER NOT NULL, at INTEGER NOT NULL)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS bids (n INTEGER PRIMARY KEY AUTOINCREMENT, work TEXT NOT NULL, claim TEXT NOT NULL, cents INTEGER NOT NULL, at INTEGER NOT NULL, email TEXT)');
+    // The bids before 26 December 2026 have no email.
+    if (![...this.sql.exec('PRAGMA table_info(bids)')].some(c => c.name === 'email')) this.sql.exec('ALTER TABLE bids ADD COLUMN email TEXT');
     this.recent = new Map();   // address → times of its bids in the last hour; only in memory, to stop a machine from filling the book
   }
   book(of) {
@@ -52,14 +55,14 @@ export class Bids extends DurableObject {
     }
     return {total, best, trails};
   }
-  add(address, work, claim, cents) {
+  add(address, work, claim, cents, email) {
     const now = Date.now();
     for (const [a, times] of this.recent) if (now - times.at(-1) > HOUR) this.recent.delete(a);
     const times = (this.recent.get(address) ?? []).filter(t => now - t < HOUR);
     if (times.length >= 30 || now - (times.at(-1) ?? 0) < 1000) return {error: 'slow'};
     if (this.sql.exec('SELECT COUNT(*) AS n FROM bids WHERE at > ?', now - 24 * HOUR).one().n >= 3000) return {error: 'full'};
     this.recent.set(address, [...times, now]);
-    const {n} = this.sql.exec('INSERT INTO bids (work, claim, cents, at) VALUES (?, ?, ?, ?) RETURNING n', work, claim, cents, now).one();
+    const {n} = this.sql.exec('INSERT INTO bids (work, claim, cents, at, email) VALUES (?, ?, ?, ?, ?) RETURNING n', work, claim, cents, now, email).one();
     this.kept = null;
     return {n, ...this.book()};
   }
@@ -82,16 +85,18 @@ export async function bids(request, env) {
   let bid;
   try {
     const text = await request.text();
-    if (text.length < 500) bid = JSON.parse(text);
+    if (text.length < 800) bid = JSON.parse(text);
   } catch {}
-  const {work, right, price} = bid ?? {}, cents = Math.round(price * 100);
+  const {work, right, price, email} = bid ?? {}, cents = Math.round(price * 100);
   if (typeof price !== 'number' || !(cents >= 1) || price > MOST) return say('Type a price between 0.01 and 1,000,000,000 US dollars.', 400);
+  if (typeof email !== 'string' || email.length > 254 || !EMAIL.test(email)) return say('Write an email that we can answer.', 400);
   if (!RIGHTS.includes(right) || typeof work !== 'string' || !WORK.test(work)) return say('Choose a work and a right.', 400);
   if (work !== 'SITE') {
     const catalog = await (await env.ASSETS.fetch(new URL('/catalog.xml', url))).text();
-    if (!catalog.includes(`<work id="${work}"`)) return say('This work is not in the catalogue.', 400);
+    const line = catalog.match(new RegExp(`<work id="${work}"[^>]*>`))?.[0];
+    if (!line || line.includes(' in="')) return say('This work is not in the catalogue.', 400);   // a piece is not sold by itself
   }
-  const answer = await book.add(request.headers.get('CF-Connecting-IP') ?? 'local', work, right, cents);
+  const answer = await book.add(request.headers.get('CF-Connecting-IP') ?? 'local', work, right, cents, email);
   if (answer.error) return say(answer.error === 'slow' ? 'That was quick. Wait a moment and bid again.' : 'The book is full for today. Bid again tomorrow.', 429);
   return Response.json(answer, {status: 201, headers: HEADERS});
 }

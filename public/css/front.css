@@ -1,5 +1,4 @@
-/* The front page is a proof: the visitor gets the sheet a publisher is about to print, with the ruler still lying on it and the
-   crop marks at its corners. */
+/* The front page is a proof: the visitor gets the sheet a publisher is about to print, with the ruler still lying on it. */
 .front {
   --gate-cell: 9px;
   --gate-offset: calc(2 * var(--gate-cell));
@@ -20,27 +19,84 @@
   scroll-margin-block-start: calc(var(--header-h) + 1.5rem);
 }
 
-/* Crop marks: where the sheet is cut. Four, at the corners of the column; each pair of lines stops short of its corner. */
-.front__trim {
-  --crop: 1.75rem;
-  position: absolute;
-  inset-block: calc(var(--gate-pad) - 1.25rem);
-  inset-inline: 0;
-  width: calc(min(100%, var(--gate-width)) - 2 * var(--gutter));
-  margin-inline: auto;
-  pointer-events: none;
-}
-.front__crop { position: absolute; width: var(--crop); height: var(--crop); fill: none; stroke: var(--ink); stroke-width: 1px; }
-.front__crop path { vector-effect: non-scaling-stroke; }
-.front__crop:nth-child(odd) { left: calc(-1 * var(--crop)); }
-.front__crop:nth-child(even) { right: calc(-1 * var(--crop)); scale: -1 1; }
-.front__crop:nth-child(-n + 2) { top: calc(-1 * var(--crop)); }
-.front__crop:nth-child(n + 3) { bottom: calc(-1 * var(--crop)); scale: 1 -1; }
-.front__crop:nth-child(4) { scale: -1; }
+@media screen { .front { padding-inline: var(--strip) var(--margin); } }
 
-@media screen and (max-width: 72rem) {
-  .front { padding-inline-start: var(--strip); }
-  .front__trim { inset-inline-start: var(--strip); width: calc(min(100% - var(--strip), var(--gate-width)) - 2 * var(--gutter)); }
+/* The margin of the sheet. The sine wave runs on to its edge, and nothing stands on it that does not work: a step wedge beside each
+   company turns its cards, a target matches the inks to the screen, the crop marks beside an engraving print it, and the bar beside
+   the shapes mixes the inks (js/front-marks.js). A wedge has one step for each card. The full step is the card in front, and the ink
+   runs along the wedge while the cards turn. A click on a step brings its card (js/front-cards.js). */
+.front { --margin: 3rem; position: relative; }
+.front__margin { position: absolute; z-index: 3; inset: 0 0 0 auto; width: var(--margin); pointer-events: none; }
+.front__wedge { --wedge: var(--ink); position: absolute; left: calc(50% - .6rem); display: flex; flex-direction: column; width: 1.2rem; border: 1px solid var(--wedge); }
+.front__wedge:empty { display: none; }
+.front__wedge:nth-child(1) { --wedge: var(--projects-fill); }
+.front__wedge:nth-child(2) { --wedge: var(--essays-fill); }
+.front__wedge:nth-child(3) { --wedge: var(--misc-ink); }
+.front__wedge i { position: relative; flex: 1; cursor: pointer; pointer-events: auto; background: color-mix(in srgb, var(--wedge) calc(var(--tint, 0) * 1%), var(--bg)); }
+.front__wedge i + i { border-block-start: 1px solid var(--wedge); }
+.front__wedge i::after { position: absolute; inset: 0 -.6rem; content: ""; }   /* the whole margin beside a step takes the click */
+@media (hover: hover) and (pointer: fine) { .front__wedge i:hover { z-index: 1; outline: 3px solid var(--wedge); } }
+.front__margin button { padding: 0; border: 0; background: none; color: var(--ink); font: 400 var(--fs-detail)/1 var(--mono); cursor: pointer; pointer-events: auto; touch-action: manipulation; }
+.front__margin button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* A target is three plates, red, green and blue. In register they give black on paper and white on black. The hand takes them apart. */
+.front__target { position: absolute; left: 50%; width: min(2rem, var(--margin)); aspect-ratio: 1; translate: -50% -50%; }
+.front__target::after { position: absolute; inset: -.5rem; content: ""; }
+.front__target svg { display: block; width: 100%; overflow: visible; }
+.front__target g { fill: none; stroke-width: 1.3px; mix-blend-mode: multiply; transition: translate .3s cubic-bezier(.3, 1.4, .5, 1); }
+:root[data-theme="dark"] .front__target g { mix-blend-mode: screen; }
+.front__target:is(:hover, :focus-visible, [aria-expanded="true"]) g:nth-child(1) { translate: -3px -1px; }
+.front__target:is(:hover, :focus-visible, [aria-expanded="true"]) g:nth-child(2) { translate: 3px -2px; }
+.front__target:is(:hover, :focus-visible, [aria-expanded="true"]) g:nth-child(3) { translate: 0 3px; }
+/* Crop marks beside an engraving: a click there cuts it out of the page and prints it alone. */
+.front__cut { position: absolute; inset-inline: calc(50% - .6rem); display: grid; place-content: center; }
+.front__cut svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--ink); shape-rendering: crispEdges; }
+.front__margin .front__cut span { padding-block: .4em; background: var(--bg); writing-mode: vertical-rl; text-transform: uppercase; }
+.front__cut:is(:hover, :focus-visible) { background: var(--ink); }
+.front__cut:is(:hover, :focus-visible) span { background: none; color: var(--bg); }
+/* The bar beside the three shapes: each ink, and between two of them what they give when one is printed on the other. A patch prints
+   its shapes while the hand is on it, and a click opens its ink for mixing. */
+.front__inks { position: absolute; left: calc(50% - .6rem); display: flex; flex-direction: column; width: 1.2rem; }
+.front__inks button { position: relative; isolation: isolate; flex: 1; }
+.front__inks button::after { position: absolute; inset: 0 -.6rem; content: ""; }
+.front__inks button:is(:hover, [aria-expanded="true"]) { z-index: 1; outline: 3px solid var(--ink); }
+:is(.front__inks, .slip__swatch) b { position: absolute; inset: 0; background: var(--ink-of); mix-blend-mode: multiply; }
+[data-ink-of="projects"] { --ink-of: var(--projects-fill); }
+[data-ink-of="essays"] { --ink-of: var(--essays-fill); }
+[data-ink-of="misc"] { --ink-of: var(--misc-ink); }
+[data-ink-of="key"] { --ink-of: var(--ink); }
+.front:has(.front__inks [data-inks*=" "]:is(:hover, [aria-expanded="true"])) .overprint__ink { mix-blend-mode: multiply; }
+/* The slip that comes out of the margin. It is paper in both themes, so its words can be read whatever ink is mixed. */
+.slip { position: absolute; z-index: 1; width: 17.5rem; padding: .8rem .9rem .9rem; border: 3px solid var(--pb-ink); background: var(--pb-paper); color: var(--pb-ink); font: 400 var(--fs-detail)/1.4 var(--font-text); pointer-events: auto; }
+.slip h2 { margin: 0; color: inherit; font: 700 1rem/1.3 var(--font-text); }
+.slip p { margin: .7rem 0 0; }
+.front__margin .slip button { color: var(--pb-ink); text-transform: uppercase; }
+.slip__head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.front__margin .slip .slip__close { padding: .3rem; margin: -.3rem; font-size: 1.1rem; }
+.front__margin .slip .slip__reset { margin-block-start: .7rem; padding: .35rem .5rem; border: 1px solid var(--pb-ink); }
+.front__margin .slip button:is(:hover, :focus-visible) { background: var(--pb-ink); color: var(--pb-paper); }
+.slip__fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: .7rem; margin-block-start: .7rem; }
+.slip label { display: grid; gap: .45rem; font: 400 var(--fs-detail)/1 var(--mono); }
+.slip canvas { display: block; image-rendering: pixelated; }
+.slip input { appearance: none; width: 100%; height: 1.4rem; margin: 0; background: linear-gradient(var(--pb-ink) 0 0) center / 100% 1px no-repeat; cursor: ew-resize; }
+.slip input::-webkit-slider-thumb { appearance: none; width: .5rem; height: 1.2rem; border: 0; border-radius: 0; background: var(--pb-ink); }
+.slip input::-moz-range-thumb { width: .5rem; height: 1.2rem; border: 0; border-radius: 0; background: var(--pb-ink); }
+.slip input:focus-visible { outline: 2px solid var(--pb-ink); outline-offset: 2px; }
+.slip__swatch { position: relative; isolation: isolate; height: 2.4rem; margin-block-start: .7rem; background: var(--pb-paper); }
+.slip__mix { margin: .8rem 0 0; padding: 0; border: 0; }
+.slip__mix legend { padding: 0; font-weight: 700; }
+.slip__mix label { grid-template-columns: 1ch 1fr 3ch; align-items: center; margin-block-start: .15rem; }
+.slip__mix output { text-align: end; }
+@media (max-width: 42rem) { .front { --margin: 1.05rem; } :is(.front__wedge, .front__inks) { left: calc(50% - .3rem); width: .6rem; } .front__cut { inset-inline: 0; } }
+@media print { .front__margin { display: none; } }
+/* The engraving that is printed alone, with its own crop marks and one line about where it comes from. */
+.cut { display: none; }
+@media print {
+  .is-cutting body > :not(.cut) { display: none !important; }
+  .is-cutting .cut { display: grid; justify-items: center; gap: 2.2rem; padding: 3rem 2rem; }
+  .cut__piece { position: relative; }
+  .cut .front__plate { display: block; width: 520px; height: 520px; max-width: none; clip-path: inset(1px); margin: 0; background-color: var(--ink); print-color-adjust: exact; }
+  .cut svg { position: absolute; inset: -30px; width: calc(100% + 60px); height: calc(100% + 60px); fill: none; stroke: var(--ink); }
+  .cut p { margin: 0; font: 400 var(--fs-detail)/1.4 var(--mono); }
 }
 
 /* A card is the largest unit here: the frame, the large word and the paper on it, all together. The cards of one company go
@@ -154,7 +210,8 @@
 .front__manuscript em { display: block; width: max-content; margin-block: calc(var(--square) + 1px) 0; padding: 0 .4em; background: var(--pb-paper); font: 400 clamp(.625rem, 1.3vw, var(--fs-detail))/calc(var(--square) - 1px) var(--mono); text-transform: uppercase; }
 .front__manuscript:is(:hover, :focus-visible) em { text-decoration: underline; text-underline-offset: .18em; }
 @media (max-width: 42rem) { .front__manuscript { margin-block: 6% auto; } }
-@media (max-width: 24rem) { .front__manuscript { --square: .92rem; } .home .site-header { padding-inline-start: calc(var(--strip) + .6rem); } }
+@media (max-width: 27rem) { .front__manuscript { --square: .92rem; } }
+@media (max-width: 24rem) { .home .site-header { padding-inline-start: calc(var(--strip) + .6rem); } }
 
 .front__stamp:focus-visible {
   outline-color: var(--on-company);
@@ -171,31 +228,29 @@
 }
 
 
-/* The other projects are written on the same paper as the note; js/front-note.js draws it. */
-.front__sheet {
+/* The note is the only sheet of real paper here. The other projects are set as the site sets them everywhere: the drawing of the
+   page, its title and one line, in the ink of the company. */
+.front__print {
   position: absolute;
-  inset: 6% 6% 6% 39%;
+  inset: 0 clamp(.8rem, 3vw, 2.2rem) clamp(.95rem, 3.3vw, 2.5rem) 47%;
   display: grid;
-  grid-template: 100% / 100%;
-  place-items: center;
-  color: var(--blue);
+  align-content: end;
+  gap: .3rem;
+  color: var(--label-color, var(--ink));
+  font: 400 clamp(.6875rem, 1.25vw, 1rem)/1.35 var(--font-text);
   text-decoration: none;
 }
-.front__sheet .front__face {
-  container-type: size;
-  box-sizing: border-box;
-  height: 100%;
-  max-width: 100%;
-  aspect-ratio: 514 / 465;
-  display: grid;
-  align-content: center;
-  gap: .3em;
-  background: var(--front-paper, var(--bg)) center / 100% 100% no-repeat;
-  text-align: center;
-}
-.front__sheet strong { padding-inline: 15cqh; font: 700 max(.875rem, 11.5cqh)/1.08 "Times New Roman", Times, serif; text-wrap: balance; }
-.front__sheet em { color: var(--pb-ink); font: italic 700 max(.6875rem, 6.6cqh)/1.2 "Space Grotesk", system-ui, sans-serif; }
-@media (max-width: 42rem) { :is(.front__note, .front__sheet) { inset: 6% 5% 15% 41%; } }
+.front__print .drawing { width: min(100%, 13.5rem); margin-block-end: .35rem; color: var(--label-color, var(--company-color)); }
+.front__print > span:last-child { text-wrap: balance; }
+.front__print strong { font-size: clamp(.8125rem, 1.9vw, 1.45rem); line-height: 1.15; text-wrap: balance; }
+.front__print:is(:hover, :focus-visible) { color: var(--label-color, var(--ink)); }
+.front__print:is(:hover, :focus-visible) strong { text-decoration: underline; text-underline-offset: .14em; }
+.front__row:not(.is-moving) > .front__card:is(:hover, :focus-within) .drawing { --sheet: var(--panel-fill); }
+.front__row:not(.is-moving) > .front__card:is(:hover, :focus-within) .plate--bach { --print: url("../images/plate-bach-dark.webp"); }   /* light ink on a dark ground */
+.front__row:not(.is-moving) > .front__card:is(:hover, :focus-within) .plate--maths { --print: url("../images/plate-maths-dark.webp"); }
+:root[data-theme="dark"] .front__print .plate--bach { --print: url("../images/plate-bach-dark.webp"); }
+:root[data-theme="dark"] .front__print .plate--maths { --print: url("../images/plate-maths-dark.webp"); }
+@media (max-width: 42rem) { .front__note { inset: 6% 5% 15% 41%; } .front__print { inset: 0 3% .9rem 50%; gap: .15rem; } .front__print .drawing { width: 68%; margin-block-end: .15rem; } }
 
 .front__note canvas {
   position: absolute;
@@ -206,12 +261,12 @@
   pointer-events: none;
 }
 
-:is(.front__note, .front__sheet):is(:hover, :focus-visible) > :is(canvas, .front__note-fallback, .front__face) {
+.front__note:is(:hover, :focus-visible) > :is(canvas, .front__note-fallback) {
   translate: 0 -5px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :is(.front__note, .front__sheet) > :is(canvas, .front__note-fallback, .front__face) {
+  .front__note > :is(canvas, .front__note-fallback) {
     transition: translate 160ms ease-out;
   }
 }
@@ -341,6 +396,31 @@
   box-shadow: 0 0 0 2px var(--halo);
 }
 
+/* The shapes of the three companies, each a line in its own ink. What they share is HQ. A line of the list below, or the shape
+   itself, prints the full ink of its company, and the ink covers the lines of the other two. */
+.overprint { display: block; width: min(100%, 38rem, 78svh); margin: 2rem auto 0; overflow: visible; }
+.overprint [data-fills="projects"], .overprint__ink[data-shape="projects"] { --shape: var(--emblem-projects); --full: var(--projects-fill); }
+.overprint [data-fills="essays"], .overprint__ink[data-shape="essays"] { --shape: var(--emblem-essays); --full: var(--essays-fill); }
+.overprint [data-fills="misc"], .overprint__ink[data-shape="misc"] { --shape: var(--misc-ink); --full: var(--beige); }
+.overprint a > :not(text), .overprint__ink { fill: transparent; stroke: var(--shape); stroke-width: 3px; vector-effect: non-scaling-stroke; }
+.overprint__ink { fill: var(--full); opacity: 0; }
+.overprint g { pointer-events: none; isolation: isolate; }   /* the inks print on each other, not on the ground */
+.overprint text { fill: var(--ink); font: 500 9.5px var(--font-text); text-anchor: middle; dominant-baseline: central; }
+.front__welcome .overprint a:is(:hover, :focus-visible) { text-decoration: none; }
+.overprint a > .overprint__hq { fill: var(--ink); stroke: var(--ink); }
+.overprint a > text { stroke: none; }
+.overprint a > text[data-shape="hq"] { fill: var(--bg); font-weight: 700; font-size: 15px; text-shadow: none; }
+.front:has([data-fills="projects"]:is(:hover, :focus-within), .front__inks [data-inks~="projects"]:is(:hover, [aria-expanded="true"])) .overprint__ink[data-shape="projects"],
+.front:has([data-fills="essays"]:is(:hover, :focus-within), .front__inks [data-inks~="essays"]:is(:hover, [aria-expanded="true"])) .overprint__ink[data-shape="essays"],
+.front:has([data-fills="misc"]:is(:hover, :focus-within), .front__inks [data-inks~="misc"]:is(:hover, [aria-expanded="true"])) .overprint__ink[data-shape="misc"] { opacity: 1; }
+.front:has([data-fills="projects"]:is(:hover, :focus-within), .front__inks [data-inks~="projects"]:is(:hover, [aria-expanded="true"])) .overprint text[data-shape="projects"],
+.front:has([data-fills="essays"]:is(:hover, :focus-within), .front__inks [data-inks~="essays"]:is(:hover, [aria-expanded="true"])) .overprint text[data-shape="essays"] { fill: var(--pb-paper); text-shadow: none; }
+.front:has([data-fills="misc"]:is(:hover, :focus-within), .front__inks [data-inks~="misc"]:is(:hover, [aria-expanded="true"])) .overprint text[data-shape="misc"] { fill: var(--pb-ink); text-shadow: none; }
+.front:has([data-fills="hq"]:is(:hover, :focus-visible), .front__inks [data-inks="key"]:is(:hover, [aria-expanded="true"])) :is(.overprint__hq, .overprint text[data-shape="hq"]) { fill: var(--bg); }
+.front:has([data-fills="hq"]:is(:hover, :focus-visible), .front__inks [data-inks="key"]:is(:hover, [aria-expanded="true"])) .overprint text[data-shape="hq"] { fill: var(--ink); }
+@media (prefers-reduced-motion: no-preference) { .overprint :is(.overprint__ink, .overprint__hq, text) { transition: opacity .16s, fill .16s; } }
+@media (max-width: 42rem) { .overprint text { font-size: 12px; } .overprint a > text[data-shape="hq"] { font-size: 17px; } .overprint :is(a > *, .overprint__ink) { stroke-width: 2px; } }
+
 .front__welcome ul {
   display: grid;
   gap: 13px;
@@ -386,7 +466,6 @@
 
 @media (max-width: 42rem) {
   .front { --gate-width: 29rem; }
-  .front__trim { --crop: .8rem; }
   /* Room for the edge of a card on either side. */
   .front > .front__row { width: calc(min(100%, var(--gate-width)) - 4.4rem); left: -.3rem; }
   .front__card { aspect-ratio: 16 / 9; }

@@ -1,7 +1,8 @@
 /* Project links are browsable even without the catalogue script. */
 body[data-cat="PROJECTS"] #shelf:has(.shelf__empty) { display: none; }
 .tree__cat:has(> .project-tools:not([hidden])) > .cat__title { display: none; }
-.project-tools, .project-tools.tree__sub { margin-block: 1.6rem 2.3rem; }
+.project-tools, .project-pages, .project-tools.tree__sub, .project-pages.tree__sub { margin-block: 1.6rem 2.3rem; }
+.project-pages > p { margin: 1rem 0 0; }
 .project-plates { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; }
 .project-plates li { min-width: 0; margin-top: 1.1rem; }
 .project-plates li:first-child:has(+ li:not([hidden])) { padding-right: 1.5rem; border-right: 1px solid var(--rule-strong); }
@@ -13,9 +14,24 @@ body[data-cat="PROJECTS"] #shelf:has(.shelf__empty) { display: none; }
 .project-plates a:is(:hover,:focus-visible) strong { text-decoration: underline; text-underline-offset: .14em; }
 .project-plates a:is(:hover,:focus-visible) svg { color: var(--ink); }
 .project-plates a:is(:hover,:focus-visible) { color: var(--company-color); }
+body[data-cat="PROJECTS"] #shelf .book__id { display: none; }   /* no call numbers or dates on this page */
+/* The interactive pages: the globe over both columns, then pairs. The drawings come from src/plates/draw.py. */
+.project-plates.project-plates--pages { column-gap: 3rem; }
+.project-plates--pages li:not(#_) { margin-top: 2rem; padding: 0; border: 0; }
+.project-plates--pages li:first-child:not(#_) { grid-column: 1 / -1; margin-top: 1.1rem; }
+.project-plates .plate { height: auto; }
+.project-plates .plate text { fill: currentColor; stroke: none; font: 400 13.5px var(--mono); text-anchor: middle; dominant-baseline: central; }
+/* Two plates are printed in the site's sine wave: Haussmann's portrait of Bach by Intaglio Press (src/plates/bach/), and the
+   equivalence of Mathematics at Work (src/plates/maths.py). Each has a second plate for the dark theme, where the ink is the light. */
+.project-plates .plate:is(.plate--bach, .plate--maths) { display: block; aspect-ratio: 480 / 200; background: var(--company-color); mask: var(--print) center / 100% 100% no-repeat; }
+html[data-theme="dark"] .plate.plate--bach { --print: url("../images/plate-bach-dark.webp"); }
+html[data-theme="dark"] .plate.plate--maths { --print: url("../images/plate-maths-dark.webp"); }
+.project-plates a:is(:hover, :focus-visible) :is(.plate--bach, .plate--maths) { background: var(--ink); }
 @media (max-width: 680px) {
   .project-plates { grid-template-columns: 1fr; }
   .project-plates li:first-child:has(+ li:not([hidden])) { padding: 0 0 1rem; border-right: 0; border-bottom: 1px solid var(--rule); }
   .project-plates li:not([hidden]) + li { padding-left: 0; }
-  .project-plates svg { max-height: 7.2rem; }
+  .project-plates svg:not(.plate) { max-height: 7.2rem; }
+  .project-plates .plate text { font-size: 18px; }
+  .project-plates--pages li:first-child .plate { height: auto; aspect-ratio: 480 / 200; }
 }

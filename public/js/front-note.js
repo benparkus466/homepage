@@ -65,7 +65,6 @@
     x.translate(left, top);
     var width = right - left, height = bottom - top;
     x.fillStyle = x.createPattern(vellumGrain(), 'repeat'); x.fillRect(0, 0, width, height);
-    if (!copy) { x.restore(); x.restore(); return; }
     var maxText = box.w - gutter * 2, type = Math.min(84, box.h * 0.40, maxText / 4.28);
     var split = copy.indexOf(' ');
     var heading = copy.slice(0, split), subhead = copy.slice(split + 1);
@@ -95,10 +94,5 @@
     note.querySelector('.front__note-fallback').hidden = true;
   };
   render();
-  // The same paper, blank, for the other projects on the card.
-  const blank = document.createElement('canvas');
-  blank.width = canvas.width; blank.height = canvas.height;
-  drawNote(blank.getContext('2d'), '');
-  blank.toBlob(paper => { if (paper) document.documentElement.style.setProperty('--front-paper', `url("${URL.createObjectURL(paper)}")`); });
   document.fonts?.ready.then(render);
 }());

@@ -4,15 +4,10 @@ description: Research projects, philosophical essays, and literary work from Par
 body_class: home
 styles: front
 fonts: recruiter-note welcome-copy
-scripts: catalog front-note front-plates front-cards
+scripts: catalog front-note front-plates front-cards front-marks
 ---
 <main class="front" id="main-content">
-  <div class="front__trim" aria-hidden="true">
-    <svg class="front__crop" viewBox="0 0 28 28" focusable="false"><path d="M28 0v20M0 28h20"/></svg>
-    <svg class="front__crop" viewBox="0 0 28 28" focusable="false"><path d="M28 0v20M0 28h20"/></svg>
-    <svg class="front__crop" viewBox="0 0 28 28" focusable="false"><path d="M28 0v20M0 28h20"/></svg>
-    <svg class="front__crop" viewBox="0 0 28 28" focusable="false"><path d="M28 0v20M0 28h20"/></svg>
-  </div>
+  <div class="front__margin"><span class="front__wedge" aria-hidden="true"></span><span class="front__wedge" aria-hidden="true"></span><span class="front__wedge" aria-hidden="true"></span></div>
   <section class="front__row" id="projects" data-mark="Projects" data-ink="PROJECTS" aria-label="Projects" aria-roledescription="carousel">
     <span class="front__tone" aria-hidden="true"></span>
     <div class="front__card" data-n="1-1">
@@ -52,11 +47,19 @@ scripts: catalog front-note front-plates front-cards
   <section class="front__welcome" id="welcome" data-mark="Welcome" aria-labelledby="welcome-title" lang="en">
     <h1 id="welcome-title">Welcome</h1>
     <span class="front__welcome-rule" aria-hidden="true"></span>
+    <svg class="overprint" viewBox="62 2 204 230" role="group" aria-label="The shapes of the three companies. What they share is HQ">
+      <a href="../1co/" data-fills="projects" aria-label="Projects"><path d="M160 6L254 168H66Z"/></a>
+      <a href="../2co/" data-fills="essays" aria-label="Essays"><circle cx="128" cy="152" r="62"/></a>
+      <a href="../3co/" data-fills="misc" aria-label="Miscellany"><rect x="132" y="98" width="130" height="130"/></a>
+      <g aria-hidden="true"><path class="overprint__ink" data-shape="projects" d="M160 6L254 168H66Z"/><circle class="overprint__ink" data-shape="essays" cx="128" cy="152" r="62"/><rect class="overprint__ink" data-shape="misc" x="132" y="98" width="130" height="130"/>
+        <text x="160" y="72" data-shape="projects">Projects</text><text x="105" y="187" data-shape="essays">Essays</text><text x="221" y="200" data-shape="misc">Miscellany</text></g>
+      <a href="home/" data-fills="hq" aria-label="Headquarters"><path class="overprint__hq" d="M132 98H158.46A62 62 0 0 1 187.9 168H132Z"/><text x="156" y="134" data-shape="hq">HQ</text></a>
+    </svg>
     <ul>
-      <li><span class="front__welcome-label">RECRUITERS</span> — Start with the <a href="cv/">CV</a> &amp; <a href="../1co/"><span class="front__welcome-mark front__welcome-mark--triangle" aria-hidden="true"></span> Projects</a></li>
-      <li><span class="front__welcome-label">RESEARCH</span> — Quantitative finance &amp; industry reports in <a href="../1co/"><span class="front__welcome-mark front__welcome-mark--triangle" aria-hidden="true"></span> Projects</a></li>
-      <li><span class="front__welcome-label">PHILOSOPHY</span> — Analytic philosophy &amp; political thought in <a href="../2co/"><span class="front__welcome-mark front__welcome-mark--circle" aria-hidden="true"></span> Essays</a></li>
-      <li><span class="front__welcome-label">MISCELLANY</span> — Monthly fiction, critiques &amp; working notes in <a href="../3co/"><span class="front__welcome-mark front__welcome-mark--square" aria-hidden="true"></span> Miscellany</a></li>
+      <li data-fills="projects"><span class="front__welcome-label">RECRUITERS</span> — Start with the <a href="cv/">CV</a> &amp; <a href="../1co/"><span class="front__welcome-mark front__welcome-mark--triangle" aria-hidden="true"></span> Projects</a></li>
+      <li data-fills="projects"><span class="front__welcome-label">RESEARCH</span> — Quantitative finance &amp; industry reports in <a href="../1co/"><span class="front__welcome-mark front__welcome-mark--triangle" aria-hidden="true"></span> Projects</a></li>
+      <li data-fills="essays"><span class="front__welcome-label">PHILOSOPHY</span> — Analytic philosophy &amp; political thought in <a href="../2co/"><span class="front__welcome-mark front__welcome-mark--circle" aria-hidden="true"></span> Essays</a></li>
+      <li data-fills="misc"><span class="front__welcome-label">MISCELLANY</span> — Monthly fiction, critiques &amp; working notes in <a href="../3co/"><span class="front__welcome-mark front__welcome-mark--square" aria-hidden="true"></span> Miscellany</a></li>
     </ul>
   </section>
 </main>

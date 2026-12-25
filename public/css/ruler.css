@@ -1,30 +1,29 @@
-/* Every page is a proof with a ruler lying on it, over the header and the footer too. The whole page is drawn on it at the scale
-   printed at its foot. The marks are the contents, each at its place on the page, and the thick part of the edge is what the
+/* Every page is a proof with a ruler lying at its left edge, over the header and the footer too. At rest it is a strip with the
+   scale along its edge and the contents, their names turned along it. A click opens it to its full width, with the numbers and the buttons.
+   The whole page is drawn on it at the scale printed at its foot. The marks are the contents, each at its place on the page, and the thick part of the edge is what the
    window shows. build.py makes the marks from the title and the section headings (data-mark="…" gives a shorter name).
    It has two sides: a DTP ruler (clear film, centimetres, a line gauge) and a pica ruler (a solid gauge with a hook and a hole,
    picas on the right edge, inches on the left). js/ruler.js measures and draws both. */
-body { --ruler: 10rem; --ruler-end: calc(var(--ruler) + 2.25rem); --page-w: var(--frame); --text-start: calc(var(--ruler-end) + var(--gutter)); }
+body { --ruler: 10rem; --strip: 1.75rem; --ruler-end: calc(var(--strip) + var(--gutter)); --page-w: var(--frame); --text-start: var(--ruler-end); }
 .propositions-page { --page-w: 1240px; }
 .ruler {
   position: fixed;
   z-index: 30;
-  inset-block: .5rem;
-  inset-inline-start: .75rem;
+  inset: 0 auto 0 0;
   width: var(--ruler);
 }
+.ruler:not(.is-open) { width: var(--strip); }
 .ruler__body {
   position: relative;
   height: 100%;
-  border: 1px solid var(--ink);
-  border-radius: 5px;
-  background: color-mix(in srgb, var(--bg) 95%, transparent);
+  border-inline-end: 3px solid var(--ink);
+  background: var(--bg);
   color: var(--ink);
 }
-.ruler[data-side="pica"] .ruler__body { border-width: 2px; border-start-start-radius: 0; background: var(--bg); }
 /* The hook, which holds the zero of the gauge against the edge of the sheet. */
-.ruler[data-side="pica"] .ruler__body::before {
+.ruler[data-side="pica"].is-open .ruler__body::before {
   position: absolute;
-  inset: -2px auto auto -9px;
+  inset: 0 auto auto 0;
   width: 9px;
   height: 7px;
   background: var(--ink);
@@ -36,7 +35,7 @@ body { --ruler: 10rem; --ruler-end: calc(var(--ruler) + 2.25rem); --page-w: var(
 .ruler__scale text { fill: currentColor; font: 400 var(--fs-detail)/1 var(--mono); }
 .ruler__marks { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
 .ruler__marks li { position: absolute; inset-inline-start: 0; width: 6.7rem; top: var(--at, auto); border-block-start: 1px solid var(--ink); pointer-events: auto; }
-.ruler[data-side="pica"] .ruler__marks li { inset-inline-start: 1.25rem; width: 5.4rem; }
+.ruler[data-side="pica"] .ruler__marks li { inset-inline-start: 1.25rem; width: 5.7rem; }
 .ruler__mark {
   --mark: var(--ink);
   --on-mark: var(--bg);
@@ -65,36 +64,63 @@ body { --ruler: 10rem; --ruler-end: calc(var(--ruler) + 2.25rem); --page-w: var(
 }
 .ruler__cursor {
   position: absolute;
-  inset-inline-end: -9px;   /* outside the edge, so it covers no tick */
+  inset-inline-end: -11px;   /* outside the edge, so it covers no tick */
   top: var(--from, 0);
   width: 8px;
   height: var(--span, 0);
   background: var(--ink);
 }
-.ruler__turn {
-  position: absolute;
-  inset: 0 0 auto auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1;
-  width: 2.25rem;
-  height: 2.25rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  cursor: pointer;
+/* The head of the ruler, on the strip too: light or dark, and More. More opens the ruler and shows the designs for the buttons of the
+   site (js/switches.js) and the two scales. The ruler itself starts under them. */
+.ruler__keys { position: absolute; z-index: 1; inset: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: .3rem .3rem .2rem; }
+.ruler__keys button { padding: 0; border: 0; background: none; color: inherit; cursor: pointer; touch-action: manipulation; }
+.ruler__keys [hidden] { display: none; }
+.ruler__keys > button { flex: none; display: flex; align-items: center; justify-content: center; min-width: 1.6rem; height: 2.1rem; }
+.theme-toggle { font: 1.22rem/1 Georgia, serif; }
+.ruler__more { gap: .32rem; padding-inline: .3rem; font: 400 var(--fs-detail)/1 var(--mono); text-transform: uppercase; }
+.ruler__more::after { content: "+"; }
+.ruler__more[aria-expanded="true"]::after { content: "−"; }
+.ruler__kit { flex: 1 0 100%; padding-block: .3rem .5rem; border-block-start: 1px solid var(--ink); }
+.ruler__design { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 2.6rem; }
+.ruler .ruler__design { padding-inline: .45rem .6rem; }
+.ruler__design[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: -2px; }
+.ruler__design > span { flex: none; display: flex; align-items: center; justify-content: center; }
+.ruler__design > .langswitch { min-height: 0; padding: 0; width: 4.1rem; }
+.ruler__design .langswitch__track { scale: .9; }
+.ruler__design > .theme-toggle { width: 1.5rem; }
+.ruler__design svg { display: block; height: 1.75rem; }
+.ruler__sides { display: flex; margin-block-start: .5rem; border: 1px solid var(--ink); }
+.ruler__keys .ruler__sides button { flex: 1; padding-block: .45rem; font: 400 var(--fs-detail)/1 var(--mono); text-transform: uppercase; }
+.ruler__sides button + button { border-inline-start: 1px solid var(--ink); }
+.ruler__sides button[aria-pressed="true"], .ruler__keys :is(.ruler__more, .ruler__sides button):is(:focus-visible, :active) { background: var(--ink); color: var(--bg); }
+@media (hover: hover) and (pointer: fine) {
+  .ruler__keys :is(.ruler__more, .ruler__sides button):hover { background: var(--ink); color: var(--bg); }
+  .ruler__design:not([aria-pressed="true"]):hover { outline: 1px solid var(--ink); outline-offset: -1px; }
 }
-.ruler__turn[hidden] { display: none; }
-.ruler__turn svg { width: 1.1rem; fill: none; stroke: currentColor; stroke-width: 1.8; }
-.ruler__turn:is(:focus-visible, :active) { background: var(--ink); color: var(--bg); }
-@media (hover: hover) and (pointer: fine) { .ruler__turn:hover { background: var(--ink); color: var(--bg); } }
-.ruler__open { display: none; }
+.ruler__open { position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+.ruler__open:focus-visible { outline-offset: -4px; }
+.ruler.is-open .ruler__open { display: none; }
+.ruler.is-open:is([data-fit="2"], :not([data-fit])) .ruler__mark { padding-block: .45rem; }
+/* The strip: the two buttons, one above the other, the names, and the scale along its edge. */
+.ruler:not(.is-open) .ruler__keys { flex-direction: column; padding: .3rem 0 0; }
+.ruler:not(.is-open) .ruler__keys > button { width: 100%; }
+.ruler:not(.is-open) .ruler__more { height: 1.6rem; }
+.ruler:not(.is-open) .ruler__more span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ruler:not(.is-open) .ruler__body { border-inline-end-width: 1px; }
+.ruler:not(.is-open) .ruler__cursor { inset-inline-end: -4px; width: 3px; }
+.ruler:not(.is-open) .ruler__marks li, .ruler[data-side="pica"]:not(.is-open) .ruler__marks li { inset-inline-start: 0; width: calc(100% - 10px); }
+.ruler:not(.is-open) .ruler__mark { display: flex; align-items: center; width: 100%; padding: .35rem 0; writing-mode: vertical-rl; }
+.ruler:not(.is-open) .ruler__mark span { display: block; max-height: 15rem; overflow-wrap: normal; text-overflow: ellipsis; white-space: nowrap; }
+.ruler:is([data-fit="1"], [data-fit="0"]):not(.is-open) .ruler__mark span { max-height: 7rem; }
+@media (hover: hover) and (pointer: fine) {
+  .ruler:not(.is-open) .ruler__marks { z-index: 1; }   /* a mouse can take a name straight from the strip */
+  .ruler:not(.is-open):has(.ruler__open:hover) .ruler__body { border-inline-end-width: 4px; }
+}
 /* The words of the header, the page and the footer keep clear of the ruler. A sheet starts where the ruler ends. */
 @media screen {
   .foot { padding-inline-start: var(--ruler-end); }
-  .site-header { padding-inline-start: max(var(--gutter), calc(var(--ruler-end) - max(0px, 100vw - var(--frame)) / 2)); }
+  .site-header { max-width: none; padding-inline-start: var(--ruler-end); }
+  @media (min-width: 45.01rem) { body:has(.ruler.is-open) .site-header { padding-inline-start: calc(var(--ruler) + var(--gutter)); } }   /* the open ruler does not cover the logo */
   body:not(.hq-page, .company-cover) > main.page { padding-inline-start: max(var(--gutter), calc(var(--text-start) - max(0px, 100vw - var(--page-w)) / 2)); }
   :is(.hq-page, .company-cover) > main.page {
     left: 0; width: auto;
@@ -102,27 +128,6 @@ body { --ruler: 10rem; --ruler-end: calc(var(--ruler) + 2.25rem); --page-w: var(
   }
 }
 
-@media screen and (min-width: 102rem) { .foot { padding-inline-start: 32px; } }   /* the footer map stands clear by itself */
-
-/* No margin for a full ruler: a strip with the names turned along it. A tap opens it to its full width. */
-@media (max-width: 72rem) {
-  body { --strip: 1.75rem; --ruler-end: calc(var(--strip) + var(--gutter)); --text-start: var(--ruler-end); }
-  .ruler { inset: 0 auto 0 0; }
-  .ruler:not(.is-open) { width: var(--strip); }
-  .ruler .ruler__body, .ruler[data-side="pica"] .ruler__body { border-width: 0 3px 0 0; border-radius: 0; background: var(--bg); }
-  .ruler:not(.is-open) .ruler__body::before { display: none; }
-  .ruler:not(.is-open) .ruler__turn { inset-inline: 0; width: auto; }
-  .ruler[data-side="pica"] .ruler__body::before { inset: 0 auto auto 0; }
-  .ruler:not(.is-open) .ruler__cursor { inset-inline-end: -3px; width: 3px; background: var(--faint); }
-  .ruler__open { position: absolute; inset: 0; display: block; padding: 0; border: 0; background: none; cursor: pointer; }
-  .ruler__open:focus-visible { outline-offset: -4px; }
-  .ruler:not(.is-open) .ruler__marks li, .ruler[data-side="pica"]:not(.is-open) .ruler__marks li { inset-inline-start: 0; width: 1rem; }
-  .ruler:not(.is-open) .ruler__mark { padding: .3rem 0; writing-mode: vertical-rl; }
-  .ruler:not(.is-open) .ruler__mark span { display: block; max-height: 15rem; overflow-wrap: normal; text-overflow: ellipsis; white-space: nowrap; }
-  .ruler:is([data-fit="1"], [data-fit="0"]):not(.is-open) .ruler__mark span { max-height: 7rem; }
-  .ruler.is-open .ruler__open { display: none; }
-  .ruler.is-open:is([data-fit="2"], :not([data-fit])) .ruler__mark { padding-block: .6rem; }
-}
 @media screen and (max-width: 700px) {
   :is(.hq-page, .company-cover) > main.page { margin-inline: var(--strip) 0; }
 }

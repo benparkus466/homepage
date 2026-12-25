@@ -21,13 +21,14 @@
       <part id="NAV" class="nav" say="상단 메뉴">Index, Wiki, Contact, CV and Menu.</part>
       <part id="PEEK" numbered="yes" class="peek__panel" say="메뉴 미리보기">What is behind Index, Wiki, Contact and CV, shown while a mouse rests on them.</part>
       <part id="MENU" class="menu" say="펼침 메뉴">The site map that opens from Menu.</part>
-      <part id="THEME" class="theme-toggle" say="테마 버튼">Light and dark.</part>
     </part>
-    <part id="RULER" class="ruler" say="자">The ruler on top of every page, from the header to the footer. It is the contents of the page.
+    <part id="RULER" class="ruler" say="자">The ruler on top of every page, from the header to the footer. It is the contents of the page: at rest a strip with the names, and a click opens it.
       <part id="SCALE" class="ruler__scale" say="눈금">The ticks and numbers. A click on it goes to that place on the page.</part>
       <part id="MARK" numbered="yes" class="ruler__mark" say="목차 표시">The title or a section heading, at its place on the page.</part>
       <part id="CURSOR" class="ruler__cursor" say="현재 위치">The thick part of the edge: what the window shows.</part>
-      <part id="TURN" class="ruler__turn" say="자 뒤집기">The round arrow at the top of the ruler, always in view. Turns the ruler over: the DTP side in centimetres, the pica side in picas and inches.</part>
+      <part id="THEME" class="theme-toggle" say="테마 버튼">Light and dark.</part>
+      <part id="MORE" class="ruler__more" say="더 보기">Opens the ruler and shows the kit. On the strip it is a plus sign.</part>
+      <part id="KIT" class="ruler__kit" say="버튼 모양 고르기">Six designs for the language and the theme button, and the two scales of the ruler: centimetres and picas.</part>
     </part>
     <part id="LOGO" numbered="yes" class="logo" say="로고">The name, in the header and in the footer.</part>
     <part id="FIELD" css=".hq-page::before" say="바탕 물결">The waves behind the page.</part>
@@ -42,20 +43,29 @@
     </part>
   </page>
   <page id="FRONT" title="Front page" say="대문">
-    <part id="CROP" numbered="yes" class="front__crop" say="재단선">The four crop marks at the corners of the sheet.</part>
     <part id="TONE" numbered="yes" class="front__tone" say="스크린톤">The screentone of a company: 1 triangles, 2 circles, 3 squares. It belongs to the front page, not to a card. A card at rest covers all but its right and lower edge; while the cards turn, the whole rectangle shows.</part>
+    <part id="MARGIN" class="front__margin" say="빈 여백">The bare margin of the sheet at the right.</part>
+    <part id="WEDGE" numbered="yes" class="front__wedge" say="농도 막대">The step wedge of a company in its own ink: one step for each card, and the full step is the card in front. A click on a step brings its card.</part>
+    <part id="TARGET" css=".front__target" say="맞춤표">A target in each wide gap of the margin. It opens the slip that matches the inks to the screen.</part>
+    <part id="CUT" css=".front__cut" say="재단선">The crop marks beside an engraving. A click prints the engraving alone.</part>
+    <part id="INKS" css=".front__inks" say="잉크 막대">The bar beside the three shapes. A patch prints its shapes, and a click opens its ink for mixing.</part>
+    <part id="SLIP" css=".slip" say="색 쪽지">The slip that comes out of the margin, with the sliders of a match or a mix.</part>
     <part id="CARD" numbered="yes" class="front__card" say="카드">The largest unit: the frame, the large word and the paper on it, all together. The first number is the company, the second the place in its round: CARD-1-3 is the third card of Projects.
       <part id="NOTE" class="front__note" say="채용 쪽지">The paper on the first card of Projects.</part>
-      <part id="SHEET" numbered="yes" class="front__sheet" say="프로젝트 쪽지">The paper of a project.</part>
+      <part id="PRINT" numbered="yes" class="front__print" say="프로젝트 그림">A project: its drawing, its title and one line.</part>
       <part id="STAMP" numbered="yes" class="front__stamp" say="우표">The paper of an essay.</part>
       <part id="MANUSCRIPT" numbered="yes" class="front__manuscript" say="원고지">The paper of prose, poems or novels.</part>
     </part>
     <part id="FEATURE" numbered="yes" class="front__feature" say="소개 그림">1 Lightweight Globe, 2 Intaglio Press.
       <part id="PLATE" numbered="yes" class="front__plate" say="판화">The engraving in a feature.</part>
     </part>
-    <part id="WELCOME" class="front__welcome" say="인사말">Where to start, for each kind of reader.</part>
+    <part id="WELCOME" class="front__welcome" say="인사말">Where to start, for each kind of reader.
+      <part id="SHAPES" class="overprint" say="겹친 도형">The shapes of the three companies, each a line in its own ink. What they share is HQ. A line of the list fills the shape it leads to, over the lines of the other two.</part>
+    </part>
   </page>
   <page id="COMPANY" title="Projects, Essays, Miscellany" say="중대 대문">
+    <part id="PAGES" class="project-pages" say="인터랙티브 페이지">The interactive pages, each with its plate. They support the essays.</part>
+    <part id="PLATE" numbered="yes" class="plate" say="판화">A drawing in one ink, made by src/plates/draw.py.</part>
     <part id="TOOLS" class="project-tools" say="도구 칸">The interactive projects at the top of Projects.</part>
     <part id="SHELF" class="shelf__row" say="책장">The works as books.
       <part id="BOOK" numbered="yes" class="book" say="책">One work, newest first.</part>
@@ -88,8 +98,13 @@
     <part id="ASSETS" class="desk__schedule" say="자산표">What the site consists of, counted.</part>
     <part id="TICKET" class="desk__ticket" say="주문표">The chosen work and right, and the place for a bid.
       <part id="DEPTH" class="desk__depth" say="호가 잔량">The five highest prices and how many bids each has.</part>
-      <part id="BID" class="desk__order" say="입찰 칸">Where a visitor types a bid.</part>
-      <part id="STUB" class="desk__stub" say="접수증">What became of the bid.</part>
+      <part id="SLIP" class="slip" say="종이 전표">The paper ticket: a pad with an original and a carbon copy.
+        <part id="EMAIL" class="slip__email" say="이메일 칸">Where we can answer the bid. Its line is alert red until an email stands on it.</part>
+        <part id="RIGHTS" class="slip__rights" say="권리 칸">The four boxes for a cross.</part>
+        <part id="FIGURES" class="slip__figures" say="금액 칸">The price, one figure to a box.</part>
+        <part id="STAMP" class="slip__stamp" say="접수 도장">When the bid came in.</part>
+        <part id="STUB" class="desk__stub" say="안내 줄">What became of the bid.</part>
+      </part>
     </part>
     <part id="CHART" class="desk__chart" say="호가 차트">The ask and the bid over time. The hatching between them is the spread.</part>
   </page>

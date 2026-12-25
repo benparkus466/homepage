@@ -24,10 +24,13 @@
 @keyframes desk-tape { to { translate: -50% 0; } }
 @media (prefers-reduced-motion: reduce) { .desk__tape { overflow-x: auto; } .desk__tape p { animation: none; } }
 
-.desk__floor { display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(17.5rem, 1fr); grid-template-rows: auto 1fr; gap: 0; align-items: stretch; }
+.desk__floor { display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(17.5rem, 1fr); grid-template-rows: 1fr auto; gap: 0; align-items: stretch; }
 .desk__board, .desk__schedule { padding-inline-end: 1.2rem; }
-.desk__schedule { align-self: end; margin-block-start: 1rem; }
-.desk__ticket { scroll-margin-block-start: calc(var(--header-h) + 1rem); grid-area: 1 / 2 / 3 / 3; padding-inline-start: 1.2rem; border-inline-start: 1px solid var(--ink); }
+.desk__board { display: flex; flex-direction: column; }
+.page .desk__board .desk__table { flex: 1; }   /* the lines take up the height that the ticket needs */
+.page .desk__board .desk__table :is(td, th) { vertical-align: middle; }
+.desk__schedule { margin-block-start: 1rem; }
+.desk__ticket { position: relative; scroll-margin-block-start: calc(var(--header-h) + 1rem); grid-area: 1 / 2 / 3 / 3; padding-inline-start: 1.2rem; border-inline-start: 1px solid var(--ink); }
 
 /* The board: a newspaper's page of quotations, with leader dots from the name to the prices. */
 .desk__tabs { display: grid; grid-template-columns: repeat(4, 1fr); border-block-end: 1px solid var(--ink); }
@@ -70,20 +73,89 @@
 .desk__depth td:first-child b { font-weight: 400; }
 .desk__depth :is(th, td):last-child { width: 42%; }
 .desk__depth td:last-child { font: var(--label); }
-.desk__order { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .5rem 0; margin-block-start: .7rem; padding-block-start: .7rem; border-block-start: 2px solid var(--ink); }
-.desk__order label { grid-column: 1 / -1; font: var(--label); text-transform: uppercase; }
-.desk__fill { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--ink); }
+.desk__fill { display: grid; grid-template-columns: repeat(3, 1fr); margin-block: .7rem 1rem; border: 1px solid var(--ink); }
 .desk__fill button { padding: .4rem .2rem; border: 0; background: none; font: var(--label); text-transform: uppercase; }
 .desk__fill button + button { border-inline-start: 1px solid var(--ink); }
-.desk__order input { width: 100%; min-width: 0; min-height: 3rem; padding: .4rem .7rem; border: 1px solid var(--ink); border-radius: 0; background: var(--bg); color: var(--ink); font: 700 1.35rem/1.2 var(--font-text); font-variant-numeric: tabular-nums; text-align: end; }
-.desk__order [type="submit"] { min-height: 3rem; padding: .4rem 1.5rem; border: 1px solid var(--ink); background: var(--ink); color: var(--bg); font: 700 1.15rem/1.2 var(--font-text); }
 .desk :is(.desk__fill button, .desk__tabs button):is(:focus-visible, :active) { background: var(--ink); color: var(--bg); }
-.desk__order [type="submit"]:is(:focus-visible, :active) { background: var(--bg); color: var(--ink); }
-@media (hover: hover) and (pointer: fine) {
-  .desk :is(.desk__fill button:enabled, .desk__tabs button):hover { background: var(--ink); color: var(--bg); }
-  .desk__order [type="submit"]:hover { background: var(--bg); color: var(--ink); }
-}
-.desk__stub { min-height: 4.6em; margin-block-start: .8rem !important; padding-block-start: .6rem; border-block-start: 2px dashed var(--ink); font: var(--label); line-height: 1.55; text-transform: uppercase; white-space: pre-line; }
+@media (hover: hover) and (pointer: fine) { .desk :is(.desk__fill button:enabled, .desk__tabs button):hover { background: var(--ink); color: var(--bg); } }
+
+/* The ticket is paper, and three hands are on it. The form is printed. What the visitor decides is written with a pen (.pen). What the
+   server answers is stamped (.slip__no, .slip__stamp). The original goes to the board and the carbon copy stays on the pad. */
+.slip { --slip: color-mix(in srgb, var(--beige) 58%, var(--bg)); --line: color-mix(in srgb, var(--ink) 62%, var(--slip)); position: relative; margin: 0 7px 7px 0; padding: 1.5rem .95rem .8rem; background: var(--slip); color: var(--ink);
+  box-shadow: 0 0 0 1px var(--line), 3px 3px 0 var(--slip), 3px 3px 0 1px var(--line), 6px 6px 0 var(--slip), 6px 6px 0 1px var(--line); }
+:root[data-theme="dark"] .slip { --slip: color-mix(in srgb, var(--beige) 12%, var(--bg)); }
+.slip::before { position: absolute; inset: .62rem 0 auto; height: 4px; background: radial-gradient(circle, var(--line) 1.3px, transparent 1.6px) 0 0 / 7px 4px; content: ""; }   /* where it tears off the pad */
+.desk .slip p { margin: 0; }
+.slip :is(label, dt, .slip__sheet, .slip__no, .slip__stamp span) { font: 400 .75rem/1.4 var(--mono); text-transform: uppercase; }
+.slip__head { display: flex; justify-content: space-between; align-items: baseline; font: 700 1rem/1.3 var(--serif); }
+.slip__no b { display: inline-block; min-width: 6ch; border-block-end: 1px solid var(--line); color: var(--alert); font: 600 1.05rem/1.2 var(--mono); letter-spacing: .06em; text-align: end; }
+.slip__kind { display: flex; justify-content: space-between; align-items: flex-end; padding-block-end: .15rem; border-block-end: 2px solid var(--ink); }
+.slip__kind strong { font: 700 2.1rem/1 var(--serif); letter-spacing: .04em; text-transform: uppercase; }
+.slip__lines div { display: grid; grid-template-columns: 3.3rem minmax(0, 1fr); align-items: baseline; padding-block: .3rem; border-block-end: 1px solid var(--line); }
+.slip__lines dd { font: 400 1rem/1.3 var(--font-text); }
+.slip__lines dd[data-slip] { font: 700 1.05rem/1.25 var(--serif); }
+/* The email is written on the line: one stroke letter over each letter of a monospace field, so that the caret stands where it should. */
+.desk .slip .slip__email { position: relative; overflow: hidden; height: 1.5rem; font: 400 1.125rem/1.5rem var(--mono); }
+.slip__email .pen { position: absolute; left: 0; top: 0; height: 1.35rem; stroke-width: 2.7; }
+.slip__email .pen text { fill: var(--ink); stroke: none; font: 400 33px var(--mono); }
+.slip__email input { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; border-radius: 0; outline: 0; background: none; color: transparent; -webkit-text-fill-color: transparent; caret-color: var(--ink); font: inherit; }
+.slip__email input:autofill { transition: background-color 1e6s; }
+.slip__email input::selection { background: color-mix(in srgb, var(--ink) 18%, transparent); }
+/* The one thing that must not be passed over: a red box around the label and the line, until an email stands in it. The whole box is
+   the label, so a click anywhere in it starts the writing. */
+.slip__lines div:has(input) { position: relative; align-items: center; margin-block: .55rem; padding: .5rem .6rem; border: 2px solid var(--line); background: var(--bg); }
+.slip__lines div:has(input:invalid) { border-color: var(--alert); }
+.slip__lines div:has(input:focus-visible) { outline: 1px solid var(--ink); }
+.slip__lines div:has(input:invalid:focus-visible) { outline-color: var(--alert); }
+.slip__lines div:has(input) label::after { position: absolute; inset: 0; cursor: text; content: ""; }
+.slip__lines div:has(input) label { cursor: text; }
+.slip__lines div:has(input:invalid) label { color: var(--alert); font-weight: 600; }
+.desk .slip .slip__email { z-index: 1; }
+.slip.is-copy .slip__lines div:has(input) { background: none; }
+.slip.is-copy .slip__lines label::after { content: none; }
+.slip.is-copy .slip__email input { pointer-events: none; }
+.slip__rights { display: grid; grid-template-columns: 1fr 1fr; border-block-end: 1px solid var(--line); }
+.slip__rights button { display: flex; align-items: center; gap: .5rem; padding: .32rem 0; border: 0; background: none; font: 400 1rem/1.3 var(--font-text); text-align: start; }
+.slip__rights i { position: relative; flex: none; width: 1rem; height: 1rem; border: 1px solid var(--ink); }
+.slip__rights .pen { position: absolute; inset: -5px -4px -4px -3px; width: 1.45rem; height: 1.45rem; }
+.slip > label { display: block; padding-block: .5rem .25rem; }
+/* One figure to a box, as on an official form: a heavier line at each thousand and a double one between dollars and cents. */
+.slip__figures { position: relative; }
+.slip__comb { display: grid; grid-template-columns: repeat(var(--n, 8), minmax(0, 1fr)) 5px repeat(2, minmax(0, 1fr)); height: 2.5rem; border: 1px solid var(--ink); background: var(--bg); }
+.slip__comb > * { position: relative; border-inline-start: 1px solid var(--rule-strong); }
+.slip__comb > :first-child { border: 0; }
+.slip__comb > .is-thousand { border-color: var(--ink); }
+.slip__comb > b { border-inline: 1px solid var(--ink); }
+.slip__comb > b + i { border: 0; }
+.slip__comb .pen { position: absolute; inset: 9% 8%; width: 84%; height: 82%; }
+.pen { overflow: visible; fill: none; stroke: var(--ink); stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+.pen.is-wet path, .pen path.is-wet { stroke-dasharray: 1; animation: pen .24s linear backwards; }
+@keyframes pen { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.slip__figures input { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0 .5rem; border: 0; border-radius: 0; background: none; color: transparent; caret-color: transparent; font-size: 1rem; text-align: end; }
+.slip__figures input::selection { background: color-mix(in srgb, var(--ink) 18%, transparent); }
+.slip:not(.is-copy) .slip__figures:focus-within .is-next::after { position: absolute; inset: auto 18% 12%; height: 2px; background: var(--ink); animation: caret 1.1s steps(1) infinite; content: ""; }
+@keyframes caret { 50% { opacity: 0; } }
+.slip__foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .8rem; margin-block-start: .7rem; }
+.slip__stamp { position: relative; min-height: 4.9rem; padding: .15rem .4rem; border: 1px solid var(--line); }
+.slip__stamp b { position: absolute; left: .8rem; top: 1.6rem; display: grid; padding: .22rem .55rem .2rem; border: 2px solid; border-radius: 3px; color: var(--alert); font: 700 .82rem/1.18 var(--mono); letter-spacing: .05em; text-align: center; text-transform: uppercase; white-space: nowrap; rotate: -4deg; }
+.slip__stamp b small { font-size: .66rem; }
+.slip__foot button { min-width: 6.4rem; padding: .4rem 1.1rem; border: 1px solid var(--ink); background: var(--ink); color: var(--slip); font: 700 1.15rem/1.2 var(--font-text); }
+.slip__foot button:is(:focus-visible, :active) { background: var(--slip); color: var(--ink); }
+@media (hover: hover) and (pointer: fine) { .slip__foot button:enabled:hover { background: var(--slip); color: var(--ink); } }
+.desk .slip .desk__stub { min-height: 3.2em; margin-block-start: .6rem; font: 400 .75rem/1.5 var(--mono); text-transform: uppercase; }
+.slip.is-stamped .slip__stamp b, .slip.is-stamped .slip__no b { animation: stamp .2s cubic-bezier(.2, .9, .3, 1) backwards; }
+.slip.is-stamped .slip__no b { animation-delay: .22s; }
+@keyframes stamp { from { opacity: 0; scale: 1.7; } }
+/* The copy: what went through the carbon paper is soft and grey, the stamp too. */
+.slip.is-copy { --slip: var(--bg); }
+.slip.is-copy .slip__comb { background: none; }
+.slip.is-copy :is(.pen, .slip__stamp b, .slip__no b) { filter: blur(.4px); opacity: .62; }
+.slip.is-copy :is(.slip__stamp b, .slip__no b) { color: var(--ink); }
+.slip.is-copy .slip__figures input { pointer-events: none; }
+.slip--gone { position: absolute; z-index: 5; margin: 0; box-shadow: 0 0 0 1px var(--line); pointer-events: none; transform-origin: 100% 0; animation: tear .95s cubic-bezier(.5, 0, .75, .4) forwards; }
+@keyframes tear { 12% { transform: rotate(-2.5deg) translate(0, 5px); } 28% { transform: rotate(-3deg) translate(-4px, 9px); opacity: 1; } to { transform: rotate(-9deg) translate(-75%, -55%); opacity: 0; } }
+@media (forced-colors: active) { .slip :is(.slip__comb, .slip__email) .pen { display: none; } }
+@media (prefers-reduced-motion: reduce) { .slip *, .slip.is-stamped * { animation: none !important; } }
 
 /* The chart: prices on the right, days below, the number of bids at the foot. */
 .desk__chart { margin-block-start: 1.5rem; }

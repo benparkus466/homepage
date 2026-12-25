@@ -18,11 +18,14 @@
         <topic code title/>          a third level shown in menus and the Index only (not in the ID)
 
   Works
-    <work id status [version] [topic]>   status = planned | draft | issued | revised | archived
+    <work id status [version] [topic] [in]>   status = planned | draft | issued | revised | archived
                                          topic  = code of a <topic> inside the work's own sub (optional)
+                                         in     = the ID of a work that this one is a piece of. A piece keeps its page and its
+                                                  address, but only the whole stands in the lists and in the valuation book
                                          portfolio = "yes" puts it on the recruiters' bookshelf
                                          lang   = language of the text, default en (works are never translated)
-      <title/>                       name of the work
+      <title/>                       name of the work. A second <title lang="ko"> (and <scope lang="ko">) is for the Korean pages;
+                                     such a work also has a page of its own at /ko/…, and no Korean stands on the English pages
       <author/>                      optional: author credit and citation override
       <kind/>                        project, proposal, paper, essay, manifesto, prose, poem, novel …
       <scope/>                       what the work covers and what it leaves out
@@ -31,7 +34,7 @@
       <answer/>                      its answer in one line (og:description)  │ a draft; the build warns if one is missing
       <use/>                         who it is useful for, and for what      ┘
       <cash>                         optional: the asks behind its cash value, the fourth fact. Without one the page says
-                                     "No ask yet". Write only prices that Parkus has set, in US dollars
+                                     "No ask yet". Write only prices that we have set, in US dollars
         <ask for price date/>        for = service | ip | goodwill | ownership, price = "USD 1,200", date = YYYYMMDD
                                      (repeatable; the lowest ask for each right is shown). Bids are not written here:
                                      visitors type them on /hq/value/ and the server keeps them (worker/bids.js)
@@ -64,8 +67,8 @@
   <category code="ESSAYS" title="Essays" title-ko="이론" shelf="work">
     <sub code="POSTAGI" title="Post-AGI World"/>
     <sub code="PHILOSOPHY" title="Philosophy"/>
-    <sub code="AIGENERATED" title="AI-generated essay experiment">
-      <intro lang="en">Can AI write a good book or essay? I put it to the test, and the answer is yes! Check out the essays below.</intro>
+    <sub code="AIGENERATED" title="AI essay experiment">
+      <intro lang="en">Can AI write a good book or essay? We put it to the test, and the answer is yes! Check out the essays below.</intro>
     </sub>
   </category>
   <category code="MISC" title="Miscellany" title-ko="문학" shelf="letters">
@@ -84,7 +87,7 @@
     <title>Lightweight Globe</title>
     <kind>interactive page</kind>
     <scope>The Earth in the browser, with voyages, epidemics, satellites, geology, armies and the steppe.</scope>
-    <site href="globe/"/>
+    <site href="globe/" plate="globe" crop="392 0 200 147" line="The Earth in the browser." line-ko="브라우저에서 보는 지구."/>
     <question>How much of the Earth can a web page show without a server that computes?</question>
     <answer>All of it. Each view is calculated on the reader’s own device, and every page lists its sources.</answer>
     <use>A place to look things up on a globe instead of in a table.</use>
@@ -94,7 +97,7 @@
     <title>Common Beliefs, Tested</title>
     <kind>interactive page</kind>
     <scope>Thirty-two popular beliefs about supplements and psychology, and the large studies that tested them.</scope>
-    <site href="myths/"/>
+    <site href="myths/" plate="beliefs" crop="240.5 2 184 135.3" line="Popular advice against large studies." line-ko="널리 퍼진 조언을 큰 연구와 견준다."/>
     <question>Which well-known advice about health and the mind survives a strict test?</question>
     <answer>Little of it. Most effects shrink or disappear in larger studies.</answer>
     <use>For readers who want to see the numbers and the papers behind a headline.</use>
@@ -104,7 +107,7 @@
     <title>Mathematics at Work</title>
     <kind>interactive page</kind>
     <scope>Eighteen fields, eighteen theories, and a small working model for each field.</scope>
-    <site href="maths/"/>
+    <site href="maths/" plate="maths" crop="158 50 136 100" line="Which mathematics is used where." line-ko="어느 수학이 어디에 쓰이는가."/>
     <question>Which mathematics is used where?</question>
     <answer>A few theories, such as linear algebra and probability, turn up almost everywhere.</answer>
     <use>For students who ask what a theory is good for.</use>
@@ -114,7 +117,7 @@
     <title>A Walk Without Memory</title>
     <kind>interactive page</kind>
     <scope>A thousand dots move between states by chance, five examples from the weather to web search, Markov’s count of a poem, and a machine that writes from chance.</scope>
-    <site href="markov/"/>
+    <site href="markov/" plate="markov" crop="128 -12 272 200" line="How chance forgets where it began." line-ko="우연은 출발점을 어떻게 잊는가."/>
     <question>When does a chance process forget where it began?</question>
     <answer>In most cases after a few steps. A few chains never settle, and some remember the start for ever.</answer>
     <use>For readers who meet Markov chains for the first time.</use>
@@ -124,7 +127,7 @@
     <title>Analytic Philosophy, Argued</title>
     <kind>interactive page</kind>
     <scope>Seventy ideas from 1892 to 2006 on names, meaning, knowledge, mind and value, and the arguments between them. A second view follows fourteen disputes, such as realism and nominalism, from field to field. A third shows which of 67 positions contain, support or exclude each other, and which are held by the same philosophers.</scope>
-    <site href="philosophy/"/>
+    <site href="philosophy/" plate="philosophy" crop="42 6 254 186.8" line="Which argument answers which." line-ko="어느 논증이 어느 논증에 답하는가."/>
     <question>Which argument answers which?</question>
     <answer>Most ideas in analytic philosophy begin as an objection to an earlier one.</answer>
     <use>For readers who want to see a debate as a whole before they read the papers.</use>
@@ -134,7 +137,7 @@
     <title>How Languages Grow Apart</title>
     <kind>interactive page</kind>
     <scope>One word in 159 Indo-European languages, on a dated family tree and on a map, with recordings, rules of sound change and three views of the origin.</scope>
-    <site href="languages/"/>
+    <site href="languages/" plate="languages" crop="84 14 204 150" line="One word in 159 languages." line-ko="낱말 하나를 159개 언어로."/>
     <question>How did one language become so many?</question>
     <answer>Sounds change by rule and old words are replaced, a little in every century.</answer>
     <use>For readers who wonder why English and Persian have words in common.</use>
@@ -143,7 +146,7 @@
     <title>Bach as a Map</title>
     <kind>interactive page</kind>
     <scope>Eleven pieces, the orthodox way on classical instruments or the blasphemous way on synthesizers with drums. One map shows the way from chord to chord, another joins the passages that come back. Every voice has its own sound and can play alone or fall silent.</scope>
-    <site href="bach/"/>
+    <site href="bach/" plate="bach" crop="139 2 190 139.7" line="Where a piece goes, and what it comes back to." line-ko="곡은 어디로 가고 무엇으로 돌아오는가."/>
     <question>Where does a piece by Bach go, and what does it come back to?</question>
     <answer>It moves among eight to twenty chords and keeps returning to its home chord. In most of the pieces whole passages come back too.</answer>
     <use>For listeners who want to see where they are in a piece without reading a score.</use>
@@ -157,16 +160,27 @@
     <uses ref="telos"/>
   </work>
 
-  <work id="ESSAYS-PHILOSOPHY-20261220" status="draft" lang="ko">
-    <title>의미와 언어의 공적 작용</title>
+  <work id="ESSAYS-PHILOSOPHY-20261220" status="draft">
+    <title>Meaning and Publicity of Language</title>
+    <title lang="ko">의미와 언어의 공적 작용</title>
     <kind>unfinished preprint</kind>
-    <scope>나는 의미와 언어는 존재론적으로 내재적이고, 그것의 작용은 외재적이라고 주장한다.</scope>
+    <scope>We argue that meaning and language are internal in what they are, and external in how they work.</scope>
+    <scope lang="ko">나는 의미와 언어는 존재론적으로 내재적이고, 그것의 작용은 외재적이라고 주장한다.</scope>
     <file href="2co/files/ESSAYS-PHILOSOPHY-20261220.pdf"/>
     <uses ref="vpms"/>
     <uses ref="semiotic-density"/>
   </work>
 
-  <work id="ESSAYS-AIGENERATED-20261210-1" status="issued">
+  <work id="ESSAYS-AIGENERATED-20261210" status="issued">
+    <title>AI essay experiment</title>
+    <author>CLAUDE OPUS 5.5 EXTRA HIGH</author>
+    <kind>three essays</kind>
+    <scope>Three essays, on self-reference, self-reproducing machines and conditionals, each written by an AI model.</scope>
+    <question>Can AI write a good book or essay?</question>
+    <answer>We put it to the test, and the answer is yes!</answer>
+    <use>For readers who want to judge the writing of an AI model for themselves.</use>
+  </work>
+  <work id="ESSAYS-AIGENERATED-20261210-1" status="issued" in="ESSAYS-AIGENERATED-20261210">
     <title>The Loop and the Breath</title>
     <author>CLAUDE OPUS 5.5 EXTRA HIGH</author>
     <kind>essay</kind>
@@ -177,7 +191,7 @@
     <file href="2co/files/The_Loop_and_the_Breath.pdf"/>
   </work>
 
-  <work id="ESSAYS-AIGENERATED-20261210-2" status="issued">
+  <work id="ESSAYS-AIGENERATED-20261210-2" status="issued" in="ESSAYS-AIGENERATED-20261210">
     <title>The Machine That Swallowed a Mirror</title>
     <author>CLAUDE OPUS 5.5 EXTRA HIGH</author>
     <kind>essay</kind>
@@ -188,7 +202,7 @@
     <file href="2co/files/The_Machine_That_Swallowed_a_Mirror.pdf"/>
   </work>
 
-  <work id="ESSAYS-AIGENERATED-20261210-3" status="issued">
+  <work id="ESSAYS-AIGENERATED-20261210-3" status="issued" in="ESSAYS-AIGENERATED-20261210">
     <title>The Shape of If</title>
     <author>CLAUDE OPUS 5.5 EXTRA HIGH</author>
     <kind>essay</kind>

@@ -21,7 +21,7 @@ Page source format (src/pages/<same path as in public/>):
 
     ---
     title: Index — Parkus
-    description: Every Parkus work in one searchable list.
+    description: All our works in one searchable list.
     ---
     <main class="page"> … </main>
 
@@ -97,7 +97,7 @@ SYMBOLS = {   # the short names on the quotation board of hq/value/
     'SITE': 'PRKS', 'PROJECTS-INTERACTIVE-20261224-1': 'GLOB', 'PROJECTS-INTERACTIVE-20261224-2': 'BLVS', 'PROJECTS-INTERACTIVE-20261224-3': 'MATH',
     'PROJECTS-INTERACTIVE-20261224-4': 'WALK', 'PROJECTS-INTERACTIVE-20261224-5': 'PHIL', 'PROJECTS-INTERACTIVE-20261224-6': 'LANG',
     'PROJECTS-INTERACTIVE-20261224-7': 'BACH', 'ESSAYS-PHILOSOPHY-20261130': 'GOOD', 'ESSAYS-PHILOSOPHY-20261220': 'VPMS',
-    'ESSAYS-AIGENERATED-20261210-1': 'LOOP', 'ESSAYS-AIGENERATED-20261210-2': 'MIRR', 'ESSAYS-AIGENERATED-20261210-3': 'IF',
+    'ESSAYS-AIGENERATED-20261210': 'AIEX',
 }
 PRICE_RE = re.compile(r'^USD (\d{1,3}(?:,\d{3})*|\d+)(\.\d\d)?$')   # USD 1,200: asks and bids are in one currency, so they can be compared
 
@@ -191,13 +191,15 @@ def load_catalog():
              'question': text(w, 'question'), 'answer': text(w, 'answer'), 'use': text(w, 'use'), 'cash': quotes(w, wid),
              'file': f.get('href') if f is not None else '',
              'site': site.get('href') if site is not None else '',   # the work is a web page of its own, public/<href>
-             'uses': [u.get('ref') for u in w.findall('uses')], 'listed': []}
+             'print': dict(site.attrib) if site is not None and site.get('plate') else None,   # its drawing, the part for a small one, and one line
+             'uses': [u.get('ref') for u in w.findall('uses')], 'listed': [], 'in': w.get('in', ''), 'pieces': []}
         for l in w.findall('listed'):
             pl = place(l.get('in'))
             if pl:
                 o['listed'].append(pl)
             else:
                 errors.append('catalog.xml: %s: unknown place in <listed in="%s">' % (wid, l.get('in')))
+        o['korean'] = {k: x.text.strip() for k in ('title', 'scope') for x in w.findall(k) if x.get('lang') == 'ko' and x.text}
         o['path'] = ('archive/%s/index.html' % wid if o['shelf'] == 'archive'
                      else '%s/w/%s.html' % (COMPANIES.get(cat['code'], 'hq'), wid))
         if o['status'] in ('draft', 'issued', 'revised') and not (o['question'] and o['answer'] and o['use']):
@@ -209,13 +211,22 @@ def load_catalog():
         M['works'].append(o)
         M['work'][wid] = o
 
+    # A work with in="ID" is a piece of that work. It keeps its page, and only the whole stands in the lists.
+    for w in M['works']:
+        whole = M['work'].get(w['in'])
+        if whole and whole is not w and not whole['in']:
+            whole['pieces'].append(w)
+        elif w['in']:
+            errors.append('catalog.xml: %s: in="%s" is not a work that can hold it' % (w['id'], w['in']))
+    M['works'] = [w for w in M['works'] if not w['in']]
+
     for c in root.findall('concept'):
         o = {'id': c.get('id'), 'terms': {}, 'gloss': text(c, 'gloss'), 'used_by': []}
         for t in c.findall('term'):
             o['terms'][t.get('lang', 'en')] = ' '.join(''.join(t.itertext()).split())
         M['concepts'][o['id']] = o
         M['concept_list'].append(o)
-    for w in M['works']:
+    for w in M['work'].values():
         for r in w['uses']:
             if r in M['concepts']:
                 M['concepts'][r]['used_by'].append(w)
@@ -274,15 +285,28 @@ class Renderer:
     def opens(self, w):   # js/catalog.js opens this page in a new tab while the link itself goes to the work's record
         return ' data-site="%s"' % esc(self.url(w['site'] + 'index.html')) if w['site'] else ''
 
+    def drawing(self, w):
+        """The small drawing of an interactive page: the part `crop` of its plate, for a card and for a book cover. A plate that the
+        page itself shows is not written twice."""
+        name, crop = w['print']['plate'], w['print']['crop']
+        path = SRC / 'plates' / (name + '.svg')
+        if not path.is_file():   # a plate in the sine wave is a mask of 480 x 200 (css/project-prints.css)
+            x, y, wide, high = map(float, crop.split())
+            return '<span class="drawing plate--%s" aria-hidden="true" style="--size:%.1f%%;--at:%.1f%% %.1f%%"></span>' % (
+                name, 48000 / wide, 100 * x / (480 - wide), 100 * y / (200 - high))
+        inner = '<use href="#plate-%s"/>' % name if name in self.plates else re.search(r'<svg[^>]*>(.*)</svg>', path.read_text(encoding='utf-8'), re.S).group(1).replace('var(--bg)', SHEET).replace('<text ', '<text class="plate__number" ')
+        return '<svg class="drawing" viewBox="%s" aria-hidden="true" focusable="false">%s</svg>' % (crop, inner)
+
     def row(self, w, via):
         hay = ' '.join([w['id'], w['title'], w['kind'], w['scope'], w['cat']['title'], w['cat']['title_ko'], w['sub']['title'],
-                        w['topic']['title'] if w['topic'] else '', w['author'], w['question'], w['answer']]).lower()
+                        w['topic']['title'] if w['topic'] else '', w['author'], w['question'], w['answer']] + [p[k] for p in w['pieces'] for k in ('id', 'title', 'scope')]).lower()
         return ('<li data-text="%s"><a class="row" href="%s"%s>' % (esc(hay), self.url(w['path']), self.opens(w)) +
                 '<span class="row__id">%s</span>' % w['id'] +
                 '<span class="row__title">%s' % esc(w['title']) +
                 ('<em class="row__via">→ %s › %s</em>' % (self.ct(w['cat']), esc(w['sub']['title'])) if via else '') +
                 ('<small>%s</small>' % esc(w['author']) if w['author'] else '') +
-                ('<small class="row__q"><b>Q.</b> %s</small>' % esc(w['question']) if w['question'] else '') +
+                ('<small>%s</small>' % ' · '.join(esc(p['title']) for p in w['pieces']) if w['pieces'] else
+                 '<small class="row__q"><b>Q.</b> %s</small>' % esc(w['question']) if w['question'] else '') +
                 ('<small>%s</small>' % esc(w['note']) if w['note'] else '') + '</span>' +
                 '<span class="row__kind">%s</span>' % esc(w['kind']) +
                 '<span class="row__date">%s</span>' % w['date'] +
@@ -304,6 +328,7 @@ class Renderer:
         cats = [(c, [s for s in c['subs'] if shelf_ok(shelves, s['shelf'])])
                 for c in self.M['cats'] if not category or c['code'] == category]
         cats = [x for x in cats if x[1]]
+        without = (attrs.get('data-without') or '').split()   # a subject that the page shows in its own way, under the same id
         h = ''
         if 'data-search' in attrs:
             h += ('<div class="tree__tools"><label class="search"><span class="search__label">%s</span>'
@@ -320,8 +345,10 @@ class Renderer:
                 '<span>%s</span>' % T[k] for k in ('col_id', 'col_title', 'col_kind', 'col_date', 'col_ver', 'col_status'))
         for c, subs in cats:
             h += '<section class="tree__cat" id="%s" data-cat="%s" data-mark="%s"%s><h2 class="cat__title" data-mark="">%s</h2>' % (
-                self.place_path(c), c['code'], T['mark_works'] if category else self.ct(c), '' if category else ' data-ink="%s"' % c['code'], self.ct(c))
+                self.place_path(c), c['code'], '' if without else T['mark_works'] if category else self.ct(c), '' if category else ' data-ink="%s"' % c['code'], self.ct(c))
             for s in subs:
+                if s['code'] in without:
+                    continue
                 own = self.rows_at(c, s, None)
                 h += '<section class="tree__sub" id="%s"><h3 class="tree__subtitle">%s<code>%s-%s</code></h3>' % (
                     self.place_path(c, s), esc(s['title']), c['code'], s['code'])
@@ -407,10 +434,11 @@ class Renderer:
     def whats(self, w):
         T = self.T
         items = [(k, esc(w[k])) for k in ('question', 'answer', 'use') if w[k]]
-        items.append(('cash', '<a class="quotes" href="%s?of=%s#bid"><span><b>%s</b> %s</span><span><b>%s</b> <span data-bids="%s">%s</span></span></a>'
-                              '<p class="quotes__source" lang="en"><a href="%s">After William James</a></p>' % (
-                                  self.url('hq/value/index.html'), w['id'], T['ask'], self.quote(w['cash']), T['bid'], w['id'], T['no_bid'],
-                                  self.url('hq/design/index.html') + '#cash-value')))
+        if not w['in']:   # a piece is not sold by itself
+            items.append(('cash', '<a class="quotes" href="%s?of=%s#bid"><span><b>%s</b> %s</span><span><b>%s</b> <span data-bids="%s">%s</span></span></a>'
+                                  '<p class="quotes__source" lang="en"><a href="%s">After William James</a></p>' % (
+                                      self.url('hq/value/index.html'), w['id'], T['ask'], self.quote(w['cash']), T['bid'], w['id'], T['no_bid'],
+                                      self.url('hq/design/index.html') + '#cash-value')))
         return '<dl class="whats" id="facts" data-mark="%s">%s</dl>' % (T['mark_facts'], ''.join(
             '<div class="whats__item whats__item--%s"><dt>%s</dt><dd>%s</dd></div>' % (k, T[k], v) for k, v in items))
 
@@ -434,8 +462,7 @@ class Renderer:
         """What the site consists of. Only numbers that are really counted."""
         works = self.priced()
         return '<dl class="desk__list">%s</dl>' % ''.join('<div><dt>%s</dt><dd>%s</dd></div>' % line for line in (
-            ('Works', len(works)), ('Lines of code', 'About ' + format(measure_code(), ',d')), ('Words in the essays', 'About ' + format(measure_essays(works), ',d')),
-            ('Essays written by an AI model', sum(1 for w in works if w['author']))))
+            ('Works', len(works)), ('Lines of code', 'About ' + format(measure_code(), ',d')), ('Words in the essays', 'About ' + format(measure_essays(works), ',d'))))
 
     def priced(self):
         return [w for w in self.M['works'] if w['shelf'] != 'archive' and w['status'] != 'planned']
@@ -454,7 +481,8 @@ class Renderer:
         work_date = '<time datetime="%s">%s</time>' % (w['date'], w['date'])
         sep = '<span aria-hidden="true">/</span>'
         return ('<nav class="crumb" aria-label="Breadcrumb"><a href="%s">%s</a>' % (self.section_href(c), self.ct(c)) + sep +
-                '<a href="%s">%s</a>' % (self.section_href(c, s), esc(s['title'])) +
+                ('<a href="%s">%s</a>' % (self.url(self.M['work'][w['in']]['path']), esc(self.M['work'][w['in']]['title'])) if w['in'] else
+                 '<a href="%s">%s</a>' % (self.section_href(c, s), esc(s['title']))) +
                 (sep + '<a href="%s">%s</a>' % (self.section_href(c, s, t), esc(t['title'])) if t else '') + '</nav>' +
                 '<h1 id="work-title">%s</h1>' % esc(w['title']) +
                 ('<p class="work-meta">%s</p>' % esc(w['author']) if w['author'] else '') +
@@ -464,6 +492,7 @@ class Renderer:
                 '<p class="work-meta">%s%s<code>%s</code>'
                 '<button type="button" class="btn" data-copy="%s">%s</button></p>' %
                 (work_date, self.badge(w['status']), w['id'], w['id'], T['copy_id']) +
+                (self.rows_list([self.row(p, False) for p in w['pieces']]) if w['pieces'] else '') +
                 self.whats(w) +
                 '<details class="work-record" id="record" data-mark="%s"><summary>%s</summary><dl class="spec">' % (T['mark_record'], T['record']) +
                 self.cell(T['place'], where) +
@@ -503,7 +532,8 @@ class Renderer:
                 '<span class="book__caption"><span class="book__name">%s</span><span class="book__meta">%s · %s · %s</span></span>'
                 '</a></li>' % (
                     w['cat']['code'], self.url(w['path']), self.opens(w), w['id'].replace('-', '-<wbr>'),   # the call number breaks only at its hyphens
-                    FOOT_SHAPES[w['cat']['code']].replace('foot__shape', 'book__shape') if w['cat']['code'] in FOOT_SHAPES
+                    self.drawing(w) if w['print']
+                    else FOOT_SHAPES[w['cat']['code']].replace('foot__shape', 'book__shape') if w['cat']['code'] in FOOT_SHAPES
                     else '<span class="book__shape">%s</span>' % SHAPES.get(w['cat']['code'], '■'),
                     '' if w['lang'] == self.lang else ' lang="%s"' % esc(w['lang']),   # its own language's line breaks
                     esc(w['title']), esc(by), esc(w['title']), esc(by), esc(w['kind']), w['date'][:4]))
@@ -524,7 +554,11 @@ class Renderer:
             n += 1
             out.append('<div class="front__card" data-n="%s-%d"><a class="front__card-link" href="%s">%s</a>%s</div>' % (company[0], n, home, esc(c['title']), paper))
         for w in works:
-            shape = {'PROJECTS': 'front__sheet', 'ESSAYS': 'front__stamp front__stamp--work'}.get(category, 'front__manuscript front__manuscript--work')
+            if w['print']:
+                card('<a class="front__print" href="%s"%s>%s<strong>%s</strong><span>%s</span></a>' % (
+                    self.url(w['path']), self.opens(w), self.drawing(w), esc(w['title']), esc(w['print'].get('line-' + self.lang, w['print']['line']))))
+                continue
+            shape = {'PROJECTS': 'front__print', 'ESSAYS': 'front__stamp front__stamp--work'}.get(category, 'front__manuscript front__manuscript--work')
             card('<a class="%s" href="%s"%s><span class="front__face"><strong%s>%s</strong><em>%s</em>%s</span></a>' % (
                 shape, self.url(w['path']), self.opens(w), '' if w['lang'] == 'en' else ' lang="%s"' % esc(w['lang']),
                 esc(w['title']), esc(w['kind']), '<small>%s</small>' % esc(w['author']) if w['author'] else ''))
@@ -665,7 +699,7 @@ def measure_essays(works):
     words = 0
     for w in works:
         if w['cat']['code'] == 'ESSAYS':
-            for p in (PAGES / w['path'], SRC / 'notes' / (w['id'] + '.xml')):
+            for p in (q for x in [w, *w['pieces']] for q in (PAGES / x['path'], SRC / 'notes' / (x['id'] + '.xml'))):
                 if p.is_file():
                     words += len(re.sub(r'<[^>]+>', ' ', read_page(p)[1]).split())
     return round_to(words, 100)
@@ -745,7 +779,20 @@ def attrs_of(s):
     return {k: v for k, v in ATTR_RE.findall(s)}
 
 
+SHEET = 'var(--sheet, var(--bg))'   # what lies under a drawing: the page, or the card or cover that carries it
+
+
+def plate(m):   # a drawing of src/plates/draw.py, set into the page so that it takes the page's ink and paper
+    path = SRC / 'plates' / (m.group(1) + '.svg')
+    if not path.is_file():
+        errors.append('<svg data-plate="%s">: src/plates/%s.svg does not exist' % (m.group(1), m.group(1)))
+        return ''
+    return path.read_text(encoding='utf-8').strip().replace('<svg xmlns="http://www.w3.org/2000/svg"', '<svg class="plate" aria-hidden="true"', 1).replace('<g ', '<g id="plate-%s" ' % m.group(1), 1).replace('var(--bg)', SHEET).replace('<text ', '<text class="plate__number" ')
+
+
 def prerender(content, R):
+    R.plates = set(re.findall(r'<svg data-plate="([a-z0-9-]+)"></svg>', content))   # the drawings this page shows in full
+    content = re.sub(r'<svg data-plate="([a-z0-9-]+)"></svg>', plate, content)
     content = re.sub(r'<main(?=[\s>])(?![^>]*\bid=)', '<main id="main-content"', content, count=1)
     content = re.sub(r'<pv-work id="([^"]+)"([^>]*)>.*?</pv-work>',
                      lambda m: '<pv-work id="%s"%s>%s</pv-work>' % (m.group(1), m.group(2), R.work(m.group(1))), content, flags=re.S)
@@ -874,10 +921,21 @@ def counterpart(rel, lang, rels):
                 prefix + 'hq/index.html')
 
 
+def speak(M, lang):
+    """A work with a <title lang="ko"> has its Korean title, scope and page on the Korean pages, and only English on the English ones."""
+    for w in M['work'].values():
+        if w['korean']:
+            if 'english' not in w:
+                w['english'] = {k: w[k] for k in ('title', 'scope', 'lang', 'path')}
+                w['korean'].update(lang='ko', path='ko/' + w['path'])
+            w.update(w['korean' if lang == 'ko' else 'english'])
+
+
 def build_page(src, M, site, partials, strings, rels):
     rel = src.relative_to(PAGES).as_posix()
     fm, content = read_page(src)
     lang = fm.get('lang') or ('ko' if rel.startswith('ko/') else 'en')
+    speak(M, lang)
     if lang not in LANGS:
         errors.append('%s: lang must be one of %s' % (rel, ', '.join(LANGS)))
         lang = 'en'
@@ -983,9 +1041,9 @@ def build_page(src, M, site, partials, strings, rels):
     values['language_switch'] = fill(partials['language-switch'], values, 'language-switch.html').rstrip('\n')
 
     scripts = []
-    for name in fm.get('scripts', 'catalog').split() + ['ruler']:
+    for name in fm.get('scripts', 'catalog').split() + ['switches', 'ruler']:
         version = ''
-        if name in ('catalog', 'names', 'front-note', 'front-plates', 'front-cards', 'ruler', 'value'):
+        if name in ('catalog', 'names', 'front-note', 'front-plates', 'front-cards', 'front-marks', 'ruler', 'switches', 'value'):
             script_path = OUT / 'js' / (name + '.js')
             version = '?v=' + hashlib.sha256(script_path.read_text(encoding='utf-8').encode()).hexdigest()[:12]
         scripts.append('<script src="%sjs/%s.js%s"></script>\n' % (root, name, version))
@@ -1121,6 +1179,7 @@ def main():
     M['contacts'] = [(name, html.unescape(href)) for name, href in
                      re.findall(r'<dt>([^<]+)</dt><dd><a href="([^"]+)"', (PAGES / 'hq/contact/index.html').read_text(encoding='utf-8'))]
     built = dict(build_page(p, M, site, partials, strings, rels) for p in sources)
+    speak(M, 'en')
     errors.extend('src/parts.xml: %s: no page has %s' % (p['name'], p['class'] or p['id'])
                   for p in M['parts'] if not p['seen'] and not p['css'])
     check_preserved_ui(built)
@@ -1130,7 +1189,7 @@ def main():
     built['images/hq-wave.svg'] = (SRC / 'hq-editor/wave.svg').read_text(encoding='utf-8')
     built['hq/editor/index.html'] = owner_editor(built[PALETTE_PATH])
     built['intaglio/index.html'] = intaglio_press(built[PALETTE_PATH], M['notation'].colors['bg']['light'])
-    for w in M['works']:
+    for w in M['work'].values():
         if w['shelf'] != 'archive' and w['path'] not in built:
             warnings.append('catalog.xml: %s has no page (src/pages/%s)' % (w['id'], w['path']))
 
