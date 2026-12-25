@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Parkus catalogue — the one index of the site.
+  Every list, spec sheet, citation and concept link on the site is built from this file (python build.py).
+
+  ID      CATEGORY-SUBCATEGORY-YYYYMMDD[-N]
+          CATEGORY, SUBCATEGORY  codes declared below (A–Z and 0–9 only, no hyphens)
+          YYYYMMDD               the work's date
+          The ID is also the page's file name, so once a work is issued its ID never changes.
+
+  Structure (three levels; only the first two are part of the ID)
+    <category code title shelf>      shelf = where its works live:
+                                       work    → the work's company (/1co/w/… or /2co/w/…)
+                                       letters → the Miscellany company (/3co/w/…)
+                                       archive → /archive/…
+                                     title-ko (optional) = the name on Korean pages; sub and topic names stay English
+      <sub code title [shelf]>       the ID level; may override its category's shelf
+        <topic code title/>          a third level shown in menus and the Index only (not in the ID)
+
+  Works
+    <work id status [version] [topic]>   status = planned | draft | issued | revised | archived
+                                         topic  = code of a <topic> inside the work's own sub (optional)
+                                         portfolio = "yes" puts it on the recruiters' bookshelf
+                                         lang   = language of the text, default en (works are never translated)
+      <title/>                       name of the work
+      <author/>                      optional: author credit and citation override
+      <kind/>                        project, proposal, paper, essay, manifesto, prose, poem, novel …
+      <scope/>                       what the work covers and what it leaves out
+      <note/>                        optional, one line
+      <question/>                    what question the work answers          ┐ the three whats: expected once a work is
+      <answer/>                      its answer in one line (og:description)  │ a draft; the build warns if one is missing
+      <use/>                         who it is useful for, and for what      ┘
+      <cash>                         optional: the asks behind its cash value, the fourth fact. Without one the page says
+                                     "No ask yet". Write only prices that Parkus has set, in US dollars
+        <ask for price date/>        for = service | ip | goodwill | ownership, price = "USD 1,200", date = YYYYMMDD
+                                     (repeatable; the lowest ask for each right is shown). Bids are not written here:
+                                     visitors type them on /hq/value/ and the server keeps them (worker/bids.js)
+                                     A <cash> directly inside <catalog> holds the asks for the whole site
+      <file href="files/….pdf"/>      optional: the work as a file (path inside public/, or a full URL)
+      <listed in="CAT.SUB[.TOPIC]"/> also list the work in another place; it links back to its own page (repeatable)
+      <site href="…/"/>              optional: the work is a web page of its own, at public/…/. A link to the work then
+                                     opens that page in a new tab, and the record gets a large button to it
+      <uses ref="concept-id"/>       concepts the work relies on (repeatable)
+
+  Concepts (the Wiki)
+    <concept id>                     id = lowercase-with-hyphens; linked from text as <pv-term ref="id">…</pv-term>
+      <term lang="en"/> <term lang="ko"/>
+      <gloss/>                       one or two sentences, shown on hover and in the Wiki
+-->
+<catalog updated="20261224" author="Parkus">
+
+  <!-- ===== Categories ===== -->
+  <category code="PROJECTS" title="Projects" title-ko="실증" shelf="work">
+    <sub code="ECONOMICS" title="Economics">
+      <topic code="PROPOSALS" title="Research Proposals"/>
+    </sub>
+    <sub code="APPLIEDAI" title="Applicative AI">
+      <topic code="VPMS" title="VPMS"/>
+      <topic code="NARRATIVE" title="Narrative"/>
+    </sub>
+    <sub code="STRATEGY" title="Business Strategies"/>
+    <sub code="INTERACTIVE" title="Interactive pages"/>
+  </category>
+  <category code="ESSAYS" title="Essays" title-ko="이론" shelf="work">
+    <sub code="POSTAGI" title="Post-AGI World"/>
+    <sub code="PHILOSOPHY" title="Philosophy"/>
+    <sub code="AIGENERATED" title="AI-generated essay experiment">
+      <intro lang="en">Can AI write a good book or essay? I put it to the test, and the answer is yes! Check out the essays below.</intro>
+    </sub>
+  </category>
+  <category code="MISC" title="Miscellany" title-ko="문학" shelf="letters">
+    <sub code="PROSE" title="Prose"/>
+    <sub code="POEMS" title="Poems"/>
+    <sub code="NOVELS" title="Novels"/>
+  </category>
+  <category code="ARCHIVE" title="Archives" shelf="archive">
+    <sub code="LANDING" title="Front pages"/>
+    <sub code="SITE" title="Whole site"/>
+  </category>
+
+  <!-- ===== Works ===== -->
+
+  <work id="PROJECTS-INTERACTIVE-20261224-1" status="issued">
+    <title>Lightweight Globe</title>
+    <kind>interactive page</kind>
+    <scope>The Earth in the browser, with voyages, epidemics, satellites, geology, armies and the steppe.</scope>
+    <site href="globe/"/>
+    <question>How much of the Earth can a web page show without a server that computes?</question>
+    <answer>All of it. Each view is calculated on the reader’s own device, and every page lists its sources.</answer>
+    <use>A place to look things up on a globe instead of in a table.</use>
+  </work>
+
+  <work id="PROJECTS-INTERACTIVE-20261224-2" status="issued">
+    <title>Common Beliefs, Tested</title>
+    <kind>interactive page</kind>
+    <scope>Thirty-two popular beliefs about supplements and psychology, and the large studies that tested them.</scope>
+    <site href="myths/"/>
+    <question>Which well-known advice about health and the mind survives a strict test?</question>
+    <answer>Little of it. Most effects shrink or disappear in larger studies.</answer>
+    <use>For readers who want to see the numbers and the papers behind a headline.</use>
+  </work>
+
+  <work id="PROJECTS-INTERACTIVE-20261224-3" status="issued">
+    <title>Mathematics at Work</title>
+    <kind>interactive page</kind>
+    <scope>Eighteen fields, eighteen theories, and a small working model for each field.</scope>
+    <site href="maths/"/>
+    <question>Which mathematics is used where?</question>
+    <answer>A few theories, such as linear algebra and probability, turn up almost everywhere.</answer>
+    <use>For students who ask what a theory is good for.</use>
+  </work>
+
+  <work id="PROJECTS-INTERACTIVE-20261224-4" status="issued">
+    <title>A Walk Without Memory</title>
+    <kind>interactive page</kind>
+    <scope>A thousand dots move between states by chance, five examples from the weather to web search, Markov’s count of a poem, and a machine that writes from chance.</scope>
+    <site href="markov/"/>
+    <question>When does a chance process forget where it began?</question>
+    <answer>In most cases after a few steps. A few chains never settle, and some remember the start for ever.</answer>
+    <use>For readers who meet Markov chains for the first time.</use>
+  </work>
+
+  <work id="PROJECTS-INTERACTIVE-20261224-5" status="issued">
+    <title>Analytic Philosophy, Argued</title>
+    <kind>interactive page</kind>
+    <scope>Seventy ideas from 1892 to 2006 on names, meaning, knowledge, mind and value, and the arguments between them. A second view follows fourteen disputes, such as realism and nominalism, from field to field. A third shows which of 67 positions contain, support or exclude each other, and which are held by the same philosophers.</scope>
+    <site href="philosophy/"/>
+    <question>Which argument answers which?</question>
+    <answer>Most ideas in analytic philosophy begin as an objection to an earlier one.</answer>
+    <use>For readers who want to see a debate as a whole before they read the papers.</use>
+  </work>
+
+  <work id="PROJECTS-INTERACTIVE-20261224-6" status="issued">
+    <title>How Languages Grow Apart</title>
+    <kind>interactive page</kind>
+    <scope>One word in 159 Indo-European languages, on a dated family tree and on a map, with recordings, rules of sound change and three views of the origin.</scope>
+    <site href="languages/"/>
+    <question>How did one language become so many?</question>
+    <answer>Sounds change by rule and old words are replaced, a little in every century.</answer>
+    <use>For readers who wonder why English and Persian have words in common.</use>
+  </work>
+  <work id="PROJECTS-INTERACTIVE-20261224-7" status="issued">
+    <title>Bach as a Map</title>
+    <kind>interactive page</kind>
+    <scope>Eleven pieces, the orthodox way on classical instruments or the blasphemous way on synthesizers with drums. One map shows the way from chord to chord, another joins the passages that come back. Every voice has its own sound and can play alone or fall silent.</scope>
+    <site href="bach/"/>
+    <question>Where does a piece by Bach go, and what does it come back to?</question>
+    <answer>It moves among eight to twenty chords and keeps returning to its home chord. In most of the pieces whole passages come back too.</answer>
+    <use>For listeners who want to see where they are in a piece without reading a score.</use>
+  </work>
+
+  <work id="ESSAYS-PHILOSOPHY-20261130" status="draft">
+    <title>The Good and the World of Ideas</title>
+    <kind>essay</kind>
+    <scope>Sixteen propositions on the good, physicalism, and the world of ideas.</scope>
+    <uses ref="parexistence"/>
+    <uses ref="telos"/>
+  </work>
+
+  <work id="ESSAYS-PHILOSOPHY-20261220" status="draft" lang="ko">
+    <title>의미와 언어의 공적 작용</title>
+    <kind>unfinished preprint</kind>
+    <scope>나는 의미와 언어는 존재론적으로 내재적이고, 그것의 작용은 외재적이라고 주장한다.</scope>
+    <file href="2co/files/ESSAYS-PHILOSOPHY-20261220.pdf"/>
+    <uses ref="vpms"/>
+    <uses ref="semiotic-density"/>
+  </work>
+
+  <work id="ESSAYS-AIGENERATED-20261210-1" status="issued">
+    <title>The Loop and the Breath</title>
+    <author>CLAUDE OPUS 5.5 EXTRA HIGH</author>
+    <kind>essay</kind>
+    <scope>Self-reference in Hofstadter, Markov, and ānāpānasati.</scope>
+    <question>What happens when a system can represent and observe its own activity?</question>
+    <answer>Hofstadter’s strange loops, Markov processes, and mindfulness of breathing offer distinct ways to study feedback and self-reference.</answer>
+    <use>An introduction for readers interested in self-reference, probability, and attention.</use>
+    <file href="2co/files/The_Loop_and_the_Breath.pdf"/>
+  </work>
+
+  <work id="ESSAYS-AIGENERATED-20261210-2" status="issued">
+    <title>The Machine That Swallowed a Mirror</title>
+    <author>CLAUDE OPUS 5.5 EXTRA HIGH</author>
+    <kind>essay</kind>
+    <scope>Diagonal arguments, quines, Kleene’s recursion theorem, and von Neumann’s universal constructor.</scope>
+    <question>How can a system use its own description?</question>
+    <answer>Fixed-point constructions connect diagonal arguments, programs that reproduce their own source, and self-reproducing machines.</answer>
+    <use>An introduction to mathematical and computational self-reference.</use>
+    <file href="2co/files/The_Machine_That_Swallowed_a_Mirror.pdf"/>
+  </work>
+
+  <work id="ESSAYS-AIGENERATED-20261210-3" status="issued">
+    <title>The Shape of If</title>
+    <author>CLAUDE OPUS 5.5 EXTRA HIGH</author>
+    <kind>essay</kind>
+    <scope>Conditionals in logic, mathematics, and philosophy.</scope>
+    <question>What does an if–then statement mean across different fields?</question>
+    <answer>Truth tables, proofs, probability, and causal models give conditionals different interpretations.</answer>
+    <use>An introduction for readers working with implication, uncertainty, or causal reasoning.</use>
+    <file href="2co/files/The_Shape_of_If.pdf"/>
+  </work>
+
+  <!-- ===== Archives ===== -->
+  <work id="ARCHIVE-LANDING-20261029" status="archived">
+    <title>Front page — Parkus Labs card</title>
+    <kind>front page</kind>
+    <scope>A single dark card: Parkus Labs, Research &amp; Engineering — algorithmic narrative synthesis, structural cognitive models and quantitative systems.</scope>
+    <note>Served at parkuslabs.com until 2026-11-29. Date approximate.</note>
+  </work>
+  <work id="ARCHIVE-LANDING-20261128" status="archived">
+    <title>Front page — two panels</title>
+    <kind>front page</kind>
+    <scope>Two skeuomorphic panels, Essays and Technologies, over a scroll-driven tile field that coarse-grains colour noise into a circle, a triangle and one line.</scope>
+    <note>From the original design handoff. Never published.</note>
+  </work>
+  <work id="ARCHIVE-LANDING-20261129" status="archived">
+    <title>Front page — three stacked panels</title>
+    <kind>front page</kind>
+    <scope>Projects, Essays and Miscellany as three equal stacked panels; the tile field coarse-grains into a triangle, a circle, a square and one vertical line.</scope>
+    <note>First published front page.</note>
+  </work>
+
+  <work id="ARCHIVE-SITE-20261129" status="archived">
+    <title>Whole site — first catalogue composition</title>
+    <kind>site</kind>
+    <scope>Every page as published: the interactive gate with three flat panels and the recruiters' note, the pixel playground, Welcome, Index, Wiki, Miscellany, Contact, CV and For Recruiters, with the catalogue drawn in the browser from its own frozen catalog.xml.</scope>
+    <note>Commit d150eb6, live until the 2026-11-30 rebuild (build script, site-map menu, Korean pages).</note>
+  </work>
+  <work id="ARCHIVE-SITE-20261208" status="archived">
+    <title>Whole site — 8 December 2026</title>
+    <kind>site</kind>
+    <scope>Complete published site with the three-panel front page, reading recommendations, and simplified Index.</scope>
+    <note>Snapshot of commit 27d3c0d.</note>
+  </work>
+
+  <!-- ===== Concepts (the Wiki) ===== -->
+  <concept id="vpms">
+    <term lang="en">VPMS</term>
+    <term lang="ko">가상 공적 의미 공간</term>
+    <gloss>Virtual Public Meaning Space. The pattern of agreement in language use that lets speakers act as if they share a meaning.</gloss>
+  </concept>
+  <concept id="semiotic-density">
+    <term lang="en">Sign density</term>
+    <term lang="ko">기호 밀도</term>
+    <gloss>A proposed account of how abstract a sign is and how widely its uses spread around a point of convergence.</gloss>
+  </concept>
+  <concept id="parexistence">
+    <term lang="en">Parexistence</term>
+    <term lang="ko">병존</term>
+    <gloss>A relation in which two aspects of one whole complement each other and each points directly to the other.</gloss>
+  </concept>
+  <concept id="telos">
+    <term lang="en">Telos</term>
+    <term lang="ko">텔로스</term>
+    <gloss>The purpose that DNA gives a living thing. Humans have agency too, and make what it means and how it is sought.</gloss>
+  </concept>
+
+</catalog>

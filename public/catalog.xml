@@ -218,6 +218,18 @@
     <scope>Projects, Essays and Miscellany as three equal stacked panels; the tile field coarse-grains into a triangle, a circle, a square and one vertical line.</scope>
     <note>First published front page.</note>
   </work>
+  <work id="ARCHIVE-LANDING-20261210" status="archived">
+    <title>Front page — reading catalogue</title>
+    <kind>front page</kind>
+    <scope>The name in large serif letters over recent writing and a subject index, in English and Korean.</scope>
+    <note>Commit 91737c7, the last with this front page. Links lead to the present site.</note>
+  </work>
+  <work id="ARCHIVE-LANDING-20261226" status="archived">
+    <title>Front page — turning cards</title>
+    <kind>front page</kind>
+    <scope>Projects, Essays and Miscellany as three rows of cards that go round without an end, with a ruler at the left edge that carries the contents.</scope>
+    <note>Commit 0121f54. Links lead to the present site.</note>
+  </work>
 
   <work id="ARCHIVE-SITE-20261129" status="archived">
     <title>Whole site — first catalogue composition</title>
@@ -230,6 +242,18 @@
     <kind>site</kind>
     <scope>Complete published site with the three-panel front page, reading recommendations, and simplified Index.</scope>
     <note>Snapshot of commit 27d3c0d.</note>
+  </work>
+  <work id="ARCHIVE-SITE-20261212" status="archived">
+    <title>Whole site — Headquarters and three companies</title>
+    <kind>site</kind>
+    <scope>Every page in English and Korean: paper cards on a white ground, the rules page, the bookshelves and the first AI-generated essays.</scope>
+    <note>Commit c8735a2, the last before the screentone.</note>
+  </work>
+  <work id="ARCHIVE-SITE-20261223" status="archived">
+    <title>Whole site — the screentone and the Wiki</title>
+    <kind>site</kind>
+    <scope>Every page in English and Korean: the sine wave ground, the stamp on the Essays card, Intaglio Press, the Wiki articles and an unfinished preprint.</scope>
+    <note>Commit 6611347, the last before the interactive pages. The editor is left out.</note>
   </work>
 
   <!-- ===== Concepts (the Wiki) ===== -->

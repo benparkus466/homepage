@@ -1,0 +1,393 @@
+/* The front page is a proof: the visitor gets the sheet a publisher is about to print, with the ruler still lying on it and the
+   crop marks at its corners. */
+.front {
+  --gate-cell: 9px;
+  --gate-offset: calc(2 * var(--gate-cell));
+  --gate-width: 52rem;
+  --gate-pad: clamp(3rem, 7vw, 7rem);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(2rem, 4vw, 3rem);
+  padding-block: var(--gate-pad);
+}
+
+.front > :is(.front__row, .front__feature, .front__welcome) {
+  width: calc(min(100%, var(--gate-width)) - 2 * var(--gutter) - var(--gate-offset));
+  justify-self: center;
+  position: relative;
+  left: calc(-.5 * var(--gate-offset));
+  scroll-margin-block-start: calc(var(--header-h) + 1.5rem);
+}
+
+/* Crop marks: where the sheet is cut. Four, at the corners of the column; each pair of lines stops short of its corner. */
+.front__trim {
+  --crop: 1.75rem;
+  position: absolute;
+  inset-block: calc(var(--gate-pad) - 1.25rem);
+  inset-inline: 0;
+  width: calc(min(100%, var(--gate-width)) - 2 * var(--gutter));
+  margin-inline: auto;
+  pointer-events: none;
+}
+.front__crop { position: absolute; width: var(--crop); height: var(--crop); fill: none; stroke: var(--ink); stroke-width: 1px; }
+.front__crop path { vector-effect: non-scaling-stroke; }
+.front__crop:nth-child(odd) { left: calc(-1 * var(--crop)); }
+.front__crop:nth-child(even) { right: calc(-1 * var(--crop)); scale: -1 1; }
+.front__crop:nth-child(-n + 2) { top: calc(-1 * var(--crop)); }
+.front__crop:nth-child(n + 3) { bottom: calc(-1 * var(--crop)); scale: 1 -1; }
+.front__crop:nth-child(4) { scale: -1; }
+
+@media screen and (max-width: 72rem) {
+  .front { padding-inline-start: var(--strip); }
+  .front__trim { inset-inline-start: var(--strip); width: calc(min(100% - var(--strip), var(--gate-width)) - 2 * var(--gutter)); }
+}
+
+/* A card is the largest unit here: the frame, the large word and the paper on it, all together. The cards of one company go
+   round without an end. The one before and the one after show at the two sides of the window, and that is the only hint that there
+   are more. js/front-cards.js moves them; without it the first card stands alone, as a plain link. */
+.front { overflow-x: clip; }
+.front__row { display: grid; isolation: isolate; touch-action: pan-y; }
+.front__row.is-ready { cursor: pointer; }
+.front__row.is-held, .front__row.is-held a { cursor: grabbing; user-select: none; }
+.front__row::before {   /* the ground at both sides turns the cards too */
+  position: absolute;
+  inset-block: 0;
+  inset-inline: calc(50% - 50vw);
+  content: "";
+}
+.front__card {
+  position: relative;
+  z-index: 1;
+  grid-area: 1 / 1;
+  isolation: isolate;
+  aspect-ratio: 16 / 7;
+  border: 3px solid var(--ink);
+  color: var(--ink);
+  background: var(--bg);
+}
+.front__row:not(.is-ready) > .front__card ~ .front__card { display: none; }
+.is-ready > .front__card { will-change: transform; }
+
+.front__card-link {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  padding: clamp(.8rem, 3vw, 2.2rem);
+  color: var(--ink);
+  font: 700 clamp(1.6rem, 4.8vw, 3.7rem)/1.1 var(--font-text);
+  text-decoration: none;
+  -webkit-user-drag: none;
+}
+.front__card-link:focus-visible { outline-offset: -6px; }
+
+.front__stamp {
+  position: absolute;
+  z-index: 1;
+  inset: 0 6% 0 auto;
+  height: 72%;
+  aspect-ratio: 1;
+  margin-block: auto;
+  display: grid;
+  place-content: center;
+  gap: .25rem;
+  color: var(--pb-ink);
+  font: 400 clamp(.75rem, 1.6vw, 1.05rem)/1.2 var(--font-text);
+  text-align: center;
+  text-decoration: none;
+}
+
+/* A postage stamp: paper and a 2px perforated edge, drawn from the same outline (12 holes a side). */
+.front__stamp::before,
+.front__stamp::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  mask: center / 100% 100% no-repeat;
+}
+.front__stamp::before {
+  background: var(--pb-paper);
+  mask-image: url("../images/stamp-paper.svg");
+}
+.front__stamp::after {
+  background: var(--pb-ink);
+  mask-image: url("../images/stamp-edge.svg");
+}
+
+.front__stamp:not(.front__stamp--work) > :first-child {
+  font: 400 clamp(1.6rem, 5vw, 3.8rem)/1 var(--font-header);
+}
+
+.front__stamp:is(:hover, :focus-visible) {
+  color: var(--pb-ink);
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+
+.front__stamp--work { gap: .4rem; }
+.front__stamp--work .front__face { display: grid; gap: .5em; padding-inline: 12%; }
+.front__stamp--work strong { font: 700 clamp(.8125rem, 1.9vw, 1.3rem)/1.2 var(--font-text); text-wrap: balance; }
+.front__stamp--work em { font-style: normal; }
+.front__stamp--work small { font: 400 clamp(.5625rem, 1vw, var(--fs-detail))/1.25 var(--mono); text-transform: uppercase; }
+
+/* Miscellany is written by hand, so its sheet is manuscript paper: one letter in a square. A blank sheet has nothing on it yet. */
+.front__manuscript {
+  --square: clamp(1.1rem, 3.4vw, 2.05rem);
+  --paper-line: color-mix(in srgb, var(--misc-ink) 55%, var(--pb-paper));
+  position: absolute;
+  inset: 0 6% 0 auto;
+  height: calc(6 * var(--square) + 1px);
+  width: calc(7 * var(--square) + 1px);
+  margin-block: auto;
+  background:
+    linear-gradient(var(--paper-line) 1px, transparent 1px) 0 0 / 100% var(--square),
+    linear-gradient(90deg, var(--paper-line) 1px, transparent 1px) 0 0 / var(--square) 100%,
+    var(--pb-paper);
+  color: var(--pb-ink);
+  text-decoration: none;
+}
+.front__manuscript .front__face { display: block; padding: calc(2 * var(--square)) 0 0 var(--square); }
+.front__manuscript strong { display: flex; font: 400 calc(.68 * var(--square))/var(--square) var(--font-text); }
+.front__manuscript i { width: var(--square); font-style: normal; text-align: center; }
+.front__manuscript em { display: block; width: max-content; margin-block: calc(var(--square) + 1px) 0; padding: 0 .4em; background: var(--pb-paper); font: 400 clamp(.625rem, 1.3vw, var(--fs-detail))/calc(var(--square) - 1px) var(--mono); text-transform: uppercase; }
+.front__manuscript:is(:hover, :focus-visible) em { text-decoration: underline; text-underline-offset: .18em; }
+@media (max-width: 42rem) { .front__manuscript { margin-block: 6% auto; } }
+@media (max-width: 24rem) { .front__manuscript { --square: .92rem; } .home .site-header { padding-inline-start: calc(var(--strip) + .6rem); } }
+
+.front__stamp:focus-visible {
+  outline-color: var(--on-company);
+}
+
+.front__note {
+  position: absolute;
+  z-index: 1;
+  inset: 6% 6% 6% 39%;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+
+/* The other projects are written on the same paper as the note; js/front-note.js draws it. */
+.front__sheet {
+  position: absolute;
+  inset: 6% 6% 6% 39%;
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  color: var(--blue);
+  text-decoration: none;
+}
+.front__sheet .front__face {
+  container-type: size;
+  box-sizing: border-box;
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 514 / 465;
+  display: grid;
+  align-content: center;
+  gap: .3em;
+  background: var(--front-paper, var(--bg)) center / 100% 100% no-repeat;
+  text-align: center;
+}
+.front__sheet strong { padding-inline: 15cqh; font: 700 max(.875rem, 11.5cqh)/1.08 "Times New Roman", Times, serif; text-wrap: balance; }
+.front__sheet em { color: var(--pb-ink); font: italic 700 max(.6875rem, 6.6cqh)/1.2 "Space Grotesk", system-ui, sans-serif; }
+@media (max-width: 42rem) { :is(.front__note, .front__sheet) { inset: 6% 5% 15% 41%; } }
+
+.front__note canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+:is(.front__note, .front__sheet):is(:hover, :focus-visible) > :is(canvas, .front__note-fallback, .front__face) {
+  translate: 0 -5px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.front__note, .front__sheet) > :is(canvas, .front__note-fallback, .front__face) {
+    transition: translate 160ms ease-out;
+  }
+}
+
+.front__note-fallback {
+  padding: .75rem;
+  border: 1px solid var(--rule);
+  background: var(--bg);
+  text-align: center;
+}
+
+.front__note-fallback strong { display: block; color: var(--blue); }
+
+/* The screentone of a company is an object of the front page and not a part of a card. It is a full rectangle that stays where it
+   is, two marks to the right of the card in the middle and two below it. A card at rest covers the rest of it; while the cards
+   turn, the whole rectangle comes to light, and the next card covers it again. */
+.front__tone {
+  position: absolute;
+  inset: var(--gate-offset) calc(-1 * var(--gate-offset)) calc(-1 * var(--gate-offset)) var(--gate-offset);
+  pointer-events: none;
+  background-color: var(--company-color);
+  mask: var(--gate-tone) right bottom / var(--gate-cell) var(--gate-cell) round;
+}
+
+#projects {
+  --company-color: var(--emblem-projects);
+  --panel-fill: var(--projects-fill);
+  --gate-tone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'%3E%3Cpath d='M4.5 1.5L8 7.5H1Z'/%3E%3C/svg%3E");
+}
+
+#essays {
+  --company-color: var(--emblem-essays);
+  --panel-fill: var(--essays-fill);
+  --gate-tone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'%3E%3Ccircle cx='4.5' cy='4.5' r='2.25'/%3E%3C/svg%3E");
+}
+
+#miscellany {
+  /* Miscbeige is a paper colour (1.2:1 on the page), so the label and screentone use its deep ink tone. */
+  --company-color: var(--misc-ink);
+  --panel-fill: var(--beige);
+  --gate-tone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'%3E%3Cpath d='M2.25 2.25h4.5v4.5h-4.5Z'/%3E%3C/svg%3E");
+}
+
+.front__row { --on-company: var(--pb-paper); }
+#miscellany { --on-company: var(--pb-ink); }
+.front__card > .front__card-link { color: var(--label-color, var(--company-color)); }
+/* The card under the hand takes the company's colour, and the tone behind it the site's ink. Not while the cards turn. */
+.front__row:not(.is-moving) > .front__card:is(:hover, :focus-within) {
+  --label-color: var(--on-company);
+  background-color: var(--panel-fill);
+}
+.front__row:not(.is-moving):has(> .front__card:is(:hover, :focus-within)) > .front__tone { background-color: var(--ink); }
+
+/* Lightweight Globe and Intaglio Press: engravings between the gate and Welcome, with the words above and below; they
+   link to /globe/ and intaglio.parkuslabs.com. Each picture is a line mask drawn at the sine field's 4px pitch and laid on the
+   field's lines by js/front-plates.js, so its lines run on from the background. */
+.front__feature {
+  display: grid;
+  justify-items: center;
+  gap: clamp(.85rem, 2vw, 1.5rem);
+  /* Air on both sides: past the Miscellany panel's screentone above, and before Welcome below. */
+  margin-block: clamp(4rem, 13vw, 10rem) clamp(3rem, 10vw, 7rem);
+  color: var(--ink);
+  /* The size of the gate's panel labels (Projects, Essays, Miscellany); Times New Roman for this block only. */
+  font: 400 clamp(1.6rem, 4.8vw, 3.7rem)/1.1 'Times New Roman', Times, serif;
+  text-align: center;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+/* The spacing also trails the last letter; the same amount in front keeps each line centred. */
+.front__feature-word { padding-inline-start: .3em; }
+.front__plate {
+  justify-self: stretch;
+  /* The mask keeps its own scale (its lines must stay on the field's), so the plate takes the picture's height:
+     the whole capital, from the abacus to the fluted shaft. Narrow screens crop the sides. */
+  height: 520px;
+  background-color: color-mix(in srgb, var(--ink) 60%, transparent);  /* lighter than the text, nearer the field's tone */
+  mask: url("../images/intaglio-capital.webp") no-repeat;
+  mask-size: 767px 520px;
+  mask-position: var(--press-x, 50%) var(--press-y, 50%);
+}
+.front__feature + .front__feature { margin-block-start: 0; }
+/* The Earth, engraved on the field's own grid; a narrow screen gets a smaller engraving, so the whole disc fits and the lines keep their size. */
+.front__plate--globe { mask-image: url("../images/intaglio-globe.webp"); mask-size: 520px 520px; }
+@media (max-width: 42rem) {
+  .front__plate--globe { height: 304px; mask-image: url("../images/intaglio-globe-small.webp"); mask-size: 304px 304px; }
+}
+.front__feature:is(:focus-visible, :active) .front__plate { background-color: var(--dollar); }
+@media (hover: hover) and (pointer: fine) {
+  .front__feature:hover .front__plate { background-color: var(--dollar); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .front__plate { transition: background-color 200ms ease-out; }
+}
+
+.front__welcome {
+  margin-block-start: clamp(2rem, 6vw, 5rem);
+  padding: 19px 10px 58px;
+  color: var(--ink);
+  font: 400 1.125rem/1.6 Inter, var(--font-text);
+}
+/* Engraved lettering: the sine field stops 2px around each glyph, painted in the page's own colour. */
+:is(.front__welcome, .front__feature) {
+  --halo: var(--bg);
+  text-shadow:
+    1px 0 var(--halo), -1px 0 var(--halo), 0 1px var(--halo), 0 -1px var(--halo),
+    1px 1px var(--halo), -1px -1px var(--halo), 1px -1px var(--halo), -1px 1px var(--halo),
+    2px 0 var(--halo), -2px 0 var(--halo), 0 2px var(--halo), 0 -2px var(--halo);
+}
+:root[data-theme="dark"] :is(.front__welcome, .front__feature) { --halo: color-mix(in srgb, var(--bg) 83%, var(--ink)); }
+
+.front__welcome h1 {
+  margin: 0;
+  color: var(--ink);
+  font: 700 clamp(2.75rem, 10.4vw, 4.125rem)/.92 'Space Grotesk', var(--font-text);
+  letter-spacing: -.04em;
+}
+
+.front__welcome-rule {
+  display: block;
+  width: 79px;
+  height: 6px;
+  margin-block-start: 29px;
+  border-radius: 3px;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px var(--halo);
+}
+
+.front__welcome ul {
+  display: grid;
+  gap: 13px;
+  margin: 36px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.front__welcome-label {
+  font: 500 .78em var(--mono);
+  letter-spacing: .04em;
+}
+
+.front__welcome a {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.front__welcome a:is(:hover, :focus-visible) { text-decoration: underline; }
+
+.front__welcome-mark { display: inline-block; vertical-align: .02em; }
+.front__welcome-mark--triangle {
+  width: .82em;
+  height: .74em;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  background: var(--emblem-projects);
+}
+.front__welcome-mark--circle {
+  width: .44em;
+  aspect-ratio: 1;
+  vertical-align: .09em;
+  border-radius: 50%;
+  background: var(--emblem-essays);
+}
+.front__welcome-mark--square {
+  width: .71em;
+  aspect-ratio: 1;
+  border: 1px solid var(--ink);
+  background: var(--beige);
+}
+
+@media (max-width: 42rem) {
+  .front { --gate-width: 29rem; }
+  .front__trim { --crop: .8rem; }
+  /* Room for the edge of a card on either side. */
+  .front > .front__row { width: calc(min(100%, var(--gate-width)) - 4.4rem); left: -.3rem; }
+  .front__card { aspect-ratio: 16 / 9; }
+}

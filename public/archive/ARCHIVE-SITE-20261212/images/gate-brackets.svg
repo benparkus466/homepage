@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1065 122">
+  <defs>
+    <path id="open-bracket" d="M0 0h28v9H9v56h19v9H0Z"/>
+    <mask id="plate" maskUnits="userSpaceOnUse" x="472" y="0" width="384" height="122">
+      <rect x="472" width="384" height="122" fill="white"/>
+      <g fill="black">
+        <use href="#open-bracket" x="526" y="25"/>
+        <use href="#open-bracket" transform="translate(646 25) scale(-1 1)"/>
+        <rect x="673" y="57" width="27" height="9"/>
+        <use href="#open-bracket" x="727" y="25"/>
+        <use href="#open-bracket" transform="translate(828 25) scale(-1 1)"/>
+      </g>
+    </mask>
+  </defs>
+  <use href="#open-bracket" x="115" y="25"/>
+  <use href="#open-bracket" transform="translate(253 25) scale(-1 1)"/>
+  <rect x="389" width="28" height="122"/>
+  <rect x="472" width="384" height="122" mask="url(#plate)"/>
+</svg>
