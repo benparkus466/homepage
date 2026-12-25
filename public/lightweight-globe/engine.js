@@ -47,7 +47,7 @@ vec2 jac(vec3 d, vec3 q) { float b = dot(d, uB); return uF / q.z * vec2(dot(d, u
 // The same tone function feeds the lines (once per sample) and the comparison renderer (once per pixel).
 const SHADE = FLOE + `
 uniform sampler2D uDay, uNight, uHeight, uCloud, uIds, uShare;
-uniform vec3 uSun; uniform int uMode, uSel; uniform float uLodD, uLodN, uYear, uClouds, uLights, uLit, uExag;
+uniform vec3 uSun; uniform int uMode, uSel; uniform float uLodD, uLodN, uYear, uClouds, uLights, uLit, uExag, uRelief;
 uniform vec3 uEye;
 float height(vec2 uv) { return textureLod(uHeight, uv, 0.).r; }
 vec4 shade(vec3 P, vec2 uv) {
@@ -56,8 +56,15 @@ vec4 shade(vec3 P, vec2 uv) {
   float h = height(uv); bool land = h > .05;
   vec3 c;
   if (uMode == 3) {
-    float hx = height(uv + vec2(.0016, 0.)) - height(uv - vec2(.0016, 0.)), hy = height(uv + vec2(0., .0032)) - height(uv - vec2(0., .0032));
-    float s = land ? clamp(.09 + 1.5 * (hx + hy) + .10 * h, .03, .8) : .30;
+    // Dark is high. The texture holds roughly the square root of the height, so squaring it gives metres back (1 is 5,500 m).
+    // Low but steep ranges, such as the Appalachians, are found by comparing a place with a ring 2 degrees around it, from
+    // eight sides, so a range shows whichever way it runs.
+    float s = .30;
+    if (land) {
+      float e = clamp((h - .16) / .76, 0., 1.), ring = 0., w = .0055 / max(cos((.5 - uv.y) * PI), .2);
+      for (int i = 0; i < 8; i++) { float a = float(i) * PI / 4.; ring += max(height(uv + vec2(cos(a) * w, sin(a) * .011)), .16) / 8.; }
+      s = clamp(.05 + uRelief * (.62 * pow(e, 1.6) + min(4.2 * max(h - ring - .02, 0.), .45)), .03, .84);
+    }
     s += (land ? .10 : .22) * rim * rim;
     // the second ink: a strip of 256 values, one for each country
     float t = land ? texelFetch(uShare, ivec2(int(texelFetch(uIds, ivec2(fract(uv.x) * float(textureSize(uIds, 0).x), clamp(uv.y, 0., .9999) * float(textureSize(uIds, 0).y)), 0).r * 255. + .5) % textureSize(uShare, 0).x, 0), 0).r : 0.;
@@ -303,7 +310,7 @@ export class Globe {
   }
   use(q, more = {}) {
     const gl = this.gl, c = this.cam, T = TEX; gl.useProgram(q.p);
-    const all = { uC: c.C, uR: c.R, uU: c.U, uB: c.B, uF: c.F, uHalf: [this.W / 2, this.H / 2], uOff: c.off, uEye: c.C, uSun: this.sunAt, uMode: this.mode, uSel: this.sel, uYear: this.year, uClouds: this.clouds, uLights: this.lights, uLit: this.lit, uFloe: this.floe ?? -1, uThaw: this.thaw || 0, uExag: this.exag, uDpr: this.dpr,
+    const all = { uC: c.C, uR: c.R, uU: c.U, uB: c.B, uF: c.F, uHalf: [this.W / 2, this.H / 2], uOff: c.off, uEye: c.C, uSun: this.sunAt, uMode: this.mode, uSel: this.sel, uYear: this.year, uClouds: this.clouds, uLights: this.lights, uLit: this.lit, uFloe: this.floe ?? -1, uThaw: this.thaw || 0, uExag: this.exag, uRelief: this.relief ?? 1, uDpr: this.dpr,
       uLodD: max(0, log2(this.dayW / TAU / (this.stats.scale || 500) * this.o.step * this.dpr * .5)), uLodN: max(0, log2(2048 / TAU / (this.stats.scale || 500) * this.o.step * this.dpr * .75)), ...more };
     for (const n in q.u) { const [l, t] = q.u[n], v = all[n], i = T.indexOf(n);
       if (i >= 0) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, this.tex[n]); gl.uniform1i(l, i); }
