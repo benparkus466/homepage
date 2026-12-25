@@ -2,44 +2,77 @@
 title: Parkus
 description: Parkus의 연구 프로젝트, 철학 에세이, 문학 작품.
 body_class: home
-styles: company-gate
+styles: front
 fonts: recruiter-note welcome-copy
-scripts: catalog company-gate-note company-gate-press
+scripts: catalog front-note front-plates front-cards front-ruler
 ---
-<main class="company-gate" id="main-content">
-  <div class="company-gate__panel">
-    <a class="company-gate__link" href="../1co/" lang="en">Projects</a>
-    <a class="company-gate__note" href="cv/" lang="en" aria-label="HIRING? Start here — CV &amp; Portfolio">
-      <span class="company-gate__note-fallback" aria-hidden="true"><strong>HIRING?</strong> <em>Start here — CV &amp; Portfolio</em></span>
-      <canvas width="514" height="465" aria-hidden="true" hidden></canvas>
-    </a>
+<main class="front" id="main-content">
+  <nav class="ruler" aria-label="Contents" data-side="dtp" lang="en">
+    <div class="ruler__body">
+      <svg class="ruler__scale" aria-hidden="true" focusable="false"></svg>
+      <ol class="ruler__marks" id="ruler-marks">
+        <li><a class="ruler__mark" href="#projects" data-cat="PROJECTS">Projects</a></li>
+        <li><a class="ruler__mark" href="#essays" data-cat="ESSAYS">Essays</a></li>
+        <li><a class="ruler__mark" href="#miscellany" data-cat="MISC">Miscellany</a></li>
+        <li><a class="ruler__mark" href="#globe">Globe</a></li>
+        <li><a class="ruler__mark" href="#intaglio">Intaglio</a></li>
+        <li><a class="ruler__mark" href="#welcome">Welcome</a></li>
+      </ol>
+      <span class="ruler__cursor" aria-hidden="true"></span>
+      <button class="ruler__turn" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9a8.5 8.5 0 0 1 15-1.500M20 15a8.500 8.500 0 0 1-15 1.500M19.500 3v5h-5M4.500 21v-5h5"/></svg></button>
+      <button class="ruler__open" type="button" aria-expanded="false" aria-controls="ruler-marks" aria-label="Open the contents"></button>
+    </div>
+  </nav>
+  <div class="front__trim" aria-hidden="true">
+    <svg class="front__crop" viewBox="0 0 28 28" focusable="false"><path d="M28 0v20M0 28h20"/></svg>
+    <svg class="front__crop" viewBox="0 0 28 28" focusable="false"><path d="M28 0v20M0 28h20"/></svg>
+    <svg class="front__crop" viewBox="0 0 28 28" focusable="false"><path d="M28 0v20M0 28h20"/></svg>
+    <svg class="front__crop" viewBox="0 0 28 28" focusable="false"><path d="M28 0v20M0 28h20"/></svg>
   </div>
-  <div class="company-gate__panel" id="essays">
-    <a class="company-gate__link" href="../2co/" lang="en">Essays</a>
-    <a class="company-gate__arguments" href="../../2co/w/ESSAYS-PHILOSOPHY-20261130" lang="en">
-      <span>XVI</span>
-      <span>arguments</span>
-    </a>
-  </div>
-  <div class="company-gate__panel"><a class="company-gate__link" href="../3co/" lang="en">Miscellany</a></div>
-  <a class="company-gate__press" href="../../globe/" lang="en">
-    <span class="company-gate__press-word">Explore</span>
-    <span class="company-gate__press-plate company-gate__press-plate--globe"></span>
-    <span class="company-gate__press-word">Lightweight Globe</span>
+  <section class="front__row" id="projects" aria-label="Projects" aria-roledescription="carousel" lang="en">
+    <span class="front__tone" aria-hidden="true"></span>
+    <div class="front__card" data-n="1-1">
+      <a class="front__card-link" href="../1co/">Projects</a>
+      <a class="front__note" href="cv/" aria-label="HIRING? Start here — CV &amp; Portfolio">
+        <span class="front__note-fallback" aria-hidden="true"><strong>HIRING?</strong> <em>Start here — CV &amp; Portfolio</em></span>
+        <canvas width="514" height="465" aria-hidden="true" hidden></canvas>
+      </a>
+    </div>
+    <pv-cards cat="PROJECTS"></pv-cards>
+  </section>
+  <section class="front__row" id="essays" aria-label="Essays" aria-roledescription="carousel" lang="en">
+    <span class="front__tone" aria-hidden="true"></span>
+    <div class="front__card" data-n="2-1">
+      <a class="front__card-link" href="../2co/">Essays</a>
+      <a class="front__stamp" href="../../2co/w/ESSAYS-PHILOSOPHY-20261130">
+        <span>XVI</span>
+        <span>arguments</span>
+      </a>
+    </div>
+    <pv-cards cat="ESSAYS"></pv-cards>
+  </section>
+  <section class="front__row" id="miscellany" aria-label="Miscellany" aria-roledescription="carousel" lang="en">
+    <span class="front__tone" aria-hidden="true"></span>
+    <pv-cards cat="MISC"></pv-cards>
+  </section>
+  <a class="front__feature" id="globe" href="../../globe/" lang="en">
+    <span class="front__feature-word">Explore</span>
+    <span class="front__plate front__plate--globe"></span>
+    <span class="front__feature-word">Lightweight Globe</span>
   </a>
-  <a class="company-gate__press" href="https://intaglio.parkuslabs.com/" lang="en">
-    <span class="company-gate__press-word">Explore</span>
-    <span class="company-gate__press-plate"></span>
-    <span class="company-gate__press-word">Intaglio Press</span>
+  <a class="front__feature" id="intaglio" href="https://intaglio.parkuslabs.com/" lang="en">
+    <span class="front__feature-word">Explore</span>
+    <span class="front__plate"></span>
+    <span class="front__feature-word">Intaglio Press</span>
   </a>
-  <section class="company-gate__welcome" id="welcome" aria-labelledby="welcome-title" lang="en">
+  <section class="front__welcome" id="welcome" aria-labelledby="welcome-title" lang="en">
     <h1 id="welcome-title">Welcome</h1>
-    <span class="company-gate__welcome-rule" aria-hidden="true"></span>
+    <span class="front__welcome-rule" aria-hidden="true"></span>
     <ul>
-      <li><span class="company-gate__welcome-label">RECRUITERS</span> — Start with the <a href="cv/">CV</a> &amp; <a href="../1co/"><span class="company-gate__welcome-mark company-gate__welcome-mark--triangle" aria-hidden="true"></span> Projects</a></li>
-      <li><span class="company-gate__welcome-label">RESEARCH</span> — Quantitative finance &amp; industry reports in <a href="../1co/"><span class="company-gate__welcome-mark company-gate__welcome-mark--triangle" aria-hidden="true"></span> Projects</a></li>
-      <li><span class="company-gate__welcome-label">PHILOSOPHY</span> — Analytic philosophy &amp; political thought in <a href="../2co/"><span class="company-gate__welcome-mark company-gate__welcome-mark--circle" aria-hidden="true"></span> Essays</a></li>
-      <li><span class="company-gate__welcome-label">MISCELLANY</span> — Monthly fiction, critiques &amp; working notes in <a href="../3co/"><span class="company-gate__welcome-mark company-gate__welcome-mark--square" aria-hidden="true"></span> Miscellany</a></li>
+      <li><span class="front__welcome-label">RECRUITERS</span> — Start with the <a href="cv/">CV</a> &amp; <a href="../1co/"><span class="front__welcome-mark front__welcome-mark--triangle" aria-hidden="true"></span> Projects</a></li>
+      <li><span class="front__welcome-label">RESEARCH</span> — Quantitative finance &amp; industry reports in <a href="../1co/"><span class="front__welcome-mark front__welcome-mark--triangle" aria-hidden="true"></span> Projects</a></li>
+      <li><span class="front__welcome-label">PHILOSOPHY</span> — Analytic philosophy &amp; political thought in <a href="../2co/"><span class="front__welcome-mark front__welcome-mark--circle" aria-hidden="true"></span> Essays</a></li>
+      <li><span class="front__welcome-label">MISCELLANY</span> — Monthly fiction, critiques &amp; working notes in <a href="../3co/"><span class="front__welcome-mark front__welcome-mark--square" aria-hidden="true"></span> Miscellany</a></li>
     </ul>
   </section>
 </main>

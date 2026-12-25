@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The names of the parts of the site. One name per part, used in the rules page, in the code and in conversation.
+
+  A name is the page and the part, joined by dots:  FRONT.CARD-1-3
+    <page id>     where the part is: SITE (every page), FRONT, COMPANY, WORK, HQ, VALUE
+    <part id>     the part; a part inside another part goes inside it here, and takes its name in front
+    numbered      "yes": there is more than one, so each takes -1, -2, -3 in the order of the page, or the number in its own data-n
+    class or id   the hook in the code. build.py writes data-part="NAME" on that element of every page, and stops with an
+                  error when no page has it, so a name can never point at nothing
+    css           for something drawn by the stylesheet alone: the rule that draws it
+    say           the Korean word for it, for notes and conversation; it is not shown on the site
+
+  Open any page with ?names at the end of its address to see the names on the page: /hq/?names
+  The table in Rules is made from this file. A new part gets its name here first.
+-->
+<parts>
+  <page id="SITE" title="Every page" say="공통">
+    <part id="HEADER" class="top" say="머리">The bar at the top of the window.
+      <part id="SWITCH" class="langswitch" say="언어 스위치">English and Korean.</part>
+      <part id="NAV" class="nav" say="상단 메뉴">Index, Wiki, Contact, CV and Menu.</part>
+      <part id="PEEK" numbered="yes" class="peek__panel" say="메뉴 미리보기">What is behind Index, Wiki, Contact and CV, shown while a mouse rests on them.</part>
+      <part id="MENU" class="menu" say="펼침 메뉴">The site map that opens from Menu.</part>
+      <part id="THEME" class="theme-toggle" say="테마 버튼">Light and dark.</part>
+    </part>
+    <part id="LOGO" numbered="yes" class="logo" say="로고">The name, in the header and in the footer.</part>
+    <part id="FIELD" css=".hq-page::before" say="바탕 물결">The waves behind the page.</part>
+    <part id="SHEET" class="page" say="종이">The page itself, with its outline.</part>
+    <part id="SHADE" css=".page::after" say="그림자">The dense pattern right of and below a sheet.</part>
+    <part id="LIST" numbered="yes" class="tree__cat" say="목록">The works of one company, by subject.
+      <part id="SEARCH" class="tree__tools" say="찾기">The search box and its filters.</part>
+    </part>
+    <part id="FOOTER" class="foot" say="푸터">The end of the page.
+      <part id="MAP" class="foot__map" say="푸터 지도">The columns of links.</part>
+      <part id="BAR" class="foot__bar" say="푸터 끝줄">The logo and Back to top.</part>
+    </part>
+  </page>
+  <page id="FRONT" title="Front page" say="대문">
+    <part id="RULER" class="ruler" say="자">The ruler on top of the page, from the header to the footer. It is the contents of the page.
+      <part id="SCALE" class="ruler__scale" say="눈금">The ticks and numbers. A click on it goes to that place on the page.</part>
+      <part id="MARK" numbered="yes" class="ruler__mark" say="목차 표시">The name of a section, at its place on the page.</part>
+      <part id="CURSOR" class="ruler__cursor" say="현재 위치">The thick part of the edge: what the window shows.</part>
+      <part id="TURN" class="ruler__turn" say="자 뒤집기">The round arrow at the top of the ruler, always in view. Turns the ruler over: the DTP side in centimetres, the pica side in picas and inches.</part>
+    </part>
+    <part id="CROP" numbered="yes" class="front__crop" say="재단선">The four crop marks at the corners of the sheet.</part>
+    <part id="TONE" numbered="yes" class="front__tone" say="스크린톤">The screentone of a company: 1 triangles, 2 circles, 3 squares. It belongs to the front page, not to a card. A card at rest covers all but its right and lower edge; while the cards turn, the whole rectangle shows.</part>
+    <part id="CARD" numbered="yes" class="front__card" say="카드">The largest unit: the frame, the large word and the paper on it, all together. The first number is the company, the second the place in its round: CARD-1-3 is the third card of Projects.
+      <part id="NOTE" class="front__note" say="채용 쪽지">The paper on the first card of Projects.</part>
+      <part id="SHEET" numbered="yes" class="front__sheet" say="프로젝트 쪽지">The paper of a project.</part>
+      <part id="STAMP" numbered="yes" class="front__stamp" say="우표">The paper of an essay.</part>
+      <part id="MANUSCRIPT" numbered="yes" class="front__manuscript" say="원고지">The paper of prose, poems or novels.</part>
+    </part>
+    <part id="FEATURE" numbered="yes" class="front__feature" say="소개 그림">1 Lightweight Globe, 2 Intaglio Press.
+      <part id="PLATE" numbered="yes" class="front__plate" say="판화">The engraving in a feature.</part>
+    </part>
+    <part id="WELCOME" class="front__welcome" say="인사말">Where to start, for each kind of reader.</part>
+  </page>
+  <page id="COMPANY" title="Projects, Essays, Miscellany" say="중대 대문">
+    <part id="TOOLS" class="project-tools" say="도구 칸">The interactive projects at the top of Projects.</part>
+    <part id="SHELF" class="shelf__row" say="책장">The works as books.
+      <part id="BOOK" numbered="yes" class="book" say="책">One work, newest first.</part>
+    </part>
+  </page>
+  <page id="WORK" title="Page of a work" say="작품 페이지">
+    <part id="PATH" class="crumb" say="경로">Company and subject.</part>
+    <part id="TITLE" id-in-page="work-title" say="작품 제목">The title of the work.</part>
+    <part id="ABSTRACT" class="work-abstract" say="요약">What the work covers.</part>
+    <part id="OPEN" class="work-open" say="열기 단추">The large button to a work that is a web page.</part>
+    <part id="FACTS" class="whats" say="네 가지 사실">The four facts of a work.
+      <part id="QUESTION" class="whats__item--question" say="질문">The question it answers.</part>
+      <part id="ANSWER" class="whats__item--answer" say="답">The answer in one line.</part>
+      <part id="USE" class="whats__item--use" say="쓸모">Who can use it, and for what.</part>
+      <part id="CASHVALUE" class="whats__item--cash" say="현금 가치">The ask and the bid. A click opens the price page.</part>
+    </part>
+    <part id="RECORD" class="work-record" say="글 정보">The record and the citation.</part>
+  </page>
+  <page id="HQ" title="HQ" say="본부">
+    <part id="DOORS" class="hq-links" say="본부 문">The links to the pages of HQ.</part>
+    <part id="RECENT" class="recent-works" say="최근 글">The five newest works.</part>
+    <part id="SUBJECTS" class="subject-grid" say="주제 색인">Every subject, by company.</part>
+  </page>
+  <page id="VALUE" title="How the prices work" say="가격 페이지">
+    <part id="BID" class="bid" say="입찰 칸">The sheet where a visitor chooses a work and types a bid.
+      <part id="RIGHT" numbered="yes" class="bid__row" say="권리 줄">1 Service, 2 Intellectual property, 3 Goodwill, 4 Ownership.</part>
+    </part>
+    <part id="BOOK" class="value-book" say="작품별 호가">The ask and the bid of every work.</part>
+    <part id="WORKSHEET" class="value-sheet" say="계산지">Three ways to work out a price.</part>
+    <part id="METRICS" class="value-metrics" say="지표">What a price is based on.</part>
+  </page>
+</parts>

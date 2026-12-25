@@ -5,10 +5,10 @@
     {{language_switch}}
     <div class="header-actions">
       <nav class="nav" aria-label="{{t_primary_nav}}">
-        <a href="{{href_index}}"{{current_index}}>{{t_index}}</a>
-        <a href="{{href_wiki}}"{{current_wiki}}>{{t_wiki}}</a>
-        <a href="{{href_contact}}"{{current_contact}}>{{t_contact}}</a>
-        <a href="{{href_cv}}"{{current_cv}}>{{t_cv}}</a>
+        <div class="peek"><a href="{{href_index}}"{{current_index}}>{{t_index}}</a><div class="menu__panel peek__panel">{{peek_index}}</div></div>
+        <div class="peek"><a href="{{href_wiki}}"{{current_wiki}}>{{t_wiki}}</a><div class="menu__panel peek__panel">{{peek_wiki}}</div></div>
+        <div class="peek"><a href="{{href_contact}}"{{current_contact}}>{{t_contact}}</a><div class="menu__panel peek__panel">{{peek_contact}}</div></div>
+        <div class="peek"><a href="{{href_cv}}"{{current_cv}}>{{t_cv}}</a><div class="menu__panel peek__panel">{{peek_cv}}</div></div>
         <details class="menu">
           <summary>{{t_menu}}</summary>
           <div class="menu__panel">

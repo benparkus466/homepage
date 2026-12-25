@@ -1,0 +1,56 @@
+---
+title: How the prices work — Parkus
+description: Every work on this site has an ask and a bid. Type a number to make a bid.
+styles: demo-print value
+scripts: catalog value
+---
+<main class="page">
+  <h1>How the prices work</h1>
+  <div class="bar"></div>
+  <p class="lede">Every work here has two prices. The ask is what Parkus wants for it. The bid is the highest price a visitor has typed below.</p>
+  <pv-bids></pv-bids>
+  <p>A bid is a number and nothing else: no name, no address. The highest one for each right stays on this page for everyone to see. To take it further, <a href="../contact/">write to Parkus</a> and give the number of your bid. Nobody has checked who made a bid, and nothing is sold until both sides have agreed in writing.</p>
+
+  <section class="folio-section" id="works" aria-labelledby="works-title">
+    <h2 id="works-title">Every work</h2>
+    <pv-book></pv-book>
+  </section>
+
+  <section class="folio-section" id="worksheet" aria-labelledby="worksheet-title">
+    <h2 id="worksheet-title">Work out a price</h2>
+    <p>Valuers look at the same thing in three ways: what it cost to make, what similar things sell for, and what it will earn. Fill in what you know. The numbers stay on this page.</p>
+    <div class="demo-print value-sheet">
+      <form class="demo-paper" autocomplete="off">
+        <fieldset data-way="cost">
+          <legend>Cost</legend>
+          <label>Hours of work <input name="hours" type="number" min="0" step="any" inputmode="decimal"></label>
+          <label>Price of an hour <input name="rate" type="number" min="0" step="any" inputmode="decimal"></label>
+          <label>Money spent <input name="spent" type="number" min="0" step="any" inputmode="decimal"></label>
+          <output>—</output>
+        </fieldset>
+        <fieldset data-way="market">
+          <legend>Market</legend>
+          <label>Lowest similar price <input name="low" type="number" min="0" step="any" inputmode="decimal"></label>
+          <label>Highest similar price <input name="high" type="number" min="0" step="any" inputmode="decimal"></label>
+          <output>—</output>
+        </fieldset>
+        <fieldset data-way="income">
+          <legend>Income</legend>
+          <label>Income in a year <input name="income" type="number" min="0" step="any" inputmode="decimal"></label>
+          <label>Years it lasts <input name="years" type="number" min="0" max="100" step="any" inputmode="decimal"></label>
+          <label>Discount in percent <input name="discount" type="number" min="0" max="100" step="any" inputmode="decimal"></label>
+          <output>—</output>
+        </fieldset>
+        <p class="value-sheet__range" aria-live="polite">Fill in one column to see a price.</p>
+      </form>
+    </div>
+    <p>Cost is hours times the price of an hour, plus the money spent. Market is the middle of the two similar prices. Income adds up the coming years, each one made smaller by the discount, because money later is worth less than money now.</p>
+  </section>
+
+  <section class="folio-section value-metrics" id="metrics" aria-labelledby="metrics-title">
+    <h2 id="metrics-title">What a price is based on</h2>
+    <p>The numbers below are counted from the files of the site when it is built, and the bids on the server. What nobody has counted yet is marked as such.</p>
+    <pv-metrics></pv-metrics>
+  </section>
+  <p class="value-james" id="james">The phrase “cash value” is from William James, <a href="https://www.gutenberg.org/files/5116/5116-h/5116-h.htm#link2H_4_0008">《Pragmatism》</a> 〈1907〉. <a href="../design/#cash-value">Why it is here</a>.</p>
+</main>

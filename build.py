@@ -50,6 +50,10 @@ Markup that the build fills in (inside a page's content):
     <pv-notation></pv-notation>             the reference table from src/notation.xml
     <pv-note ref="note-id"></pv-note>       a validated note from src/notes/<note-id>.xml
     <b data-meta="updated|count" [data-shelf]></b>
+    <pv-parts></pv-parts>                   the names of the parts of the site, from src/parts.xml
+    <pv-rights></pv-rights>  <pv-book></pv-book>  <pv-metrics></pv-metrics>   the tables of the Cash value page (hq/value/)
+
+The names in src/parts.xml also go onto the pages: every part gets data-part="NAME" (see that file).
 """
 import hashlib
 import html
@@ -80,6 +84,15 @@ NAV = ('index', 'wiki', 'contact', 'cv')
 LANGS = ('en', 'ko')
 SHAPES = {'PROJECTS': '▲', 'ESSAYS': '●', 'MISC': '■', 'ARCHIVE': '◆'}
 COMPANIES = {'PROJECTS': '1co', 'ESSAYS': '2co', 'MISC': '3co'}
+FIRST_STAMP = 'ESSAYS-PHILOSOPHY-20261130'   # the XVI arguments: its card on the front page is written by hand
+
+RIGHTS = {   # what a quote is for: <ask for="service" …/> in catalog.xml
+    'service': ('Service', 'Use a page as it is, in a class, a talk, a company or a product.'),
+    'ip': ('Intellectual property', 'Copy, change or publish the text, the code or the design.'),
+    'goodwill': ('Goodwill', 'Use the name and the trust in it, as in a link, an introduction or a joint project.'),
+    'ownership': ('Ownership', 'Take over a work, or the whole site.'),
+}
+PRICE_RE = re.compile(r'^USD (\d{1,3}(?:,\d{3})*|\d+)(\.\d\d)?$')   # USD 1,200: asks and bids are in one currency, so they can be compared
 
 errors, warnings = [], []
 
@@ -99,6 +112,20 @@ def text(el, tag):
     return ' '.join((''.join(n.itertext())).split()) if n is not None else ''
 
 
+def quotes(el, where):
+    """The asks in an element's <cash>, each {for, price, value, date}. Bids are typed on hq/value/ and kept by worker/bids.js."""
+    out = []
+    cash = el.find('cash')
+    for q in (cash if cash is not None else ()):
+        m = PRICE_RE.match(q.get('price', ''))
+        if q.tag != 'ask' or q.get('for') not in RIGHTS or not m or not re.match(r'^\d{8}$', q.get('date', '')):
+            errors.append('catalog.xml: %s: an ask is <ask for="%s" price="USD 1,200" date="YYYYMMDD"/>' % (where, '|'.join(RIGHTS)))
+            continue
+        out.append({'for': q.get('for'), 'price': q.get('price'),
+                    'value': float((m.group(1) + (m.group(2) or '')).replace(',', '')), 'date': ymd(q.get('date'))})
+    return out
+
+
 def load_catalog():
     try:
         root = ET.parse(CATALOG).getroot()
@@ -106,7 +133,7 @@ def load_catalog():
         errors.append('catalog.xml is not well-formed XML: %s' % e)
         return None
     M = {'updated': root.get('updated', ''), 'author': root.get('author', 'Parkus'),
-         'cats': [], 'cat': {}, 'works': [], 'work': {}, 'concepts': {}, 'concept_list': []}
+         'cats': [], 'cat': {}, 'works': [], 'work': {}, 'concepts': {}, 'concept_list': [], 'cash': quotes(root, 'the whole site')}
 
     for i, c in enumerate(root.findall('category')):
         cat = {'code': c.get('code'), 'title': c.get('title'), 'title_ko': c.get('title-ko', ''), 'shelf': c.get('shelf', 'work'),
@@ -154,7 +181,7 @@ def load_catalog():
              'portfolio': w.get('portfolio') == 'yes',
              'author': text(w, 'author'),
              'title': text(w, 'title'), 'kind': text(w, 'kind'), 'scope': text(w, 'scope'), 'note': text(w, 'note'),
-             'question': text(w, 'question'), 'answer': text(w, 'answer'), 'use': text(w, 'use'),
+             'question': text(w, 'question'), 'answer': text(w, 'answer'), 'use': text(w, 'use'), 'cash': quotes(w, wid),
              'file': f.get('href') if f is not None else '',
              'site': site.get('href') if site is not None else '',   # the work is a web page of its own, public/<href>
              'uses': [u.get('ref') for u in w.findall('uses')], 'listed': []}
@@ -349,12 +376,89 @@ class Renderer:
     def file_href(self, w):
         return w['file'] if re.match(r'https?://', w['file']) else self.url(w['file'])
 
+    # ----- cash value: the ask and the bid. The lowest ask for each right counts. The bids live on the server, so the page says
+    #       "No bids yet" and js/catalog.js (on a work) or js/value.js (on hq/value/) writes the highest ones in
+    def asks(self, cash):
+        best = {}
+        for q in cash:
+            if q['for'] not in best or q['value'] < best[q['for']]['value']:
+                best[q['for']] = q
+        return best
+
+    def quote(self, cash):
+        return ', '.join('%s <small>%s</small>' % (esc(q['price']), esc(RIGHTS[right][0])) for right, q in self.asks(cash).items()) or self.T['no_ask']
+
     def whats(self, w):
-        items = [(k, w[k]) for k in ('question', 'answer', 'use') if w[k]]
-        if not items:
-            return ''
+        T = self.T
+        items = [(k, esc(w[k])) for k in ('question', 'answer', 'use') if w[k]]
+        items.append(('cash', '<a class="quotes" href="%s?of=%s#bid"><span><b>%s</b> %s</span><span><b>%s</b> <span data-bids="%s">%s</span></span></a>'
+                              '<p class="quotes__source" lang="en"><a href="%s">After William James</a></p>' % (
+                                  self.url('hq/value/index.html'), w['id'], T['ask'], self.quote(w['cash']), T['bid'], w['id'], T['no_bid'],
+                                  self.url('hq/design/index.html') + '#cash-value')))
         return '<dl class="whats">%s</dl>' % ''.join(
-            '<div class="whats__item whats__item--%s"><dt>%s</dt><dd>%s</dd></div>' % (k, self.T[k], esc(v)) for k, v in items)
+            '<div class="whats__item whats__item--%s"><dt>%s</dt><dd>%s</dd></div>' % (k, T[k], v) for k, v in items)
+
+    def bid_sheet(self):
+        """The interactive sheet of hq/value/: choose a work, type a number next to a right."""
+        def option(value, title, cash, lang='en'):
+            asks = {right: q['price'] for right, q in self.asks(cash).items()}
+            return '<option value="%s"%s%s>%s</option>' % (value, '' if lang == 'en' else ' lang="%s"' % esc(lang),
+                                                           ' data-ask="%s"' % esc(json.dumps(asks)) if asks else '', esc(title))
+        return ('<div class="demo-print bid" id="bid"><div class="demo-paper">'
+                '<p class="bid__work"><label for="bid-work">Work</label><select id="bid-work">%s</select></p>'
+                '<div class="bid__head" aria-hidden="true"><span>Right</span><span>Ask</span><span>Bid</span><span>Your bid in US dollars</span></div>%s'
+                '<p class="bid__said" role="status">Type a number and press Bid. It is on the page at once.</p></div></div>' % (
+                    option('SITE', 'The whole site', self.M['cash']) + ''.join(option(w['id'], w['title'], w['cash'], w['lang']) for w in self.priced()),
+                    ''.join('<form class="bid__row" data-right="%s" autocomplete="off" novalidate><p class="bid__right"><strong>%s</strong> %s</p>'
+                            '<p data-label="Ask" data-side="ask">%s</p><p data-label="Bid" data-side="bid">%s</p>'
+                            '<p class="bid__type"><input name="price" type="text" inputmode="decimal" aria-label="Your bid for %s, in US dollars"><button type="submit">Bid</button></p></form>' % (
+                                key, esc(name), esc(covers), self.T['no_ask'], self.T['no_bid'], esc(name.lower()))
+                            for key, (name, covers) in RIGHTS.items())))
+
+    def priced(self):
+        return [w for w in self.M['works'] if w['shelf'] != 'archive' and w['status'] != 'planned']
+
+    def book_table(self):
+        return ('<table class="value-book"><thead><tr><th scope="col">Work</th><th scope="col">Ask</th><th scope="col">Bid</th></tr></thead>'
+                '<tbody>%s</tbody></table>' % ''.join(
+                    '<tr><th scope="row"><a href="%s"%s>%s</a></th><td>%s</td><td><a href="?of=%s#bid" data-bids="%s">%s</a></td></tr>' % (
+                        esc(self.url(w['path'])), '' if w['lang'] == 'en' else ' lang="%s"' % esc(w['lang']), esc(w['title']),
+                        self.quote(w['cash']), w['id'], w['id'], self.T['no_bid']) for w in self.priced()))
+
+    def metrics_table(self):
+        works = self.priced()
+        asks = len(self.M['cash']) + sum(len(w['cash']) for w in works)
+        code, words = measure_code(), measure_essays(works)
+        ai = sum(1 for w in works if w['author'])
+        unknown = {'r': 'Not recorded', 'm': 'Not measured', 'c': 'Not counted'}
+        groups = [
+            ('Cost', 'What it would take to make the same thing again', [
+                ('Works', '%d' % len(works), 'How much there is to price.'),
+                ('Lines of code', 'About %s' % format(code, ',d'), 'The size of the pages that do something. Data files are left out.'),
+                ('Words in the essays', 'About %s' % format(words, ',d'), 'The size of the writing.'),
+                ('Hours of work', unknown['r'], 'Hours times a rate is the simplest price from cost.'),
+                ('Money spent', unknown['r'], 'The domain, the hosting and the tools.')]),
+            ('Market', 'What others ask and pay for something like it', [
+                ('Asks', '%d' % asks, 'Prices set by Parkus.'),
+                ('Bids', 'Counted on the server', 'Numbers typed by visitors. One serious bid says more than any estimate.'),
+                ('Similar sales', unknown['c'], 'Prices paid for similar sites, licences and courses.')]),
+            ('Income', 'What it can earn from now on', [
+                ('Income in a year', unknown['r'], 'The base of a price from income.'),
+                ('Visitors in a month', unknown['m'], 'How many people a licence or a link would reach.'),
+                ('Visitors who return', unknown['m'], 'Whether the pages are used or only seen.')]),
+            ('Goodwill', 'What the name adds', [
+                ('Links from other sites', unknown['c'], 'Who already points here.'),
+                ('Citations', unknown['c'], 'Who builds on the work.'),
+                ('Requests received', unknown['c'], 'Who has asked to use it.')]),
+            ('Rights', 'What can be sold at all', [
+                ('Essays written by an AI model', '%d' % ai, 'Copyright may not protect them, so a licence for them may be worth little.'),
+                ('Material from others', 'Listed on each page', 'Maps, data and recordings keep their own licence and are not for sale here.')]),
+        ]
+        return ''.join('<h3>%s</h3><p>%s.</p><table><thead><tr><th scope="col">Measure</th><th scope="col">Now</th>'
+                       '<th scope="col">What it tells</th></tr></thead><tbody>%s</tbody></table>' % (
+                           esc(name), esc(about), ''.join('<tr><th scope="row">%s</th><td%s>%s</td><td>%s</td></tr>' % (
+                               esc(row[0]), ' data-bids-total' if row[0] == 'Bids' else '', esc(row[1]), esc(row[2])) for row in rows))
+                       for name, about, rows in groups)
 
     def work(self, wid):
         T = self.T
@@ -425,6 +529,30 @@ class Renderer:
                     esc(w['title']), esc(by), esc(w['title']), esc(by), esc(w['kind']), w['date'][:4]))
         return '<ul class="shelf__row">%s</ul>' % ''.join(out)
 
+    def cards(self, category):
+        """The cards of one company that go round on the front page (js/front-cards.js), newest work first. The two cards that are
+        written by hand (the note and the first stamp) come before them. A company without works shows its subjects, each on a
+        blank manuscript sheet."""
+        c = next(x for x in self.M['cats'] if x['code'] == category)
+        company, home = COMPANIES[category], self.section_href(c)
+        n = 0 if category == 'MISC' else 1
+        works = sorted((w for w in self.M['works'] if w['cat'] is c and w['id'] != FIRST_STAMP), key=lambda w: w['date'], reverse=True)
+        out = []
+
+        def card(paper):
+            nonlocal n
+            n += 1
+            out.append('<div class="front__card" data-n="%s-%d"><a class="front__card-link" href="%s">%s</a>%s</div>' % (company[0], n, home, esc(c['title']), paper))
+        for w in works:
+            shape = {'PROJECTS': 'front__sheet', 'ESSAYS': 'front__stamp front__stamp--work'}.get(category, 'front__manuscript front__manuscript--work')
+            card('<a class="%s" href="%s"%s><span class="front__face"><strong%s>%s</strong><em>%s</em>%s</span></a>' % (
+                shape, self.url(w['path']), self.opens(w), '' if w['lang'] == 'en' else ' lang="%s"' % esc(w['lang']),
+                esc(w['title']), esc(w['kind']), '<small>%s</small>' % esc(w['author']) if w['author'] else ''))
+        for s in c['subs'] if not works and category == 'MISC' else ():
+            card('<a class="front__manuscript" href="%s" aria-label="%s: nothing yet"><span class="front__face" aria-hidden="true"><strong>%s</strong><em>Nothing yet</em></span></a>' % (
+                self.section_href(c, s), esc(s['title']), ''.join('<i>%s</i>' % esc(x) for x in s['title'])))
+        return '\n    '.join(out)
+
     # ----- the Wiki
     def concepts(self, expanded=()):
         T = self.T
@@ -472,7 +600,7 @@ class Renderer:
         T = self.T
         return [(T[key], self.page('hq/%s/index.html' % path)) for key, path in
                 (('index', 'index'), ('wiki', 'wiki'), ('contact', 'contact'), ('cv', 'cv'),
-                 ('archive', 'archives'), ('rules', 'rules'))]
+                 ('archive', 'archives'), ('rules', 'rules'))] + [(T['design'], self.url('hq/design/index.html'))]
 
     def social(self):
         names = {'github': 'GitHub', 'linkedin': 'LinkedIn', 'youtube': 'YouTube'}
@@ -498,6 +626,21 @@ class Renderer:
                 '<li><a href="%s" rel="me noopener">%s <span aria-hidden="true">↗</span></a></li>' % (esc(u), esc(n)) for n, u in soc)
         return h
 
+    def peeks(self):
+        """The panels that open while a mouse rests on Index, Wiki, Contact and CV in the header."""
+        link = lambda href, name, lang='': '<li><a href="%s"%s>%s</a></li>' % (href, lang, name)
+        index = ''
+        for c in self.map_cats():
+            works = [link(self.url(w['path']), esc(w['title']), ' lang="%s"' % esc(w['lang'])) for w in self.M['works'] if w['cat'] is c]
+            index += '<li class="map__cat"><a class="map__head" href="%s">%s</a>%s</li>' % (
+                self.section_href(c), self.ct(c), '<ul>%s</ul>' % ''.join(works) if works else '<p>%s</p>' % self.T['no_entries'])
+        wiki = ''.join(link(self.page('hq/wiki/index.html') + '#' + esc(e['id']), esc(html.unescape(e.get('data-' + self.lang) or e['data-en'])))
+                       for e in sorted(self.M['wiki'], key=lambda e: html.unescape(e.get('data-' + self.lang) or e['data-en']).casefold()))
+        contact = ''.join(link(esc(href), esc(name)) for name, href in self.M['contacts'])
+        cv = link(self.url('cv/cv.pdf'), 'CV PDF') + link(self.page('hq/cv/index.html') + '#shelf-label', 'Portfolio') + link(self.page('1co/index.html'), 'All projects')
+        return {'peek_index': '<ul class="map">%s</ul>' % index, 'peek_wiki': '<ul class="map map--list">%s</ul>' % wiki,
+                'peek_contact': '<ul class="map map--list">%s</ul>' % contact, 'peek_cv': '<ul class="map map--list">%s</ul>' % cv}
+
     def footer_map(self):
         T = self.T
         h = ''
@@ -513,6 +656,99 @@ class Renderer:
             h += '<div class="foot__col foot__col--elsewhere"><h2>%s</h2><ul>%s</ul></div>' % (T['elsewhere'], ''.join(
                 '<li><a href="%s" rel="me noopener">%s <span aria-hidden="true">↗</span></a></li>' % (esc(u), esc(n)) for n, u in soc))
         return h
+
+
+JAMES = 'https://www.gutenberg.org/files/5116/5116-h/5116-h.htm#link2H_4_0008'   # Lecture VI, where the phrase opens the theory of truth
+JAMES_SEP = 'https://plato.stanford.edu/entries/pragmatism/#JameTrut'
+
+
+def round_to(n, step):
+    return int(n / step + .5) * step
+
+
+def measure_code():
+    """Lines of hand-written code and markup, to the nearest thousand. A line longer than 400 characters is data."""
+    files = [ROOT / 'build.py', ROOT / 'notation.py'] + sorted((ROOT / 'worker').glob('*.js')) + sorted((ROOT / 'tools').glob('*.py'))
+    files += [p for p in SRC.rglob('*') if p.suffix in ('.html', '.js', '.css')]
+    files += sorted((OUT / 'js').glob('*.js')) + sorted((OUT / 'css').glob('*.css'))
+    files += [p for p in hand_made() if p.suffix in ('.html', '.js', '.css')]
+    lines = 0
+    for p in files:
+        text_lines = [l for l in p.read_text(encoding='utf-8').splitlines() if l.strip()]
+        if sum(len(l) > 400 for l in text_lines) * 5 < len(text_lines):   # a file of long lines is a data file
+            lines += sum(len(l) <= 400 for l in text_lines)
+    return round_to(lines, 1000)
+
+
+def measure_essays(works):
+    """Words in the pages of the essays, to the nearest hundred. A work that is a PDF counts only the text on its page."""
+    words = 0
+    for w in works:
+        if w['cat']['code'] == 'ESSAYS':
+            for p in (PAGES / w['path'], SRC / 'notes' / (w['id'] + '.xml')):
+                if p.is_file():
+                    words += len(re.sub(r'<[^>]+>', ' ', read_page(p)[1]).split())
+    return round_to(words, 100)
+
+
+# ---------------------------------------------------------------- src/parts.xml: one name for each part of the site
+
+def load_parts():
+    parts = []
+    try:
+        root = ET.parse(SRC / 'parts.xml').getroot()
+    except ET.ParseError as e:
+        errors.append('src/parts.xml is not well-formed XML: %s' % e)
+        return parts
+
+    def walk(el, prefix, page):
+        for p in el.findall('part'):
+            name = prefix + '.' + p.get('id', '')
+            hooks = [p.get(k) for k in ('class', 'id-in-page', 'css') if p.get(k)]
+            if not re.match(r'^[A-Z]+(\.[A-Z]+)+$', name) or len(hooks) != 1 or any(x['name'] == name for x in parts):
+                errors.append('src/parts.xml: %s: a part needs an id in capitals, used once, and one of class, id-in-page or css' % name)
+                continue
+            parts.append({'name': name, 'page': page, 'numbered': p.get('numbered') == 'yes', 'about': ' '.join((p.text or '').split()),
+                          'class': p.get('class'), 'id': p.get('id-in-page'), 'css': p.get('css'), 'seen': False})
+            walk(p, name, page)
+    for page in root.findall('page'):
+        walk(page, page.get('id', ''), page.get('title', ''))
+    return parts
+
+
+def name_parts(page, parts):
+    """Write data-part="NAME" on every part of a page."""
+    head, body = page.split('<body', 1)
+    for part in parts:
+        if part['css']:
+            continue
+        hook = (r'\bid="%s"' % re.escape(part['id']) if part['id'] else r'\bclass="(?:[^"]*\s)?%s(?:\s[^"]*)?"' % re.escape(part['class']))
+        count = 0
+
+        def mark(m):
+            nonlocal count
+            count += 1
+            part['seen'] = True
+            own = re.search(r'\sdata-n="([\d-]+)"', m.group(1))   # an element may bring its own number: a card is company-place
+            return '%s data-part="%s%s">' % (m.group(1), part['name'], '-' + (own[1] if own else str(count)) if part['numbered'] else '')
+        body = re.sub(r'(<[a-z][\w-]*(?=\s)(?:[^>"]|"[^"]*")*?\s%s(?:[^>"]|"[^"]*")*)>' % hook, mark, body)
+        if count > 1 and not part['numbered']:
+            errors.append('src/parts.xml: %s is on a page %d times; give it numbered="yes"' % (part['name'], count))
+    return head + '<body' + body
+
+
+def parts_table(parts):
+    out, page = '', None
+    for part in parts:
+        if part['page'] != page:
+            out += '</tbody></table>' if page else ''
+            page = part['page']
+            out += ('<h4>%s</h4><table class="rules-parts"><thead><tr><th scope="col">Name</th><th scope="col">Part</th><th scope="col">Code</th></tr></thead><tbody>'
+                    % esc(page))
+        code = '#' + part['id'] if part['id'] else part['css'] or '.' + part['class']
+        out += '<tr><th scope="row"><code>%s</code></th><td>%s</td><td><code>%s</code></td></tr>' % (
+            part['name'].replace('.', '.<wbr>') + ('-N' if part['numbered'] else ''), esc(part['about']), esc(code))
+    return out + '</tbody></table>'
 
 
 # The existing footer emblems for Projects, Essays, and Miscellany.
@@ -687,7 +923,7 @@ def build_page(src, M, site, partials, strings, rels):
         if not style_path.is_file():
             errors.append('%s: styles: public/css/%s.css does not exist' % (rel, s))
             continue
-        version = '?v=' + hashlib.sha256(style_path.read_text(encoding='utf-8').encode()).hexdigest()[:12] if s in ('company-gate', 'rules') else ''
+        version = '?v=' + hashlib.sha256(style_path.read_text(encoding='utf-8').encode()).hexdigest()[:12] if s in ('front', 'rules', 'value', 'design') else ''
         extra.append('<link rel="stylesheet" href="%scss/%s.css%s">' % (root, esc(s), version))
     if 'ko' in (lang, doc_lang):   # Korean fonts: chosen in src/site.json → fonts_ko (empty = the reader's system fonts)
         ko = site.get('fonts_ko', {})
@@ -720,7 +956,7 @@ def build_page(src, M, site, partials, strings, rels):
               'href_contact': R.page('hq/contact/index.html'), 'href_cv': R.page('hq/cv/index.html'),
               'href_wiki': R.page('hq/wiki/index.html'), 'href_other_lang': R.url(other), 'other_lang_code': 'ko' if lang == 'en' else 'en',
               'ko_on': 'true' if lang == 'ko' else 'false',
-              'menu_map': R.menu_map(), 'footer_map': R.footer_map()}
+              'menu_map': R.menu_map(), 'footer_map': R.footer_map(), **R.peeks()}
     for k, v in T.items():
         values['t_' + k] = esc(v)
     for k in NAV:
@@ -732,13 +968,18 @@ def build_page(src, M, site, partials, strings, rels):
     scripts = []
     for name in fm.get('scripts', 'catalog').split():
         version = ''
-        if name in ('company-gate-note', 'company-gate-press'):
+        if name in ('catalog', 'names', 'front-note', 'front-plates', 'front-cards', 'front-ruler', 'value'):
             script_path = OUT / 'js' / (name + '.js')
             version = '?v=' + hashlib.sha256(script_path.read_text(encoding='utf-8').encode()).hexdigest()[:12]
         scripts.append('<script src="%sjs/%s.js%s"></script>\n' % (root, name, version))
     scripts = ''.join(scripts)
     content = content.replace('<pv-secondary-rules></pv-secondary-rules>', partials['secondary-rules'].rstrip())
     content = prerender(content.strip('\n'), R)
+    for tag, table in (('pv-parts', lambda: parts_table(M['parts'])), ('pv-bids', R.bid_sheet), ('pv-book', R.book_table),
+                       ('pv-metrics', R.metrics_table)):
+        if '<%s>' % tag in content:
+            content = content.replace('<%s></%s>' % (tag, tag), table())
+    content = re.sub(r'<pv-cards cat="([^"]+)"></pv-cards>', lambda m: R.cards(m.group(1)), content)
     content = notation.render_page(content, R, rel, fm.get('work'), errors)
     content = label_cells(content)
     page = (fill(partials['head'], values, 'head.html') +
@@ -746,7 +987,7 @@ def build_page(src, M, site, partials, strings, rels):
             content + '\n' +
             fill(partials['footer'], values, 'footer.html') +
             scripts + '</body>\n</html>\n')
-    return rel, page
+    return rel, name_parts(page, M['parts'])
 
 
 def check_preserved_ui(pages):
@@ -856,7 +1097,14 @@ def main():
         print('error: src/notation.xml: %s' % error, file=sys.stderr)
         return 1
     check_styles(SRC, OUT, M['notation'].colors, errors)
+    M['parts'] = load_parts()
+    # What Wiki and Contact hold, for the panels in the header (Renderer.peeks)
+    M['wiki'] = [a for a in map(attrs_of, re.findall(r'<article\b([^>]*)>', (PAGES / 'hq/wiki/index.html').read_text(encoding='utf-8'))) if 'data-entry' in a]
+    M['contacts'] = [(name, html.unescape(href)) for name, href in
+                     re.findall(r'<dt>([^<]+)</dt><dd><a href="([^"]+)"', (PAGES / 'hq/contact/index.html').read_text(encoding='utf-8'))]
     built = dict(build_page(p, M, site, partials, strings, rels) for p in sources)
+    errors.extend('src/parts.xml: %s: no page has %s' % (p['name'], p['class'] or p['id'])
+                  for p in M['parts'] if not p['seen'] and not p['css'])
     check_preserved_ui(built)
     check_name()
     check_type_marks(built, M['notation'].types)

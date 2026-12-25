@@ -11,6 +11,7 @@
  *   [data-site]       a work that is a web page of its own: one click opens that page in a new tab, and this tab
  *                     goes on to the work's record
  *   --header-h        the header's real height (it wraps on narrow screens)
+ *   ?names            shows the names of the parts on the page (js/names.js, from src/parts.xml)
  */
 (function () {
   'use strict';
@@ -48,6 +49,12 @@
   function syncHeader() { var h = document.querySelector('.top'); if (h) document.documentElement.style.setProperty('--header-h', h.offsetHeight + 'px'); }
   syncHeader(); window.addEventListener('resize', syncHeader);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncHeader);
+
+  if (new URLSearchParams(location.search).has('names')) {
+    var names = document.createElement('script');
+    names.src = document.currentScript.src.replace(/catalog\.js.*$/, 'names.js');
+    document.body.appendChild(names);
+  }
 
   /* ---------- the Index tree: search, chips, #place ---------- */
   each(document.querySelectorAll('[data-tree]'), function (el) {
@@ -129,6 +136,34 @@
     });
     document.addEventListener('click', function (e) { if (!menu.contains(e.target)) close(); });
     menu.addEventListener('click', function (e) { if (e.target.closest('.menu__panel a')) close(); });
+  });
+
+  /* ---------- what is behind a header link: css/style.css opens the panel while a mouse rests on the link ---------- */
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') each(document.querySelectorAll('.peek:hover'), function (peek) {
+      peek.classList.add('is-shut');
+      peek.addEventListener('mouseleave', function () { peek.classList.remove('is-shut'); }, { once: true });
+    });
+  });
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) each(document.querySelectorAll('details.menu'), function (menu) {
+    var timer, rested = false;   // opened by resting on it: the first click then keeps it open
+    menu.addEventListener('mouseenter', function () {
+      clearTimeout(timer);
+      if (!menu.open) timer = setTimeout(function () { menu.open = rested = true; }, 120);
+    });
+    menu.addEventListener('mouseleave', function () { clearTimeout(timer); if (rested) timer = setTimeout(function () { menu.open = rested = false; }, 180); });
+    menu.querySelector('summary').addEventListener('click', function (e) { clearTimeout(timer); if (rested) { e.preventDefault(); rested = false; } });
+  });
+
+  /* ---------- cash value: the highest bids on this work (worker/bids.js) ---------- */
+  each(document.querySelectorAll('.whats__item--cash [data-bids]'), function (cell) {
+    var names = { service: 'Service', ip: 'Intellectual property', goodwill: 'Goodwill', ownership: 'Ownership' };
+    fetch('/api/bids').then(function (r) { return r.json(); }).then(function (book) {
+      var bids = book.best[cell.getAttribute('data-bids')] || {}, known = Object.keys(names).filter(function (k) { return bids[k]; });
+      if (known.length) cell.innerHTML = known.map(function (k) {
+        return 'USD ' + (bids[k] / 100).toLocaleString('en-US', { minimumFractionDigits: bids[k] % 100 ? 2 : 0 }) + ' <small>' + names[k] + '</small>';
+      }).join(', ');
+    }).catch(function () {});
   });
 
   /* ---------- language switch: slide the knob, then go to the other language's page ---------- */

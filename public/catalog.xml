@@ -30,6 +30,12 @@
       <question/>                    what question the work answers          ┐ the three whats: expected once a work is
       <answer/>                      its answer in one line (og:description)  │ a draft; the build warns if one is missing
       <use/>                         who it is useful for, and for what      ┘
+      <cash>                         optional: the asks behind its cash value, the fourth fact. Without one the page says
+                                     "No ask yet". Write only prices that Parkus has set, in US dollars
+        <ask for price date/>        for = service | ip | goodwill | ownership, price = "USD 1,200", date = YYYYMMDD
+                                     (repeatable; the lowest ask for each right is shown). Bids are not written here:
+                                     visitors type them on /hq/value/ and the server keeps them (worker/bids.js)
+                                     A <cash> directly inside <catalog> holds the asks for the whole site
       <file href="files/….pdf"/>      optional: the work as a file (path inside public/, or a full URL)
       <listed in="CAT.SUB[.TOPIC]"/> also list the work in another place; it links back to its own page (repeatable)
       <site href="…/"/>              optional: the work is a web page of its own, at public/…/. A link to the work then

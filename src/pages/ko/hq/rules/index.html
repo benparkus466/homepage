@@ -14,6 +14,22 @@ styles: demo-print rules
     <p>이름은 본문, 제목, 각주, 인용 표기, 메타데이터 어디서나 Parkus로 쓴다. 전부 대문자로 쓰는 것은 금지한다. 사이트 로고, 그리고 헤더와 정보처럼 아래의 글자 단위 규칙이 영문 대문자를 요구하는 자리만 예외다. 헤더와 정보에서도 HTML에는 Parkus로 쓰고 대문자 변환은 CSS에 맡긴다.</p>
     <h3 id="type-marks">공책 분류 표기</h3>
     <p>[바] 지식 학습 같은 표기는 공책을 정리하려고 쓰는 내부 분류다. 프로젝트, 에세이, 문학 작품을 비롯한 공개 페이지에는 기호도 분류 이름도 표기하지 않는다. 표기법을 설명하는 이 규칙 페이지와 표기 예제에서만 보여 준다.</p>
+    <div lang="en">
+    <h3 id="proof">The proof</h3>
+    <p>A visitor gets the sheet that a publisher is about to print. Everything on the page has to fit that picture, and the reasons are in the <a href="../../../hq/design/">design philosophy</a>. On the front page the ruler lies on top of everything, over the header and over the footer. It has a DTP side in centimetres and a pica side in picas and inches, and the visitor can turn it over. Four crop marks stand at the corners of the sheet, and no more than four.</p>
+    <p><strong>Card</strong> is the name of the largest unit on the front page: the frame, the large word (Projects, Essays or Miscellany) and the paper on it, all together. The paper alone is never called a card. Projects are written on notes, essays on stamps, and Miscellany on manuscript paper.</p>
+    <p>The cards of a company go round. The whole card moves, never the paper alone, and after the last one comes the first. The edges of the neighbouring cards show at both sides of the window, and the mouse on one of them brings it in. Show, don’t tell: no arrows, no count and no instruction. A new work in the catalogue gets its card by itself.</p>
+    <p>The screentone behind the cards (<code>FRONT.TONE</code>) belongs to the front page, not to a card. It is one full rectangle for each company, and it never moves. A card at rest covers all of it but two rows of marks at its right and lower edge. While the cards turn, the whole rectangle comes to light, and the next card covers it again. The neighbouring cards have no screentone.</p>
+    <p>A link in the header shows what is behind it while a mouse rests on it.</p>
+    <h3 id="names">Names of the parts</h3>
+    <p>Every part of the site has one name, and the same name is used here, in the code and in conversation. A name is the page and the part, joined by dots. Where a part comes more than once, the copies are numbered in the order of the page: <code>FRONT.CARD-1-3</code>. A new part gets its name before it is built.</p>
+    <p>To see the names on the page itself, add <code>?names</code> to its address, as on the <a href="../../../hq/?names">front page</a>, a <a href="../../../1co/?names">company page</a> or the <a href="../../../1co/w/PROJECTS-INTERACTIVE-20261224-7?names">page of a work</a>.</p>
+    <pv-parts></pv-parts>
+    <h3 id="cash-value">Cash value</h3>
+    <p>The fourth fact of every work is its cash value: the ask and the bid, and nothing else. Parkus sets the ask in the catalogue. The bid is the highest number a visitor has typed. Both are in US dollars.</p>
+    <p>A click on the ask or the bid opens <a href="../../../hq/value/">How the prices work</a> with that work already chosen. The sheet for bidding is <a href="#interactive-material">interactive material</a>, so it has a closed outline on waves. A bid goes to the server the moment it is sent and is on the page at once. The server keeps the number, the work, the right and the time, and nothing about the visitor.</p>
+    <p>Never invent a price. Until there is one, write “No ask yet” and “No bids yet”. William James, whose phrase it is, is named in small type at the bottom and in the <a href="../../../hq/design/#cash-value">design philosophy</a>.</p>
+    </div>
     <h3>사이트 구조</h3>
     <ul>
       <li><strong>본부중대</strong>는 <a href="../home/">본부 대문</a>과 <a href="../index/">색인</a>, <a href="../wiki/">위키</a>, <a href="../contact/">연락처</a>, <a href="../cv/">CV</a>, <a href="../archives/">아카이브</a>를 관리한다.</li>
@@ -33,7 +49,7 @@ styles: demo-print rules
     <p>본부중대(HQ)의 지정색은 검정(<code>#000000</code>), 상징 무늬는 주기 8px의 사인파(sine wave)다. 사이트 첫 화면과 본부 대문, 색인, 위키, 연락처, 이력서, 아카이브, 규칙, 편집기에는 검정 사인파 스크린톤을 불투명도 15%로 깐다. 본부의 프레임 그림자에는 같은 사인파를 100% 농도로 쓴다.</p>
     <p>각 중대 대문에는 해당 중대 색의 사인파를 불투명도 15%로 깐다. 프레임 그림자에는 실증 1중대는 세모, 이론 2중대는 동그라미, 문학 3중대는 네모를 쓴다. 휴대폰에서는 페이지가 화면 폭을 꽉 채우고, 그림자는 아래에만 둔다.</p>
     <h3 id="colors">색상</h3>
-    <p>1중대 Projects의 지정색은 ProjectsGreen, 2중대 Essays는 TheoryBlue, 3중대 Miscellany는 Miscbeige다. 사이트 첫 화면의 Projects와 Essays는 제목과 스크린톤 그림자에 중대 색을 쓴다. 마우스를 올리거나 키보드 포커스가 들어오면 패널 전체를 중대 색으로 채우고 그림자는 사이트 잉크색으로 바꾼다. Miscellany는 Miscbeige의 짙은 색조인 MiscInk(#6F6440)를 제목과 스크린톤 그림자에 쓴다. 마우스를 올리거나 키보드 포커스가 들어오면 패널 전체를 Miscbeige로 채우고 짙은 글씨를 쓰며 그림자는 사이트 잉크색으로 바꾼다.</p>
+    <p>1중대 Projects의 지정색은 ProjectsGreen, 2중대 Essays는 TheoryBlue, 3중대 Miscellany는 Miscbeige다. 사이트 첫 화면의 Projects와 Essays는 제목과 스크린톤에 중대 색을 쓴다. 마우스를 올리거나 키보드 포커스가 들어오면 카드 전체를 중대 색으로 채우고 스크린톤은 사이트 잉크색으로 바꾼다. Miscellany는 Miscbeige의 짙은 색조인 MiscInk(#6F6440)를 제목과 스크린톤에 쓴다. 마우스를 올리거나 키보드 포커스가 들어오면 카드 전체를 Miscbeige로 채우고 짙은 글씨를 쓰며 스크린톤은 사이트 잉크색으로 바꾼다.</p>
     <figure class="rules-figure rules-figure--wide">
     <div class="rules-states">
       <div class="rules-states__company rules-states__company--projects"><p class="rules-states__state">기본</p><div class="rules-states__panel">Projects</div><p class="rules-states__state">Hover <span class="notation-or">or</span> 포커스</p><div class="rules-states__panel is-active">Projects</div></div>

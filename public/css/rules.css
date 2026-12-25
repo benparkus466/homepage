@@ -119,7 +119,7 @@
 .rules-tags__key li { display: flex; align-items: center; gap: .6rem; }
 .rules-tags__key .rules-tags__cell { width: 1.25rem; }
 
-/* Colour states of the HQ panels, as small multiples: the same rules as css/company-gate.css at a smaller cell. */
+/* Colour states of the HQ panels, as small multiples: the same rules as css/front.css at a smaller cell. */
 .rules-states { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1.75rem 2rem; }
 .rules-states__company { display: grid; gap: .45rem; align-content: start; }
 .rules-states__state { margin: .4rem 0 0; color: var(--muted); }

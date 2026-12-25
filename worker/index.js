@@ -1,4 +1,6 @@
-// The price relay for /1co/fx/ and /ko/1co/fx/. Every other address is a static file in public/.
+// The price relay for /1co/fx/ and /ko/1co/fx/, and the bids of /hq/value/ (bids.js). Every other address is a static file in public/.
+import {bids} from './bids.js';
+export {Bids} from './bids.js';
 // Readers never reach the sources: each answer is kept for a set time and shared by everyone.
 const MINUTE = 55, DAY = 86400;
 const OECD = {USD:'US', EUR:'AT BE EE FI FR DE GR IE IT LV LT LU NL PT SK SI ES', JPY:'JP', GBP:'GB', CHF:'CH', CAD:'CA',
@@ -362,7 +364,12 @@ const ANSWERS = {
 
 export default {
   async fetch(request, env, ctx) {
-    const {pathname} = new URL(request.url), answer = Object.hasOwn(ANSWERS, pathname) && ANSWERS[pathname];
+    const {pathname} = new URL(request.url);
+    if (pathname === '/api/bids') {
+      try { return await bids(request, env); }
+      catch (e) { console.error(pathname, e.message); return Response.json({error: 'The book cannot be reached for the moment.'}, {status: 503, headers: {'Cache-Control': 'no-store'}}); }
+    }
+    const answer = Object.hasOwn(ANSWERS, pathname) && ANSWERS[pathname];
     if (!answer) return pathname.startsWith('/api/') ? new Response('Not found', {status: 404}) : env.ASSETS.fetch(request);
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', {status: 405, headers: {Allow: 'GET, HEAD'}});
     const headers = {'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex'};

@@ -5,7 +5,7 @@
 (() => {
   // Each mask in CSS px, drawn at 0.5 px a unit with the field's 4 px pitch, 8 px wavelength and 1.1 px swing.
   // lineY: a line centre below its top. crestX: a crest from its left.
-  const plates = [...document.querySelectorAll('.company-gate__press-plate')].map(plate => plate.classList.contains('company-gate__press-plate--globe')
+  const plates = [...document.querySelectorAll('.front__plate')].map(plate => plate.classList.contains('front__plate--globe')
     ? {plate, round: true, lineY: 2, crestX: 2}        // images/intaglio-globe.webp, or the -small one: a disc as wide as the plate is high
     : {plate, w: 767, h: 520, lineY: 2, crestX: 6});   // images/intaglio-capital.webp, by Intaglio Press (Wavy halftone, 2000 px, spacing 8, wavelength 16, amplitude 2.25)
   if (!plates.length) return;
