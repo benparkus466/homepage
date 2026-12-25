@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="../css/style.css?v=8d3ed31f4fbf">
 <link rel="stylesheet" href="../css/language-switch.css">
 
+<link rel="stylesheet" href="../css/ruler.css?v=55ed23b88ec0">
 </head>
 <body data-cat="ESSAYS">
 <a class="skip-content" href="#main-content">Skip to content</a>
@@ -53,15 +54,24 @@
     </div>
   </div>
 </header>
+<nav class="ruler" aria-label="Contents" data-side="dtp" data-part="SITE.RULER">
+  <div class="ruler__body">
+    <svg class="ruler__scale" aria-hidden="true" focusable="false" data-part="SITE.RULER.SCALE"></svg>
+    <ol class="ruler__marks" id="ruler-marks"><li><a class="ruler__mark" href="#long-form-text" data-part="SITE.RULER.MARK-1"><span>Long-form text</span></a></li><li><a class="ruler__mark" href="#second-level-heading-31px" data-part="SITE.RULER.MARK-2"><span>Second-level heading, 31px</span></a></li><li><a class="ruler__mark" href="#한국어-본문" data-part="SITE.RULER.MARK-3"><span>한국어 본문</span></a></li></ol>
+    <span class="ruler__cursor" aria-hidden="true" data-part="SITE.RULER.CURSOR"></span>
+    <button class="ruler__turn" type="button" hidden data-part="SITE.RULER.TURN"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9a8.5 8.5 0 0 1 15-1.500M20 15a8.500 8.500 0 0 1-15 1.500M19.500 3v5h-5M4.500 21v-5h5"/></svg></button>
+    <button class="ruler__open" type="button" aria-expanded="false" aria-controls="ruler-marks" aria-label="Open the contents"></button>
+  </div>
+</nav>
 <main id="main-content" class="page" data-part="SITE.SHEET">
   <p class="kicker">REFERENCE &middot; TYPOGRAPHY</p>
-  <h1>Long-form text</h1>
+  <h1 id="long-form-text">Long-form text</h1>
   <div class="bar"></div>
   <p class="lede">A specimen of the reading styles in <code>.work__body</code>: type scale, line length, line height and vertical rhythm. The text below is filler that describes the rules it is set in.</p>
   <article class="work__body">
     <p>Body text is set at 18px with a line height of 1.7. A line holds at most 65 characters, the middle of the 45–75 range that keeps the eye from losing its place on the way back to the start of the next line. Every gap on this page is a multiple of one line of body text, so headings, paragraphs, lists and figures fall on a steady beat instead of on unrelated margins.</p>
     <p>Concept links use a dotted underline, as in <pv-term ref="semiotic-density"><a class="term" href="../hq/wiki/#semiotic-density" data-en="Sign density" data-ko="기호 밀도" data-gloss="A proposed account of how abstract a sign is and how widely its uses spread around a point of convergence." data-n="1">sign density</a></pv-term>. Ordinary links use a <a href="../hq/index/index.html">solid underline</a>.</p>
-    <h2>Second-level heading, 31px</h2>
+    <h2 id="second-level-heading-31px">Second-level heading, 31px</h2>
     <p>Headings take two lines of space above and half a line below, which ties each heading to the text it introduces rather than to the text before it.</p>
     <h3>Third-level heading, 25px</h3>
     <ul>
@@ -83,7 +93,7 @@
     <p>Tables and captions drop to 14px with tabular figures, so columns of numbers line up.</p>
   </article>
   <article class="work__body" lang="ko">
-    <h2>한국어 본문</h2>
+    <h2 id="한국어-본문">한국어 본문</h2>
     <p>한국어 본문은 단어 중간에서 줄을 바꾸지 않고, 한 줄에 서른여섯 자 안팎이 들어가도록 폭을 좁힙니다. 받침과 모음이 겹치는 글자가 많아 줄 사이는 영어보다 조금 넓게 1.8로 둡니다. 이 문단은 규칙을 보여 주려고 넣은 견본 문장입니다.</p>
   </article>
 </main>
@@ -94,6 +104,7 @@
     <a class="foot__top" href="#top">↑ Back to top</a>
   </div>
 </footer>
-<script src="../js/catalog.js?v=8968b5a89802"></script>
+<script src="../js/catalog.js?v=b7f38903db24"></script>
+<script src="../js/ruler.js?v=7add62164812"></script>
 </body>
 </html>

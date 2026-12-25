@@ -51,7 +51,7 @@ Markup that the build fills in (inside a page's content):
     <pv-note ref="note-id"></pv-note>       a validated note from src/notes/<note-id>.xml
     <b data-meta="updated|count" [data-shelf]></b>
     <pv-parts></pv-parts>                   the names of the parts of the site, from src/parts.xml
-    <pv-rights></pv-rights>  <pv-book></pv-book>  <pv-metrics></pv-metrics>   the tables of the Cash value page (hq/value/)
+    <pv-rights></pv-rights>  <pv-desk></pv-desk>  <pv-schedule></pv-schedule>   the rights, the lines and the assets of the valuation book (hq/value/)
 
 The names in src/parts.xml also go onto the pages: every part gets data-part="NAME" (see that file).
 """
@@ -87,10 +87,17 @@ COMPANIES = {'PROJECTS': '1co', 'ESSAYS': '2co', 'MISC': '3co'}
 FIRST_STAMP = 'ESSAYS-PHILOSOPHY-20261130'   # the XVI arguments: its card on the front page is written by hand
 
 RIGHTS = {   # what a quote is for: <ask for="service" …/> in catalog.xml
-    'service': ('Service', 'Use a page as it is, in a class, a talk, a company or a product.'),
-    'ip': ('Intellectual property', 'Copy, change or publish the text, the code or the design.'),
-    'goodwill': ('Goodwill', 'Use the name and the trust in it, as in a link, an introduction or a joint project.'),
-    'ownership': ('Ownership', 'Take over a work, or the whole site.'),
+    'service': ('Usage License', 'Use the page as it is, in a class, a talk, a company or a product.'),
+    'ip': ('IP License (Derivative)', 'Copy, change and republish the text, the code or the design.'),
+    'goodwill': ('Brand & Endorsement', 'Use the Parkus name in a link, an introduction or a joint project.'),
+    'ownership': ('Outright Assignment', 'All rights in this work pass to the buyer.', 'All rights in the site, with its name and its domain, pass to the buyer.'),
+}
+RIGHT_TABS = {'service': 'Usage', 'ip': 'Derivative', 'goodwill': 'Brand', 'ownership': 'Assignment'}   # its first letter follows the symbol: WALK.U
+SYMBOLS = {   # the short names on the quotation board of hq/value/
+    'SITE': 'PRKS', 'PROJECTS-INTERACTIVE-20261224-1': 'GLOB', 'PROJECTS-INTERACTIVE-20261224-2': 'BLVS', 'PROJECTS-INTERACTIVE-20261224-3': 'MATH',
+    'PROJECTS-INTERACTIVE-20261224-4': 'WALK', 'PROJECTS-INTERACTIVE-20261224-5': 'PHIL', 'PROJECTS-INTERACTIVE-20261224-6': 'LANG',
+    'PROJECTS-INTERACTIVE-20261224-7': 'BACH', 'ESSAYS-PHILOSOPHY-20261130': 'GOOD', 'ESSAYS-PHILOSOPHY-20261220': 'VPMS',
+    'ESSAYS-AIGENERATED-20261210-1': 'LOOP', 'ESSAYS-AIGENERATED-20261210-2': 'MIRR', 'ESSAYS-AIGENERATED-20261210-3': 'IF',
 }
 PRICE_RE = re.compile(r'^USD (\d{1,3}(?:,\d{3})*|\d+)(\.\d\d)?$')   # USD 1,200: asks and bids are in one currency, so they can be compared
 
@@ -312,8 +319,8 @@ class Renderer:
             h += '<div class="cat__head" aria-hidden="true">%s</div>' % ''.join(
                 '<span>%s</span>' % T[k] for k in ('col_id', 'col_title', 'col_kind', 'col_date', 'col_ver', 'col_status'))
         for c, subs in cats:
-            h += '<section class="tree__cat" id="%s" data-cat="%s"><h2 class="cat__title">%s</h2>' % (
-                self.place_path(c), c['code'], self.ct(c))
+            h += '<section class="tree__cat" id="%s" data-cat="%s" data-mark="%s"%s><h2 class="cat__title" data-mark="">%s</h2>' % (
+                self.place_path(c), c['code'], T['mark_works'] if category else self.ct(c), '' if category else ' data-ink="%s"' % c['code'], self.ct(c))
             for s in subs:
                 own = self.rows_at(c, s, None)
                 h += '<section class="tree__sub" id="%s"><h3 class="tree__subtitle">%s<code>%s-%s</code></h3>' % (
@@ -385,6 +392,15 @@ class Renderer:
                 best[q['for']] = q
         return best
 
+    def dated_asks(self, cash):
+        """For the chart, each day the lowest ask went down: {right: [[date, US cents], …]}."""
+        trail = {}
+        for q in sorted(cash, key=lambda q: q['date']):
+            t, cents = trail.setdefault(q['for'], []), round(q['value'] * 100)
+            if not t or cents < t[-1][1]:
+                t.append([q['date'], cents])
+        return trail
+
     def quote(self, cash):
         return ', '.join('%s <small>%s</small>' % (esc(q['price']), esc(RIGHTS[right][0])) for right, q in self.asks(cash).items()) or self.T['no_ask']
 
@@ -395,70 +411,34 @@ class Renderer:
                               '<p class="quotes__source" lang="en"><a href="%s">After William James</a></p>' % (
                                   self.url('hq/value/index.html'), w['id'], T['ask'], self.quote(w['cash']), T['bid'], w['id'], T['no_bid'],
                                   self.url('hq/design/index.html') + '#cash-value')))
-        return '<dl class="whats">%s</dl>' % ''.join(
-            '<div class="whats__item whats__item--%s"><dt>%s</dt><dd>%s</dd></div>' % (k, T[k], v) for k, v in items)
+        return '<dl class="whats" id="facts" data-mark="%s">%s</dl>' % (T['mark_facts'], ''.join(
+            '<div class="whats__item whats__item--%s"><dt>%s</dt><dd>%s</dd></div>' % (k, T[k], v) for k, v in items))
 
-    def bid_sheet(self):
-        """The interactive sheet of hq/value/: choose a work, type a number next to a right."""
-        def option(value, title, cash, lang='en'):
-            asks = {right: q['price'] for right, q in self.asks(cash).items()}
-            return '<option value="%s"%s%s>%s</option>' % (value, '' if lang == 'en' else ' lang="%s"' % esc(lang),
-                                                           ' data-ask="%s"' % esc(json.dumps(asks)) if asks else '', esc(title))
-        return ('<div class="demo-print bid" id="bid"><div class="demo-paper">'
-                '<p class="bid__work"><label for="bid-work">Work</label><select id="bid-work">%s</select></p>'
-                '<div class="bid__head" aria-hidden="true"><span>Right</span><span>Ask</span><span>Bid</span><span>Your bid in US dollars</span></div>%s'
-                '<p class="bid__said" role="status">Type a number and press Bid. It is on the page at once.</p></div></div>' % (
-                    option('SITE', 'The whole site', self.M['cash']) + ''.join(option(w['id'], w['title'], w['cash'], w['lang']) for w in self.priced()),
-                    ''.join('<form class="bid__row" data-right="%s" autocomplete="off" novalidate><p class="bid__right"><strong>%s</strong> %s</p>'
-                            '<p data-label="Ask" data-side="ask">%s</p><p data-label="Bid" data-side="bid">%s</p>'
-                            '<p class="bid__type"><input name="price" type="text" inputmode="decimal" aria-label="Your bid for %s, in US dollars"><button type="submit">Bid</button></p></form>' % (
-                                key, esc(name), esc(covers), self.T['no_ask'], self.T['no_bid'], esc(name.lower()))
-                            for key, (name, covers) in RIGHTS.items())))
+    # ----- the valuation book (hq/value/): its lines and asks come from the catalogue, the bids from worker/bids.js
+    def desk_rights(self):
+        return ''.join('<button type="button" data-letter="%s" data-right="%s" data-name="%s" data-covers="%s"%s>%s</button>' % (
+            RIGHT_TABS[right][0], right, esc(name), esc(covers), ' data-site="%s"' % esc(site[0]) if site else '', RIGHT_TABS[right])
+            for right, (name, covers, *site) in RIGHTS.items())
+
+    def desk_rows(self):
+        lines = [('SITE', 'Parkus Labs (Entire Site)', 'en', self.M['cash'])] + [(w['id'], w['title'], w['lang'], w['cash']) for w in self.priced()]
+        for wid, *_ in lines:
+            if wid not in SYMBOLS:
+                errors.append('build.py: SYMBOLS has no short name for %s, which the valuation book needs' % wid)
+        return '<table class="desk__table"><thead><tr>%s</tr></thead><tbody>%s</tbody></table>' % (
+            ''.join('<th scope="col">%s</th>' % h for h in ('Symbol', 'Work', 'Bid', 'Asked', 'Spread', 'Bids')), ''.join(
+                '<tr data-symbol="{0}" data-work="{1}" data-asks="{2}"><td>{0}</td><th scope="row"><button type="button"{3}>{4}</button></th><td></td><td></td><td></td><td></td></tr>'.format(
+                    SYMBOLS.get(wid, ''), wid, esc(json.dumps(self.dated_asks(cash))), '' if lang == 'en' else ' lang="%s"' % esc(lang), esc(title)) for wid, title, lang, cash in lines))
+
+    def desk_assets(self):
+        """What the site consists of. Only numbers that are really counted."""
+        works = self.priced()
+        return '<dl class="desk__list">%s</dl>' % ''.join('<div><dt>%s</dt><dd>%s</dd></div>' % line for line in (
+            ('Works', len(works)), ('Lines of code', 'About ' + format(measure_code(), ',d')), ('Words in the essays', 'About ' + format(measure_essays(works), ',d')),
+            ('Essays written by an AI model', sum(1 for w in works if w['author']))))
 
     def priced(self):
         return [w for w in self.M['works'] if w['shelf'] != 'archive' and w['status'] != 'planned']
-
-    def book_table(self):
-        return ('<table class="value-book"><thead><tr><th scope="col">Work</th><th scope="col">Ask</th><th scope="col">Bid</th></tr></thead>'
-                '<tbody>%s</tbody></table>' % ''.join(
-                    '<tr><th scope="row"><a href="%s"%s>%s</a></th><td>%s</td><td><a href="?of=%s#bid" data-bids="%s">%s</a></td></tr>' % (
-                        esc(self.url(w['path'])), '' if w['lang'] == 'en' else ' lang="%s"' % esc(w['lang']), esc(w['title']),
-                        self.quote(w['cash']), w['id'], w['id'], self.T['no_bid']) for w in self.priced()))
-
-    def metrics_table(self):
-        works = self.priced()
-        asks = len(self.M['cash']) + sum(len(w['cash']) for w in works)
-        code, words = measure_code(), measure_essays(works)
-        ai = sum(1 for w in works if w['author'])
-        unknown = {'r': 'Not recorded', 'm': 'Not measured', 'c': 'Not counted'}
-        groups = [
-            ('Cost', 'What it would take to make the same thing again', [
-                ('Works', '%d' % len(works), 'How much there is to price.'),
-                ('Lines of code', 'About %s' % format(code, ',d'), 'The size of the pages that do something. Data files are left out.'),
-                ('Words in the essays', 'About %s' % format(words, ',d'), 'The size of the writing.'),
-                ('Hours of work', unknown['r'], 'Hours times a rate is the simplest price from cost.'),
-                ('Money spent', unknown['r'], 'The domain, the hosting and the tools.')]),
-            ('Market', 'What others ask and pay for something like it', [
-                ('Asks', '%d' % asks, 'Prices set by Parkus.'),
-                ('Bids', 'Counted on the server', 'Numbers typed by visitors. One serious bid says more than any estimate.'),
-                ('Similar sales', unknown['c'], 'Prices paid for similar sites, licences and courses.')]),
-            ('Income', 'What it can earn from now on', [
-                ('Income in a year', unknown['r'], 'The base of a price from income.'),
-                ('Visitors in a month', unknown['m'], 'How many people a licence or a link would reach.'),
-                ('Visitors who return', unknown['m'], 'Whether the pages are used or only seen.')]),
-            ('Goodwill', 'What the name adds', [
-                ('Links from other sites', unknown['c'], 'Who already points here.'),
-                ('Citations', unknown['c'], 'Who builds on the work.'),
-                ('Requests received', unknown['c'], 'Who has asked to use it.')]),
-            ('Rights', 'What can be sold at all', [
-                ('Essays written by an AI model', '%d' % ai, 'Copyright may not protect them, so a licence for them may be worth little.'),
-                ('Material from others', 'Listed on each page', 'Maps, data and recordings keep their own licence and are not for sale here.')]),
-        ]
-        return ''.join('<h3>%s</h3><p>%s.</p><table><thead><tr><th scope="col">Measure</th><th scope="col">Now</th>'
-                       '<th scope="col">What it tells</th></tr></thead><tbody>%s</tbody></table>' % (
-                           esc(name), esc(about), ''.join('<tr><th scope="row">%s</th><td%s>%s</td><td>%s</td></tr>' % (
-                               esc(row[0]), ' data-bids-total' if row[0] == 'Bids' else '', esc(row[1]), esc(row[2])) for row in rows))
-                       for name, about, rows in groups)
 
     def work(self, wid):
         T = self.T
@@ -485,7 +465,7 @@ class Renderer:
                 '<button type="button" class="btn" data-copy="%s">%s</button></p>' %
                 (work_date, self.badge(w['status']), w['id'], w['id'], T['copy_id']) +
                 self.whats(w) +
-                '<details class="work-record"><summary>%s</summary><dl class="spec">' % T['record'] +
+                '<details class="work-record" id="record" data-mark="%s"><summary>%s</summary><dl class="spec">' % (T['mark_record'], T['record']) +
                 self.cell(T['place'], where) +
                 self.cell(T['kind'], esc(w['kind']) or '—') +
                 self.cell(T['date'], work_date) +
@@ -827,6 +807,43 @@ def label_cells(content):
     return TABLE.sub(table, content)
 
 
+TAG_REST = r'(?:[^>"]|"[^"]*")*'
+MARKED = re.compile(r'<(?P<h>h[12])(?=[\s>])(?P<a>%s)>(?P<text>.*?)</(?P=h)>|<[a-z][\w-]*(?=\s)(?P<b>%s\sdata-mark="[^"]*"%s)>' % (TAG_REST, TAG_REST, TAG_REST), re.S)
+
+
+def ruler_marks(content, lang):
+    """The contents on the ruler (partials/ruler.html, js/ruler.js): the title and the section headings of the page, in order.
+    data-mark="Name" gives a heading a shorter name, or puts any other element on the ruler; data-mark="" leaves a heading out.
+    data-ink="PROJECTS" prints the name in the color of a company. A heading that says the title or the mark before it again is left out."""
+    ids, title, before, items = set(re.findall(r'\sid="([^"]+)"', content)), '', '', []
+
+    def mark(m):
+        nonlocal title, before
+        attrs = m.group('a') if m.group('h') else m.group('b')
+        given, own, ink = (re.search(r'\s%s="([^"]*)"' % k, attrs) for k in ('data-mark', 'id', 'data-ink'))
+        name = ' '.join(html.unescape(given[1] if given else re.sub(r'<[^>]+>', ' ', m.group('text'))).split())
+        if not name or name in (title, before):
+            return m.group(0)
+        before = name
+        if m.group('h') == 'h1':
+            title = name
+        out, key = m.group(0), own and own[1]
+        if not key:   # a heading without an address gets one made from its words
+            key = base = re.sub(r'[^0-9a-z가-힣]+', '-', name.lower()).strip('-')[:48].strip('-') or 'section'
+            n = 1
+            while key in ids:
+                n += 1
+                key = '%s-%d' % (base, n)
+            ids.add(key)
+            out = re.sub(r'^<([a-z][\w-]*)', r'<\1 id="%s"' % key, out)
+        latin = lang == 'ko' and not re.search('[가-힣]', name)
+        items.append('<li><a class="ruler__mark" href="#%s"%s%s><span>%s</span></a></li>' % (
+            key, ' data-cat="%s"' % ink[1] if ink else '', ' lang="en"' if latin else '', esc(name)))
+        return out
+    content = MARKED.sub(mark, content)
+    return content, ''.join(items)
+
+
 def read_page(path):
     raw = path.read_text(encoding='utf-8')
     fm = {}
@@ -951,7 +968,7 @@ def build_page(src, M, site, partials, strings, rels):
               'style_version': hashlib.sha256((OUT / 'css/style.css').read_bytes()).hexdigest()[:12],
               'palette_version': '?v=' + hashlib.sha256(notation.palette_css().encode()).hexdigest()[:12],
               'fonts': 'https://fonts.googleapis.com/css2?%s&display=swap' % fonts, 'body_attrs': body,
-              'extra_head': '\n'.join(extra), 'mark': MARK.format(src=rel),
+              'extra_head': '\n'.join(extra), 'ruler_version': '?v=' + hashlib.sha256((OUT / 'css/ruler.css').read_text(encoding='utf-8').encode()).hexdigest()[:12], 'mark': MARK.format(src=rel),
               'href_home': R.page('hq/index.html'), 'href_index': R.page('hq/index/index.html'),
               'href_contact': R.page('hq/contact/index.html'), 'href_cv': R.page('hq/cv/index.html'),
               'href_wiki': R.page('hq/wiki/index.html'), 'href_other_lang': R.url(other), 'other_lang_code': 'ko' if lang == 'en' else 'en',
@@ -966,24 +983,25 @@ def build_page(src, M, site, partials, strings, rels):
     values['language_switch'] = fill(partials['language-switch'], values, 'language-switch.html').rstrip('\n')
 
     scripts = []
-    for name in fm.get('scripts', 'catalog').split():
+    for name in fm.get('scripts', 'catalog').split() + ['ruler']:
         version = ''
-        if name in ('catalog', 'names', 'front-note', 'front-plates', 'front-cards', 'front-ruler', 'value'):
+        if name in ('catalog', 'names', 'front-note', 'front-plates', 'front-cards', 'ruler', 'value'):
             script_path = OUT / 'js' / (name + '.js')
             version = '?v=' + hashlib.sha256(script_path.read_text(encoding='utf-8').encode()).hexdigest()[:12]
         scripts.append('<script src="%sjs/%s.js%s"></script>\n' % (root, name, version))
     scripts = ''.join(scripts)
     content = content.replace('<pv-secondary-rules></pv-secondary-rules>', partials['secondary-rules'].rstrip())
     content = prerender(content.strip('\n'), R)
-    for tag, table in (('pv-parts', lambda: parts_table(M['parts'])), ('pv-bids', R.bid_sheet), ('pv-book', R.book_table),
-                       ('pv-metrics', R.metrics_table)):
+    for tag, table in (('pv-parts', lambda: parts_table(M['parts'])), ('pv-rights', R.desk_rights), ('pv-desk', R.desk_rows), ('pv-schedule', R.desk_assets)):
         if '<%s>' % tag in content:
             content = content.replace('<%s></%s>' % (tag, tag), table())
     content = re.sub(r'<pv-cards cat="([^"]+)"></pv-cards>', lambda m: R.cards(m.group(1)), content)
     content = notation.render_page(content, R, rel, fm.get('work'), errors)
     content = label_cells(content)
+    content, values['ruler_marks'] = ruler_marks(content, doc_lang)
     page = (fill(partials['head'], values, 'head.html') +
             fill(partials['header'], values, 'header.html') +
+            fill(partials['ruler'], values, 'ruler.html') +
             content + '\n' +
             fill(partials['footer'], values, 'footer.html') +
             scripts + '</body>\n</html>\n')
@@ -1083,7 +1101,7 @@ def main():
         if missing:
             errors.append('src/i18n.json: "%s" lacks %s' % (lang, ', '.join(sorted(missing))))
     partials = {k: (PARTIALS / (k + '.html')).read_text(encoding='utf-8')
-                for k in ('head', 'header', 'footer', 'language-switch', 'secondary-rules')}
+                for k in ('head', 'header', 'ruler', 'footer', 'language-switch', 'secondary-rules')}
     M = load_catalog()
     if M is None or errors:
         print('\n'.join('error: ' + e for e in errors), file=sys.stderr)

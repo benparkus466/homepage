@@ -157,7 +157,7 @@
 
   /* ---------- cash value: the highest bids on this work (worker/bids.js) ---------- */
   each(document.querySelectorAll('.whats__item--cash [data-bids]'), function (cell) {
-    var names = { service: 'Service', ip: 'Intellectual property', goodwill: 'Goodwill', ownership: 'Ownership' };
+    var names = { service: 'Usage License', ip: 'IP License (Derivative)', goodwill: 'Brand &amp; Endorsement', ownership: 'Outright Assignment' };
     fetch('/api/bids').then(function (r) { return r.json(); }).then(function (book) {
       var bids = book.best[cell.getAttribute('data-bids')] || {}, known = Object.keys(names).filter(function (k) { return bids[k]; });
       if (known.length) cell.innerHTML = known.map(function (k) {

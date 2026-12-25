@@ -31,6 +31,7 @@
 <link rel="stylesheet" href="../../css/fx-board.css">
 <link rel="stylesheet" href="../../css/fx-transfers.css">
 <link rel="stylesheet" href="../../css/fx-market.css">
+<link rel="stylesheet" href="../../css/ruler.css?v=55ed23b88ec0">
 </head>
 <body class="company-cover" data-cat="PROJECTS">
 <a class="skip-content" href="#main-content">Skip to content</a>
@@ -62,11 +63,20 @@
     </div>
   </div>
 </header>
+<nav class="ruler" aria-label="Contents" data-side="dtp" data-part="SITE.RULER">
+  <div class="ruler__body">
+    <svg class="ruler__scale" aria-hidden="true" focusable="false" data-part="SITE.RULER.SCALE"></svg>
+    <ol class="ruler__marks" id="ruler-marks"><li><a class="ruler__mark" href="#fx-spread" data-part="SITE.RULER.MARK-1"><span>FX Spread</span></a></li></ol>
+    <span class="ruler__cursor" aria-hidden="true" data-part="SITE.RULER.CURSOR"></span>
+    <button class="ruler__turn" type="button" hidden data-part="SITE.RULER.TURN"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9a8.5 8.5 0 0 1 15-1.500M20 15a8.500 8.500 0 0 1-15 1.500M19.500 3v5h-5M4.500 21v-5h5"/></svg></button>
+    <button class="ruler__open" type="button" aria-expanded="false" aria-controls="ruler-marks" aria-label="Open the contents"></button>
+  </div>
+</nav>
 <main id="main-content" class="page fx" data-part="SITE.SHEET">
   <div class="fx-heading">
     <div>
       <a class="fx-label fx-back" href="../#tools">← Projects</a>
-      <h1>FX Spread</h1>
+      <h1 id="fx-spread">FX Spread</h1>
     </div>
     <svg data-print="dollar" viewBox="0 0 480 136" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
   </div>
@@ -137,7 +147,7 @@
     <a class="foot__top" href="#top">↑ Back to top</a>
   </div>
 </footer>
-<script src="../../js/catalog.js?v=8968b5a89802"></script>
+<script src="../../js/catalog.js?v=b7f38903db24"></script>
 <script src="../../js/project-prints.js"></script>
 <script src="../../js/fx-time.js"></script>
 <script src="../../js/fx-flap.js"></script>
@@ -145,5 +155,6 @@
 <script src="../../js/fx-transfers.js"></script>
 <script src="../../js/fx-stocks.js"></script>
 <script src="../../js/fx-board.js"></script>
+<script src="../../js/ruler.js?v=7add62164812"></script>
 </body>
 </html>

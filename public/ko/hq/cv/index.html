@@ -27,6 +27,7 @@
 <link rel="stylesheet" href="../../../css/style.css?v=8d3ed31f4fbf">
 <link rel="stylesheet" href="../../../css/language-switch.css">
 
+<link rel="stylesheet" href="../../../css/ruler.css?v=55ed23b88ec0">
 </head>
 <body class="hq-page" data-cat="PROJECTS">
 <a class="skip-content" href="#main-content">본문 바로가기</a>
@@ -58,9 +59,18 @@
     </div>
   </div>
 </header>
+<nav class="ruler" aria-label="목차" data-side="dtp" data-part="SITE.RULER">
+  <div class="ruler__body">
+    <svg class="ruler__scale" aria-hidden="true" focusable="false" data-part="SITE.RULER.SCALE"></svg>
+    <ol class="ruler__marks" id="ruler-marks"><li><a class="ruler__mark" href="#junyoung-park" lang="en" data-part="SITE.RULER.MARK-1"><span>Junyoung Park</span></a></li><li><a class="ruler__mark" href="#shelf-label" data-part="SITE.RULER.MARK-2"><span>포트폴리오</span></a></li></ol>
+    <span class="ruler__cursor" aria-hidden="true" data-part="SITE.RULER.CURSOR"></span>
+    <button class="ruler__turn" type="button" hidden data-part="SITE.RULER.TURN"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9a8.5 8.5 0 0 1 15-1.500M20 15a8.500 8.500 0 0 1-15 1.500M19.500 3v5h-5M4.500 21v-5h5"/></svg></button>
+    <button class="ruler__open" type="button" aria-expanded="false" aria-controls="ruler-marks" aria-label="목차 열기"></button>
+  </div>
+</nav>
 <main id="main-content" class="page recruit" data-part="SITE.SHEET">
   <p class="kicker">채용 담당자께</p>
-  <h1>Junyoung Park</h1>
+  <h1 id="junyoung-park">Junyoung Park</h1>
   <div class="bar"></div>
   <div class="cvcall">
     <a class="cvbtn" href="../../../cv/cv.pdf">이력서 <span class="cvbtn__fmt">PDF</span><svg class="cvbtn__icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -79,6 +89,7 @@
     <a class="foot__top" href="#top">↑ 맨 위로</a>
   </div>
 </footer>
-<script src="../../../js/catalog.js?v=8968b5a89802"></script>
+<script src="../../../js/catalog.js?v=b7f38903db24"></script>
+<script src="../../../js/ruler.js?v=7add62164812"></script>
 </body>
 </html>

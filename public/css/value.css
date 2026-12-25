@@ -1,59 +1,158 @@
-/* The Cash value page (hq/value/): the tables come from build.py, their brackets from style.css. */
-.page .lede, .page > p, .folio-section > p { max-width: var(--measure); }
-.folio-section:has(> table:last-child) { padding-block-end: 2.2rem; }
-.page .value-james { max-width: none; margin-block: 3rem 0; font: 400 var(--fs-detail)/1.6 var(--font-text); color: var(--muted); }
-/* The bidding sheet: one row for each right. The number is typed next to the bid it has to beat. */
-.bid { scroll-margin-block-start: calc(var(--header-h) + 1rem); margin-block: 2rem; }
-.bid .demo-paper { display: grid; grid-template-columns: minmax(0, 1fr) repeat(2, max-content) 15rem; gap: 0 1.5rem; }
-.bid :is(p, strong) { margin: 0; }
-.bid__work, .bid__head, .bid__row, .bid__said { grid-column: 1 / -1; }
-.bid__work { display: grid; gap: .3rem; padding-block-end: 1.2rem; }
-.bid :is(.bid__work label, .bid__head) { font: 400 var(--fs-detail)/1.45 var(--mono); text-transform: uppercase; }
-.bid :is(select, input, button) { min-width: 0; min-height: 2.75rem; border: 1px solid var(--ink); border-radius: 0; background: var(--bg); color: var(--ink); font: 400 var(--fs-body)/1.2 var(--font-text); }
-.bid select { width: 100%; padding: .4rem .6rem; font-weight: 700; text-overflow: ellipsis; }
-.bid__head, .bid__row { display: grid; grid-template-columns: subgrid; align-items: center; }
-.bid__head { padding-block-end: .4rem; color: var(--faint); }
-.bid__row { padding-block: .8rem; border-block-start: 1px solid var(--ink); }
-.bid__right strong { display: block; }
-.bid__row [data-side] { font-weight: 700; white-space: nowrap; }
-.bid__type { display: flex; }
-.bid__type input { flex: 1; width: 0; padding: .4rem .6rem; text-align: end; }
-.bid__type button { padding: .4rem 1rem; border-inline-start: 0; font-weight: 700; cursor: pointer; }
-.bid__type button:is(:focus-visible, :active) { background: var(--ink); color: var(--bg); }
-@media (hover: hover) and (pointer: fine) { .bid__type button:hover { background: var(--ink); color: var(--bg); } }
-.bid__type button:disabled { color: var(--faint); cursor: progress; }
-.bid .bid__said { min-height: 3.2em; padding-block-start: 1rem; border-block-start: 3px solid var(--ink); }
-@media (max-width: 52rem) {
-  .bid .demo-paper { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1rem; }
-  .bid__head { display: none; }
-  .bid__row { gap: .5rem 1rem; }
-  .bid :is(.bid__right, .bid__type) { grid-column: 1 / -1; }
-  .bid__row [data-side]::before { display: block; color: var(--faint); font: 400 var(--fs-detail)/1.45 var(--mono); text-transform: uppercase; content: attr(data-label); }
-}
-.folio-section table { width: calc(100% - 2 * var(--data-i)); }
-.folio-section :is(th, td) { padding: .5rem 1rem .5rem 0; text-align: start; vertical-align: top; }
-.folio-section tbody :is(th, td) { border-block-start: 1px solid var(--rule); }
-.folio-section thead th { font: 500 var(--fs-detail)/1.45 var(--mono); text-transform: uppercase; color: var(--faint); }
-.folio-section tbody th { font-weight: 700; }
-.value-book :is(th, td):nth-last-child(-n + 2) { width: 12rem; }
-.value-book small { font-size: inherit; }
-.value-metrics :is(th, td):first-child { width: 15rem; }
-.value-metrics :is(th, td):nth-child(2) { width: 12rem; }
-.value-metrics h3 { margin: 2.4rem 0 0; }
-.value-metrics h3 + p { margin: .2rem 0 0; }
-.value-metrics h3 ~ table { margin-block: 1.7rem 2.2rem; }
+/* The valuation book (hq/value/), the one page dressed as an old trading house (rules, Cash value): a certificate at the head, a tape, a newspaper's columns of
+   quotations, an order ticket with its stub, and a chart with the prices on the right. One ink. Thick and thin rules give the
+   order: 3 and 1 around the sheet, 2 and 1 around a head, 1 in grey between lines. */
+.desk { --serif: 'Times New Roman', Times, 'Nimbus Roman', var(--font-ko-serif), serif; --label: 400 var(--fs-detail)/1.45 var(--mono); font-variant-numeric: tabular-nums lining-nums; }
+.hq-page > main.page.desk { padding: 1.4rem clamp(1rem, 2.6vw, 2.1rem) 2rem; outline: 1px solid var(--ink); outline-offset: -9px; overflow-wrap: normal; }
+.desk :is(p, dl, dd, ol) { margin: 0; }
+.desk button { border-radius: 0; color: inherit; cursor: pointer; }
+.desk h2 { margin: 0; padding-block: .3rem; border-block: 2px solid var(--ink); border-block-end-width: 1px; font: 700 var(--fs-body)/1.3 var(--serif); letter-spacing: .06em; text-align: center; text-transform: uppercase; }
 
-.value-sheet { margin-block: 1.7rem; }
-.value-sheet form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
-.value-sheet fieldset { display: flex; flex-direction: column; gap: .8rem; min-width: 0; margin: 0; padding: 0; border: 0; }
-.value-sheet legend { padding: 0; font-weight: 700; }
-.value-sheet label { display: grid; gap: .3rem; font: 400 var(--fs-detail)/1.45 var(--mono); text-transform: uppercase; }
-.value-sheet input { width: 100%; min-height: 2.75rem; padding: .4rem .6rem; border: 1px solid var(--ink); border-radius: 0; background: var(--bg); font: 400 var(--fs-body)/1.2 var(--font-text); }
-.value-sheet output { margin-block-start: auto; padding-block-start: .6rem; border-block-start: 3px solid var(--ink); font-weight: 700; overflow-wrap: anywhere; }
-.value-sheet__range { grid-column: 1 / -1; margin: 0; }
-@media (max-width: 41rem) {
-  .value-sheet form { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
-  .folio-section :is(table, th, td), .value-metrics :is(th, td):is(:first-child, :nth-child(2)),
-  .value-book :is(th, td):nth-last-child(-n + 2) { width: auto; }
-  .folio-section tbody :is(th, td) { border: 0; }
+/* The head of the sheet: engraving from edge to edge, with the title in a window. */
+.desk button:disabled { color: var(--faint); cursor: default; }
+.desk__line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1.5rem; padding-block: .45rem; font: var(--label); text-transform: uppercase; }
+.desk__plate { position: relative; display: grid; place-items: center; height: 8.25rem; border-block: 3px solid var(--ink); overflow: hidden; }
+.desk__plate::after { position: absolute; inset: 3px 0; border-block: 1px solid var(--ink); pointer-events: none; content: ""; }
+.desk__engraving { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--ink); }
+.page.desk h1:not(#work-title) { position: relative; max-width: none; padding: .7rem 1.8rem .55rem; border: 1px solid var(--ink); outline: 3px solid var(--bg); outline-offset: 0; background: var(--bg); box-shadow: 0 0 0 4px var(--ink); font-size: min(3rem, 7.2vw); line-height: 1; white-space: nowrap; }
+
+/* The tape: every bid in the order it came. */
+.desk__tape { overflow: hidden; margin-block-end: 1.4rem; background: var(--ink); color: var(--bg); }
+.desk__tape p { display: flex; width: max-content; font: 500 var(--fs-detail)/2.3 var(--mono); white-space: pre; animation: desk-tape 90s linear infinite; }
+.desk__tape:is(:hover, :focus-visible) p { animation-play-state: paused; }
+.desk__tape span { padding-inline: 1.1rem; border-inline-end: 1px solid color-mix(in srgb, var(--bg) 45%, transparent); }
+.desk__tape p.is-still { animation: none; }
+@keyframes desk-tape { to { translate: -50% 0; } }
+@media (prefers-reduced-motion: reduce) { .desk__tape { overflow-x: auto; } .desk__tape p { animation: none; } }
+
+.desk__floor { display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(17.5rem, 1fr); grid-template-rows: auto 1fr; gap: 0; align-items: stretch; }
+.desk__board, .desk__schedule { padding-inline-end: 1.2rem; }
+.desk__schedule { align-self: end; margin-block-start: 1rem; }
+.desk__ticket { scroll-margin-block-start: calc(var(--header-h) + 1rem); grid-area: 1 / 2 / 3 / 3; padding-inline-start: 1.2rem; border-inline-start: 1px solid var(--ink); }
+
+/* The board: a newspaper's page of quotations, with leader dots from the name to the prices. */
+.desk__tabs { display: grid; grid-template-columns: repeat(4, 1fr); border-block-end: 1px solid var(--ink); }
+.desk__tabs button { padding: .5rem .3rem; border: 0; background: none; font: var(--label); text-transform: uppercase; }
+.desk__tabs button + button { border-inline-start: 1px solid var(--ink); }
+.desk__tabs [aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.page .desk__table { width: 100%; margin: 0; border-collapse: collapse; }
+.page .desk__table::before, .page .desk__table::after, .page .desk__depth::before, .page .desk__depth::after { content: none; }
+.desk__table :is(th, td) { padding: .34rem 0 .34rem .8rem; border: 0; font: 400 1rem/1.3 var(--font-text); text-align: end; vertical-align: baseline; white-space: nowrap; }
+.desk__table thead th { border-block-end: 1px solid var(--ink); font: var(--label); text-transform: uppercase; }
+.desk__table :is(th, td):first-child { width: 3.4rem; padding-inline-start: .35rem; font: 500 var(--fs-detail)/1.3 var(--mono); text-align: start; }
+.desk__table :is(th, td):last-child { padding-inline-end: .35rem; }
+.desk__table :is(th, td):nth-child(2) { width: 100%; max-width: 0; overflow: hidden; text-align: start; }
+.desk__table tbody th::after { color: var(--faint); font: 400 .8rem/1 var(--mono); letter-spacing: .22em; content: " ......................................................"; }
+.desk__table button { overflow: hidden; max-width: 100%; padding: 0; text-overflow: ellipsis; vertical-align: bottom; border: 0; background: none; font: 700 var(--fs-body)/1.25 var(--serif); }
+.desk__table tbody tr { cursor: pointer; }
+.desk__table tbody tr:first-child > * { border-block-end: 1px solid var(--ink); }
+.desk__table tbody tr:nth-child(5n + 1):not(:first-child) > * { border-block-end: 1px solid var(--rule); }
+.desk__table tr.is-on, .desk__table tr.is-on th::after { background: var(--ink); color: var(--bg); }
+@media (hover: hover) and (pointer: fine) { .desk__table tbody tr:not(.is-on):hover { background: var(--shade); } }
+
+/* The ticket. The dashed line is where the stub is torn off. */
+.desk__name { padding-block: .8rem .7rem; }
+.desk__name code { float: inline-end; margin-inline-start: .8rem; padding: .15rem .5rem; background: var(--ink); color: var(--bg); font: 500 var(--fs-detail)/1.5 var(--mono); }
+.desk__name strong { display: block; font: 700 1.6rem/1.15 var(--serif); }
+.desk__name p { margin-block-start: .25rem; font-size: 1rem; line-height: 1.4; }
+.desk__quote { display: grid; grid-template-columns: 1fr 1fr; border-block: 2px solid var(--ink); border-block-end-width: 1px; }
+.desk__quote div { padding: .45rem .6rem; }
+.desk__quote div:nth-child(odd) { padding-inline-start: 0; border-inline-end: 1px solid var(--ink); }
+.desk__quote div:nth-child(even) { padding-inline-end: 0; }
+.desk__quote div:nth-child(n + 3) { border-block-start: 1px solid var(--rule); }
+.desk__quote dt { font: var(--label); text-transform: uppercase; }
+.desk__quote dd { font: 400 1rem/1.3 var(--font-text); text-align: end; }
+.desk__quote div:nth-child(-n + 2) dd { font: 700 1.75rem/1.15 var(--font-text); letter-spacing: -.02em; }
+.page .desk__depth { width: 100%; margin: 0; border-collapse: collapse; }
+.desk__depth :is(th, td) { width: 28%; padding: .26rem 0; border: 0; font: 400 1rem/1.3 var(--font-text); text-align: end; }
+.desk__depth :is(th, td):first-child { text-align: start; }
+.desk__depth thead th { border-block-end: 1px solid var(--rule-strong); font: var(--label); text-transform: uppercase; }
+.desk__depth td:first-child { padding-inline-start: .35rem; background: repeating-linear-gradient(-45deg, var(--ink) 0 1px, transparent 1px 4px) 1.9rem 50% / calc((100% - 1.9rem) * var(--size, 0)) 62% no-repeat; }
+.desk__depth td:first-child b { font-weight: 400; }
+.desk__depth :is(th, td):last-child { width: 42%; }
+.desk__depth td:last-child { font: var(--label); }
+.desk__order { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .5rem 0; margin-block-start: .7rem; padding-block-start: .7rem; border-block-start: 2px solid var(--ink); }
+.desk__order label { grid-column: 1 / -1; font: var(--label); text-transform: uppercase; }
+.desk__fill { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--ink); }
+.desk__fill button { padding: .4rem .2rem; border: 0; background: none; font: var(--label); text-transform: uppercase; }
+.desk__fill button + button { border-inline-start: 1px solid var(--ink); }
+.desk__order input { width: 100%; min-width: 0; min-height: 3rem; padding: .4rem .7rem; border: 1px solid var(--ink); border-radius: 0; background: var(--bg); color: var(--ink); font: 700 1.35rem/1.2 var(--font-text); font-variant-numeric: tabular-nums; text-align: end; }
+.desk__order [type="submit"] { min-height: 3rem; padding: .4rem 1.5rem; border: 1px solid var(--ink); background: var(--ink); color: var(--bg); font: 700 1.15rem/1.2 var(--font-text); }
+.desk :is(.desk__fill button, .desk__tabs button):is(:focus-visible, :active) { background: var(--ink); color: var(--bg); }
+.desk__order [type="submit"]:is(:focus-visible, :active) { background: var(--bg); color: var(--ink); }
+@media (hover: hover) and (pointer: fine) {
+  .desk :is(.desk__fill button:enabled, .desk__tabs button):hover { background: var(--ink); color: var(--bg); }
+  .desk__order [type="submit"]:hover { background: var(--bg); color: var(--ink); }
+}
+.desk__stub { min-height: 4.6em; margin-block-start: .8rem !important; padding-block-start: .6rem; border-block-start: 2px dashed var(--ink); font: var(--label); line-height: 1.55; text-transform: uppercase; white-space: pre-line; }
+
+/* The chart: prices on the right, days below, the number of bids at the foot. */
+.desk__chart { margin-block-start: 1.5rem; }
+.desk__reading { display: flex; flex-wrap: wrap; gap: 0 1.6rem; padding-block: .5rem !important; font: var(--label); text-transform: uppercase; }
+.desk__reading b { font-weight: 400; color: var(--faint); }
+.desk__plane { height: 19rem; cursor: crosshair; touch-action: pan-y; user-select: none; }
+.desk__plane svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.desk__plane path { fill: none; stroke: var(--ink); }
+.desk__plane .grid { stroke: var(--rule-strong); stroke-dasharray: 1 5; }
+.desk__plane .bid { stroke-width: 2.4; }
+.desk__plane .ask { stroke-width: 1.6; stroke-dasharray: 7 4; }
+.desk__plane .spread { fill: url(#desk-hatch); stroke: none; }
+.desk__plane pattern path { stroke-width: .9; opacity: .38; }
+.desk__plane .volume { fill: var(--ink); stroke: none; }
+.desk__plane text { fill: var(--ink); font: 400 var(--fs-detail)/1 var(--mono); }
+.desk__plane .flag { fill: var(--ink); stroke: var(--ink); }
+.desk__plane .flag + text { fill: var(--bg); }
+.desk__plane .flag--ask { fill: var(--bg); }
+.desk__plane .flag--ask + text { fill: var(--ink); }
+.desk__plane .cursor path { stroke-dasharray: 2 3; }
+.desk__plane .cursor .flag { stroke-dasharray: none; }
+
+.desk__list div { display: flex; align-items: baseline; gap: .6rem; padding-block: .3rem; }
+.desk__list dt { display: flex; flex: 1; gap: .6rem; min-width: 0; overflow: hidden; white-space: nowrap; }
+.desk__list dt::after { flex: 1; overflow: hidden; color: var(--faint); font: 400 .8rem/1.8 var(--mono); letter-spacing: .22em; content: "................................................................................................................................"; }
+.desk__list div:last-child { border-block-end: 3px double var(--ink); padding-block-end: .5rem; }
+
+.desk__notes { margin-block-start: 1.6rem; }
+.page .desk__notes p { max-width: none; font: 400 var(--fs-detail)/1.6 var(--font-text); color: var(--muted); }
+.page .desk__notes p + p { margin-block-start: .5rem; }
+
+/* A changed price stands in reverse for a moment, as on an electric board. */
+.desk .is-new { animation: desk-new .9s steps(1); }
+@keyframes desk-new { 0%, 60% { background: var(--ink); color: var(--bg); } }
+.desk tr.is-on .is-new { animation-name: desk-new-on; }
+@keyframes desk-new-on { 0%, 60% { background: var(--bg); color: var(--ink); } }
+
+@media (max-width: 84rem) {   /* the ticket has the spread too; the name needs the room */
+  .desk__table :is(th, td):nth-child(5) { display: none; }
+}
+@media (max-width: 62rem) {
+  .desk__floor { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .desk__board, .desk__schedule { margin: 0; padding: 0; }
+  .desk__ticket { grid-area: auto; order: -1; padding: 0; border: 0; }
+  .desk__board { order: -2; }
+}
+@media (max-width: 41rem) {   /* these two stay tables on a phone: the site stacks a table's cells there */
+  .page.desk :is(.desk__table, .desk__depth) { display: table; }
+  .page.desk :is(.desk__table, .desk__depth) thead { position: static; display: table-header-group; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .page.desk :is(.desk__table, .desk__depth) tbody { display: table-row-group; }
+  .page.desk :is(.desk__table, .desk__depth) tr { display: table-row; padding: 0; }
+  .page.desk :is(.desk__table, .desk__depth) tbody tr { border: 0; }
+  .page.desk :is(.desk__table, .desk__depth) :is(th, td) { display: table-cell; text-align: end; text-indent: 0; overflow-wrap: normal; }
+  .page.desk .desk__table :is(th, td) { padding: .4rem 0 .4rem .5rem; }
+  .page.desk .desk__table :is(th, td):first-child { padding-inline-start: .35rem; }
+  .page.desk .desk__table :is(th, td):nth-child(4) { padding-inline-end: .35rem; }
+  .page.desk .desk__depth :is(th, td) { padding: .3rem 0; }
+  .page.desk .desk__depth td:first-child { padding-inline-start: .35rem; }
+  .page.desk :is(.desk__table :is(th, td):is(:first-child, :nth-child(2)), .desk__depth :is(th, td):first-child) { text-align: start; }
+  .page.desk .desk__table tbody tr:first-child > * { border-block-end: 1px solid var(--ink); }
+  .page.desk .desk__table tbody [data-label]::before, .page.desk .desk__depth tbody [data-label]::before { content: none; }
+}
+@media (max-width: 700px) {
+  .hq-page > main.page.desk { padding-inline: 1rem; outline: 0; }
+  .desk__plate { height: 7rem; }
+  .hq-page .page.desk h1:not(#work-title) { padding: .6rem .7rem .5rem; font-size: min(1.75rem, 5.6vw); letter-spacing: .06em; }
+  .desk__tabs { grid-template-columns: auto auto auto auto; }
+  .desk__tabs button { padding-inline: .1rem; font-size: .75rem; }
+  .page.desk .desk__table :is(th, td):is(:nth-child(5), :nth-child(6)) { display: none; }
+  .desk__table tbody th::after { content: none; }
+  .desk__plane { height: 16rem; }
 }

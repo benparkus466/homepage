@@ -27,6 +27,7 @@
 <link rel="stylesheet" href="../../../css/style.css?v=8d3ed31f4fbf">
 <link rel="stylesheet" href="../../../css/language-switch.css">
 
+<link rel="stylesheet" href="../../../css/ruler.css?v=55ed23b88ec0">
 </head>
 <body class="hq-page">
 <a class="skip-content" href="#main-content">본문 바로가기</a>
@@ -58,10 +59,19 @@
     </div>
   </div>
 </header>
+<nav class="ruler" aria-label="목차" data-side="dtp" data-part="SITE.RULER">
+  <div class="ruler__body">
+    <svg class="ruler__scale" aria-hidden="true" focusable="false" data-part="SITE.RULER.SCALE"></svg>
+    <ol class="ruler__marks" id="ruler-marks"><li><a class="ruler__mark" href="#hq" lang="en" data-part="SITE.RULER.MARK-1"><span>HQ</span></a></li><li><a class="ruler__mark" href="#recent-title" data-part="SITE.RULER.MARK-2"><span>최근 글</span></a></li><li><a class="ruler__mark" href="#subjects-title" data-part="SITE.RULER.MARK-3"><span>주제별 색인</span></a></li></ol>
+    <span class="ruler__cursor" aria-hidden="true" data-part="SITE.RULER.CURSOR"></span>
+    <button class="ruler__turn" type="button" hidden data-part="SITE.RULER.TURN"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9a8.5 8.5 0 0 1 15-1.500M20 15a8.500 8.500 0 0 1-15 1.500M19.500 3v5h-5M4.500 21v-5h5"/></svg></button>
+    <button class="ruler__open" type="button" aria-expanded="false" aria-controls="ruler-marks" aria-label="목차 열기"></button>
+  </div>
+</nav>
 <main class="page hq-directory" id="main-content" data-part="SITE.SHEET">
   <header id="welcome">
     <p class="kicker">본부중대</p>
-    <h1>HQ</h1>
+    <h1 id="hq">HQ</h1>
     <div class="bar"></div>
   </header>
   <nav class="hq-links" aria-label="본부중대" data-part="HQ.DOORS">
@@ -100,6 +110,7 @@
     <a class="foot__top" href="#top">↑ 맨 위로</a>
   </div>
 </footer>
-<script src="../../../js/catalog.js?v=8968b5a89802"></script>
+<script src="../../../js/catalog.js?v=b7f38903db24"></script>
+<script src="../../../js/ruler.js?v=7add62164812"></script>
 </body>
 </html>

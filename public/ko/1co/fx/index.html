@@ -31,6 +31,7 @@
 <link rel="stylesheet" href="../../../css/fx-board.css">
 <link rel="stylesheet" href="../../../css/fx-transfers.css">
 <link rel="stylesheet" href="../../../css/fx-market.css">
+<link rel="stylesheet" href="../../../css/ruler.css?v=55ed23b88ec0">
 </head>
 <body class="company-cover" data-cat="PROJECTS">
 <a class="skip-content" href="#main-content">본문 바로가기</a>
@@ -62,11 +63,20 @@
     </div>
   </div>
 </header>
+<nav class="ruler" aria-label="목차" data-side="dtp" data-part="SITE.RULER">
+  <div class="ruler__body">
+    <svg class="ruler__scale" aria-hidden="true" focusable="false" data-part="SITE.RULER.SCALE"></svg>
+    <ol class="ruler__marks" id="ruler-marks"><li><a class="ruler__mark" href="#환율-스프레드" data-part="SITE.RULER.MARK-1"><span>환율 스프레드</span></a></li><li><a class="ruler__mark" href="#calc-title" data-part="SITE.RULER.MARK-2"><span>환전 계산기</span></a></li><li><a class="ruler__mark" href="#compare-title" data-part="SITE.RULER.MARK-3"><span>통화별 스프레드</span></a></li></ol>
+    <span class="ruler__cursor" aria-hidden="true" data-part="SITE.RULER.CURSOR"></span>
+    <button class="ruler__turn" type="button" hidden data-part="SITE.RULER.TURN"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9a8.5 8.5 0 0 1 15-1.500M20 15a8.500 8.500 0 0 1-15 1.500M19.500 3v5h-5M4.500 21v-5h5"/></svg></button>
+    <button class="ruler__open" type="button" aria-expanded="false" aria-controls="ruler-marks" aria-label="목차 열기"></button>
+  </div>
+</nav>
 <main id="main-content" class="page fx" data-part="SITE.SHEET">
   <div class="fx-heading">
     <div>
       <a class="fx-label fx-back" href="../#tools">← 실증</a>
-      <h1>환율 스프레드</h1>
+      <h1 id="환율-스프레드">환율 스프레드</h1>
     </div>
     <svg data-print="fx" viewBox="0 0 480 136" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
   </div>
@@ -197,7 +207,7 @@
     <a class="foot__top" href="#top">↑ 맨 위로</a>
   </div>
 </footer>
-<script src="../../../js/catalog.js?v=8968b5a89802"></script>
+<script src="../../../js/catalog.js?v=b7f38903db24"></script>
 <script src="../../../js/project-prints.js"></script>
 <script src="../../../js/fx-time.js"></script>
 <script src="../../../js/fx-flap.js"></script>
@@ -205,5 +215,6 @@
 <script src="../../../js/fx-transfers.js"></script>
 <script src="../../../js/fx-stocks.js"></script>
 <script src="../../../js/fx-board.js"></script>
+<script src="../../../js/ruler.js?v=7add62164812"></script>
 </body>
 </html>

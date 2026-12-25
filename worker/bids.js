@@ -1,11 +1,15 @@
 // The bids typed on /hq/value/. A bid is a number, the work it is for and the right it is for; nothing about the visitor is kept.
 //   GET  /api/bids   {"total": 3, "best": {"SITE": {"ownership": 120000}, …}}   the highest bid for each right, in US cents
-//   POST /api/bids   {"work": "SITE" or a work ID, "right": "service", "price": 1200}   → {"n": 4, …the same}
+//        ?of=SITE or a work ID adds, for the whole book, "count" (bids for each right) and "tape" (the last 30 bids: work, right, cents,
+//        second, the highest bid before it or null), and for that work "trail" (each time the highest bid went up: second, cents),
+//        "levels" (the five highest prices of a right: cents, bids, second of the last) and "days" (bids a day in Korean time: days
+//        since 1970, bids). Every second is rounded down to the minute.
+//   POST /api/bids   {"work": "SITE" or a work ID, "right": "service", "price": 1200}   → {"n": 4, "total": 4, "best": …}
 import {DurableObject} from 'cloudflare:workers';
 
 const RIGHTS = ['service', 'ip', 'goodwill', 'ownership'];
 const STRUCK = [];   // the numbers of bids that Parkus has taken off the book, such as [12, 40]
-const HOUR = 3600e3, MOST = 1e9;
+const HOUR = 3600e3, MOST = 1e9, WORK = /^[A-Z0-9-]{4,60}$/;
 
 export class Bids extends DurableObject {
   constructor(ctx, env) {
@@ -14,15 +18,39 @@ export class Bids extends DurableObject {
     this.sql.exec('CREATE TABLE IF NOT EXISTS bids (n INTEGER PRIMARY KEY AUTOINCREMENT, work TEXT NOT NULL, claim TEXT NOT NULL, cents INTEGER NOT NULL, at INTEGER NOT NULL)');
     this.recent = new Map();   // address → times of its bids in the last hour; only in memory, to stop a machine from filling the book
   }
-  book() {
-    if (this.kept) return this.kept;
-    const off = STRUCK.length ? `WHERE n NOT IN (${STRUCK.map(Number).join()})` : '', best = {};
+  book(of) {
+    if (!this.kept) this.kept = this.read();
+    const {total, best, trails} = this.kept;
+    if (!of) return {total, best};
+    const off = STRUCK.length ? `n NOT IN (${STRUCK.map(Number).join()})` : '1', kept = this.kept, count = {}, levels = {}, days = {};
+    if (!kept.tape) {
+      for (const r of this.sql.exec(`SELECT work, claim, COUNT(*) AS bids FROM bids WHERE ${off} GROUP BY work, claim`)) (count[r.work] ??= {})[r.claim] = r.bids;
+      kept.count = count;
+      kept.tape = [...this.sql.exec(`SELECT work, claim, cents, at, (SELECT MAX(cents) FROM bids AS b WHERE b.work = a.work AND b.claim = a.claim AND b.n < a.n AND b.${off === '1' ? 'n > 0' : off}) AS before
+        FROM bids AS a WHERE a.${off === '1' ? 'n > 0' : off} ORDER BY n DESC LIMIT 30`)].map(r => [r.work, r.claim, r.cents, Math.floor(r.at / 6e4) * 60, r.before]);
+    }
+    for (const r of this.sql.exec(`SELECT * FROM (SELECT claim, cents, COUNT(*) AS bids, MAX(at) AS at, ROW_NUMBER() OVER (PARTITION BY claim ORDER BY cents DESC) AS place
+      FROM bids WHERE work = ? AND ${off} GROUP BY claim, cents) WHERE place <= 5 ORDER BY place`, of)) (levels[r.claim] ??= []).push([r.cents, r.bids, Math.floor(r.at / 6e4) * 60]);
+    for (const r of this.sql.exec(`SELECT claim, (at + 32400000) / 86400000 AS day, COUNT(*) AS bids FROM bids WHERE work = ? AND ${off} GROUP BY claim, day ORDER BY day`, of))
+      (days[r.claim] ??= []).push([Math.floor(r.day), r.bids]);
+    return {total, best, trail: trails[of] ?? {}, count: kept.count, tape: kept.tape, levels, days};
+  }
+  read() {
+    const off = STRUCK.length ? `WHERE n NOT IN (${STRUCK.map(Number).join()})` : '', best = {}, trails = {};
     let total = 0;
     for (const r of this.sql.exec(`SELECT work, claim, MAX(cents) AS cents, COUNT(*) AS bids FROM bids ${off} GROUP BY work, claim`)) {
       (best[r.work] ??= {})[r.claim] = r.cents;
       total += r.bids;
     }
-    return this.kept = {total, best};
+    // A bid is on the trail when no earlier one was as high. A trail longer than 400 is thinned; its last bid always stays.
+    for (const r of this.sql.exec(`SELECT work, claim, cents, at FROM (SELECT *, MAX(cents) OVER (PARTITION BY work, claim ORDER BY n
+      ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS before FROM bids ${off}) WHERE before IS NULL OR cents > before ORDER BY n`))
+      ((trails[r.work] ??= {})[r.claim] ??= []).push([Math.floor(r.at / 6e4) * 60, r.cents]);
+    for (const rights of Object.values(trails)) for (const [claim, t] of Object.entries(rights)) {
+      const every = Math.ceil(t.length / 400);
+      rights[claim] = t.filter((_, i) => i % every === 0 || i === t.length - 1);
+    }
+    return {total, best, trails};
   }
   add(address, work, claim, cents) {
     const now = Date.now();
@@ -42,7 +70,10 @@ const say = (error, status) => Response.json({error}, {status, headers: HEADERS}
 
 export async function bids(request, env) {
   const url = new URL(request.url), book = env.BIDS.get(env.BIDS.idFromName('book'));
-  if (request.method === 'GET' || request.method === 'HEAD') return Response.json(await book.book(), {headers: HEADERS});
+  if (request.method === 'GET' || request.method === 'HEAD') {
+    const of = url.searchParams.get('of') ?? '';
+    return Response.json(await book.book(WORK.test(of) ? of : ''), {headers: HEADERS});
+  }
   if (request.method !== 'POST') return new Response('Method not allowed', {status: 405, headers: {Allow: 'GET, HEAD, POST'}});
   // Only the site's own page may send a bid.
   let from = '';
@@ -55,7 +86,7 @@ export async function bids(request, env) {
   } catch {}
   const {work, right, price} = bid ?? {}, cents = Math.round(price * 100);
   if (typeof price !== 'number' || !(cents >= 1) || price > MOST) return say('Type a price between 0.01 and 1,000,000,000 US dollars.', 400);
-  if (!RIGHTS.includes(right) || typeof work !== 'string' || !/^[A-Z0-9-]{4,60}$/.test(work)) return say('Choose a work and a right.', 400);
+  if (!RIGHTS.includes(right) || typeof work !== 'string' || !WORK.test(work)) return say('Choose a work and a right.', 400);
   if (work !== 'SITE') {
     const catalog = await (await env.ASSETS.fetch(new URL('/catalog.xml', url))).text();
     if (!catalog.includes(`<work id="${work}"`)) return say('This work is not in the catalogue.', 400);

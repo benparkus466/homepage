@@ -23,6 +23,12 @@
       <part id="MENU" class="menu" say="펼침 메뉴">The site map that opens from Menu.</part>
       <part id="THEME" class="theme-toggle" say="테마 버튼">Light and dark.</part>
     </part>
+    <part id="RULER" class="ruler" say="자">The ruler on top of every page, from the header to the footer. It is the contents of the page.
+      <part id="SCALE" class="ruler__scale" say="눈금">The ticks and numbers. A click on it goes to that place on the page.</part>
+      <part id="MARK" numbered="yes" class="ruler__mark" say="목차 표시">The title or a section heading, at its place on the page.</part>
+      <part id="CURSOR" class="ruler__cursor" say="현재 위치">The thick part of the edge: what the window shows.</part>
+      <part id="TURN" class="ruler__turn" say="자 뒤집기">The round arrow at the top of the ruler, always in view. Turns the ruler over: the DTP side in centimetres, the pica side in picas and inches.</part>
+    </part>
     <part id="LOGO" numbered="yes" class="logo" say="로고">The name, in the header and in the footer.</part>
     <part id="FIELD" css=".hq-page::before" say="바탕 물결">The waves behind the page.</part>
     <part id="SHEET" class="page" say="종이">The page itself, with its outline.</part>
@@ -36,12 +42,6 @@
     </part>
   </page>
   <page id="FRONT" title="Front page" say="대문">
-    <part id="RULER" class="ruler" say="자">The ruler on top of the page, from the header to the footer. It is the contents of the page.
-      <part id="SCALE" class="ruler__scale" say="눈금">The ticks and numbers. A click on it goes to that place on the page.</part>
-      <part id="MARK" numbered="yes" class="ruler__mark" say="목차 표시">The name of a section, at its place on the page.</part>
-      <part id="CURSOR" class="ruler__cursor" say="현재 위치">The thick part of the edge: what the window shows.</part>
-      <part id="TURN" class="ruler__turn" say="자 뒤집기">The round arrow at the top of the ruler, always in view. Turns the ruler over: the DTP side in centimetres, the pica side in picas and inches.</part>
-    </part>
     <part id="CROP" numbered="yes" class="front__crop" say="재단선">The four crop marks at the corners of the sheet.</part>
     <part id="TONE" numbered="yes" class="front__tone" say="스크린톤">The screentone of a company: 1 triangles, 2 circles, 3 squares. It belongs to the front page, not to a card. A card at rest covers all but its right and lower edge; while the cards turn, the whole rectangle shows.</part>
     <part id="CARD" numbered="yes" class="front__card" say="카드">The largest unit: the frame, the large word and the paper on it, all together. The first number is the company, the second the place in its round: CARD-1-3 is the third card of Projects.
@@ -79,12 +79,18 @@
     <part id="RECENT" class="recent-works" say="최근 글">The five newest works.</part>
     <part id="SUBJECTS" class="subject-grid" say="주제 색인">Every subject, by company.</part>
   </page>
-  <page id="VALUE" title="How the prices work" say="가격 페이지">
-    <part id="BID" class="bid" say="입찰 칸">The sheet where a visitor chooses a work and types a bid.
-      <part id="RIGHT" numbered="yes" class="bid__row" say="권리 줄">1 Service, 2 Intellectual property, 3 Goodwill, 4 Ownership.</part>
+  <page id="VALUE" title="Valuation book" say="가격 페이지">
+    <part id="HEAD" class="desk__plate" say="증권 머리">The title on engraved lines.</part>
+    <part id="TAPE" class="desk__tape" say="체결 띠">The last bids, running.</part>
+    <part id="BOARD" class="desk__board" say="호가판">The bid and the ask of every work.
+      <part id="TABS" class="desk__tabs" say="권리 탭">Usage, Derivative, Brand, Assignment.</part>
     </part>
-    <part id="BOOK" class="value-book" say="작품별 호가">The ask and the bid of every work.</part>
-    <part id="WORKSHEET" class="value-sheet" say="계산지">Three ways to work out a price.</part>
-    <part id="METRICS" class="value-metrics" say="지표">What a price is based on.</part>
+    <part id="ASSETS" class="desk__schedule" say="자산표">What the site consists of, counted.</part>
+    <part id="TICKET" class="desk__ticket" say="주문표">The chosen work and right, and the place for a bid.
+      <part id="DEPTH" class="desk__depth" say="호가 잔량">The five highest prices and how many bids each has.</part>
+      <part id="BID" class="desk__order" say="입찰 칸">Where a visitor types a bid.</part>
+      <part id="STUB" class="desk__stub" say="접수증">What became of the bid.</part>
+    </part>
+    <part id="CHART" class="desk__chart" say="호가 차트">The ask and the bid over time. The hatching between them is the spread.</part>
   </page>
 </parts>

@@ -26,7 +26,8 @@
 <link rel="stylesheet" href="../../css/palette.css?v=5b7d88af849f">
 <link rel="stylesheet" href="../../css/style.css?v=8d3ed31f4fbf">
 <link rel="stylesheet" href="../../css/language-switch.css">
-<link rel="stylesheet" href="../../css/front.css?v=8408ca7e84d9">
+<link rel="stylesheet" href="../../css/front.css?v=9e7dca1914ae">
+<link rel="stylesheet" href="../../css/ruler.css?v=55ed23b88ec0">
 </head>
 <body class="home hq-page">
 <a class="skip-content" href="#main-content">본문 바로가기</a>
@@ -58,30 +59,23 @@
     </div>
   </div>
 </header>
+<nav class="ruler" aria-label="목차" data-side="dtp" data-part="SITE.RULER">
+  <div class="ruler__body">
+    <svg class="ruler__scale" aria-hidden="true" focusable="false" data-part="SITE.RULER.SCALE"></svg>
+    <ol class="ruler__marks" id="ruler-marks"><li><a class="ruler__mark" href="#projects" data-cat="PROJECTS" lang="en" data-part="SITE.RULER.MARK-1"><span>Projects</span></a></li><li><a class="ruler__mark" href="#essays" data-cat="ESSAYS" lang="en" data-part="SITE.RULER.MARK-2"><span>Essays</span></a></li><li><a class="ruler__mark" href="#miscellany" data-cat="MISC" lang="en" data-part="SITE.RULER.MARK-3"><span>Miscellany</span></a></li><li><a class="ruler__mark" href="#globe" lang="en" data-part="SITE.RULER.MARK-4"><span>Globe</span></a></li><li><a class="ruler__mark" href="#intaglio" lang="en" data-part="SITE.RULER.MARK-5"><span>Intaglio</span></a></li><li><a class="ruler__mark" href="#welcome" lang="en" data-part="SITE.RULER.MARK-6"><span>Welcome</span></a></li></ol>
+    <span class="ruler__cursor" aria-hidden="true" data-part="SITE.RULER.CURSOR"></span>
+    <button class="ruler__turn" type="button" hidden data-part="SITE.RULER.TURN"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9a8.5 8.5 0 0 1 15-1.500M20 15a8.500 8.500 0 0 1-15 1.500M19.500 3v5h-5M4.500 21v-5h5"/></svg></button>
+    <button class="ruler__open" type="button" aria-expanded="false" aria-controls="ruler-marks" aria-label="목차 열기"></button>
+  </div>
+</nav>
 <main class="front" id="main-content">
-  <nav class="ruler" aria-label="Contents" data-side="dtp" lang="en" data-part="FRONT.RULER">
-    <div class="ruler__body">
-      <svg class="ruler__scale" aria-hidden="true" focusable="false" data-part="FRONT.RULER.SCALE"></svg>
-      <ol class="ruler__marks" id="ruler-marks">
-        <li><a class="ruler__mark" href="#projects" data-cat="PROJECTS" data-part="FRONT.RULER.MARK-1">Projects</a></li>
-        <li><a class="ruler__mark" href="#essays" data-cat="ESSAYS" data-part="FRONT.RULER.MARK-2">Essays</a></li>
-        <li><a class="ruler__mark" href="#miscellany" data-cat="MISC" data-part="FRONT.RULER.MARK-3">Miscellany</a></li>
-        <li><a class="ruler__mark" href="#globe" data-part="FRONT.RULER.MARK-4">Globe</a></li>
-        <li><a class="ruler__mark" href="#intaglio" data-part="FRONT.RULER.MARK-5">Intaglio</a></li>
-        <li><a class="ruler__mark" href="#welcome" data-part="FRONT.RULER.MARK-6">Welcome</a></li>
-      </ol>
-      <span class="ruler__cursor" aria-hidden="true" data-part="FRONT.RULER.CURSOR"></span>
-      <button class="ruler__turn" type="button" hidden data-part="FRONT.RULER.TURN"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9a8.5 8.5 0 0 1 15-1.500M20 15a8.500 8.500 0 0 1-15 1.500M19.500 3v5h-5M4.500 21v-5h5"/></svg></button>
-      <button class="ruler__open" type="button" aria-expanded="false" aria-controls="ruler-marks" aria-label="Open the contents"></button>
-    </div>
-  </nav>
   <div class="front__trim" aria-hidden="true">
     <svg class="front__crop" viewBox="0 0 28 28" focusable="false" data-part="FRONT.CROP-1"><path d="M28 0v20M0 28h20"/></svg>
     <svg class="front__crop" viewBox="0 0 28 28" focusable="false" data-part="FRONT.CROP-2"><path d="M28 0v20M0 28h20"/></svg>
     <svg class="front__crop" viewBox="0 0 28 28" focusable="false" data-part="FRONT.CROP-3"><path d="M28 0v20M0 28h20"/></svg>
     <svg class="front__crop" viewBox="0 0 28 28" focusable="false" data-part="FRONT.CROP-4"><path d="M28 0v20M0 28h20"/></svg>
   </div>
-  <section class="front__row" id="projects" aria-label="Projects" aria-roledescription="carousel" lang="en">
+  <section class="front__row" id="projects" data-mark="Projects" data-ink="PROJECTS" aria-label="Projects" aria-roledescription="carousel" lang="en">
     <span class="front__tone" aria-hidden="true" data-part="FRONT.TONE-1"></span>
     <div class="front__card" data-n="1-1" data-part="FRONT.CARD-1-1">
       <a class="front__card-link" href="../1co/">Projects</a>
@@ -98,7 +92,7 @@
     <div class="front__card" data-n="1-7" data-part="FRONT.CARD-1-7"><a class="front__card-link" href="../../ko/1co/">Projects</a><a class="front__sheet" href="../../1co/w/PROJECTS-INTERACTIVE-20261224-6.html" data-site="../../languages/" data-part="FRONT.CARD.SHEET-6"><span class="front__face"><strong>How Languages Grow Apart</strong><em>interactive page</em></span></a></div>
     <div class="front__card" data-n="1-8" data-part="FRONT.CARD-1-8"><a class="front__card-link" href="../../ko/1co/">Projects</a><a class="front__sheet" href="../../1co/w/PROJECTS-INTERACTIVE-20261224-7.html" data-site="../../bach/" data-part="FRONT.CARD.SHEET-7"><span class="front__face"><strong>Bach as a Map</strong><em>interactive page</em></span></a></div>
   </section>
-  <section class="front__row" id="essays" aria-label="Essays" aria-roledescription="carousel" lang="en">
+  <section class="front__row" id="essays" data-mark="Essays" data-ink="ESSAYS" aria-label="Essays" aria-roledescription="carousel" lang="en">
     <span class="front__tone" aria-hidden="true" data-part="FRONT.TONE-2"></span>
     <div class="front__card" data-n="2-1" data-part="FRONT.CARD-2-1">
       <a class="front__card-link" href="../2co/">Essays</a>
@@ -112,23 +106,23 @@
     <div class="front__card" data-n="2-4" data-part="FRONT.CARD-2-4"><a class="front__card-link" href="../../ko/2co/">Essays</a><a class="front__stamp front__stamp--work" href="../../2co/w/ESSAYS-AIGENERATED-20261210-2.html" data-part="FRONT.CARD.STAMP-4"><span class="front__face"><strong>The Machine That Swallowed a Mirror</strong><em>essay</em><small>CLAUDE OPUS 5.5 EXTRA HIGH</small></span></a></div>
     <div class="front__card" data-n="2-5" data-part="FRONT.CARD-2-5"><a class="front__card-link" href="../../ko/2co/">Essays</a><a class="front__stamp front__stamp--work" href="../../2co/w/ESSAYS-AIGENERATED-20261210-3.html" data-part="FRONT.CARD.STAMP-5"><span class="front__face"><strong>The Shape of If</strong><em>essay</em><small>CLAUDE OPUS 5.5 EXTRA HIGH</small></span></a></div>
   </section>
-  <section class="front__row" id="miscellany" aria-label="Miscellany" aria-roledescription="carousel" lang="en">
+  <section class="front__row" id="miscellany" data-mark="Miscellany" data-ink="MISC" aria-label="Miscellany" aria-roledescription="carousel" lang="en">
     <span class="front__tone" aria-hidden="true" data-part="FRONT.TONE-3"></span>
     <div class="front__card" data-n="3-1" data-part="FRONT.CARD-3-1"><a class="front__card-link" href="../../ko/3co/">Miscellany</a><a class="front__manuscript" href="../../ko/3co/#MISC.PROSE" aria-label="Prose: nothing yet" data-part="FRONT.CARD.MANUSCRIPT-1"><span class="front__face" aria-hidden="true"><strong><i>P</i><i>r</i><i>o</i><i>s</i><i>e</i></strong><em>Nothing yet</em></span></a></div>
     <div class="front__card" data-n="3-2" data-part="FRONT.CARD-3-2"><a class="front__card-link" href="../../ko/3co/">Miscellany</a><a class="front__manuscript" href="../../ko/3co/#MISC.POEMS" aria-label="Poems: nothing yet" data-part="FRONT.CARD.MANUSCRIPT-2"><span class="front__face" aria-hidden="true"><strong><i>P</i><i>o</i><i>e</i><i>m</i><i>s</i></strong><em>Nothing yet</em></span></a></div>
     <div class="front__card" data-n="3-3" data-part="FRONT.CARD-3-3"><a class="front__card-link" href="../../ko/3co/">Miscellany</a><a class="front__manuscript" href="../../ko/3co/#MISC.NOVELS" aria-label="Novels: nothing yet" data-part="FRONT.CARD.MANUSCRIPT-3"><span class="front__face" aria-hidden="true"><strong><i>N</i><i>o</i><i>v</i><i>e</i><i>l</i><i>s</i></strong><em>Nothing yet</em></span></a></div>
   </section>
-  <a class="front__feature" id="globe" href="../../globe/" lang="en" data-part="FRONT.FEATURE-1">
+  <a class="front__feature" id="globe" data-mark="Globe" href="../../globe/" lang="en" data-part="FRONT.FEATURE-1">
     <span class="front__feature-word">Explore</span>
     <span class="front__plate front__plate--globe" data-part="FRONT.FEATURE.PLATE-1"></span>
     <span class="front__feature-word">Lightweight Globe</span>
   </a>
-  <a class="front__feature" id="intaglio" href="https://intaglio.parkuslabs.com/" lang="en" data-part="FRONT.FEATURE-2">
+  <a class="front__feature" id="intaglio" data-mark="Intaglio" href="https://intaglio.parkuslabs.com/" lang="en" data-part="FRONT.FEATURE-2">
     <span class="front__feature-word">Explore</span>
     <span class="front__plate" data-part="FRONT.FEATURE.PLATE-2"></span>
     <span class="front__feature-word">Intaglio Press</span>
   </a>
-  <section class="front__welcome" id="welcome" aria-labelledby="welcome-title" lang="en" data-part="FRONT.WELCOME">
+  <section class="front__welcome" id="welcome" data-mark="Welcome" aria-labelledby="welcome-title" lang="en" data-part="FRONT.WELCOME">
     <h1 id="welcome-title">Welcome</h1>
     <span class="front__welcome-rule" aria-hidden="true"></span>
     <ul>
@@ -147,10 +141,10 @@
     <a class="foot__top" href="#top">↑ 맨 위로</a>
   </div>
 </footer>
-<script src="../../js/catalog.js?v=8968b5a89802"></script>
+<script src="../../js/catalog.js?v=b7f38903db24"></script>
 <script src="../../js/front-note.js?v=baa7638e2e3c"></script>
 <script src="../../js/front-plates.js?v=511fa4fc4dd2"></script>
 <script src="../../js/front-cards.js?v=f732026ae6d7"></script>
-<script src="../../js/front-ruler.js?v=3bc8e63316fc"></script>
+<script src="../../js/ruler.js?v=7add62164812"></script>
 </body>
 </html>

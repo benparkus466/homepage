@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="../css/style.css?v=8d3ed31f4fbf">
 <link rel="stylesheet" href="../css/language-switch.css">
 
+<link rel="stylesheet" href="../css/ruler.css?v=55ed23b88ec0">
 </head>
 <body>
 <a class="skip-content" href="#main-content">본문 바로가기</a>
@@ -53,27 +54,36 @@
     </div>
   </div>
 </header>
+<nav class="ruler" aria-label="목차" data-side="dtp" data-part="SITE.RULER">
+  <div class="ruler__body">
+    <svg class="ruler__scale" aria-hidden="true" focusable="false" data-part="SITE.RULER.SCALE"></svg>
+    <ol class="ruler__marks" id="ruler-marks"><li><a class="ruler__mark" href="#한국어-글꼴-고르기" data-part="SITE.RULER.MARK-1"><span>한국어 글꼴 고르기</span></a></li><li><a class="ruler__mark" href="#직접-입력" data-part="SITE.RULER.MARK-2"><span>직접 입력</span></a></li><li><a class="ruler__mark" href="#pretendard-고딕-jsdelivr" data-part="SITE.RULER.MARK-3"><span>Pretendard 고딕 · jsDelivr</span></a></li><li><a class="ruler__mark" href="#noto-sans-kr-고딕-google-fonts" data-part="SITE.RULER.MARK-4"><span>Noto Sans KR 고딕 · Google Fonts</span></a></li><li><a class="ruler__mark" href="#ibm-plex-sans-kr-고딕-google-fonts" data-part="SITE.RULER.MARK-5"><span>IBM Plex Sans KR 고딕 · Google Fonts</span></a></li><li><a class="ruler__mark" href="#gowun-dodum-고딕-google-fonts" data-part="SITE.RULER.MARK-6"><span>Gowun Dodum 고딕 · Google Fonts</span></a></li><li><a class="ruler__mark" href="#noto-serif-kr-명조-google-fonts" data-part="SITE.RULER.MARK-7"><span>Noto Serif KR 명조 · Google Fonts</span></a></li><li><a class="ruler__mark" href="#nanum-myeongjo-명조-google-fonts" data-part="SITE.RULER.MARK-8"><span>Nanum Myeongjo 명조 · Google Fonts</span></a></li><li><a class="ruler__mark" href="#gowun-batang-바탕-google-fonts" data-part="SITE.RULER.MARK-9"><span>Gowun Batang 바탕 · Google Fonts</span></a></li><li><a class="ruler__mark" href="#hahmlet-명조-google-fonts" data-part="SITE.RULER.MARK-10"><span>Hahmlet 명조 · Google Fonts</span></a></li><li><a class="ruler__mark" href="#시스템-기본-지금-설정-맑은-고딕-애플-sd-산돌고딕" data-part="SITE.RULER.MARK-11"><span>시스템 기본 지금 설정 · 맑은 고딕 / 애플 SD 산돌고딕</span></a></li></ol>
+    <span class="ruler__cursor" aria-hidden="true" data-part="SITE.RULER.CURSOR"></span>
+    <button class="ruler__turn" type="button" hidden data-part="SITE.RULER.TURN"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9a8.5 8.5 0 0 1 15-1.500M20 15a8.500 8.500 0 0 1-15 1.500M19.500 3v5h-5M4.500 21v-5h5"/></svg></button>
+    <button class="ruler__open" type="button" aria-expanded="false" aria-controls="ruler-marks" aria-label="목차 열기"></button>
+  </div>
+</nav>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;700&family=Gowun+Dodum&family=Noto+Serif+KR:wght@400;700&family=Nanum+Myeongjo:wght@400;700&family=Gowun+Batang:wght@400;700&family=Hahmlet:wght@400;700&display=swap">
 <main id="main-content" class="page fontlab" data-part="SITE.SHEET">
   <p class="kicker">REFERENCE &middot; KOREAN FONTS</p>
-  <h1>한국어 글꼴 고르기</h1>
+  <h1 id="한국어-글꼴-고르기">한국어 글꼴 고르기</h1>
   <div class="bar"></div>
   <p class="lede">후보 글꼴로 같은 문장을 보여 줍니다. 아래 문장은 고쳐 쓸 수 있고, 컴퓨터에 설치된 글꼴(예: 문체부 바탕체)은 이름을 넣어 바로 볼 수 있습니다. 고른 글꼴은 <code>src/site.json</code>의 <code>fonts_ko</code>에 적고 <code>python build.py</code>.</p>
   <form class="fontlab__try" onsubmit="return false">
     <label>설치된 글꼴 이름 <input id="fontlab-name" type="text" placeholder="예: MCST Batang, 문체부 바탕체, MaruBuri" autocomplete="off"></label>
   </form>
   <div class="fontlab__list">
-    <section class="fontlab__item" id="fontlab-custom" hidden><h2>직접 입력</h2><div class="fontlab__sample"></div></section>
-    <section class="fontlab__item" data-font="'Pretendard Variable'" data-css="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><h2>Pretendard <small>고딕 · jsDelivr</small></h2><div class="fontlab__sample"></div></section>
-    <section class="fontlab__item" data-font="'Noto Sans KR'"><h2>Noto Sans KR <small>고딕 · Google Fonts</small></h2><div class="fontlab__sample"></div></section>
-    <section class="fontlab__item" data-font="'IBM Plex Sans KR'"><h2>IBM Plex Sans KR <small>고딕 · Google Fonts</small></h2><div class="fontlab__sample"></div></section>
-    <section class="fontlab__item" data-font="'Gowun Dodum'"><h2>Gowun Dodum <small>고딕 · Google Fonts</small></h2><div class="fontlab__sample"></div></section>
-    <section class="fontlab__item" data-font="'Noto Serif KR'"><h2>Noto Serif KR <small>명조 · Google Fonts</small></h2><div class="fontlab__sample"></div></section>
-    <section class="fontlab__item" data-font="'Nanum Myeongjo'"><h2>Nanum Myeongjo <small>명조 · Google Fonts</small></h2><div class="fontlab__sample"></div></section>
-    <section class="fontlab__item" data-font="'Gowun Batang'"><h2>Gowun Batang <small>바탕 · Google Fonts</small></h2><div class="fontlab__sample"></div></section>
-    <section class="fontlab__item" data-font="'Hahmlet'"><h2>Hahmlet <small>명조 · Google Fonts</small></h2><div class="fontlab__sample"></div></section>
-    <section class="fontlab__item" data-font="'Apple SD Gothic Neo', 'Malgun Gothic'"><h2>시스템 기본 <small>지금 설정 · 맑은 고딕 / 애플 SD 산돌고딕</small></h2><div class="fontlab__sample"></div></section>
+    <section class="fontlab__item" id="fontlab-custom" hidden><h2 id="직접-입력">직접 입력</h2><div class="fontlab__sample"></div></section>
+    <section class="fontlab__item" data-font="'Pretendard Variable'" data-css="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><h2 id="pretendard-고딕-jsdelivr">Pretendard <small>고딕 · jsDelivr</small></h2><div class="fontlab__sample"></div></section>
+    <section class="fontlab__item" data-font="'Noto Sans KR'"><h2 id="noto-sans-kr-고딕-google-fonts">Noto Sans KR <small>고딕 · Google Fonts</small></h2><div class="fontlab__sample"></div></section>
+    <section class="fontlab__item" data-font="'IBM Plex Sans KR'"><h2 id="ibm-plex-sans-kr-고딕-google-fonts">IBM Plex Sans KR <small>고딕 · Google Fonts</small></h2><div class="fontlab__sample"></div></section>
+    <section class="fontlab__item" data-font="'Gowun Dodum'"><h2 id="gowun-dodum-고딕-google-fonts">Gowun Dodum <small>고딕 · Google Fonts</small></h2><div class="fontlab__sample"></div></section>
+    <section class="fontlab__item" data-font="'Noto Serif KR'"><h2 id="noto-serif-kr-명조-google-fonts">Noto Serif KR <small>명조 · Google Fonts</small></h2><div class="fontlab__sample"></div></section>
+    <section class="fontlab__item" data-font="'Nanum Myeongjo'"><h2 id="nanum-myeongjo-명조-google-fonts">Nanum Myeongjo <small>명조 · Google Fonts</small></h2><div class="fontlab__sample"></div></section>
+    <section class="fontlab__item" data-font="'Gowun Batang'"><h2 id="gowun-batang-바탕-google-fonts">Gowun Batang <small>바탕 · Google Fonts</small></h2><div class="fontlab__sample"></div></section>
+    <section class="fontlab__item" data-font="'Hahmlet'"><h2 id="hahmlet-명조-google-fonts">Hahmlet <small>명조 · Google Fonts</small></h2><div class="fontlab__sample"></div></section>
+    <section class="fontlab__item" data-font="'Apple SD Gothic Neo', 'Malgun Gothic'"><h2 id="시스템-기본-지금-설정-맑은-고딕-애플-sd-산돌고딕">시스템 기본 <small>지금 설정 · 맑은 고딕 / 애플 SD 산돌고딕</small></h2><div class="fontlab__sample"></div></section>
   </div>
   <template id="fontlab-text"><p class="fontlab__head">어서 오세요 — Projects, Essays, Miscellany</p><p class="fontlab__body" contenteditable="true" spellcheck="false">한국어 본문은 단어 중간에서 줄을 바꾸지 않고, 한 줄에 서른여섯 자 안팎이 들어가도록 폭을 좁힙니다. 받침과 모음이 겹치는 글자가 많아 줄 사이는 영어보다 조금 넓게 둡니다. 0123456789 · AI 뉴스와 주가 · “인용” ‘따옴표’</p></template>
   <pre class="placeholder fontlab__how">// src/site.json — 고딕은 sans, 명조·바탕은 serif(Miscellany와 한국어 명조 자리)
@@ -110,6 +120,7 @@
     <a class="foot__top" href="#top">↑ 맨 위로</a>
   </div>
 </footer>
-<script src="../js/catalog.js?v=8968b5a89802"></script>
+<script src="../js/catalog.js?v=b7f38903db24"></script>
+<script src="../js/ruler.js?v=7add62164812"></script>
 </body>
 </html>

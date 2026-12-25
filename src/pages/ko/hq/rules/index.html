@@ -16,20 +16,34 @@ styles: demo-print rules
     <p>[바] 지식 학습 같은 표기는 공책을 정리하려고 쓰는 내부 분류다. 프로젝트, 에세이, 문학 작품을 비롯한 공개 페이지에는 기호도 분류 이름도 표기하지 않는다. 표기법을 설명하는 이 규칙 페이지와 표기 예제에서만 보여 준다.</p>
     <div lang="en">
     <h3 id="proof">The proof</h3>
-    <p>A visitor gets the sheet that a publisher is about to print. Everything on the page has to fit that picture, and the reasons are in the <a href="../../../hq/design/">design philosophy</a>. On the front page the ruler lies on top of everything, over the header and over the footer. It has a DTP side in centimetres and a pica side in picas and inches, and the visitor can turn it over. Four crop marks stand at the corners of the sheet, and no more than four.</p>
+    <p>A visitor gets the sheet that a publisher is about to print. Everything on the page has to fit that picture, and the reasons are in the <a href="../../../hq/design/">design philosophy</a>. The <a href="#ruler">ruler</a> lies on every page. On the front page four crop marks stand at the corners of the sheet, and no more than four.</p>
     <p><strong>Card</strong> is the name of the largest unit on the front page: the frame, the large word (Projects, Essays or Miscellany) and the paper on it, all together. The paper alone is never called a card. Projects are written on notes, essays on stamps, and Miscellany on manuscript paper.</p>
     <p>The cards of a company go round. The whole card moves, never the paper alone, and after the last one comes the first. The edges of the neighbouring cards show at both sides of the window, and the mouse on one of them brings it in. Show, don’t tell: no arrows, no count and no instruction. A new work in the catalogue gets its card by itself.</p>
     <p>The screentone behind the cards (<code>FRONT.TONE</code>) belongs to the front page, not to a card. It is one full rectangle for each company, and it never moves. A card at rest covers all of it but two rows of marks at its right and lower edge. While the cards turn, the whole rectangle comes to light, and the next card covers it again. The neighbouring cards have no screentone.</p>
     <p>A link in the header shows what is behind it while a mouse rests on it.</p>
+    <h3 id="ruler">The ruler</h3>
+    <p>Every page has the same ruler (<code>SITE.RULER</code>), and the ruler is the contents of the page. It lies on top of everything, over the header and over the footer. The whole page is drawn on it to scale, and the thick part of its edge is what the window shows. A click on any place of the scale goes to that place.</p>
+    <p>The marks are the title and the section headings, each at its own place. The build makes them from the headings, so no page has a second list to keep. A long heading may bring a shorter name in <code>data-mark</code>. A mark is printed in ink, and only the name of a company takes the color of that company. The section being read is printed in reverse.</p>
+    <p>A name has up to three lines, one line when there are many names, and only a short rule when there is no room. The whole name shows while a mouse rests on it. On a narrow screen the ruler is a strip at the left edge with the names turned along it, and a tap opens it.</p>
+    <p>It has a DTP side in centimetres and a pica side in picas and inches. The round arrow at its top turns it over; the arrow is always in view and has no word next to it. Lightweight Globe, Bach as a Map and the other pages outside this design have no ruler.</p>
     <h3 id="names">Names of the parts</h3>
     <p>Every part of the site has one name, and the same name is used here, in the code and in conversation. A name is the page and the part, joined by dots. Where a part comes more than once, the copies are numbered in the order of the page: <code>FRONT.CARD-1-3</code>. A new part gets its name before it is built.</p>
     <p>To see the names on the page itself, add <code>?names</code> to its address, as on the <a href="../../../hq/?names">front page</a>, a <a href="../../../1co/?names">company page</a> or the <a href="../../../1co/w/PROJECTS-INTERACTIVE-20261224-7?names">page of a work</a>.</p>
     <pv-parts></pv-parts>
     <h3 id="cash-value">Cash value</h3>
     <p>The fourth fact of every work is its cash value: the ask and the bid, and nothing else. Parkus sets the ask in the catalogue. The bid is the highest number a visitor has typed. Both are in US dollars.</p>
-    <p>A click on the ask or the bid opens <a href="../../../hq/value/">How the prices work</a> with that work already chosen. The sheet for bidding is <a href="#interactive-material">interactive material</a>, so it has a closed outline on waves. A bid goes to the server the moment it is sent and is on the page at once. The server keeps the number, the work, the right and the time, and nothing about the visitor.</p>
-    <p>Never invent a price. Until there is one, write “No ask yet” and “No bids yet”. William James, whose phrase it is, is named in small type at the bottom and in the <a href="../../../hq/design/#cash-value">design philosophy</a>.</p>
-    </div>
+    <p>A click on the ask or the bid opens the <a href="../../../hq/value/">valuation book</a> at that work. A bid goes to the server the moment it is sent and is on the page at once. The server keeps the number, the work, the right and the time, and nothing about the visitor.</p>
+    <p>There are four rights, and they have the same names everywhere: Usage License, IP License (Derivative), Brand &amp; Endorsement and Outright Assignment. A sale of the whole site is a line of its own, Parkus Labs (Entire Site).</p>
+    <p>Never invent a price, not even in a demo. Until there is one, a work’s own page says “No ask yet” and “No bids yet”, and the valuation book shows a dash. William James, whose phrase it is, is named in small type at the bottom and in the <a href="../../../hq/design/#cash-value">design philosophy</a>.</p>
+    <h3 id="valuation-book">The valuation book: an exception</h3>
+    <p>The price page is the one page of the site that is dressed as something else: a security of the 1920s to the 1980s, with a quotation board and an order ticket. These things are allowed there and nowhere else:</p>
+    <ul>
+      <li>Engraved lines behind the title. They are ornament here, as they are on a banknote.</li>
+      <li>A double outline around the sheet and the title, thick outside and thin inside, and a thick line above and a thin line below each heading.</li>
+      <li>A serif for the headings of the parts and the names of the works.</li>
+      <li>Tables without brackets, with leader dots from the name to the price. The order ticket lies on the sheet itself, without waves of its own.</li>
+    </ul>
+    <p>Prices have two decimals and line up on the right, and the currency stands above them and not beside each one. In the chart the ask is a broken line, the bid a solid one, and the hatching between them is the spread. The bars at the foot count the bids of each day. Everything else on the page follows the rules of the site: the header, the ruler, the colours, the small type.</p>
     <h3>사이트 구조</h3>
     <ul>
       <li><strong>본부중대</strong>는 <a href="../home/">본부 대문</a>과 <a href="../index/">색인</a>, <a href="../wiki/">위키</a>, <a href="../contact/">연락처</a>, <a href="../cv/">CV</a>, <a href="../archives/">아카이브</a>를 관리한다.</li>

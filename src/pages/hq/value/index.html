@@ -1,56 +1,61 @@
 ---
-title: How the prices work — Parkus
+title: Valuation book — Parkus
 description: Every work on this site has an ask and a bid. Type a number to make a bid.
-styles: demo-print value
+styles: value
 scripts: catalog value
 ---
-<main class="page">
-  <h1>How the prices work</h1>
-  <div class="bar"></div>
-  <p class="lede">Every work here has two prices. The ask is what Parkus wants for it. The bid is the highest price a visitor has typed below.</p>
-  <pv-bids></pv-bids>
-  <p>A bid is a number and nothing else: no name, no address. The highest one for each right stays on this page for everyone to see. To take it further, <a href="../contact/">write to Parkus</a> and give the number of your bid. Nobody has checked who made a bid, and nothing is sold until both sides have agreed in writing.</p>
-
-  <section class="folio-section" id="works" aria-labelledby="works-title">
-    <h2 id="works-title">Every work</h2>
-    <pv-book></pv-book>
-  </section>
-
-  <section class="folio-section" id="worksheet" aria-labelledby="worksheet-title">
-    <h2 id="worksheet-title">Work out a price</h2>
-    <p>Valuers look at the same thing in three ways: what it cost to make, what similar things sell for, and what it will earn. Fill in what you know. The numbers stay on this page.</p>
-    <div class="demo-print value-sheet">
-      <form class="demo-paper" autocomplete="off">
-        <fieldset data-way="cost">
-          <legend>Cost</legend>
-          <label>Hours of work <input name="hours" type="number" min="0" step="any" inputmode="decimal"></label>
-          <label>Price of an hour <input name="rate" type="number" min="0" step="any" inputmode="decimal"></label>
-          <label>Money spent <input name="spent" type="number" min="0" step="any" inputmode="decimal"></label>
-          <output>—</output>
-        </fieldset>
-        <fieldset data-way="market">
-          <legend>Market</legend>
-          <label>Lowest similar price <input name="low" type="number" min="0" step="any" inputmode="decimal"></label>
-          <label>Highest similar price <input name="high" type="number" min="0" step="any" inputmode="decimal"></label>
-          <output>—</output>
-        </fieldset>
-        <fieldset data-way="income">
-          <legend>Income</legend>
-          <label>Income in a year <input name="income" type="number" min="0" step="any" inputmode="decimal"></label>
-          <label>Years it lasts <input name="years" type="number" min="0" max="100" step="any" inputmode="decimal"></label>
-          <label>Discount in percent <input name="discount" type="number" min="0" max="100" step="any" inputmode="decimal"></label>
-          <output>—</output>
-        </fieldset>
-        <p class="value-sheet__range" aria-live="polite">Fill in one column to see a price.</p>
-      </form>
+<main class="page desk">
+  <header class="desk__head">
+    <p class="desk__line"><span>As of <time id="desk-time"></time></span><span>Bid and asked · US dollars</span></p>
+    <div class="desk__plate">
+      <svg class="desk__engraving" viewBox="0 0 1200 132" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"></svg>
+      <h1>Valuation book</h1>
     </div>
-    <p>Cost is hours times the price of an hour, plus the money spent. Market is the middle of the two similar prices. Income adds up the coming years, each one made smaller by the discount, because money later is worth less than money now.</p>
+    <p class="desk__line"><span>Indicative quotations</span><span>Bids are anonymous and not verified</span><span><a href="../contact/">Settlement by written agreement</a></span></p>
+  </header>
+  <div class="desk__tape" role="marquee" aria-label="The last bids" tabindex="0"><p></p></div>
+
+  <div class="desk__floor">
+    <section class="desk__board" aria-labelledby="board-title">
+      <h2 id="board-title">Quotations</h2>
+      <div class="desk__tabs" role="group" aria-label="Right">
+        <pv-rights></pv-rights>
+      </div>
+      <pv-desk></pv-desk>
+    </section>
+
+    <section class="desk__schedule" aria-labelledby="schedule-title">
+      <h2 id="schedule-title" data-mark="Schedule">Schedule of assets</h2>
+      <pv-schedule></pv-schedule>
+    </section>
+
+    <section class="desk__ticket" id="bid" aria-labelledby="ticket-title">
+      <h2 id="ticket-title">Order ticket</h2>
+      <div class="desk__name"><code></code><strong></strong><p></p></div>
+      <dl class="desk__quote">
+        <div><dt>Bid</dt><dd data-side="bid"></dd></div>
+        <div><dt>Asked</dt><dd data-side="ask"></dd></div>
+        <div><dt>Spread</dt><dd data-side="spread"></dd></div>
+        <div><dt>Percent of asked</dt><dd data-side="percent"></dd></div>
+      </dl>
+      <table class="desk__depth"><thead><tr><th scope="col">Bids</th><th scope="col">Price</th><th scope="col">Last</th></tr></thead><tbody></tbody></table>
+      <form class="desk__order" autocomplete="off" novalidate>
+        <label for="desk-price">Limit price (USD)</label>
+        <div class="desk__fill" role="group" aria-label="Fill in a price"><button type="button" data-at="bid">At bid</button><button type="button" data-at="mid">Middle</button><button type="button" data-at="ask">At asked</button></div>
+        <input id="desk-price" name="price" type="text" inputmode="decimal" placeholder="0.00"><button type="submit">Bid</button>
+      </form>
+      <p class="desk__stub" role="status"></p>
+    </section>
+  </div>
+
+  <section class="desk__chart" aria-labelledby="chart-title">
+    <h2 id="chart-title">Chart</h2>
+    <p class="desk__reading"></p>
+    <div class="desk__plane" role="slider" tabindex="0" aria-label="Day. Use the arrow keys." aria-valuemin="0"><svg aria-hidden="true" focusable="false"></svg></div>
   </section>
 
-  <section class="folio-section value-metrics" id="metrics" aria-labelledby="metrics-title">
-    <h2 id="metrics-title">What a price is based on</h2>
-    <p>The numbers below are counted from the files of the site when it is built, and the bids on the server. What nobody has counted yet is marked as such.</p>
-    <pv-metrics></pv-metrics>
-  </section>
-  <p class="value-james" id="james">The phrase “cash value” is from William James, <a href="https://www.gutenberg.org/files/5116/5116-h/5116-h.htm#link2H_4_0008">《Pragmatism》</a> 〈1907〉. <a href="../design/#cash-value">Why it is here</a>.</p>
+  <div class="desk__notes">
+    <p>Asked is the price Parkus wants. Bid is the highest price a visitor has typed. To take a bid further, <a href="../contact/">write to Parkus</a> and give its number. Nothing is sold until both sides have agreed in writing. Maps, data and recordings from others keep their own licence and are not for sale here.</p>
+    <p id="james">The phrase “cash value” is from William James, <a href="https://www.gutenberg.org/files/5116/5116-h/5116-h.htm#link2H_4_0008">《Pragmatism》</a> 〈1907〉. <a href="../design/#cash-value">Why it is here</a>.</p>
+  </div>
 </main>
