@@ -27,9 +27,19 @@
       <part id="MARK" numbered="yes" class="ruler__mark" say="목차 표시">The title or a section heading, at its place on the page.</part>
       <part id="CURSOR" class="ruler__cursor" say="현재 위치">The thick part of the edge: what the window shows.</part>
       <part id="THEME" class="theme-toggle" say="테마 버튼">Light and dark.</part>
+      <part id="INKS" class="ruler__inks" say="잉크 버튼">Opens the inks.</part>
+      <part id="PRESS" class="ruler__press" say="인쇄 버튼">Opens the press.</part>
       <part id="MORE" class="ruler__more" say="더 보기">Opens the ruler and shows the kit. On the strip it is a plus sign.</part>
       <part id="KIT" class="ruler__kit" say="버튼 모양 고르기">Six designs for the language and the theme button, and the two scales of the ruler: centimetres and picas.</part>
     </part>
+    <part id="INKS" css=".inks__presets" say="잉크 쪽지">The slip with the presets and the mixing of the inks. It can be moved by its head, and the browser keeps the mix.</part>
+    <part id="PRESS" css=".press" say="인쇄 모듈">The sheets before they go to the printer: a page or one picture of it, on real paper sizes.
+      <part id="DESK" css=".press__desk" say="인쇄 설정">Paper, direction, ink, marks, and the size of the type or of the picture.</part>
+      <part id="SHEET" css=".press__sheets" say="인쇄지">The sheets with crop marks, targets and a bar of the inks.</part>
+      <part id="CREDIT" css=".credit" say="크레딧">The lowest line of the paper: who designed the page, and the address of the site.</part>
+      <part id="RULER" css=".press__ruler" say="인쇄 자">The ruler of the press. Its unit is the sheet.</part>
+    </part>
+    <part id="SCROLL" css="::-webkit-scrollbar" say="스크롤바">The bar of what scrolls inside a page: a line, and a thick part of it for what is in view. The page itself is scrolled by the ruler.</part>
     <part id="LOGO" numbered="yes" class="logo" say="로고">The name, in the header and in the footer.</part>
     <part id="FIELD" css=".hq-page::before" say="바탕 물결">The waves behind the page.</part>
     <part id="SHEET" class="page" say="종이">The page itself, with its outline.</part>
@@ -47,9 +57,9 @@
     <part id="MARGIN" class="front__margin" say="빈 여백">The bare margin of the sheet at the right.</part>
     <part id="WEDGE" numbered="yes" class="front__wedge" say="농도 막대">The step wedge of a company in its own ink: one step for each card, and the full step is the card in front. A click on a step brings its card.</part>
     <part id="TARGET" css=".front__target" say="맞춤표">A target in each wide gap of the margin. It opens the slip that matches the inks to the screen.</part>
-    <part id="CUT" css=".front__cut" say="재단선">The crop marks beside an engraving. A click prints the engraving alone.</part>
+    <part id="CUT" css=".front__cut" say="재단선">The crop marks beside an engraving. A click takes the engraving to the press alone.</part>
     <part id="INKS" css=".front__inks" say="잉크 막대">The bar beside the three shapes. A patch prints its shapes, and a click opens its ink for mixing.</part>
-    <part id="SLIP" css=".slip" say="색 쪽지">The slip that comes out of the margin, with the sliders of a match or a mix.</part>
+    <part id="MATCH" css=".leaf__fields" say="색 맞춤 쪽지">The slip of a target, with a slider for red, green and blue.</part>
     <part id="CARD" numbered="yes" class="front__card" say="카드">The largest unit: the frame, the large word and the paper on it, all together. The first number is the company, the second the place in its round: CARD-1-3 is the third card of Projects.
       <part id="NOTE" class="front__note" say="채용 쪽지">The paper on the first card of Projects.</part>
       <part id="PRINT" numbered="yes" class="front__print" say="프로젝트 그림">A project: its drawing, its title and one line.</part>

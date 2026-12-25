@@ -3,6 +3,28 @@
 // and a pica ruler in picas and inches (6 picas = 72 points = 96 px). The marks are the contents, each at its place on the page;
 // build.py makes them from the title and the section headings.
 (() => {
+  // The thick part of a ruler is held and pulled, as a scrollbar is. A pull from any other place on the ruler brings it to the hand.
+  Parkus.grip = (area, thumb, move) => {
+    let held = null;
+    area.addEventListener('pointerdown', e => {
+      const on = thumb.contains(e.target);
+      if (e.button || e.target.closest('.ruler__keys') || (e.pointerType === 'touch' && !on)) return;
+      const box = thumb.getBoundingClientRect();
+      held = {y: e.clientY, grab: on ? e.clientY - box.top : box.height / 2, moved: false};
+    });
+    addEventListener('pointermove', e => {
+      if (!held || (!held.moved && Math.abs(e.clientY - held.y) < 4)) return;
+      if (!e.buttons) { held = null; area.classList.remove('is-held'); return; }
+      held.moved = true;
+      area.classList.add('is-held');
+      move(e.clientY - held.grab);
+    });
+    const drop = () => { area.classList.remove('is-held'); setTimeout(() => { held = null; }); };
+    addEventListener('pointerup', drop);
+    addEventListener('pointercancel', drop);
+    area.addEventListener('dragstart', e => e.preventDefault());
+    area.addEventListener('click', e => { if (held?.moved) { e.preventDefault(); e.stopPropagation(); } }, true);
+  };
   const ruler = document.querySelector('.ruler');
   if (!ruler) return;
   const CM = 96 / 2.54, PICA = 16, body = ruler.querySelector('.ruler__body'), scale = ruler.querySelector('.ruler__scale');
@@ -143,7 +165,9 @@
   }
   const go = y => scrollTo({top: y, behavior: still.matches ? 'instant' : 'smooth'});
 
+  Parkus.grip(ruler, cursor, y => scrollTo({top: (y - body.getBoundingClientRect().top - body.clientTop - zero) / ratio, behavior: 'instant'}));
   ruler.addEventListener('click', e => {
+    if (e.target === cursor) return;
     if (e.target.closest('.ruler__open')) { toggle(true); return; }
     if (e.target.closest('.ruler__more')) { toggle(true, kit.hidden); return; }
     if (e.target.closest('.ruler__sides button')) {

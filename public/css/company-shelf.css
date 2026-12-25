@@ -2,12 +2,12 @@
    The title, call number, byline and SVG mark inherit the same ink. */
 .book[data-cat="PROJECTS"] .book__cover {
   --cover: var(--pb-paper);
-  --on-cover: var(--projects-fill);
+  --on-cover: var(--projects-on-white);
 }
 
 .book[data-cat="ESSAYS"] .book__cover {
   --cover: var(--pb-paper);
-  --on-cover: var(--essays-fill);
+  --on-cover: var(--essays-on-white);
 }
 
 .tree__intro {

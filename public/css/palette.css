@@ -21,6 +21,15 @@
   --shadow-strong: #0002;
   --emblem-projects: var(--accent);
   --emblem-essays: var(--blue);
+  --misc-fill: var(--beige);
+  --projects-mark: var(--emblem-projects);
+  --essays-mark: var(--emblem-essays);
+  --misc-mark: var(--misc-ink);
+  --projects-on-white: var(--projects-fill);
+  --essays-on-white: var(--essays-fill);
+  --on-projects: var(--pb-paper);
+  --on-essays: var(--pb-paper);
+  --on-misc: var(--pb-ink);
   --pb-paper: #fff;
   --pb-ink: #000;
   --dollar: #85BB65;

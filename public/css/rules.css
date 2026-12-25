@@ -123,9 +123,9 @@
 .rules-states { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1.75rem 2rem; }
 .rules-states__company { display: grid; gap: .45rem; align-content: start; }
 .rules-states__state { margin: .4rem 0 0; color: var(--muted); }
-.rules-states__company--projects { --rs-company: var(--emblem-projects); --rs-fill: var(--projects-fill); --rs-on: var(--pb-paper); }
-.rules-states__company--essays { --rs-company: var(--emblem-essays); --rs-fill: var(--essays-fill); --rs-on: var(--pb-paper); }
-.rules-states__company--misc { --rs-company: var(--beige); --rs-fill: var(--beige); --rs-on: var(--pb-ink); }
+.rules-states__company--projects { --rs-company: var(--emblem-projects); --rs-fill: var(--projects-fill); --rs-on: var(--on-projects); }
+.rules-states__company--essays { --rs-company: var(--emblem-essays); --rs-fill: var(--essays-fill); --rs-on: var(--on-essays); }
+.rules-states__company--misc { --rs-company: var(--misc-fill); --rs-fill: var(--misc-fill); --rs-on: var(--on-misc); }
 .rules-states__panel {
   --rs-cell: 6px;
   --rs-offset: calc(2 * var(--rs-cell));
@@ -207,7 +207,7 @@
 .wave-proof { margin-block: 1.5rem; }
 .wave-proof:has([value="projects"]:checked) { --demo-ink: var(--emblem-projects); }
 .wave-proof:has([value="essays"]:checked) { --demo-ink: var(--emblem-essays); }
-.wave-proof:has([value="misc"]:checked) { --demo-ink: color-mix(in srgb, var(--beige) 65%, var(--ink)); }
+.wave-proof:has([value="misc"]:checked) { --demo-ink: color-mix(in srgb, var(--misc-fill) 65%, var(--ink)); }
 .wave-proof fieldset {
   min-width: 0; margin: 0; padding: 0 0 .8rem; border: 0; border-bottom: 1px solid var(--rule-strong);
   display: flex; align-items: center; flex-wrap: wrap; gap: .3rem 1.6rem;

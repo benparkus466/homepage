@@ -23,12 +23,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../../css/palette.css?v=5b7d88af849f">
-<link rel="stylesheet" href="../../../css/style.css?v=7789b7360216">
+<link rel="stylesheet" href="../../../css/palette.css?v=f8d17202f506">
+<link rel="stylesheet" href="../../../css/style.css?v=2dc8917433a4">
 <link rel="stylesheet" href="../../../css/language-switch.css">
 
-<link rel="stylesheet" href="../../../css/ruler.css?v=590a779bba6f">
-<script>try{(function(v){var c=sessionStorage.getItem('parkus-inks')||localStorage.getItem('parkus-inks');if(c&&c.indexOf(v)===0){var s=document.createElement('style');s.id='inks';s.textContent=c.slice(v.length);document.head.append(s)}})('?v=5b7d88af849f')}catch(e){}</script>
+<link rel="stylesheet" href="../../../css/ruler.css?v=3b14bfd076e5">
+<link rel="stylesheet" href="../../../css/press.css?v=4c7a6893f32b">
+<script>try{(function(v){var c=localStorage.getItem('parkus-inks');if(c&&c.indexOf(v)===0){var s=document.createElement('style');s.id='inks';s.textContent=c.slice(v.length);document.head.append(s)}})('?v=f8d17202f506')}catch(e){}</script>
 </head>
 <body data-cat="ESSAYS">
 <a class="skip-content" href="#main-content">본문 바로가기</a>
@@ -65,6 +66,8 @@
     <button class="ruler__open" type="button" aria-expanded="false" aria-controls="ruler-marks" aria-label="목차 열기"></button>
     <div class="ruler__keys">
       <button class="theme-toggle" type="button" data-theme-toggle aria-label="어두운 테마" aria-pressed="false" hidden data-part="SITE.RULER.THEME"><span aria-hidden="true">◐</span></button>
+      <button class="ruler__inks" type="button" aria-expanded="false" aria-label="잉크" title="잉크" hidden data-part="SITE.RULER.INKS"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path data-ink-of="projects" d="M1.500 2h13v4h-13z"/><path data-ink-of="essays" d="M1.500 6h13v4h-13z"/><path data-ink-of="misc" d="M1.500 10h13v4h-13z"/></svg></button>
+      <button class="ruler__press" type="button" aria-haspopup="dialog" aria-label="인쇄" title="인쇄" hidden data-part="SITE.RULER.PRESS"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.500 0v4M12.500 0v4M3.500 12v4M12.500 12v4M0 3.500h4M0 12.500h4M12 3.500h4M12 12.500h4M6 6.500h4M6 9.500h4"/></svg></button>
       <button class="ruler__more" type="button" aria-expanded="false" aria-controls="ruler-kit" hidden data-part="SITE.RULER.MORE"><span>더 보기</span></button>
       <div class="ruler__kit" id="ruler-kit" hidden data-part="SITE.RULER.KIT">
         <div class="ruler__designs" role="group" aria-label="버튼 모양"></div>
@@ -310,8 +313,10 @@
     <a class="foot__top" href="#top">↑ 맨 위로</a>
   </div>
 </footer>
+<script src="../../../js/inks.js?v=4c35e72794e7"></script>
 <script src="../../../js/catalog.js?v=3dfe19b41cda"></script>
 <script src="../../../js/switches.js?v=785699ff4446"></script>
-<script src="../../../js/ruler.js?v=b43748a9e89e"></script>
+<script src="../../../js/ruler.js?v=30b529f5fa51"></script>
+<script src="../../../js/press.js?v=b6d324336030"></script>
 </body>
 </html>

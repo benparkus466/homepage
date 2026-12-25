@@ -1,0 +1,94 @@
+/* The tools that every page has. They open from the head of the ruler.
+     leaf    a slip of paper beside the button that opened it, white in both themes and in every mix, so it can always be read
+     inks    the presets and the mixing of the inks (js/inks.js)
+     press   the sheets before they go to the printer (js/press.js) */
+[data-ink-of="projects"] { --ink-of: var(--projects-fill); }
+[data-ink-of="essays"] { --ink-of: var(--essays-fill); }
+[data-ink-of="misc"] { --ink-of: var(--misc-fill); }
+[data-ink-of="key"] { --ink-of: var(--ink); }
+
+.leaf { position: fixed; z-index: 40; width: min(18.5rem, 100vw - 2.6rem); max-height: calc(100dvh - 8px); overflow: auto; padding: 0 .9rem .9rem; border: 3px solid var(--pb-ink); background: var(--pb-paper); color: var(--pb-ink); color-scheme: light; font: 400 var(--fs-detail)/1.4 var(--font-text); }
+.leaf h2 { margin: 0; color: inherit; font: 700 1rem/1.3 var(--font-text); }
+.leaf p { margin: .2rem 0 0; }
+.leaf__head { position: sticky; z-index: 1; top: 0; display: flex; align-items: center; justify-content: space-between; margin-inline: -.9rem; padding: .6rem .9rem .5rem; background: var(--pb-paper); cursor: move; touch-action: none; }
+.leaf button { padding: 0; border: 0; border-radius: 0; background: none; color: var(--pb-ink); font: 400 var(--fs-detail)/1 var(--mono); text-transform: uppercase; cursor: pointer; touch-action: manipulation; }
+.leaf .leaf__close { padding: .3rem .45rem; margin: -.3rem; font-size: 1.1rem; }
+.leaf .leaf__button { margin-block-start: .8rem; padding: .4rem .55rem; border: 1px solid var(--pb-ink); }
+.leaf .leaf__button:disabled { opacity: .35; cursor: default; }
+.leaf :is(button, input, select):focus-visible { outline: 2px solid var(--pb-ink); outline-offset: 2px; }
+.leaf :is(.leaf__close, .leaf__button:enabled):is(:hover, :active) { background: var(--pb-ink); color: var(--pb-paper); }
+.leaf__fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: .7rem; margin-block-start: .7rem; }
+.leaf__fields label { display: grid; gap: .45rem; font: 400 var(--fs-detail)/1 var(--mono); }
+.leaf canvas { display: block; image-rendering: pixelated; }
+.leaf input[type="range"] { appearance: none; width: 100%; height: 1.4rem; margin: 0; background: var(--track, linear-gradient(var(--pb-ink) 0 0)) center / 100% var(--track-w, 1px) no-repeat; cursor: ew-resize; }
+.leaf input[type="range"]::-webkit-slider-thumb { appearance: none; width: .5rem; height: 1.2rem; border: 0; border-radius: 0; background: var(--pb-ink); box-shadow: 0 0 0 1px var(--pb-paper); }
+.leaf input[type="range"]::-moz-range-thumb { width: .5rem; height: 1.2rem; border: 0; border-radius: 0; background: var(--pb-ink); box-shadow: 0 0 0 1px var(--pb-paper); }
+
+/* Inks. A preset is shown as the three shapes of the companies printed on each other. */
+.inks__presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: .45rem; padding-block-start: 3px; }
+.inks__preset { position: relative; min-width: 0; }
+.inks__preset > button:first-child { display: grid; gap: .3rem; width: 100%; text-align: start; }
+.inks__preset span { overflow: hidden; font-size: .6875rem; text-overflow: ellipsis; }
+.inks__preset svg { display: block; width: 100%; outline: 1px solid var(--pb-ink); }
+.inks__preset > button:is(:hover, [aria-pressed="true"]) svg { outline-width: 3px; }
+.inks__preset > button[aria-pressed="true"] span { font-weight: 700; }
+.leaf .inks__drop { position: absolute; inset: 0 0 auto auto; width: 1.15rem; height: 1.15rem; background: var(--pb-paper); outline: 1px solid var(--pb-ink); }
+.leaf .inks__drop:is(:hover, :active) { background: var(--pb-ink); color: var(--pb-paper); }
+.inks__picks { display: grid; grid-template-columns: repeat(5, 1fr); margin-block-start: .9rem; border: 1px solid var(--pb-ink); }
+.leaf .inks__picks button { position: relative; display: grid; place-items: center; height: 2.5rem; }
+.leaf .inks__picks button[aria-pressed="true"]::after { position: absolute; inset: auto 0 -8px; height: 5px; background: var(--pb-ink); content: ""; }
+.inks__picks svg { width: 1.4rem; fill: none; stroke: currentColor; stroke-width: 1.5px; }
+.leaf .inks__picks button:is(:hover, [aria-pressed="true"]) svg { stroke-width: 3px; }
+.inks__models, .press__choice { display: flex; border: 1px solid var(--pb-ink); }
+.inks__models { margin-block-start: 1rem; }
+.leaf :is(.inks__models, .press__choice) button { flex: 1; padding: .42rem .2rem; }
+:is(.inks__models, .press__choice) button + button { border-inline-start: 1px solid var(--pb-ink); }
+.leaf :is(.inks__models, .press__choice) button:is(:hover, [aria-pressed="true"]) { background: var(--pb-ink); color: var(--pb-paper); }
+.inks__edit { min-width: 0; margin: .8rem 0 0; padding: 0; border: 0; }
+.inks__legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.inks__name { display: flex; align-items: center; gap: .5rem; font-weight: 700; }
+.inks__name span { flex: 1; }
+.leaf .inks__code { width: 5.6rem; padding: .25rem .3rem; border: 1px solid var(--pb-ink); border-radius: 0; background: none; color: inherit; font: 400 var(--fs-detail)/1 var(--mono); }
+.leaf .inks__name button { padding: .22rem; border: 1px solid var(--pb-ink); }
+.leaf .inks__name button:is(:hover, :active) { background: var(--pb-ink); color: var(--pb-paper); }
+.inks__name svg { display: block; width: 1rem; fill: none; stroke: currentColor; }
+.inks__edit label { --track-w: .6rem; display: grid; grid-template-columns: 1ch 1fr 3ch; gap: .45rem; align-items: center; margin-block-start: .2rem; font: 400 var(--fs-detail)/1 var(--mono); }
+.leaf output { text-align: end; }
+.inks__waves { display: grid; grid-template-columns: auto 1fr 3ch; gap: .6rem; align-items: center; margin-block-start: .7rem; font: 700 var(--fs-detail)/1 var(--font-text); }
+.inks__waves output { font: 400 var(--fs-detail)/1 var(--mono); }
+
+/* The press. The sheets lie on the ground of the site, and the slip at the side holds everything that can be set. */
+.press { position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--bg); color: var(--ink); overflow: hidden; }
+.press[open] { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
+/* The ruler of the press stands where the ruler of the page stood. Its unit is the sheet. */
+.press__ruler { position: relative; z-index: 1; width: var(--strip); border-inline-end: 1px solid var(--ink); background: var(--bg); cursor: pointer; }
+.press__scale { position: absolute; inset: 0; overflow: hidden; }
+.press__scale i { position: absolute; inset-inline-end: 0; width: 6px; border-block-start: 1px solid currentColor; font: 400 var(--fs-detail)/1 var(--mono); }
+.press__scale .is-long { width: 100%; padding: .25rem 0 0 .3rem; }
+.press__ruler .ruler__cursor { inset-inline-end: -6px; width: 5px; }
+.press__ruler:is(.is-held, :has(.ruler__cursor:hover)) .ruler__cursor { inset-inline-end: -9px; width: 8px; }
+.press::before { position: absolute; inset: 0; background: var(--ink); opacity: .15; mask-image: url("../images/hq-wave.svg"); content: ""; pointer-events: none; }
+.press__bed { position: relative; display: grid; align-items: safe center; justify-items: safe center; min-height: 0; overflow: auto; }
+.press__bed::-webkit-scrollbar:vertical { display: none; }
+.press__stage { position: relative; margin: 2.5rem; cursor: zoom-in; }
+.press__stage.is-near { cursor: zoom-out; }
+.press__sheets { display: block; max-width: none; border: 0; transform-origin: 0 0; pointer-events: none; color-scheme: light; }
+.leaf.press__desk { position: relative; align-self: start; width: 18.5rem; margin: 1.2rem 1.2rem 1.2rem 0; }
+.press__desk .leaf__head { cursor: default; }
+.press__what { width: 100%; height: 2rem; padding: 0 .4rem; border: 1px solid var(--pb-ink); border-radius: 0; background: var(--pb-paper); color: inherit; font: 400 var(--fs-detail)/1 var(--font-text); }
+.press__row { display: grid; grid-template-columns: 4.6rem 1fr; align-items: center; margin-block-start: .6rem; }
+label.press__row { grid-template-columns: 4.6rem 1fr 4rem; font: inherit; }
+label.press__row output { font: 400 var(--fs-detail)/1 var(--mono); }
+.press__end { display: flex; align-items: center; justify-content: space-between; }
+.leaf .press__go { padding: .7rem 1.4rem; background: var(--pb-ink); color: var(--pb-paper); font-weight: 700; }
+.leaf .press__go:is(:hover, :active) { background: var(--pb-paper); color: var(--pb-ink); }
+.press__count { margin-block-start: .8rem; font: 400 var(--fs-detail)/1 var(--mono); }
+.is-pressing { overflow: hidden; }
+@media (max-width: 43.7rem) {
+  .press[open] { grid-template: minmax(0, 1fr) auto / auto minmax(0, 1fr); }
+  .press__desk { grid-column: 1 / -1; }
+  .press__stage { margin: 1rem; }
+  .leaf.press__desk { width: auto; max-height: 52dvh; margin: 0; padding-block-end: .7rem; border-width: 3px 0 0; }
+  .press__desk .press__row { margin-block-start: .4rem; }
+}
+@media print { .leaf, .press { display: none; } }

@@ -1026,7 +1026,7 @@ def build_page(src, M, site, partials, strings, rels):
               'style_version': hashlib.sha256((OUT / 'css/style.css').read_bytes()).hexdigest()[:12],
               'palette_version': '?v=' + hashlib.sha256(notation.palette_css().encode()).hexdigest()[:12],
               'fonts': 'https://fonts.googleapis.com/css2?%s&display=swap' % fonts, 'body_attrs': body,
-              'extra_head': '\n'.join(extra), 'ruler_version': '?v=' + hashlib.sha256((OUT / 'css/ruler.css').read_text(encoding='utf-8').encode()).hexdigest()[:12], 'mark': MARK.format(src=rel),
+              'extra_head': '\n'.join(extra), 'ruler_version': '?v=' + hashlib.sha256((OUT / 'css/ruler.css').read_text(encoding='utf-8').encode()).hexdigest()[:12], 'press_version': '?v=' + hashlib.sha256((OUT / 'css/press.css').read_text(encoding='utf-8').encode()).hexdigest()[:12], 'mark': MARK.format(src=rel),
               'href_home': R.page('hq/index.html'), 'href_index': R.page('hq/index/index.html'),
               'href_contact': R.page('hq/contact/index.html'), 'href_cv': R.page('hq/cv/index.html'),
               'href_wiki': R.page('hq/wiki/index.html'), 'href_other_lang': R.url(other), 'other_lang_code': 'ko' if lang == 'en' else 'en',
@@ -1041,9 +1041,9 @@ def build_page(src, M, site, partials, strings, rels):
     values['language_switch'] = fill(partials['language-switch'], values, 'language-switch.html').rstrip('\n')
 
     scripts = []
-    for name in fm.get('scripts', 'catalog').split() + ['switches', 'ruler']:
+    for name in ['inks'] + fm.get('scripts', 'catalog').split() + ['switches', 'ruler', 'press']:
         version = ''
-        if name in ('catalog', 'names', 'front-note', 'front-plates', 'front-cards', 'front-marks', 'ruler', 'switches', 'value'):
+        if name in ('catalog', 'names', 'front-note', 'front-plates', 'front-cards', 'front-marks', 'ruler', 'switches', 'value', 'inks', 'press'):
             script_path = OUT / 'js' / (name + '.js')
             version = '?v=' + hashlib.sha256(script_path.read_text(encoding='utf-8').encode()).hexdigest()[:12]
         scripts.append('<script src="%sjs/%s.js%s"></script>\n' % (root, name, version))

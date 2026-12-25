@@ -22,6 +22,17 @@
     <color name="shadow-strong" light="#0002"/>
     <color name="emblem-projects" light="var(--accent)" dark="#81b791"/>
     <color name="emblem-essays" light="var(--blue)" dark="#aeb9ff"/>
+    <!-- Each company has a fill, a mark (screentone and lines), an ink for words on the page, one for words on white paper, and the
+         ink of the words that stand on its fill. js/inks.js gives all of them new values when an ink is mixed. -->
+    <color name="misc-fill" light="var(--beige)"/>
+    <color name="projects-mark" light="var(--emblem-projects)"/>
+    <color name="essays-mark" light="var(--emblem-essays)"/>
+    <color name="misc-mark" light="var(--misc-ink)"/>
+    <color name="projects-on-white" light="var(--projects-fill)"/>
+    <color name="essays-on-white" light="var(--essays-fill)"/>
+    <color name="on-projects" light="var(--pb-paper)"/>
+    <color name="on-essays" light="var(--pb-paper)"/>
+    <color name="on-misc" light="var(--pb-ink)"/>
     <!-- Original component colors. These retain their light-theme values in both themes. -->
     <color name="pb-paper" light="#fff"/>
     <color name="pb-ink" light="#000"/>

@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="{{root}}css/language-switch.css">
 {{extra_head}}
 <link rel="stylesheet" href="{{root}}css/ruler.css{{ruler_version}}">
-<script>try{(function(v){var c=sessionStorage.getItem('parkus-inks')||localStorage.getItem('parkus-inks');if(c&&c.indexOf(v)===0){var s=document.createElement('style');s.id='inks';s.textContent=c.slice(v.length);document.head.append(s)}})('{{palette_version}}')}catch(e){}</script>
+<link rel="stylesheet" href="{{root}}css/press.css{{press_version}}">
+<script>try{(function(v){var c=localStorage.getItem('parkus-inks');if(c&&c.indexOf(v)===0){var s=document.createElement('style');s.id='inks';s.textContent=c.slice(v.length);document.head.append(s)}})('{{palette_version}}')}catch(e){}</script>
 </head>
 <body{{body_attrs}}>

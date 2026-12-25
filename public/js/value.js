@@ -308,5 +308,5 @@
   blank();
   head();
   show();
-  load();
+  Parkus.busy = load();   // the press waits for the numbers
 })();

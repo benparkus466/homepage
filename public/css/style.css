@@ -42,7 +42,8 @@
   --data-i: .75rem;
 }
 
-:root[data-theme="dark"] { color-scheme: dark; }
+:root { --overprint: multiply; }   /* ink on paper takes light away */
+:root[data-theme="dark"] { color-scheme: dark; --overprint: screen; }   /* on a black ground the inks are light, and light adds */
 
 html[lang="ko"], .book__title[lang="ko"] { word-break: keep-all; }
 
@@ -52,6 +53,20 @@ body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.6; }
 a { color: var(--link); text-decoration-color: var(--rule-strong); text-decoration-thickness: 1px; text-underline-offset: .22em; }
 a:hover { color: var(--accent); text-decoration-color: currentColor; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+/* The bar of what scrolls inside a page, in the form of the ruler: a line, and a thick part of it for what is in view. The page itself is
+   scrolled by the ruler (css/ruler.css). */
+@supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: var(--ink) transparent; } }
+::-webkit-scrollbar { width: 12px; height: 12px; background: transparent; }
+::-webkit-scrollbar-button { display: none; }
+::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-track:vertical { background: linear-gradient(var(--ink) 0 0) left / 1px 100% no-repeat; }
+::-webkit-scrollbar-track:horizontal { background: linear-gradient(var(--ink) 0 0) top / 100% 1px no-repeat; }
+::-webkit-scrollbar-thumb { border: 0 solid transparent; background: var(--ink) padding-box; }
+::-webkit-scrollbar-thumb:vertical { min-height: 32px; border-inline-end-width: 7px; }
+::-webkit-scrollbar-thumb:horizontal { min-width: 32px; border-block-end-width: 7px; }
+::-webkit-scrollbar-thumb:vertical:is(:hover, :active) { border-inline-end-width: 2px; }
+::-webkit-scrollbar-thumb:horizontal:is(:hover, :active) { border-block-end-width: 2px; }
+
 code, pre, kbd { font-family: var(--mono); }
 button, input, select { color: inherit; font: inherit; }
 img, video { max-width: 100%; height: auto; }
@@ -117,7 +132,7 @@ p { overflow-wrap: break-word; }
 .kicker { margin-bottom: .7rem; }
 body[data-cat="PROJECTS"] { --company-color: var(--emblem-projects); }
 body[data-cat="ESSAYS"] { --company-color: var(--emblem-essays); }
-body[data-cat="MISC"] { --company-color: var(--beige); }
+body[data-cat="MISC"] { --company-color: var(--misc-fill); }
 body[data-cat] .catalogue-page > .bar { height: 3px; background: var(--company-color); }
 .bar { width: 2.5rem; height: 1px; margin-top: 1rem; background: var(--rule-strong); }
 .empty { color: var(--muted); font-style: italic; }
@@ -296,7 +311,6 @@ body[data-cat] .catalogue-page > .bar { height: 3px; background: var(--company-c
   display: flex; align-items: flex-end; gap: 2.5rem; margin: 0; padding-top: 2.5rem; padding-inline: 2.25rem; list-style: none;
   background-attachment: local;
   overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-padding-inline: 2.25rem;
-  scrollbar-width: thin; scrollbar-color: var(--rule-strong) transparent;
 }
 .shelf__empty { margin: 0; padding-top: 2.5rem; padding-inline: 2.25rem; font-style: italic; color: var(--muted); }
 .shelf__empty::after { content: ''; display: block; height: 2rem; }
@@ -310,9 +324,9 @@ body[data-cat] .catalogue-page > .bar { height: 3px; background: var(--company-c
   box-shadow: 0 1px 1px var(--shadow-strong), 0 .5rem .75rem -.25rem var(--shadow-strong), 0 1.5rem 1.75rem -1rem var(--shadow-strong);
   transform-origin: 30% 100%;
 }
-.book[data-cat="PROJECTS"] .book__cover { --cover: var(--projects-fill); --on-cover: var(--pb-paper); }
-.book[data-cat="ESSAYS"] .book__cover { --cover: var(--essays-fill); --on-cover: var(--pb-paper); }
-.book[data-cat="MISC"] .book__cover { --cover: var(--beige); --on-cover: var(--pb-ink); }
+.book[data-cat="PROJECTS"] .book__cover { --cover: var(--projects-fill); --on-cover: var(--on-projects); }
+.book[data-cat="ESSAYS"] .book__cover { --cover: var(--essays-fill); --on-cover: var(--on-essays); }
+.book[data-cat="MISC"] .book__cover { --cover: var(--misc-fill); --on-cover: var(--on-misc); }
 .book__cover::before {   /* the hinge: a groove where the cover folds onto the spine */
   content: ''; position: absolute; inset: 0 auto 0 0; width: .75rem; border-radius: inherit; pointer-events: none;
   background:
@@ -535,11 +549,10 @@ pre { max-width: 100%; overflow: auto; padding: .6rem .8rem; background: var(--s
 .foot__col[data-cat="PROJECTS"] { --emblem: var(--emblem-projects); }
 .foot__col[data-cat="ESSAYS"] { --emblem: var(--emblem-essays); }
 .foot__col[data-cat="MISC"] {
-  --emblem: var(--beige);
+  --emblem: var(--misc-fill);
   --emblem-outline: color-mix(in srgb, var(--emblem) 55%, var(--ink));
-  --emblem-label: var(--ink);
+  --emblem-label: var(--on-misc);
 }
-:root[data-theme="dark"] .foot__col[data-cat="MISC"] { --emblem-label: var(--bg); }
 .foot__shape {
   position: absolute; inset: 50% auto auto 50%; z-index: -1; transform: translate(-50%, -50%);
   width: 1.2em; height: auto; overflow: visible; pointer-events: none;
@@ -616,18 +629,20 @@ pre { max-width: 100%; overflow: auto; padding: .6rem .8rem; background: var(--s
   --tone: var(--hq-black);
   --stamp: var(--wave);
   --offset: 16px;
-  --tint: .15;
+  --tint: var(--waves, .15);
 }
 .company-cover[data-cat="PROJECTS"] {
   --tone: var(--company-color);
+  --stamp-ink: var(--projects-mark);
   --stamp: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M4 1 7.2 6.6H.8Z'/%3E%3C/svg%3E");
 }
 .company-cover[data-cat="ESSAYS"] {
   --tone: var(--company-color);
+  --stamp-ink: var(--essays-mark);
   --stamp: radial-gradient(circle, var(--ink) 2.2px, transparent 2.4px);
 }
 .company-cover[data-cat="MISC"] {
-  --tone: color-mix(in srgb, var(--beige) 65%, var(--ink));
+  --tone: color-mix(in srgb, var(--misc-fill) 65%, var(--ink));
   --stamp: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M1.75 1.75h4.5v4.5h-4.5Z'/%3E%3C/svg%3E");
 }
 .hq-page { --company-color: var(--hq-black); }
@@ -648,7 +663,7 @@ pre { max-width: 100%; overflow: auto; padding: .6rem .8rem; background: var(--s
   :is(.hq-page, .company-cover) > main.page::after {
     content: ""; position: absolute; z-index: -1; pointer-events: none;
     inset: calc(var(--offset) - 3px) calc(-3px - var(--offset)) calc(-3px - var(--offset)) calc(var(--offset) - 3px);
-    background: var(--tone); mask-image: var(--stamp); mask-size: 8px 4px;
+    background: var(--stamp-ink, var(--tone)); mask-image: var(--stamp); mask-size: 8px 4px;
   }
   .company-cover > main.page::after { mask-size: 8px 8px; }
   :is(.hq-page, .company-cover) .foot { background: var(--bg); }

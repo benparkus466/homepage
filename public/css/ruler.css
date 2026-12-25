@@ -69,6 +69,15 @@ body { --ruler: 10rem; --strip: 1.75rem; --ruler-end: calc(var(--strip) + var(--
   width: 8px;
   height: var(--span, 0);
   background: var(--ink);
+  cursor: grab;
+  touch-action: none;
+}
+/* The ruler scrolls the page, so a page with a ruler has no scrollbar. The thick part is easy to take: more room around it, and it grows. */
+.ruler__cursor::after { position: absolute; inset: -6px -8px -6px -9px; content: ""; }
+.is-held, .is-held * { cursor: grabbing !important; user-select: none; }
+@media (scripting: enabled) {
+  html:has(.ruler) { scrollbar-width: none; }
+  html:has(.ruler)::-webkit-scrollbar { display: none; }
 }
 /* The head of the ruler, on the strip too: light or dark, and More. More opens the ruler and shows the designs for the buttons of the
    site (js/switches.js) and the two scales. The ruler itself starts under them. */
@@ -77,6 +86,12 @@ body { --ruler: 10rem; --strip: 1.75rem; --ruler-end: calc(var(--strip) + var(--
 .ruler__keys [hidden] { display: none; }
 .ruler__keys > button { flex: none; display: flex; align-items: center; justify-content: center; min-width: 1.6rem; height: 2.1rem; }
 .theme-toggle { font: 1.22rem/1 Georgia, serif; }
+.ruler__keys svg { display: block; }
+:is(.ruler__inks, .ruler__press) svg { width: 1rem; height: 1rem; }
+.ruler__inks path { fill: var(--ink-of); stroke: var(--ink); shape-rendering: crispEdges; }
+.ruler__press path { fill: none; stroke: currentColor; shape-rendering: crispEdges; }
+.ruler__inks[aria-expanded="true"], .ruler__keys :is(.ruler__inks, .ruler__press):is(:focus-visible, :active) { background: var(--ink); color: var(--bg); }
+@media (hover: hover) and (pointer: fine) { .ruler__keys :is(.ruler__inks, .ruler__press):hover { background: var(--ink); color: var(--bg); } }
 .ruler__more { gap: .32rem; padding-inline: .3rem; font: 400 var(--fs-detail)/1 var(--mono); text-transform: uppercase; }
 .ruler__more::after { content: "+"; }
 .ruler__more[aria-expanded="true"]::after { content: "−"; }
@@ -104,10 +119,11 @@ body { --ruler: 10rem; --strip: 1.75rem; --ruler-end: calc(var(--strip) + var(--
 /* The strip: the two buttons, one above the other, the names, and the scale along its edge. */
 .ruler:not(.is-open) .ruler__keys { flex-direction: column; padding: .3rem 0 0; }
 .ruler:not(.is-open) .ruler__keys > button { width: 100%; }
-.ruler:not(.is-open) .ruler__more { height: 1.6rem; }
+.ruler:not(.is-open) :is(.ruler__inks, .ruler__press, .ruler__more) { height: 1.7rem; }
 .ruler:not(.is-open) .ruler__more span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .ruler:not(.is-open) .ruler__body { border-inline-end-width: 1px; }
-.ruler:not(.is-open) .ruler__cursor { inset-inline-end: -4px; width: 3px; }
+.ruler:not(.is-open) .ruler__cursor { z-index: 2; inset-inline-end: -6px; width: 5px; }
+.ruler:not(.is-open) .ruler__cursor:hover, .ruler.is-held:not(.is-open) .ruler__cursor { inset-inline-end: -9px; width: 8px; }
 .ruler:not(.is-open) .ruler__marks li, .ruler[data-side="pica"]:not(.is-open) .ruler__marks li { inset-inline-start: 0; width: calc(100% - 10px); }
 .ruler:not(.is-open) .ruler__mark { display: flex; align-items: center; width: 100%; padding: .35rem 0; writing-mode: vertical-rl; }
 .ruler:not(.is-open) .ruler__mark span { display: block; max-height: 15rem; overflow-wrap: normal; text-overflow: ellipsis; white-space: nowrap; }
