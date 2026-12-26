@@ -107,6 +107,8 @@
     .proof__shared { position: absolute; width: 0; height: 0; overflow: hidden; }
     .proof__start { break-before: column !important; }
     .proof__first { margin-top: 0 !important; }
+    .proof__open table { break-inside: auto !important; }
+    .proof__open tr { break-inside: avoid; }
     .proof__marks { position: absolute; inset: 0; width: 100%; height: 100%; }
     .proof__marks path { fill: none; stroke: var(--ink); stroke-width: .75px; }
     .proof__marks circle { fill: none; stroke: var(--ink); stroke-width: .75px; }
@@ -194,7 +196,9 @@
   }
 
   // The ruler divides a page into its sections, and the sheets keep to them: a section that does not end on the sheet where it starts
-  // starts on the next one. So no heading stands alone, and a sheet can be taken out and still be read.
+  // starts on the next one. So no heading stands alone, and a sheet can be taken out and still be read. The title of the page does not
+  // stand alone either: what follows a short title starts under it, and goes on to the next sheet if it must. A page can ask for the same
+  // under a long title (data-press="with-title").
   function divide(galley, pitch) {
     const main = galley.firstElementChild, zero = galley.getBoundingClientRect(), shows = el => [...el.getClientRects()].some(r => r.width && r.height > 1);
     const place = el => { const r = [...el.getClientRects()].find(r => r.width && r.height > 1); return {on: Math.floor((r.left - zero.left + 1) / pitch), y: r.top - zero.top}; };
@@ -205,10 +209,23 @@
       while (path[0].parentElement !== main && path[0].parentElement !== galley && first(path[0])) path.unshift(path[0].parentElement);
       return path;
     });
+    // The last sheet that a section reaches. Its own boxes tell it: the next section can stand further on for a reason of its own.
+    const reach = el => {
+      const next = starts.map(path => path[0]).filter(other => other !== el && el.compareDocumentPosition(other) & 4).sort((a, b) => a.compareDocumentPosition(b) & 4 ? -1 : 1)[0];
+      let on = 0;
+      for (let e = el; e && e !== next; ) {
+        if (next && e.contains(next)) { e = e.firstElementChild; continue; }
+        for (const r of e.getClientRects()) if (r.width && r.height > 1) on = Math.max(on, Math.floor((r.left - zero.left + 1) / pitch));
+        while (e !== main && !e.nextElementSibling) e = e.parentElement;
+        e = e === main ? null : e.nextElementSibling;
+      }
+      return on;
+    };
     starts.forEach((path, i) => {
-      const from = place(path[0]), next = starts[i + 1] && place(starts[i + 1][0]);
-      const end = next ? next.on - (next.y < 2 ? 1 : 0) : Math.round((galley.scrollWidth + 40) / pitch) - 1;
-      if (from.y < 2 || end <= from.on) return;
+      const from = place(path[0]), under = i === 1 && (path[0].dataset.press === 'with-title' || from.on === 0 && from.y < zero.height / 2);
+      if (reach(path[0]) <= from.on) return;
+      if (under) { path[0].classList.add('proof__open'); return; }
+      if (from.y < 2) return;
       path[0].classList.add('proof__start');
       for (const el of path) el.classList.add('proof__first');
     });
@@ -429,6 +446,7 @@
       doc.body.replaceChildren(shared(doc, galley), add(0, galley));
       await settled(doc);
       if (run !== turn) return;
+      main.dispatchEvent(new CustomEvent('press', {detail: galley}));   // a page can set a drawing again for the paper (js/value.js)
       divide(galley, W + G);
       const n = Math.max(1, Math.round((galley.scrollWidth + G) / (W + G))), part = parts(galley, W + G);
       size = {w, h, n};

@@ -73,8 +73,8 @@
   }
 
   /* The chart */
-  function chart() {
-    const plane = $('.desk__plane'), w = plane.clientWidth, h = plane.clientHeight, end = Date.now(), [asksNow, bidsNow] = [asked(), trail()].map(line => line.map(([t, cents]) => [t, amount(cents)]));
+  function chart(plane = $('.desk__plane'), zoom = 1) {   // `zoom`: on paper the type is smaller, and the chart is drawn as if the paper were larger
+    const sheet = plane.ownerDocument !== document, w = plane.clientWidth / zoom, h = plane.clientHeight / zoom, end = Date.now(), [asksNow, bidsNow] = [asked(), trail()].map(line => line.map(([t, cents]) => [t, amount(cents)]));
     if (!w) return;
     const midnight = t => Math.floor((t + KST) / DAY) * DAY - KST, prices = [...asksNow, ...bidsNow].map(p => p[1]), most = Math.max(...prices, amount(1000)) * 1.06, least = Math.min(...prices, most) * .9;
     const start = Math.min(midnight(end) - 29 * DAY, ...[...asksNow, ...bidsNow].map(p => midnight(p[0]))), SPAN = Math.round((midnight(end) - start) / DAY) + 1;   // never less than thirty days
@@ -100,8 +100,9 @@
     if (flags.length === 2 && Math.abs(flags[0][2] - flags[1][2]) < 21) { const mid = (flags[0][2] + flags[1][2]) / 2; flags[0][2] = mid - 10.5; flags[1][2] = mid + 10.5; }
     for (const [side, price, at] of flags) s += `<path class="flag flag--${side}" d="M${edge} ${at}l6 -10H${w}v20H${edge + 6}z"/><text x="${edge + 8}" y="${at}" dy=".35em">${print(price)}</text>`;
     s += `<g class="cursor" visibility="hidden"><path d="M0 ${topY}V${foot}"/><path class="flag" d="M-24 ${foot + 5}h48v20h-48z"/><text y="${h - 7}" text-anchor="middle"></text></g>`;
-    const svg = plane.querySelector('svg'); svg.innerHTML = s; svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.setAttribute('preserveAspectRatio', 'xMidYMin');   // on paper the whole chart becomes smaller
+    const svg = plane.querySelector('svg'); svg.innerHTML = s; svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
     for (const t of plane.querySelectorAll('.price')) if (flags.some(f => Math.abs(f[2] - t.getAttribute('y')) < 18)) t.remove();   // under a flag
+    if (sheet) { svg.style.setProperty('--fs-detail', getComputedStyle($('.desk__reading')).fontSize); return; }
     plane.setAttribute('aria-valuemax', SPAN - 1);
     scale = {right: edge, x, end, start, SPAN, days};
     point(stop);
@@ -333,7 +334,11 @@
     const last = scale.SPAN - 1, at = stop ?? last, to = {ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: last}[e.key];
     if (to !== undefined) { e.preventDefault(); point(Math.min(last, Math.max(0, to))); }
   });
-  new ResizeObserver(chart).observe(plane);
+  new ResizeObserver(() => chart()).observe(plane);
+  document.querySelector('main').addEventListener('press', e => {   // the sheets of the press (js/press.js)
+    const paper = e.detail.querySelector('.desk__plane'), root = el => parseFloat(getComputedStyle(el.ownerDocument.documentElement).fontSize);
+    chart(paper, root(paper) / root(plane));
+  });
 
   /* The engraving: rosettes and a braid of fine lines, the kind that is hard to copy by hand and so marks a security. */
   function engrave() {

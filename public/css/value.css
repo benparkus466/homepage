@@ -198,6 +198,32 @@
 .page .desk__notes p { max-width: none; font: 400 var(--fs-detail)/1.6 var(--font-text); color: var(--muted); }
 .page .desk__notes p + p { margin-block-start: .5rem; }
 
+@media print {
+  .hq-page .page.desk h1:not(#work-title) { font-size: min(3rem, 4.6vw); }
+  .page.desk .desk__plane { height: 14rem; }
+}
+/* On a low sheet the head and the quotations are closer, so that they share it. */
+@media print and (max-height: 52rem) {
+  .page.desk .desk__plate { height: 5rem; }
+  .page.desk .desk__exchange b { font-size: min(1rem, 2.1vw); }
+  .page.desk .desk__exchange span { font-size: min(.75rem, 1.6vw); }
+  .page.desk .desk__exchange { grid-template-columns: repeat(6, minmax(0, 1fr)); margin-block-end: .9rem; }
+  .page.desk .desk__exchange > :nth-child(n) { padding-inline: .2rem; border-inline-start: 1px solid var(--rule-strong); border-block-start: 0; }
+  .page.desk .desk__exchange > :nth-child(6n + 1) { border-inline-start: 0; }
+  .page.desk .desk__exchange > :nth-child(n + 7) { border-block-start: 1px solid var(--rule-strong); }
+  .page.desk .desk__board .desk__table :is(th, td) { padding-block: .16rem; }
+  .page.desk .desk__floor { grid-template: none; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .page.desk :is(.desk__board, .desk__schedule, .desk__ticket) { margin: 0; padding: 0; border: 0; }
+  .page.desk .desk__board { order: -2; }
+  .page.desk .desk__ticket { grid-area: auto; order: -1; }
+}
+@media print and (max-height: 52rem) and (min-width: 62rem) {
+  .page.desk .desk__exchange { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .page.desk .desk__exchange b { font-size: min(1rem, 1.2vw); }
+  .page.desk .desk__exchange > :nth-child(6n + 1):not(:first-child) { border-inline-start: 1px solid var(--rule-strong); }
+  .page.desk .desk__exchange > :nth-child(n + 7) { border-block-start: 0; }
+}
+
 /* A changed price stands in reverse for a moment, as on an electric board. */
 .desk .is-new { animation: desk-new .9s steps(1); }
 @keyframes desk-new { 0%, 60% { background: var(--ink); color: var(--bg); } }
