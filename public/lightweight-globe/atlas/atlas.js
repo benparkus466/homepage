@@ -11,7 +11,7 @@ const SERIF = '"Old Standard TT", "Times New Roman", serif', OPEN = 'italic 700 
 const FACE = {ko: 'Noto Serif KR', ja: 'Noto Serif JP', zh: 'Noto Serif SC', zht: 'Noto Serif TC', ar: 'Noto Naskh Arabic', fa: 'Noto Naskh Arabic', ur: 'Noto Naskh Arabic', he: 'Noto Serif Hebrew', hi: 'Noto Serif Devanagari', ne: 'Noto Serif Devanagari', bn: 'Noto Serif Bengali', th: 'Noto Serif Thai', lo: 'Noto Serif Lao', km: 'Noto Serif Khmer', my: 'Noto Serif Myanmar', ka: 'Noto Serif Georgian', hy: 'Noto Serif Armenian', am: 'Noto Serif Ethiopic', ti: 'Noto Serif Ethiopic', si: 'Noto Serif Sinhala', dz: 'Noto Serif Tibetan', dv: 'Noto Sans Thaana', el: 'GFS Didot'};
 const face = lang => FACE[lang] ? `"${FACE[lang]}", ${SERIF}` : SERIF, JOINED = new Set(['ar', 'fa', 'ur', 'hi', 'ne', 'bn', 'my', 'km', 'si', 'dz', 'dv']), RTL = new Set(['ar', 'fa', 'ur', 'he', 'dv']);
 const caps = (text, lang) => lang === 'ka' ? text : text.toLocaleUpperCase(lang);
-const parts = (text, lang) => { const list = JOINED.has(lang) ? text.split(/( )/) : window.Intl?.Segmenter ? [...new Intl.Segmenter(lang, {granularity: 'grapheme'}).segment(text)].map(s => s.segment) : [...text]; return RTL.has(lang) ? list.reverse() : list; };   // a word is taken apart only where its letters stand apart
+const readers = {}, parts = (text, lang) => { const list = JOINED.has(lang) ? text.split(/( )/) : window.Intl?.Segmenter ? [...(readers[lang] ??= new Intl.Segmenter(lang, {granularity: 'grapheme'})).segment(text)].map(s => s.segment) : [...text]; return RTL.has(lang) ? list.reverse() : list; };   // a word is taken apart only where its letters stand apart
 const $ = q => document.querySelector(q), calm = matchMedia('(prefers-reduced-motion: reduce)');
 const cv = $('#map'), g = cv.getContext('2d', {alpha: false}), rim = Object.assign(document.createElement('canvas'), {ariaHidden: 'true'}), f = rim.getContext('2d'), sketch = new OffscreenCanvas(8, 8), sk = sketch.getContext('2d', {willReadFrequently: true});
 rim.style.pointerEvents = 'none'; cv.after(rim);
@@ -20,9 +20,11 @@ const cart = $('.cartouche'), small = () => innerWidth <= 960;
 // ----- the data: every line is kept once, and a country is a list of lines
 const pack = (a, from = 0) => { const o = new Float32Array(a.length - from); let x = 0, y = 0; for (let i = from; i < a.length; i += 2) { o[i - from] = (x += a[i]) / 100; o[i - from + 1] = (y += a[i + 1]) / 100; } return o; };
 const bounds = list => { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const p of list) for (let i = 0; i < p.length; i += 2) { a = Math.min(a, p[i]); b = Math.max(b, p[i]); c = Math.min(c, p[i + 1]); d = Math.max(d, p[i + 1]); } return {lon: (a + b) / 2, half: (b - a) / 2, low: c, high: d}; };
-const D = await (await fetch('data.json')).json();
+// The letters are awaited along with the data, before anything can be pressed or pulled: a hand on a sheet that has no size yet would lose its place for good
+const [D] = await Promise.all([fetch('data.json').then(r => r.json()), ...[`700 20px ${SERIF}`, `400 20px ${SERIF}`, `italic 400 20px ${SERIF}`, OPEN.replace('%', 20), '400 20px Bevan'].map(s => document.fonts.load(s).catch(() => {}))]);
 const arcs = D.arcs.map(a => { const pts = pack(a, 1); return {land: a[0], pts, ...bounds([pts]), at: new Float32Array(pts.length), stamp: -1, off: 0}; });
-const rings = [], lands = D.countries.map(([name, continent, region, ink, lon, lat, rank, list], id) => { const c = {name, continent, region, ink, lon, lat, rank, id, rings: []}; for (const refs of list) { const r = {refs, ...bounds(refs.map(i => arcs[Math.abs(i) - 1].pts))}; c.rings.push(r); rings.push(r); } c.area = c.rings.reduce((sum, r) => { const y = la => Math.sin(la * RAD) / RAD; let a = 0; for (const i of r.refs) { const p = arcs[Math.abs(i) - 1].pts; let b = 0; for (let k = 2; k < p.length; k += 2) b += p[k - 2] * y(p[k + 1]) - p[k] * y(p[k - 1]); a += i > 0 ? b : -b; } return sum + Math.abs(a / 2); }, 0); return c; });
+const seam = (p, i, j) => Math.abs(p[i]) === 180 && Math.abs(p[j]) === 180 || p[i + 1] === -90 && p[j + 1] === -90;   // the seam of the data at 180°, and the pole drawn as a line, are not coasts
+const rings = [], lands = D.countries.map(([name, continent, region, ink, lon, lat, rank, list], id) => { const c = {name, continent, region, ink, lon, lat, rank, id, rings: []}; for (const refs of list) { const r = {refs, ...bounds(refs.map(i => arcs[Math.abs(i) - 1].pts))}; c.rings.push(r); rings.push(r); } c.seam = c.rings.some(r => r.refs.some(i => { const p = arcs[Math.abs(i) - 1].pts; for (let k = 2; k < p.length; k += 2) if (seam(p, k, k - 2)) return true; })); c.area = c.rings.reduce((sum, r) => { const y = la => Math.sin(la * RAD) / RAD; let a = 0; for (const i of r.refs) { const p = arcs[Math.abs(i) - 1].pts; let b = 0; for (let k = 2; k < p.length; k += 2) b += p[k - 2] * y(p[k + 1]) - p[k] * y(p[k - 1]); a += i > 0 ? b : -b; } return sum + Math.abs(a / 2); }, 0); return c; });
 const lines = list => list.map(a => { const pts = pack(a.at(-1)); return {name: a[0], rank: a[1], lake: a[2], pts, ...bounds([pts])}; });
 const rivers = lines(D.rivers), lakes = lines(D.lakes);
 const seas = D.seas.map(([name, rank, kind, polys]) => ({name: name.replace(/^(North|South) (?=Atlantic|Pacific)/, ''), rank, kind, polys: polys.map(p => { const pts = pack(p); return {pts, ...bounds([pts])}; })}));
@@ -53,36 +55,30 @@ function look() {   // what is on the sheet
 const seen = o => o.high > V.low && o.low < V.high && Math.abs(wrap(o.lon - P.lon)) - o.half < V.half;
 const turn = lon => 360 * Math.round((P.lon - lon) / 360) - P.lon;
 function lay(a, off) { if (a.stamp === frame && a.off === off) return a.at; a.stamp = frame; a.off = off; for (let i = 0; i < a.pts.length; i += 2) { put(a.pts[i] + off, a.pts[i + 1]); a.at[i] = X; a.at[i + 1] = Y; } return a.at; }
-const seam = (p, i, j) => Math.abs(p[i]) === 180 && Math.abs(p[j]) === 180 || p[i + 1] === -90 && p[j + 1] === -90;   // the seam of the data at 180°, and the pole drawn as a line, are not coasts
-function trace(c, r, open) {   // one closed outline of a country, or the pen's way round it
+let span = null;   // how far a line reaches on the sheet, while that is asked
+const widen = (x, y) => { if (x < span[0]) span[0] = x; if (y < span[1]) span[1] = y; if (x > span[2]) span[2] = x; if (y > span[3]) span[3] = y; };
+function trace(c, r, open) {   // one outline of a country, or the pen's way round it. It is not closed: what is filled or cut out closes of itself, and to close it by hand takes longer than to draw it
   const off = turn(r.lon); let first = true;
-  for (const i of r.refs) { const a = arcs[Math.abs(i) - 1], p = lay(a, off), by = i > 0 ? 2 : -2; for (let k = (i > 0 ? 0 : p.length - 2) + (first ? 0 : by); k >= 0 && k < p.length; k += by) first || open && seam(a.pts, k, k - by) ? (c.moveTo(p[k], p[k + 1]), first = false) : c.lineTo(p[k], p[k + 1]); }
-  if (!open) c.closePath();
+  for (const i of r.refs) { const a = arcs[Math.abs(i) - 1], p = lay(a, off), by = i > 0 ? 2 : -2; if (span) for (let k = 0; k < p.length; k += 2) widen(p[k], p[k + 1]); for (let k = (i > 0 ? 0 : p.length - 2) + (first ? 0 : by); k >= 0 && k < p.length; k += by) first || open && seam(a.pts, k, k - by) ? (c.moveTo(p[k], p[k + 1]), first = false) : c.lineTo(p[k], p[k + 1]); }
 }
 function run(c, o, cut = false) {   // an open line
   const off = turn(o.lon), p = o.pts; let pen = false;
-  for (let i = 0; i < p.length; i += 2) { put(p[i] + off, p[i + 1]); pen && !(cut && seam(p, i, i - 2)) ? c.lineTo(X, Y) : c.moveTo(X, Y); pen = true; }
+  if (o.at) { const at = lay(o, off); for (let i = 0; i < p.length; i += 2) { pen && !(cut && seam(p, i, i - 2)) ? c.lineTo(at[i], at[i + 1]) : c.moveTo(at[i], at[i + 1]); pen = true; } }
+  else for (let i = 0; i < p.length; i += 2) { put(p[i] + off, p[i + 1]); if (span) widen(X, Y); pen && !(cut && seam(p, i, i - 2)) ? c.lineTo(X, Y) : c.moveTo(X, Y); pen = true; }
 }
 
 // ----- the drawing
 let strokes = new Float32Array(0), names = [], found = null, era = null, own = false;   // the year of the borders, when it is not today's; whether each name is in its own language
 const pick = (list, size) => list.find(s => s * RAD * P.k >= size) ?? list.at(-1);
 const steps = () => { if (V.pole) return {G: 15, m: 3, R: pick([1, 2, 5, 10], 60)}; const G = pick([1, 2, 5, 10, 15], small() ? 84 : 105); return {G, m: {1: 1 / 6, 2: .5, 5: 1, 10: 2, 15: 3}[G], R: G}; };
-function draw() {
+// Two ways to draw the same sheet. Where it lies still, every letter is drawn at its own angle. While it is moved (quick), the letters are printed from types that were cut once
+function draw(quick) {
   touch(); look();
   g.setTransform(DPR, 0, 0, DPR, 0, 0); g.fillStyle = PAPER; g.fillRect(0, 0, W, H);
   g.save(); g.beginPath(); g.rect(B.x, B.y, B.w, B.h); g.clip(); g.lineJoin = 'round'; g.lineCap = 'butt';
-  const near = P.k * RAD, on = lands.filter(c => c.on = (c.show = c.rings.filter(seen)).length), ground = new Path2D(); on.forEach(c => c.show.forEach(r => trace(ground, r)));
+  const near = P.k * RAD, on = lands.filter(c => c.on = (c.show = c.rings.filter(seen)).length), ground = new Path2D(); on.forEach(c => { c.path = new Path2D(); c.show.forEach(r => trace(c.path, r)); ground.addPath(c.path); });
   // hills
-  const paths = [0, 1, 2, 3].map(() => [new Path2D(), new Path2D()]);
-  for (let i = 0; i < strokes.length; i += 7) {
-    put(wrap(strokes[i + 2] - P.lon), strokes[i + 3]); if (X < B.x - 6 || X > B.x + B.w + 6 || Y < B.y - 6 || Y > B.y + B.h + 6) continue;
-    const mx = X, my = Y, [whole, top] = paths[Math.min(3, strokes[i + 6] * 4 | 0)];
-    put(wrap(strokes[i] - P.lon), strokes[i + 1]); whole.moveTo(X, Y); whole.lineTo(mx, my); top.moveTo(X, Y); top.lineTo(mx, my);
-    put(wrap(strokes[i + 4] - P.lon), strokes[i + 5]); whole.lineTo(X, Y);
-  }
-  g.save(); g.clip(ground, 'evenodd'); g.strokeStyle = '#3c3228';
-  paths.forEach(([whole, top], i) => { g.globalAlpha = .55 + i * .12; g.lineWidth = .42 + i * .13; g.stroke(whole); g.lineWidth = .62 + i * .24; g.stroke(top); }); g.restore();
+  g.save(); g.clip(ground, 'evenodd'); g.strokeStyle = '#3c3228'; hatch(); g.restore();
   // water
   g.strokeStyle = BLUE;
   for (const [low, high, wide] of [[0, 4, 1], [5, 6, .7], [7, 20, .5]]) { g.beginPath(); for (const r of rivers) if (r.rank >= low && r.rank <= Math.min(high, near < 9 ? 4 : near < 15 ? 6 : 20) && seen(r)) run(g, r); g.lineWidth = wide; g.stroke(); }
@@ -99,9 +95,9 @@ function draw() {
   g.globalCompositeOperation = 'multiply';
   const wide = Math.min(13, 6 + near * .2), wash = (p, ink) => { g.strokeStyle = WASH[ink - 1]; g.globalAlpha = .26; g.lineWidth = wide; g.stroke(p); g.globalAlpha = .42; g.lineWidth = wide * .5; g.stroke(p); };
   if (era) { g.save(); g.clip(ground, 'evenodd');   // a state of the past has the coast of today and the borders of its year
-    for (const s of era.states) { s.show = s.rings.filter(seen); if (!s.show.length) continue; g.save(); const p = new Path2D(), e = new Path2D(); s.show.forEach(r => { run(p, r); p.closePath(); }); g.clip(p); for (const a of s.edge) if (seen(a)) run(e, a, true); wash(e, s.ink); g.restore(); }
+    for (const s of era.states) { s.show = s.rings.filter(seen); if (!s.show.length) continue; g.save(); const p = new Path2D(), e = new Path2D(); s.show.forEach(r => run(p, r)); g.clip(p); for (const a of s.edge) if (seen(a)) run(e, a, true); wash(e, s.ink); g.restore(); }
     g.restore(); }
-  else for (const c of on) { g.save(); const p = new Path2D(), e = new Path2D(); c.show.forEach(r => { trace(p, r); trace(e, r, true); }); g.clip(p, 'evenodd'); wash(e, c.ink); g.restore(); }
+  else for (const c of on) { g.save(); let e = c.path; if (c.seam) { e = new Path2D(); c.show.forEach(r => trace(e, r, true)); } g.clip(c.path, 'evenodd'); wash(e, c.ink); g.restore(); }
   g.globalCompositeOperation = 'source-over';
   // coasts and borders
   g.beginPath(); for (const a of arcs) if (!a.land && seen(a)) run(g, a, true); g.strokeStyle = '#26406f'; g.lineWidth = .8; g.stroke();
@@ -111,22 +107,69 @@ function draw() {
   g.setLineDash([]);
   // names
   for (const t of names) if (t.dot) { const [x, y] = to(t.lon, t.lat); g.beginPath(); g.arc(x, y, t.cap ? 2.1 : 1.5, 0, 7); g.fillStyle = t.cap ? INK : PAPER; g.fill(); g.strokeStyle = INK; g.lineWidth = .8; g.stroke(); }
-  g.textBaseline = 'alphabetic'; g.lineJoin = 'round';
-  for (const over of [true, false]) for (const t of names) {
-    if (t.dot) { if (over) { const [x, y] = to(t.lon, t.lat); write(t, t.text, x + t.dx, y + t.dy, 0, t.align); } else { const [x, y] = to(t.lon, t.lat); write(t, t.text, x + t.dx, y + t.dy, 0, t.align, true); } continue; }
-    for (const l of t.letters) { const [x, y] = to(l.lon, l.lat); if (x > B.x - 40 && x < B.x + B.w + 40 && y > B.y - 40 && y < B.y + B.h + 40) write(t, l.ch, x, y, l.turn - lean(l.lon), 'center', !over); }
+  g.textBaseline = 'alphabetic'; g.lineJoin = 'round'; if (quick) cast();
+  for (const ink of [false, true]) for (const t of names) {   // first the paper around the letters, then the letters
+    if (!ink && t.water) continue;
+    if (t.dot) { put(wrap(t.lon - P.lon), t.lat); quick ? print(t.type, X + t.dx, Y + t.dy, 0, ink) : write(g, t, t.text, X + t.dx, Y + t.dy, 0, t.align, ink); continue; }
+    for (const l of t.letters) { put(wrap(l.lon - P.lon), l.lat); if (X > B.x - 40 && X < B.x + B.w + 40 && Y > B.y - 40 && Y < B.y + B.h + 40) quick ? print(l.type, X, Y, l.turn - lean(l.lon), ink) : write(g, t, l.ch, X, Y, l.turn - lean(l.lon), 'center', ink); }
   }
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
   if (found) { const [x, y] = to(found.lon, found.lat); g.beginPath(); g.arc(x, y, 8, 0, 7); g.strokeStyle = '#c22f45'; g.lineWidth = 1.8; g.stroke(); }
   g.restore();
   edge(); if (scaled !== P.k) scales();
 }
-function write(t, text, x, y, angle, align, ink) {   // first the paper around a letter, then the letter
+function write(g, t, text, x, y, angle, align, ink) {
   g.save(); g.translate(x, y); if (angle) g.rotate(angle); g.font = t.font; g.textAlign = align;
   const drop = align === 'center' && !t.dot ? t.size * .34 : 0;
-  if (!ink) { if (!t.water) { g.strokeStyle = PAPER; g.lineWidth = 2.6; g.globalAlpha = .85; g.strokeText(text, 0, drop); } g.restore(); return; }
-  if (t.open) { const d = t.size / 13; g.fillStyle = BLUE; for (let i = 1; i <= 3; i++) g.fillText(text, d * i / 3, drop + d * i / 5); g.fillStyle = PAPER; g.fillText(text, 0, drop); g.strokeStyle = BLUE; g.lineWidth = .7; g.strokeText(text, 0, drop); }
+  if (!ink) { g.strokeStyle = PAPER; g.lineWidth = 2.6; g.globalAlpha = .85; g.strokeText(text, 0, drop); }
+  else if (t.open) { const d = t.size / 13; g.fillStyle = BLUE; for (let i = 1; i <= 3; i++) g.fillText(text, d * i / 3, drop + d * i / 5); g.fillStyle = PAPER; g.fillText(text, 0, drop); g.strokeStyle = BLUE; g.lineWidth = .7; g.strokeText(text, 0, drop); }
   else { g.fillStyle = t.water ? BLUE : INK; g.fillText(text, 0, drop); }
   g.restore();
+}
+
+// ----- the types: each letter, and each name of a town, cut once upright and twice as fine as the sheet, and set at any angle after that
+let tray = null, fine = 1;
+function cast() {
+  if (tray?.of === names && tray.dpr === DPR) return;
+  const WIDE = 4096, q = fine = DPR < 2 ? DPR * 2 : DPR, c = new OffscreenCanvas(WIDE, 8), k = c.getContext('2d'), cut = new Map(), jobs = []; let x = 0, y = 0, tall = 0;
+  const type = (t, text, align) => {
+    const key = `${t.font}|${text}|${t.open ? 1 : t.water ? 2 : t.dot ? align : 0}`; if (cut.has(key)) return cut.get(key);
+    k.font = t.font; k.textAlign = align; const m = k.measureText(text), drop = align === 'center' && !t.dot ? t.size * .34 : 0, edge = 3 + (t.open ? t.size / 13 : 0), l = Math.ceil((m.actualBoundingBoxLeft + edge) * q), r = Math.ceil((m.actualBoundingBoxRight + edge) * q), up = Math.ceil((m.actualBoundingBoxAscent + edge - drop) * q), down = Math.ceil((m.actualBoundingBoxDescent + edge + drop) * q), o = {l, up, w: l + r, h: up + down, at: []};
+    for (const ink of t.water ? [true] : [false, true]) { if (x + o.w > WIDE) { x = 0; y += tall; tall = 0; } o.at[+ink] = [x, y]; jobs.push([t, text, align, ink, x + l, y + up]); x += o.w; tall = Math.max(tall, o.h); }
+    cut.set(key, o); return o;
+  };
+  for (const t of names) if (t.dot) t.type = type(t, t.text, t.align); else for (const l of t.letters) l.type = type(t, l.ch, 'center');
+  c.height = y + tall + 1; k.textBaseline = 'alphabetic'; k.lineJoin = 'round';
+  for (const [t, text, align, ink, a, b] of jobs) { k.setTransform(q, 0, 0, q, a, b); write(k, t, text, 0, 0, 0, align, ink); }
+  tray?.sheet.close(); tray = {of: names, dpr: DPR, sheet: c.transferToImageBitmap()};
+}
+function print(o, x, y, angle, ink) { const at = o.at[+ink], z = DPR / fine, c = Math.cos(angle) * z, s = Math.sin(angle) * z; g.setTransform(c, s, -s, c, x * DPR, y * DPR); g.drawImage(tray.sheet, at[0], at[1], o.w, o.h, -o.l, -o.up, o.w, o.h); }
+
+// ----- the strokes of the hills, gathered in plots. While the sheet is moved a plot is moved as one piece: over so small a piece the bend of the globe is less than a quarter of a pixel
+const PLOT = 128; let plots = [], plotted = null;
+function gather() {
+  const all = new Map(); plotted = {of: strokes, k: P.k, phi: P.phi};
+  for (let i = 0; i < strokes.length; i += 7) {
+    put(wrap(strokes[i + 2] - P.lon), strokes[i + 3]); const mx = X, my = Y, a = Math.floor(mx / PLOT), b = Math.floor(my / PLOT), key = a * 4096 + b; let o = all.get(key);
+    if (!o) { const x = (a + .5) * PLOT, y = (b + .5) * PLOT, h = PLOT / 2; all.set(key, o = {x, y, sides: [from(x - h, y), from(x + h, y), from(x, y - h), from(x, y + h)], paths: [], of: []}); }
+    o.of.push(i); stroke(o.paths, i, mx, my);
+  }
+  plots = [...all.values()];
+}
+function stroke(paths, i, mx, my) {   // one stroke of a hill, from its top to its foot
+  const [whole, top] = paths[Math.min(3, strokes[i + 6] * 4 | 0)] ??= [new Path2D(), new Path2D()];
+  put(wrap(strokes[i] - P.lon), strokes[i + 1]); whole.moveTo(X, Y); whole.lineTo(mx, my); top.moveTo(X, Y); top.lineTo(mx, my);
+  put(wrap(strokes[i + 4] - P.lon), strokes[i + 5]); whole.lineTo(X, Y);
+}
+function hatch() {
+  if (plotted?.of !== strokes || Math.abs(plotted.phi - P.phi) > 4) gather();
+  const z = P.k / plotted.k, reach = PLOT * z, show = [];
+  for (const o of plots) {
+    const [l, r, t, b] = o.sides.map(p => to(...p)), x = (l[0] + r[0] + t[0] + b[0]) / 4, y = (l[1] + r[1] + t[1] + b[1]) / 4, a = (r[0] - l[0]) / PLOT, c = (r[1] - l[1]) / PLOT, d = (b[0] - t[0]) / PLOT, e = (b[1] - t[1]) / PLOT, size = (a * e - c * d) / z / z;
+    if (size > .8 && size < 1.25) { if (x > B.x - reach && x < B.x + B.w + reach && y > B.y - reach && y < B.y + B.h + reach) show.push({z, paths: o.paths, at: [DPR * a, DPR * c, DPR * d, DPR * e, DPR * (x - a * o.x - d * o.y), DPR * (y - c * o.x - e * o.y)]}); }
+    else { const paths = []; for (const i of o.of) { put(wrap(strokes[i + 2] - P.lon), strokes[i + 3]); stroke(paths, i, X, Y); } show.push({z: 1, paths, at: [DPR, 0, 0, DPR, 0, 0]}); }   // where the globe is cut open, behind the pole, a plot has not kept its form
+  }
+  for (let i = 0; i < 4; i++) { g.globalAlpha = .55 + i * .12; for (const [part, wide] of [[0, .42 + i * .13], [1, .62 + i * .24]]) for (const s of show) if (s.paths[i]) { g.setTransform(...s.at); g.lineWidth = wide / s.z; g.stroke(s.paths[i][part]); } }
 }
 
 // ----- the frame
@@ -137,16 +180,21 @@ function along(side, axis, step) {   // where the lines of the globe meet one ed
   for (let s = 4; s <= len + 3.9; s += 4) { const e = Math.min(s, len); let v = at(e); if (!axis) v += Math.round((last - v) / turns) * turns; if (Math.floor(v) !== Math.floor(last) && Math.abs(v - last) < 6) { const up = v > last; for (let q = up ? Math.floor(last) + 1 : Math.floor(last); up ? q <= Math.floor(v) : q > Math.floor(v); q += up ? 1 : -1) out.push([s - 4 + (e - s + 4) * (q - last) / (v - last), q]); } last = v; }
   return {cuts: out, at, len};
 }
-function edge() {
-  f.setTransform(DPR, 0, 0, DPR, 0, 0); f.clearRect(0, 0, W, H);
-  const {G, m} = steps(), {pole} = V, {band, strip, out} = F, box = d => f.strokeRect(B.x - d, B.y - d, B.w + 2 * d, B.h + 2 * d);
-  f.strokeStyle = f.fillStyle = INK;
+const plate = document.createElement('canvas');   // the part of the frame that stays the same for as long as the sheet has its size
+function engrave() {
+  plate.of = B; plate.dpr = DPR; plate.width = rim.width; plate.height = rim.height; const f = plate.getContext('2d'); f.scale(DPR, DPR);
+  const {band, strip, out} = F, box = d => f.strokeRect(B.x - d, B.y - d, B.w + 2 * d, B.h + 2 * d); f.strokeStyle = INK;
   // the tint of the band
   const o = strip + band, x0 = B.x - o, y0 = B.y - o, x1 = B.x + B.w + o, y1 = B.y + B.h + o; f.beginPath(); f.lineWidth = .55;
   for (let x = x0 + 2.5; x < x1; x += 2.5) { const a = Math.min(band, x - x0, x1 - x); f.moveTo(x, y0); f.lineTo(x, y0 + a); f.moveTo(x, y1); f.lineTo(x, y1 - a); }
   for (let y = y0 + 2.5; y < y1; y += 2.5) { const a = Math.min(band, y - y0, y1 - y); f.moveTo(x0, y); f.lineTo(x0 + a, y); f.moveTo(x1, y); f.lineTo(x1 - a, y); }
   f.globalAlpha = .62; f.stroke(); f.globalAlpha = 1;
   f.lineWidth = .8; box(0); box(strip); box(o); f.lineWidth = out > 8 ? 4 : 2.6; box(o + out * .5); f.lineWidth = .7; box(o + out);
+}
+function edge() {
+  if (plate.of !== B || plate.dpr !== DPR) engrave();
+  f.setTransform(1, 0, 0, 1, 0, 0); f.globalCompositeOperation = 'copy'; f.drawImage(plate, 0, 0); f.globalCompositeOperation = 'source-over'; f.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const {G, m} = steps(), {pole} = V, {band, strip} = F;
   // the degrees, black and white in turn
   const top = along('top', 0, G), bottom = along('bottom', 0, G), left = along('left', pole ? 0 : 1, G), right = along('right', pole ? 0 : 1, G);
   const cols = [top, bottom].flatMap(s => [Math.floor(s.at(1)), Math.floor(s.at(s.len - 1))]), rows = [left, right].flatMap(s => [Math.floor(s.at(1)), Math.floor(s.at(s.len - 1))]);
@@ -211,26 +259,29 @@ function title(name, lang = 'en') {
 // ----- the compositor: finds room for every name once the sheet stands still
 const C = 6;
 function region(paint, blocked, rule = 'evenodd') {   // the cells of the sheet that belong to one country or one sea, and how far each is from its edge
-  const w = sketch.width, h = sketch.height; sk.setTransform(1, 0, 0, 1, 0, 0); sk.clearRect(0, 0, w, h); sk.setTransform(1 / C, 0, 0, 1 / C, -B.x / C, -B.y / C); sk.beginPath(); paint(sk); sk.fillStyle = '#000'; sk.fill(rule);
-  const d = sk.getImageData(0, 0, w, h).data, m = new Float32Array(w * h); let count = 0, all = 0;
-  for (let i = 0; i < m.length; i++) if (d[i * 4 + 3] > 120) { all++; if (!blocked?.[i]) { m[i] = 99; count++; } }
+  const w = sketch.width, h = sketch.height; sk.setTransform(1, 0, 0, 1, 0, 0); sk.clearRect(0, 0, w, h); sk.setTransform(1 / C, 0, 0, 1 / C, -B.x / C, -B.y / C); sk.beginPath(); span = [1e9, 1e9, -1e9, -1e9]; paint(sk); sk.fillStyle = '#000'; sk.fill(rule);
+  const cell = (v, from, most) => Math.max(0, Math.min(most, Math.floor((v - from) / C))), left = cell(span[0], B.x, w - 1), right = cell(span[2], B.x, w - 1), up = cell(span[1], B.y, h - 1), down = cell(span[3], B.y, h - 1), wide = right - left + 1; span = null;
+  const d = new Uint32Array(sk.getImageData(left, up, wide, down - up + 1).data.buffer), m = new Float32Array(w * h); let count = 0, all = 0, x0 = w, x1 = 0, y0 = h, y1 = 0;
+  for (let y = up, j = 0; y <= down; y++) for (let x = left, i = y * w + x; x <= right; x++, i++, j++) if (d[j] && d[j] >>> 24 > 120) { all++; if (!blocked?.[i]) { m[i] = 99; count++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; } }
   if (count) { const S = 1.414;
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (!m[i]) continue; m[i] = Math.min(m[i], (x ? m[i - 1] : 0) + 1, (y ? m[i - w] : 0) + 1, (x && y ? m[i - w - 1] : 0) + S, (y && x < w - 1 ? m[i - w + 1] : 0) + S); }
-    for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) { const i = y * w + x; if (!m[i]) continue; m[i] = Math.min(m[i], (x < w - 1 ? m[i + 1] : 0) + 1, (y < h - 1 ? m[i + w] : 0) + 1, (x < w - 1 && y < h - 1 ? m[i + w + 1] : 0) + S, (y < h - 1 && x ? m[i + w - 1] : 0) + S); } }
-  return {m, count, all};
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = y * w + x; if (!m[i]) continue; m[i] = Math.min(m[i], (x ? m[i - 1] : 0) + 1, (y ? m[i - w] : 0) + 1, (x && y ? m[i - w - 1] : 0) + S, (y && x < w - 1 ? m[i - w + 1] : 0) + S); }
+    for (let y = y1; y >= y0; y--) for (let x = x1; x >= x0; x--) { const i = y * w + x; if (!m[i]) continue; m[i] = Math.min(m[i], (x < w - 1 ? m[i + 1] : 0) + 1, (y < h - 1 ? m[i + w] : 0) + 1, (x < w - 1 && y < h - 1 ? m[i + w + 1] : 0) + S, (y < h - 1 && x ? m[i + w - 1] : 0) + S); } }
+  return {m, count, all, x0, x1, y0, y1};
 }
-function fit({m, count}, text, {sizes, font, angles, wide, lang = 'en'}) {   // the largest letters, on the longest line that stays inside
+function fit({m, count, x0, x1, y0, y1}, text, {sizes, font, angles, wide, lang = 'en'}) {   // the largest letters, on the longest line that stays inside
   const w = sketch.width, h = sketch.height, cand = [], every = Math.max(1, Math.round(Math.sqrt(count / 150)));
-  for (let y = 0; y < h; y += every) for (let x = 0; x < w; x += every) if (m[y * w + x] > 1) cand.push([x, y, m[y * w + x]]);
+  for (let y = Math.ceil(y0 / every) * every; y <= y1; y += every) for (let x = Math.ceil(x0 / every) * every; x <= x1; x += every) if (m[y * w + x] > 1) cand.push([x, y, m[y * w + x]]);
   f.save(); f.font = font.replace('%', 100); const list = parts(text, lang), bends = list.length > 2 ? [0, .006, -.006, .014, -.014] : [0], units = list.map(ch => ch === ' ' ? .34 : f.measureText(ch).width / 100); f.restore();
   const need = units.reduce((a, b) => a + b, 0) + .1 * (units.length - 1);
+  const ways = angles.map(deg => [deg, Math.cos(deg * RAD), Math.sin(deg * RAD), Math.abs(deg) * .006]);
   for (const size of sizes) {
-    const r = size * .5 / C + .4, min = need * size / 2 / C, cap = min * wide; let best = null;
+    const r = size * .5 / C + .4, min = need * size / 2 / C, cap = min * wide, least = Math.max(1, Math.ceil(min)), most = Math.floor(cap) / min; let best = null;
+    const out = (cx, cy, c, s, q, v) => { const b = q * v * v, x1 = cx + v * c - b * s | 0, y1 = cy + v * s + b * c | 0, x2 = cx - v * c - b * s | 0, y2 = cy - v * s + b * c | 0; return x1 < 0 || x2 < 0 || y1 < 0 || y2 < 0 || x1 >= w || x2 >= w || y1 >= h || y2 >= h || m[y1 * w + x1] < r || m[y2 * w + x2] < r || v > cap; };
     for (const [cx, cy, d] of cand) { if (d < r) continue;
-      for (const deg of angles) { const c = Math.cos(deg * RAD), s = Math.sin(deg * RAD);
-        for (const q of bends) { let u = 0;
-          for (;;) { const v = u + 1, b = q * v * v, x1 = cx + v * c - b * s | 0, y1 = cy + v * s + b * c | 0, x2 = cx - v * c - b * s | 0, y2 = cy - v * s + b * c | 0; if (x1 < 0 || x2 < 0 || y1 < 0 || y2 < 0 || x1 >= w || x2 >= w || y1 >= h || y2 >= h || m[y1 * w + x1] < r || m[y2 * w + x2] < r || v > cap) break; u = v; }
-          if (u < min) continue; const score = u / min + d * .035 - Math.abs(deg) * .006 - Math.abs(q) * 6; if (!best || score > best.score) best = {score, u, cx, cy, deg, q, c, s}; } } }
+      for (const [deg, c, s, bent] of ways) for (const q of bends) {
+        if (best && most + d * .035 - bent - Math.abs(q) * 6 <= best.score || out(cx, cy, c, s, q, least)) continue;   // it could not be better, or the name does not even fit
+        let u = 0; while (!out(cx, cy, c, s, q, u + 1)) u++;
+        if (u < min) continue; const score = u / min + d * .035 - bent - Math.abs(q) * 6; if (!best || score > best.score) best = {score, u, cx, cy, deg, q, c, s}; } }
     if (!best) continue;
     const {u, cx, cy, deg, q, c, s} = best, gap = (2 * u * C / size - need) / Math.max(1, units.length - 1) + .1, letters = []; let at = -u;
     list.forEach((ch, i) => { const half = units[i] * size / C / 2, v = at + half; at += half * 2 + gap * size / C; if (ch === ' ') return; const x = B.x + (cx + v * c - q * v * v * s) * C, y = B.y + (cy + v * s + q * v * v * c) * C, [lon, lat] = from(x, y); letters.push({ch, lon, lat, x, y, turn: deg * RAD + Math.atan(2 * q * v) + lean(lon)}); });
@@ -277,9 +328,9 @@ function compose() {
   }
   if (era) { const wet = shut.slice(); for (let i = 0; i < wet.length; i++) if (!land.m[i]) wet[i] = 1;
     for (const s of era.states) { s.show = s.rings.filter(seen); if (s.show.reduce((a, r) => a + r.half * 2 * Math.cos((r.low + r.high) / 2 * RAD) * (r.high - r.low), 0) * (near / C) ** 2 < 14) continue;
-      const r = region(k => s.show.forEach(q => { run(k, q); k.closePath(); }), wet, 'nonzero'); if (r.count < 14) continue;
+      const r = region(k => s.show.forEach(q => run(k, q)), wet, 'nonzero'); if (r.count < 14) continue;
       const [text, lang] = own && past[s.name] || [s.name, 'en']; label(r, caps(text, lang), lang, `700 %px ${face(lang)}`); }
-    for (const s of era.peoples) if (seen(s)) { const r = region(k => { run(k, s); k.closePath(); }, wet); if (r.count > 6) label(r, s.name, 'en', `italic 400 %px ${SERIF}`, true); } }   // a people without a state has its name, and no border
+    for (const s of era.peoples) if (seen(s)) { const r = region(k => run(k, s), wet); if (r.count > 6) label(r, s.name, 'en', `italic 400 %px ${SERIF}`, true); } }   // a people without a state has its name, and no border
   // the name of the sheet
   tally.sort((a, b) => b[0] - a[0]); const sum = tally.reduce((a, t) => a + t[0], 0), [much, first] = tally[0] ?? [0], east = P.lon > 55 || P.lon < -30;
   const share = key => { const o = {}; for (const [v, c] of tally) { const k = c.name === 'Russia' && east ? {continent: 'Asia', region: 'Northern Asia'}[key] : c[key]; o[k] = (o[k] ?? 0) + v; } return Object.entries(o).sort((a, b) => b[1] - a[1])[0]; };
@@ -317,14 +368,14 @@ function compose() {
 
 // ----- the hills are drawn beside the page
 const cutter = new Worker('hills.js'); let ready = false, order = 0;
-cutter.onmessage = ({data}) => { if (data.ready) { ready = true; hills(); } else if (data.id === order) { strokes = data.strokes; ask(); } };
+cutter.onmessage = ({data}) => { if (data.ready) { ready = true; hills(); } else if (data.id === order) { strokes = data.strokes; ask(!rest && !fly.stop); } };
 cutter.postMessage({url: new URL('height.webp', location).href});
 const hills = () => ready && B.w && cutter.postMessage({p: {...P, x: P.x - B.x, y: P.y - B.y}, w: B.w, h: B.h, id: ++order});
 
 // ----- moving the sheet
-let asked = 0, rest = 0;
-const ask = () => { asked ||= requestAnimationFrame(() => { asked = 0; draw(); }); };
-const settle = (wait = 160) => { clearTimeout(rest); rest = setTimeout(() => { compose(); hills(); ask(); pole.ariaPressed = String(above()); if (own) letterpress(); if (location.hash !== '#' + where()) history.replaceState(null, '', '#' + where()); }, wait); };
+let asked = 0, rest = 0, idle = 0, still = false;   // `rest` is the clock that runs while the sheet is moved
+const ask = (at = false) => { still = at; asked ||= requestAnimationFrame(() => { asked = 0; draw(!still); if (still) { clearTimeout(idle); idle = setTimeout(() => rest || fly.stop || cast(), 80); } }); };   // the types are cut while nothing moves, ready for the next pull
+const settle = (wait = 160) => { clearTimeout(rest); rest = setTimeout(() => { rest = 0; compose(); hills(); ask(true); pole.ariaPressed = String(above()); if (own) letterpress(); if (location.hash !== '#' + where()) history.replaceState(null, '', '#' + where()); }, wait); };
 const where = () => `${P.lon.toFixed(2)},${P.lat.toFixed(2)},${(P.k * RAD).toFixed(1)}${era ? ',' + era.year : ''}${own ? ',own' : ''}`;
 const least = () => Math.min(B.h / 62, B.w / 50) / RAD, most = 110 / RAD;
 function hold(x, y, lon, lat) {   // brings one place of the ground under one point of the sheet
@@ -353,7 +404,7 @@ cv.onkeydown = e => { const d = 60, m = {ArrowLeft: [-d, 0], ArrowRight: [d, 0],
 function fly(lon, lat, k) {
   fly.stop?.(); k = Math.max(least(), Math.min(most, k)); const a = {...P}, dx = wrap(lon - a.lon), far = Math.hypot(dx * Math.cos(lat * RAD), lat - a.lat) * RAD * Math.min(a.k, k) / Math.hypot(B.w, B.h), dip = Math.min(1.5, Math.log(1 + far)), t0 = performance.now(), time = calm.matches ? 0 : 700 + 420 * dip; let on = true;
   fly.stop = () => { on = false; fly.stop = null; settle(0); };
-  const go = now => { if (!on) return; const t = time ? Math.min(1, (now - t0) / time) : 1, e = t * t * (3 - 2 * t); P.lon = wrap(a.lon + dx * e); P.lat = t < 1 ? a.lat + (lat - a.lat) * e : lat; P.k = Math.max(least(), Math.exp(Math.log(a.k) * (1 - e) + Math.log(k) * e - dip * 4 * e * (1 - e))); draw(); t < 1 ? requestAnimationFrame(go) : fly.stop(); };
+  const go = now => { if (!on) return; const t = time ? Math.min(1, (now - t0) / time) : 1, e = t * t * (3 - 2 * t); P.lon = wrap(a.lon + dx * e); P.lat = t < 1 ? a.lat + (lat - a.lat) * e : lat; P.k = Math.max(least(), Math.exp(Math.log(a.k) * (1 - e) + Math.log(k) * e - dip * 4 * e * (1 - e))); draw(true); t < 1 ? requestAnimationFrame(go) : fly.stop(); };
   requestAnimationFrame(go);
 }
 
@@ -400,7 +451,7 @@ async function letterpress() {   // brings the types that the sheet needs, then 
     if (!types.has(name)) { types.set(name, new Set()); await new Promise(done => { const l = Object.assign(document.createElement('link'), {rel: 'stylesheet', href: `https://fonts.googleapis.com/css2?family=${name.replace(/ /g, '+')}:wght@400;700&display=swap`, onload: done, onerror: done}); document.head.append(l); }); }
     [...text].forEach(ch => types.get(name).add(ch)); await Promise.all([400, 700].map(w => document.fonts.load(`${w} 20px "${name}"`, text))).catch(() => {});
   }));
-  titled = ''; compose(); ask(); letterpress();
+  titled = ''; compose(); ask(!rest && !fly.stop); letterpress();
 }
 const tongue = $('#tongue');
 async function speak(on) { tongue.ariaPressed = String(on); if (on) await tongues(); own = on; titled = ''; settle(0); }
@@ -431,7 +482,6 @@ year.oninput = () => turnTo(YEARS[year.value]);
 const pole = $('#pole'); let before = null;
 const above = () => V.pole > 0 && Math.abs(90 - P.lat) < 12;
 pole.onclick = () => { if (above()) { const b = before ?? [13, 53, B.h / 41 / RAD]; before = null; fly(...b); } else { before = [P.lon, P.lat, P.k]; fly(P.lon, 90, Math.max(least(), Math.min(B.w, B.h) / 58 / RAD)); } };
-await Promise.all([`700 20px ${SERIF}`, `400 20px ${SERIF}`, `italic 400 20px ${SERIF}`, OPEN.replace('%', 20), '400 20px Bevan'].map(s => document.fonts.load(s)));
 { const more = location.hash.slice(1).split(',').slice(3); size(true); if (more.includes('own')) { tongue.ariaPressed = 'true'; await tongues(); own = true; } const y = more.map(Number).find(v => YEARS.includes(v)); if (y) await turnTo(y); }
 touch(); title('Europe'); scales(); compose(); draw(); hills(); if (own) letterpress();
 addEventListener('resize', () => { size(); stand = ''; ask(); settle(80); });
