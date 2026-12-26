@@ -38,7 +38,8 @@
         <ask for price date/>        for = service | ip | goodwill | ownership, price = "USD 1,200", date = YYYYMMDD
                                      (repeatable; the lowest ask for each right is shown). Bids are not written here:
                                      visitors type them on /hq/value/ and the server keeps them (worker/bids.js)
-                                     A <cash> directly inside <catalog> holds the asks for the whole site
+                                     A <cash> directly inside <catalog> holds the asks for the whole site, and one inside
+                                     <book> there the asks for the valuation book itself
       <file href="files/….pdf"/>      optional: the work as a file (path inside public/, or a full URL)
       <listed in="CAT.SUB[.TOPIC]"/> also list the work in another place; it links back to its own page (repeatable)
       <site href="…/"/>              optional: the work is a web page of its own, at public/…/ or at a full URL. A link to the work then
@@ -107,10 +108,10 @@
     <title>Mathematics and Its Applications</title>
     <kind>interactive page</kind>
     <scope>Eighteen uses, a map of the forty-two fields behind them, a web of their theorems, and a small working model for each use.</scope>
-    <site href="maths/" plate="maths" crop="158 50 136 100" line="Which mathematics is used where." line-ko="어느 수학이 어디에 쓰이는가."/>
-    <question>Which mathematics is used where?</question>
-    <answer>A few theories, such as linear algebra and probability, turn up almost everywhere.</answer>
-    <use>For students who ask what a theory is good for.</use>
+    <site href="maths/" plate="maths" crop="158 50 136 100" line="What mathematics leaves out, and where it is used." line-ko="수학은 무엇을 덜어 내고 어디에 쓰이는가."/>
+    <question>How does mathematics get from a medical scan to category theory?</question>
+    <answer>It leaves something out at every step. The less a theory assumes, the more uses it covers.</answer>
+    <use>For students who ask what a theory is good for, and what it rests on.</use>
   </work>
 
   <work id="PROJECTS-INTERACTIVE-20261224-4" status="issued">

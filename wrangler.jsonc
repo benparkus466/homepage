@@ -13,5 +13,7 @@
   },
   // The bids of /hq/value/: one small database that Cloudflare makes on the first deploy.
   "durable_objects": {"bindings": [{"name": "BIDS", "class_name": "Bids"}]},
-  "migrations": [{"tag": "bids-1", "new_sqlite_classes": ["Bids"]}]
+  "migrations": [{"tag": "bids-1", "new_sqlite_classes": ["Bids"]}],
+  // Turnstile, the check on /hq/contact/. The site key is public; its secret TURNSTILE_SECRET is typed in the dashboard only.
+  "vars": {"TURNSTILE_SITE": ""}
 }

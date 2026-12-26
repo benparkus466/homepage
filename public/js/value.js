@@ -1,5 +1,6 @@
 // The valuation book (hq/value/). The asks are ours, from the catalogue; the bids are the visitors', from
-// worker/bids.js. A price that nobody has named is a dash. ?of=WORK-ID in the address chooses the work.
+// worker/bids.js. A price that nobody has named is a dash. ?of=WORK-ID in the address chooses the work (SITE
+// is the whole site, BOOK this book itself), and &for=ownership the right.
 (() => {
   const desk = document.querySelector('.desk');
   if (!desk) return;
@@ -14,7 +15,8 @@
   const asks = Object.fromEntries(lines.map(l => [l.dataset.work, Object.fromEntries(Object.entries(JSON.parse(l.dataset.asks))
     .map(([claim, list]) => [claim, list.map(([day, cents]) => [Date.parse(day + 'T00:00+09:00'), cents]).filter(p => p[0] <= Date.now())]))]));
   let book = {best: {}, count: {}, tape: [], trail: {}, levels: {}, days: {}};
-  let work = lineOf(new URLSearchParams(location.search).get('of'))?.dataset.work ?? 'SITE', letter = 'U', stop = null, scale = null;
+  const address = new URLSearchParams(location.search);
+  let work = lineOf(address.get('of'))?.dataset.work ?? 'SITE', letter = letterOf(address.get('for')) ?? 'U', stop = null, scale = null;
 
   const claim = () => RIGHTS[letter].right, name = () => lineOf(work).dataset.symbol + '.' + letter;
   const known = (list, t) => list.findLast(p => p[0] <= t)?.[1] ?? null;
@@ -43,7 +45,7 @@
     const bid = bidOf(), ask = askOf(), rows = book.levels[claim()] ?? [], all = rows.reduce((n, l) => n + l[1], 0);
     $('.desk__name code').textContent = name();
     $('.desk__name strong').textContent = lineOf(work).querySelector('button').textContent;
-    $('.desk__name p').textContent = RIGHTS[letter].name + '. ' + (work === 'SITE' && RIGHTS[letter].site || RIGHTS[letter].covers);
+    $('.desk__name p').textContent = RIGHTS[letter].name + '. ' + (RIGHTS[letter][work.toLowerCase()] ?? RIGHTS[letter].covers);
     set($('[data-side="bid"]'), bid ? money(bid) : '—');
     set($('[data-side="ask"]'), ask ? money(ask) : '—');
     set($('[data-side="spread"]'), bid && ask ? money(ask - bid) : '—');

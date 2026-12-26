@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Contact Me</title>
+<title>Contact Us</title>
 <meta name="description" content="How to reach us: email, LinkedIn and GitHub.">
 <link rel="canonical" href="https://parkuslabs.com/hq/contact/">
 <link rel="alternate" hreflang="en" href="https://parkuslabs.com/hq/contact/">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Parkus">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="Contact Me">
+<meta property="og:title" content="Contact Us">
 <meta property="og:description" content="How to reach us: email, LinkedIn and GitHub.">
 <meta property="og:url" content="https://parkuslabs.com/hq/contact/">
 <meta name="twitter:card" content="summary">
@@ -24,9 +24,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../css/palette.css?v=f8d17202f506">
-<link rel="stylesheet" href="../../css/style.css?v=c9a734ff8aa9">
+<link rel="stylesheet" href="../../css/style.css?v=8da2a40e30e8">
 <link rel="stylesheet" href="../../css/language-switch.css">
-
+<link rel="stylesheet" href="../../css/contact.css">
 <link rel="stylesheet" href="../../css/ruler.css?v=3b14bfd076e5">
 <link rel="stylesheet" href="../../css/press.css?v=4c7a6893f32b">
 <script>try{(function(v){var c=localStorage.getItem('parkus-inks');if(c&&c.indexOf(v)===0){var s=document.createElement('style');s.id='inks';s.textContent=c.slice(v.length);document.head.append(s)}})('?v=f8d17202f506')}catch(e){}</script>
@@ -61,7 +61,7 @@
 <nav class="ruler" aria-label="Contents" data-side="dtp" data-part="SITE.RULER">
   <div class="ruler__body">
     <svg class="ruler__scale" aria-hidden="true" focusable="false" data-part="SITE.RULER.SCALE"></svg>
-    <ol class="ruler__marks" id="ruler-marks"><li><a class="ruler__mark" href="#contact" data-part="SITE.RULER.MARK-1"><span>Contact</span></a></li></ol>
+    <ol class="ruler__marks" id="ruler-marks"><li><a class="ruler__mark" href="#contact" data-part="SITE.RULER.MARK-1"><span>Contact</span></a></li><li><a class="ruler__mark" href="#talk" data-part="SITE.RULER.MARK-2"><span>Talk to us</span></a></li></ol>
     <span class="ruler__cursor" aria-hidden="true" data-part="SITE.RULER.CURSOR"></span>
     <button class="ruler__open" type="button" aria-expanded="false" aria-controls="ruler-marks" aria-label="Open the contents"></button>
     <div class="ruler__keys">
@@ -84,6 +84,22 @@
     <div><dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/junyoung-park-4a58133b1" rel="me noopener">linkedin.com/in/junyoung-park-4a58133b1</a></dd></div>
     <div><dt>GitHub</dt><dd><a href="https://github.com/benparkus466" rel="me noopener">github.com/benparkus466</a></dd></div>
   </dl>
+
+  <section class="talk" aria-labelledby="talk" data-part="HQ.TALK">
+    <h2 id="talk">Talk to us</h2>
+    <form method="post" action="/api/letters" data-sending="Sending." data-sent="Sent. We can now write to you at" data-human="Wait for the check above, then send again." data-slow="That was quick. Wait a moment and send again." data-full="We cannot take more messages today. Write to us by email." data-form="Fill in every field that is not optional." data-mail="Write an email that we can answer." data-down="The message was not sent. Try again later, or write to us by email.">
+      <label class="talk__field"><span>First name</span><input name="first" autocomplete="given-name" maxlength="80" required></label>
+      <label class="talk__field"><span>Last name</span><input name="last" autocomplete="family-name" maxlength="80" required></label>
+      <label class="talk__field"><span>Work email</span><input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+      <label class="talk__field"><span>Organization</span><input name="organization" autocomplete="organization" maxlength="120" required></label>
+      <label class="talk__field talk__field--wide"><span>Organization website <small>(optional)</small></span><input name="website" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" maxlength="200"></label>
+      <label class="talk__field talk__field--wide"><span>What are you working on?</span><textarea name="about" rows="1" maxlength="4000" required></textarea></label>
+      <label class="talk__trap" aria-hidden="true"><span>Fax</span><input name="fax" tabindex="-1" autocomplete="off"></label>
+      <div class="talk__check"></div>
+      <button class="btn" type="submit">Send</button>
+      <p class="talk__note" role="status">Only we read this, and only to answer you. To have it deleted, write to us by email.</p>
+    </form>
+  </section>
 </main>
 <footer class="foot" data-part="SITE.FOOTER">
   <nav class="foot__map" aria-label="Site map" data-part="SITE.FOOTER.MAP"><div class="foot__col" data-cat="PROJECTS"><h2><a href="../../1co/" data-name="Projects"><svg class="foot__shape" viewBox="0 0 100 86.6025" aria-hidden="true" focusable="false"><polygon points="50,0 100,86.6025 0,86.6025"/></svg>Projects</a></h2><ul><li><a href="../../1co/#PROJECTS.ECONOMICS">Economics</a></li><li><a href="../../1co/#PROJECTS.APPLIEDAI">Applicative AI</a></li><li><a href="../../1co/#PROJECTS.STRATEGY">Business Strategies</a></li><li><a href="../../1co/#PROJECTS.INTERACTIVE">Interactive pages</a></li></ul></div><div class="foot__col" data-cat="ESSAYS"><h2><a href="../../2co/" data-name="Essays"><svg class="foot__shape" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="50"/></svg>Essays</a></h2><ul><li><a href="../../2co/#ESSAYS.POSTAGI">Post-AGI World</a></li><li><a href="../../2co/#ESSAYS.PHILOSOPHY">Philosophy</a></li><li><a href="../../2co/#ESSAYS.AIGENERATED">AI essay experiment</a></li></ul></div><div class="foot__col" data-cat="MISC"><h2><a href="../../3co/" data-name="Miscellany"><svg class="foot__shape" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect width="100" height="100"/></svg>Miscellany</a></h2><ul><li><a href="../../3co/#MISC.PROSE">Prose</a></li><li><a href="../../3co/#MISC.POEMS">Poems</a></li><li><a href="../../3co/#MISC.NOVELS">Novels</a></li></ul></div><div class="foot__col foot__col--site"><h2><a href="../../hq/home/">HQ</a></h2><ul><li><a href="../../hq/index/">Index</a></li><li><a href="../../hq/wiki/">Wiki</a></li><li><a href="../../hq/contact/">Contact</a></li><li><a href="../../hq/cv/">CV</a></li><li><a href="../../hq/value/">Valuation book</a></li><li><a href="../../hq/archives/">Archives</a></li><li><a href="../../hq/rules/">Rules</a></li><li><a href="../../hq/design/">Design philosophy</a></li></ul></div><div class="foot__col foot__col--elsewhere"><h2>Elsewhere</h2><ul><li><a href="https://github.com/benparkus466" rel="me noopener">GitHub <span aria-hidden="true">↗</span></a></li><li><a href="https://www.linkedin.com/in/junyoung-park-4a58133b1" rel="me noopener">LinkedIn <span aria-hidden="true">↗</span></a></li></ul></div></nav>
@@ -93,7 +109,8 @@
   </div>
 </footer>
 <script src="../../js/inks.js?v=4c35e72794e7"></script>
-<script src="../../js/catalog.js?v=1b8873e00abd"></script>
+<script src="../../js/catalog.js?v=baf8feb1039b"></script>
+<script src="../../js/contact.js"></script>
 <script src="../../js/switches.js?v=785699ff4446"></script>
 <script src="../../js/ruler.js?v=30b529f5fa51"></script>
 <script src="../../js/press.js?v=1a532de1728e"></script>

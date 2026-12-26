@@ -258,13 +258,10 @@ body[data-cat] .catalogue-page > .bar { height: 3px; background: var(--company-c
 .quotes:is(:hover, :focus-visible) > span { text-decoration-color: var(--ink); }
 .page .quotes__source { margin: .1rem 0 0; font: 400 var(--fs-detail)/1.45 var(--font-text); }
 .quotes__source a { color: var(--muted); }
-/* The line under a project that quotes it and leads to its place in the valuation book. */
-.worth { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1.5rem; padding-block: .4rem; border-block-start: 1px solid var(--rule-strong); color: var(--ink); text-decoration: none; }
-.worth span + span { color: var(--muted); }
-.worth :is(b, i) { font-style: normal; font-weight: 500; }
-.worth i { color: var(--ink); }
-.worth i + i, .worth b { margin-inline-end: .5rem; }
-.worth:is(:hover, :focus-visible) span:first-child { text-decoration: underline; text-underline-offset: .25em; }
+/* The bid and the ask under a project. They lead to its place in the valuation book. */
+.worth { display: flex; flex-wrap: wrap; gap: 0 2.5rem; padding-block: .4rem; border-block-start: 1px solid var(--rule-strong); color: var(--muted); text-decoration: none; }
+.worth i { margin-inline-start: .5rem; font-style: normal; font-weight: 500; color: var(--ink); }
+.worth:is(:hover, :focus-visible) i { text-decoration: underline; text-underline-offset: .25em; }
 @media (max-width: 30rem) { .quotes { grid-template-columns: minmax(0, 1fr); } }
 /* The names of the parts, shown with ?names (js/names.js). */
 .names { position: absolute; inset: 0 0 auto; z-index: 60; overflow: clip; pointer-events: none; }
@@ -319,6 +316,9 @@ body[data-cat] .catalogue-page > .bar { height: 3px; background: var(--company-c
   background-attachment: local;
   overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-padding-inline: 2.25rem;
 }
+.shelf__row.is-long { cursor: grab; user-select: none; }
+.shelf__row.is-moving { scroll-snap-type: none; }   /* pulled by a mouse, see js/catalog.js */
+.shelf__row.is-held, .shelf__row.is-held * { cursor: grabbing; }
 .shelf__empty { margin: 0; padding-top: 2.5rem; padding-inline: 2.25rem; font-style: italic; color: var(--muted); }
 .shelf__empty::after { content: ''; display: block; height: 2rem; }
 .book { position: relative; flex: none; width: 10.5rem; scroll-snap-align: start; perspective: 56rem; }

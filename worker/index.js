@@ -1,5 +1,6 @@
-// The price relay for /1co/fx/ and /ko/1co/fx/, and the bids of /hq/value/ (bids.js). Every other address is a static file in public/.
+// The price relay for /1co/fx/ and /ko/1co/fx/, the bids of /hq/value/ (bids.js), and the messages of /hq/contact/ (letters.js). Every other address is a static file in public/.
 import {bids} from './bids.js';
+import {letters} from './letters.js';
 export {Bids} from './bids.js';
 // Readers never reach the sources: each answer is kept for a set time and shared by everyone.
 const MINUTE = 55, DAY = 86400;
@@ -368,6 +369,10 @@ export default {
     if (pathname === '/api/bids') {
       try { return await bids(request, env); }
       catch (e) { console.error(pathname, e.message); return Response.json({error: 'The book cannot be reached for the moment.'}, {status: 503, headers: {'Cache-Control': 'no-store'}}); }
+    }
+    if (pathname === '/api/letters') {
+      try { return await letters(request, env); }
+      catch (e) { console.error(pathname, e.message); return Response.json({error: 'down'}, {status: 503, headers: {'Cache-Control': 'no-store'}}); }
     }
     const answer = Object.hasOwn(ANSWERS, pathname) && ANSWERS[pathname];
     if (!answer) return pathname.startsWith('/api/') ? new Response('Not found', {status: 404}) : env.ASSETS.fetch(request);

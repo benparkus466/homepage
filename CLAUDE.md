@@ -33,7 +33,7 @@ FRONT PAGE (front matter)  parkuslabs.com          → 인터랙티브 대문(3�
 WIKI       /wiki/      개념 용어집 (예전 concepts.html → _redirects로 /wiki/ 301)
 INDEX      /index/     모든 작품 트리 + 검색 + 카테고리 필터 ("find articles"). 보관본은 빠짐
 ARCHIVES   /archive/   사이트의 예전 버전들 — 푸터 '사이트' 열에만 링크(2026-11-30 사용자 결정. 상단 메뉴·Index에는 없음). noindex(_headers + meta)는 유지
-CONTACT    /contact/   이메일·LinkedIn·GitHub
+CONTACT    /contact/   이메일·LinkedIn·GitHub, 문의 양식 Talk to us(worker/letters.js가 받아 저장)
 CV         /recruiters/  상단 바 맨 오른쪽 검은 버튼. 맨 위 "CV PDF" 원클릭 버튼(cv/cv.pdf) + 포트폴리오 책장. /cv/ → /recruiters/ 301
 KO         /ko/        한국어판: 대문·색인·위키·연락처·채용 페이지만. 작품은 원문 그대로(번역 안 함).
                        최상위 카테고리만 한국어 이름(2026-11-30 사용자 결정): Projects=실증, Essays=이론, Miscellany=문학
@@ -141,7 +141,7 @@ index.html              첫 화면 = 인터랙티브 대문(3판) → Welcome(#w
 index/index.html        INDEX: 검색 + 카테고리 칩 + 트리(카테고리›하위›topic)
 wiki/index.html         WIKI: 개념 용어집
 archive/index.html      ARCHIVES: 보관본 목록
-contact/index.html      CONTACT (자리표시자)
+contact/index.html      CONTACT, 문의 양식(css/contact.css, js/contact.js)
 recruiters/index.html   채용 담당자 페이지: CV PDF 원클릭 버튼 + 포트폴리오 책장
 cv/cv.pdf               CV (2026-11-30 "Resume demo" 판을 넣음 — "[Month Year]" 자리표시자가 남아 있으니 배포 전 교체)
 ko/…                    한국어판 (위 '사이트 구성')

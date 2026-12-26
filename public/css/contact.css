@@ -1,0 +1,20 @@
+/* Talk to us, the form on hq/contact/. Labels are details, what the visitor writes is text on a line. */
+.talk { max-width: 56rem; margin-top: 3.5rem; }
+.talk form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 2.5rem; margin-top: 1.4rem; }
+.talk__field { display: grid; grid-template-rows: auto 1fr; gap: .3rem; cursor: text; }
+.talk__field > span { font: 500 var(--fs-detail)/1.45 var(--mono); text-transform: uppercase; color: var(--faint); }
+.talk__field small { font-size: inherit; font-weight: 400; text-transform: none; }
+.talk__field :is(input, textarea) { width: 100%; min-width: 0; padding: .3rem 0 .45rem; border: 0; border-bottom: 1px solid var(--rule-strong); border-radius: 0; background: none; line-height: 1.5; outline: 0; }
+.talk__field textarea { min-height: 2.6rem; max-height: 22rem; resize: none; field-sizing: content; }
+.talk__field:hover :is(input, textarea) { border-color: var(--ink); }
+.talk__field :is(input, textarea):focus { border-color: var(--ink); box-shadow: 0 1px var(--ink); }
+.talk.was-sent .talk__field :is(input, textarea):invalid { border-color: var(--alert); box-shadow: 0 1px var(--alert); }
+.talk__field--wide, .talk__check, .talk__note { grid-column: 1 / -1; }
+.talk__trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }   /* for machines: nobody sees it */
+.talk__check:empty { display: none; }
+.talk .btn { justify-self: start; padding: .7rem 1.6rem; border-color: var(--ink); }
+.talk .btn:is(:hover, :focus-visible) { background: var(--ink); color: var(--bg); }
+.talk .btn:disabled { border-color: var(--rule-strong); background: none; color: var(--faint); cursor: default; }
+.page .talk__note { margin: 0; color: var(--muted); }
+@media (max-width: 41rem) { .talk form { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; } }
+@media print { .talk { display: none; } }

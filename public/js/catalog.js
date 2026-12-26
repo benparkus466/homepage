@@ -159,19 +159,55 @@
   var cells = document.querySelectorAll('[data-bids]');
   if (cells.length) fetch('/api/bids').then(function (r) { return r.json(); }).then(function (book) {
     var names = { service: 'Usage License', ip: 'IP License (Derivative)', goodwill: 'Brand &amp; Endorsement', ownership: 'Outright Assignment' };
-    var letters = { service: 'U', ip: 'D', goodwill: 'B', ownership: 'A' };
     each(cells, function (cell) {
       var bids = book.best[cell.getAttribute('data-bids')] || {}, known = Object.keys(names).filter(function (k) { return bids[k]; });
       if (cell.classList.contains('worth')) {   // the line under a project: the right that has an ask, or else the first with a bid
-        var right = cell.getAttribute('data-right') || known[0], symbol = cell.querySelector('b');
+        var right = cell.getAttribute('data-right') || known[0];
         if (!bids[right]) return;
-        symbol.textContent = symbol.textContent.slice(0, -1) + letters[right];
+        if (!cell.hasAttribute('data-right')) cell.href += '&for=' + right;
         cell.querySelector('[data-side="bid"]').textContent = (bids[right] / 100).toLocaleString('en-US', { minimumFractionDigits: 2 });
       } else if (known.length) cell.innerHTML = known.map(function (k) {
         return 'USD ' + (bids[k] / 100).toLocaleString('en-US', { minimumFractionDigits: bids[k] % 100 ? 2 : 0 }) + ' <small>' + names[k] + '</small>';
       }).join(', ');
     });
   }).catch(function () {});
+
+  /* ---------- the bookshelf: a mouse takes hold of it anywhere, on a book too, and pulls. A finger scrolls it anyway ---------- */
+  each(document.querySelectorAll('.shelf__row'), function (row) {
+    var held = null, rest = 0, still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function room() { row.classList.toggle('is-long', row.scrollWidth > row.clientWidth + 1); }
+    function settle() { clearTimeout(rest); row.classList.remove('is-moving'); }
+    new ResizeObserver(room).observe(row);
+    row.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    row.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'touch' || e.button || e.offsetY > row.clientHeight && e.target === row) return;   // the scroll bar has its own hand
+      held = { x: e.clientX, left: row.scrollLeft, id: e.pointerId, moved: false, trail: [[e.timeStamp, e.clientX]] };
+    });
+    row.addEventListener('pointermove', function (e) {
+      if (!held || !held.moved && Math.abs(e.clientX - held.x) < 5) return;
+      if (!held.moved) { held.moved = true; settle(); row.setPointerCapture(held.id); row.classList.add('is-held', 'is-moving'); }
+      row.scrollLeft = held.left - (e.clientX - held.x);
+      held.trail.push([e.timeStamp, e.clientX]);
+      while (held.trail.length > 2 && e.timeStamp - held.trail[0][0] > 90) held.trail.shift();
+    });
+    function drop(e) {
+      if (!held) return;
+      var was = held;
+      setTimeout(function () { held = null; });   // the click of this pull comes first
+      if (!was.moved) return;
+      row.classList.remove('is-held');
+      // It runs on a little, and stops with a book at the edge.
+      var first = was.trail[0], fast = e.timeStamp - first[0] < 140 ? (first[1] - e.clientX) / Math.max(e.timeStamp - first[0], 16) : 0;
+      var end = row.scrollWidth - row.clientWidth, aim = Math.min(Math.max(row.scrollLeft + fast * 260, 0), end), edge = row.firstElementChild.offsetLeft, to = end;
+      each(row.children, function (book) { var at = Math.min(book.offsetLeft - edge, end); if (Math.abs(at - aim) < Math.abs(to - aim)) to = at; });
+      row.scrollTo({ left: to, behavior: still.matches ? 'instant' : 'smooth' });
+      rest = setTimeout(settle, 700);
+    }
+    row.addEventListener('pointerup', drop);
+    row.addEventListener('pointercancel', drop);
+    row.addEventListener('scrollend', function () { if (!held) settle(); });
+    row.addEventListener('click', function (e) { if (held && held.moved) { e.preventDefault(); e.stopPropagation(); } }, true);
+  });
 
   /* ---------- language switch: slide the knob, then go to the other language's page ---------- */
   each(document.querySelectorAll('a.langswitch'), function (sw) {

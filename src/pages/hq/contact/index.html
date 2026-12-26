@@ -1,7 +1,9 @@
 ---
-title: Contact Me
+title: Contact Us
 description: How to reach us: email, LinkedIn and GitHub.
 current: contact
+styles: contact
+scripts: catalog contact
 ---
 <main class="page">
   <h1>Contact</h1>
@@ -11,4 +13,20 @@ current: contact
     <div><dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/junyoung-park-4a58133b1" rel="me noopener">linkedin.com/in/junyoung-park-4a58133b1</a></dd></div>
     <div><dt>GitHub</dt><dd><a href="https://github.com/benparkus466" rel="me noopener">github.com/benparkus466</a></dd></div>
   </dl>
+
+  <section class="talk" aria-labelledby="talk">
+    <h2 id="talk">Talk to us</h2>
+    <form method="post" action="/api/letters" data-sending="Sending." data-sent="Sent. We can now write to you at" data-human="Wait for the check above, then send again." data-slow="That was quick. Wait a moment and send again." data-full="We cannot take more messages today. Write to us by email." data-form="Fill in every field that is not optional." data-mail="Write an email that we can answer." data-down="The message was not sent. Try again later, or write to us by email.">
+      <label class="talk__field"><span>First name</span><input name="first" autocomplete="given-name" maxlength="80" required></label>
+      <label class="talk__field"><span>Last name</span><input name="last" autocomplete="family-name" maxlength="80" required></label>
+      <label class="talk__field"><span>Work email</span><input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+      <label class="talk__field"><span>Organization</span><input name="organization" autocomplete="organization" maxlength="120" required></label>
+      <label class="talk__field talk__field--wide"><span>Organization website <small>(optional)</small></span><input name="website" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" maxlength="200"></label>
+      <label class="talk__field talk__field--wide"><span>What are you working on?</span><textarea name="about" rows="1" maxlength="4000" required></textarea></label>
+      <label class="talk__trap" aria-hidden="true"><span>Fax</span><input name="fax" tabindex="-1" autocomplete="off"></label>
+      <div class="talk__check"></div>
+      <button class="btn" type="submit">Send</button>
+      <p class="talk__note" role="status">Only we read this, and only to answer you. To have it deleted, write to us by email.</p>
+    </form>
+  </section>
 </main>

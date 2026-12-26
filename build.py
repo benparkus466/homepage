@@ -51,7 +51,7 @@ Markup that the build fills in (inside a page's content):
     <pv-note ref="note-id"></pv-note>       a validated note from src/notes/<note-id>.xml
     <b data-meta="updated|count" [data-shelf]></b>
     <pv-parts></pv-parts>                   the names of the parts of the site, from src/parts.xml
-    <pv-worth of="WORK-ID"></pv-worth>   the line under a project that quotes it and leads to the valuation book
+    <pv-worth of="WORK-ID"></pv-worth>   the bid and the ask under a project; they lead to the valuation book
     <pv-rights></pv-rights>  <pv-desk></pv-desk>  <pv-schedule></pv-schedule>   the rights, the lines and the assets of the valuation book (hq/value/)
 
 The names in src/parts.xml also go onto the pages: every part gets data-part="NAME" (see that file).
@@ -91,11 +91,12 @@ RIGHTS = {   # what a quote is for: <ask for="service" …/> in catalog.xml
     'service': ('Usage License', 'Use the page as it is, in a class, a talk, a company or a product.'),
     'ip': ('IP License (Derivative)', 'Copy, change and republish the text, the code or the design.'),
     'goodwill': ('Brand & Endorsement', 'Use the Parkus name in a link, an introduction or a joint project.'),
-    'ownership': ('Outright Assignment', 'All rights in this work pass to the buyer.', 'All rights in the site, with its name and its domain, pass to the buyer.'),
+    'ownership': ('Outright Assignment', 'All rights in this work pass to the buyer.', 'All rights in the site, with its name and its domain, pass to the buyer.',
+                  'All rights in this book, its page and its program, pass to the buyer. The bids and the emails of the bidders do not.'),
 }
 RIGHT_TABS = {'service': 'Usage', 'ip': 'Derivative', 'goodwill': 'Brand', 'ownership': 'Assignment'}   # its first letter follows the symbol: WALK.U
 SYMBOLS = {   # the short names on the quotation board of hq/value/
-    'SITE': 'PRKS', 'PROJECTS-INTERACTIVE-20261224-1': 'GLOB', 'PROJECTS-INTERACTIVE-20261224-2': 'BLVS', 'PROJECTS-INTERACTIVE-20261224-3': 'MATH',
+    'SITE': 'PRKS', 'BOOK': 'BOOK', 'PROJECTS-INTERACTIVE-20261224-1': 'GLOB', 'PROJECTS-INTERACTIVE-20261224-2': 'BLVS', 'PROJECTS-INTERACTIVE-20261224-3': 'MATH',
     'PROJECTS-INTERACTIVE-20261224-4': 'WALK', 'PROJECTS-INTERACTIVE-20261224-5': 'PHIL', 'PROJECTS-INTERACTIVE-20261224-6': 'LANG',
     'PROJECTS-INTERACTIVE-20261224-7': 'BACH', 'PROJECTS-INTERACTIVE-20261224-8': 'FXSP', 'PROJECTS-INTERACTIVE-20261213': 'PRSS', 'ESSAYS-PHILOSOPHY-20261130': 'GOOD', 'ESSAYS-PHILOSOPHY-20261220': 'VPMS',
     'ESSAYS-AIGENERATED-20261210': 'AIEX',
@@ -123,7 +124,7 @@ def text(el, tag):
 def quotes(el, where):
     """The asks in an element's <cash>, each {for, price, value, date}. Bids are typed on hq/value/ and kept by worker/bids.js."""
     out = []
-    cash = el.find('cash')
+    cash = el.find('cash') if el is not None else None
     for q in (cash if cash is not None else ()):
         m = PRICE_RE.match(q.get('price', ''))
         if q.tag != 'ask' or q.get('for') not in RIGHTS or not m or not re.match(r'^\d{8}$', q.get('date', '')):
@@ -141,7 +142,7 @@ def load_catalog():
         errors.append('catalog.xml is not well-formed XML: %s' % e)
         return None
     M = {'updated': root.get('updated', ''), 'author': root.get('author', 'Parkus'),
-         'cats': [], 'cat': {}, 'works': [], 'work': {}, 'concepts': {}, 'concept_list': [], 'cash': quotes(root, 'the whole site')}
+         'cats': [], 'cat': {}, 'works': [], 'work': {}, 'concepts': {}, 'concept_list': [], 'cash': quotes(root, 'the whole site'), 'book': quotes(root.find('book'), 'the valuation book')}
 
     for i, c in enumerate(root.findall('category')):
         cat = {'code': c.get('code'), 'title': c.get('title'), 'title_ko': c.get('title-ko', ''), 'shelf': c.get('shelf', 'work'),
@@ -439,17 +440,17 @@ class Renderer:
         return ', '.join('%s <small>%s</small>' % (esc(q['price']), esc(RIGHTS[right][0])) for right, q in self.asks(cash).items()) or self.T['no_ask']
 
     def worth(self, wid):
-        """<pv-worth of="WORK-ID">: one line under a project on /1co/, which is also the way to its place in the valuation book. It
-        quotes the first right that has an ask. js/catalog.js writes the bid, and without an ask quotes the first right that has one."""
+        """<pv-worth of="WORK-ID">: the bid and the ask under a project on /1co/, and nothing else. A click opens them in the valuation book.
+        They are for the first right that has an ask. js/catalog.js writes the bid, and without an ask takes the first right that has one."""
         w = self.M['work'].get(wid)
         if not w or w['in']:
             errors.append('<pv-worth of="%s">: this ID is not a work in catalog.xml that stands in the valuation book' % wid)
             return ''
         asks = self.asks(w['cash'])
         right = next((r for r in RIGHTS if r in asks), None)
-        return ('<a class="worth" href="%s?of=%s" data-bids="%s"%s><span>%s</span><span><b>%s.%s</b> %s <i data-side="bid">—</i> %s <i data-side="ask">%s</i></span></a>' % (
-            self.url('hq/value/index.html'), wid, wid, ' data-right="%s"' % right if right else '', self.T['value'],
-            SYMBOLS.get(wid, ''), RIGHT_TABS[right or 'service'][0], self.T['bid'], self.T['ask'], format(asks[right]['value'], ',.2f') if right else '—'))
+        return ('<a class="worth" href="%s?of=%s%s" data-bids="%s"%s aria-description="%s"><span>%s <i data-side="bid">—</i></span> <span>%s <i data-side="ask">%s</i></span></a>' % (
+            self.url('hq/value/index.html'), wid, '&amp;for=' + right if right else '', wid, ' data-right="%s"' % right if right else '', self.T['value'],
+            self.T['bid'], self.T['ask'], format(asks[right]['value'], ',.2f') if right else '—'))
 
     def whats(self, w):
         T = self.T
@@ -465,11 +466,12 @@ class Renderer:
     # ----- the valuation book (hq/value/): its lines and asks come from the catalogue, the bids from worker/bids.js
     def desk_rights(self):
         return ''.join('<button type="button" data-letter="%s" data-right="%s" data-name="%s" data-covers="%s"%s>%s</button>' % (
-            RIGHT_TABS[right][0], right, esc(name), esc(covers), ' data-site="%s"' % esc(site[0]) if site else '', RIGHT_TABS[right])
-            for right, (name, covers, *site) in RIGHTS.items())
+            RIGHT_TABS[right][0], right, esc(name), esc(covers), ' data-site="%s" data-book="%s"' % tuple(map(esc, own)) if own else '', RIGHT_TABS[right])
+            for right, (name, covers, *own) in RIGHTS.items())
 
     def desk_rows(self):
-        lines = [('SITE', 'Parkus Labs (Entire Site)', 'en', self.M['cash'])] + [(w['id'], w['title'], w['lang'], w['cash']) for w in self.priced()]
+        # the book is an asset too, so it stands in itself
+        lines = [('SITE', 'Parkus Labs (Entire Site)', 'en', self.M['cash']), ('BOOK', 'Valuation Book', 'en', self.M['book'])] + [(w['id'], w['title'], w['lang'], w['cash']) for w in self.priced()]
         for wid, *_ in lines:
             if wid not in SYMBOLS:
                 errors.append('build.py: SYMBOLS has no short name for %s, which the valuation book needs' % wid)

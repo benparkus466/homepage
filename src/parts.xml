@@ -77,8 +77,8 @@
     <part id="PAGES" class="project-pages" say="인터랙티브 페이지">The interactive pages, each with its plate. They support the essays.</part>
     <part id="PLATE" numbered="yes" class="plate" say="판화">A drawing in one ink, made by src/plates/draw.py.</part>
     <part id="TOOLS" class="project-tools" say="도구 칸">The interactive projects at the top of Projects.</part>
-    <part id="WORTH" numbered="yes" class="worth" say="시세 줄">The line under a project: its bid and its ask. It leads to the valuation book.</part>
-    <part id="SHELF" class="shelf__row" say="책장">The works as books.
+    <part id="WORTH" numbered="yes" class="worth" say="시세 줄">The bid and the ask under a project, and nothing else. They lead to the valuation book.</part>
+    <part id="SHELF" class="shelf__row" say="책장">The works as books. A mouse pulls it from any place on it.
       <part id="BOOK" numbered="yes" class="book" say="책">One work, newest first.</part>
     </part>
   </page>
@@ -98,6 +98,7 @@
   <page id="HQ" title="HQ" say="본부">
     <part id="DOORS" class="hq-links" say="본부 문">The links to the pages of HQ.</part>
     <part id="RECENT" class="recent-works" say="최근 글">The five newest works.</part>
+    <part id="TALK" class="talk" say="문의 양식">The form on Contact, for a message to us.</part>
     <part id="SUBJECTS" class="subject-grid" say="주제 색인">Every subject, by company.</part>
   </page>
   <page id="VALUE" title="Valuation book" say="가격 페이지">
