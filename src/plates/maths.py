@@ -1,4 +1,4 @@
-"""The plate of Mathematics at Work: ∀⊥ ⇔ ∃⊥ ∎. A contradiction holds of everything if and only if it holds
+"""The plate of Mathematics and Its Applications: ∀⊥ ⇔ ∃⊥ ∎. A contradiction holds of everything if and only if it holds
 of something: where there is anything at all, both sides are false. The variables are left out.
 The signs are cut like letters in stone, with the light from the upper left, and printed in the site's sine wave: the ground is the
 tile of 8 x 4 px, the signs have the same wave at half the size, and the tone is the weight of the line.

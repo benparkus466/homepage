@@ -73,7 +73,8 @@ input[type=range]{display:block;width:100%;height:26px;margin:2px 0 0;accent-col
 #say{font-size:20px;line-height:1.4;margin:18px 0 0;min-height:2.8em}#say b{font-family:var(--mono);font-weight:500}#say sup{font-size:.65em;line-height:0}
 footer{padding-top:100px}footer h2{font-size:20px;margin:0 0 10px}footer p{max-width:740px;font-size:15px;color:#444;margin:0 0 34px}
 #refs{list-style:none;margin:0;padding:0;max-width:1320px;columns:2;column-gap:60px;font-size:14px;line-height:1.45;color:var(--soft)}#refs li{break-inside:avoid;margin-bottom:9px}
-@media(max-width:1700px){#way{min-height:216px}#map{max-height:max(calc(100vh - 398px),460px)}#web>header{height:196px}main{grid-template-columns:minmax(0,340px) minmax(0,1fr)}#uses{grid-column:1/-1;flex-flow:row wrap;gap:2px 20px}}
+@media(max-width:1700px){#fields>header{min-height:132px}#way{min-height:216px}#map{max-height:max(calc(100vh - 419px),460px)}#web>header{height:196px}main{grid-template-columns:minmax(0,340px) minmax(0,1fr)}#uses{grid-column:1/-1;flex-flow:row wrap;gap:2px 20px}}
+@media(max-width:1250px){#fields>header{display:block;min-height:152px}#fields>header p{margin-top:12px}}
 @media(max-width:820px){
 :root{--side:20px}section>header{display:block;padding-top:22px}h1,section>header h2{white-space:normal;font-size:44px}section>header p{margin-top:14px}section+section,main{margin-top:72px}
 #fields>header{min-height:0}#map{display:none}#which{display:block;width:100%;font:inherit;font-size:21px;letter-spacing:-.015em;padding:10px 0;margin-bottom:8px;border:0;border-bottom:1px solid var(--ink);border-radius:0;background:#fff;color:var(--ink)}

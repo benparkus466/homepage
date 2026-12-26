@@ -22,7 +22,7 @@ body[data-cat="PROJECTS"] #shelf .book__id { display: none; }   /* no call numbe
 .project-plates .plate { height: auto; }
 .project-plates .plate text { fill: currentColor; stroke: none; font: 400 13.5px var(--mono); text-anchor: middle; dominant-baseline: central; }
 /* Two plates are printed in the site's sine wave: Haussmann's portrait of Bach by Intaglio Press (src/plates/bach/), and the
-   equivalence of Mathematics at Work (src/plates/maths.py). Each has a second plate for the dark theme, where the ink is the light. */
+   equivalence of Mathematics and Its Applications (src/plates/maths.py). Each has a second plate for the dark theme, where the ink is the light. */
 .project-plates .plate:is(.plate--bach, .plate--maths) { display: block; aspect-ratio: 480 / 200; background: var(--company-color); mask: var(--print) center / 100% 100% no-repeat; }
 html[data-theme="dark"] .plate.plate--bach { --print: url("../images/plate-bach-dark.webp"); }
 html[data-theme="dark"] .plate.plate--maths { --print: url("../images/plate-maths-dark.webp"); }

@@ -40,8 +40,11 @@ function show(k) {
   let on, me = [k], way;
   const line = held && held !== k ? long(held, k) ?? long(k, held) : null;
   if (held && held !== k && !line) {   // where two of them meet: the first field that covers both
-    const a = climb(held), b = climb(k), both = [...a].filter(i => b.has(i)); me = both.filter(i => f[i].lev === Math.min(...both.map(j => f[j].lev))); on = new Set([...a, ...b].filter(i => me.some(m => climb(i).has(m))));
-    say.innerHTML = `${f[held].name} and ${lower(f[k].name)} first meet in <b>${all(me.map(i => lower(f[i].name)))}</b>.`; way = [...long(held, me[0]), ...onward(me[0]).slice(1)]; tell(way, me[0]); way = [...way.slice(0, way.indexOf(me[0]) + 1)]; const other = long(k, me[0]); edges.forEach(e => { const i = other.indexOf(e.from); if (i >= 0 && other[i + 1] === e.to && !e.told) e.e.classList.add('way'); }); other.forEach(i => f[i].g.classList.add('way'));
+    const a = climb(held), b = climb(k), both = [...a].filter(i => b.has(i)); let other;
+    if (!both.length) { on = new Set([...a, ...b]); me = [held, k]; say.innerHTML = `<b>${f[held].name}</b> and <b>${lower(f[k].name)}</b> do not meet on this map.`; way = onward(held); tell(way, held); other = onward(k); }
+    else { me = both.filter(i => f[i].lev === Math.min(...both.map(j => f[j].lev))); on = new Set([...a, ...b].filter(i => me.some(m => climb(i).has(m))));
+    say.innerHTML = `${f[held].name} and ${lower(f[k].name)} first meet in <b>${all(me.map(i => lower(f[i].name)))}</b>.`; way = [...long(held, me[0]), ...onward(me[0]).slice(1)]; tell(way, me[0]); way = [...way.slice(0, way.indexOf(me[0]) + 1)]; other = long(k, me[0]); }
+    edges.forEach(e => { const i = other.indexOf(e.from); if (i >= 0 && other[i + 1] === e.to && !e.told) e.e.classList.add('way'); }); other.forEach(i => f[i].g.classList.add('way'));
   } else {
     on = new Set([...climb(k), ...sink(k)]); const n = [...sink(k)].filter(i => !f[i].lev && i !== k).length;
     way = line ? [...(f[k].lev > f[held].lev ? line : through(k).slice(0, through(k).indexOf(k) + 1)), ...onward(line.at(-1)).slice(1)] : through(k); if (line && f[k].lev < f[held].lev) way = [...line, ...onward(line.at(-1)).slice(1)];
