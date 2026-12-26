@@ -18,9 +18,10 @@
   <page id="SITE" title="Every page" say="공통">
     <part id="HEADER" class="top" say="머리">The bar at the top of the window.
       <part id="SWITCH" class="langswitch" say="언어 스위치">English and Korean.</part>
-      <part id="NAV" class="nav" say="상단 메뉴">Index, Wiki, Contact, CV and Menu.</part>
-      <part id="PEEK" numbered="yes" class="peek__panel" say="메뉴 미리보기">What is behind Index, Wiki, Contact and CV, shown while a mouse rests on them.</part>
-      <part id="MENU" class="menu" say="펼침 메뉴">The site map that opens from Menu.</part>
+      <part id="MENU" class="menu" say="메뉴">The word Menu, and the right two fifths of the header with it. The sheet is there while a mouse is, and a click keeps it.
+        <part id="SHEET" class="menu__sheet" say="전지">The whole site on one sheet.</part>
+        <part id="PART" numbered="yes" class="menu__part" say="전지의 칸">Projects, Essays, Miscellany and HQ, one between two folds each.</part>
+      </part>
     </part>
     <part id="RULER" class="ruler" say="자">The ruler on top of every page, from the header to the footer. It is the contents of the page: at rest a strip with the names, and a click opens it.
       <part id="SCALE" class="ruler__scale" say="눈금">The ticks and numbers. A click on it goes to that place on the page.</part>

@@ -87,40 +87,58 @@ p { overflow-wrap: break-word; }
 .logo { color: var(--ink); line-height: 1; text-decoration: none; }
 .site-header > .logo { justify-self: start; }
 .header-actions { display: flex; align-items: center; justify-self: end; gap: .65rem; }
-.nav { display: flex; align-items: center; gap: clamp(.55rem, 1.3vw, 1.2rem); }
-.nav > a, .peek > a, .nav summary { font-weight: 500; line-height: 1.35; }
-.nav > a, .peek > a, .nav summary { display: inline-flex; align-items: center; min-height: 42px; color: var(--muted); white-space: nowrap; }
-:is(.nav, .peek) > a { text-decoration: none; }
-.nav summary:hover, .menu[open] > summary { color: var(--ink); }
-:is(.nav, .peek) > a:is(:hover, [aria-current]), .peek:hover > a { color: var(--ink); text-decoration: underline; text-underline-offset: .34em; }
-.menu { position: relative; }
-.menu > summary { gap: .32rem; cursor: pointer; list-style: none; }
+/* The menu is one sheet with the whole site, a quarter for each company and one for HQ, divided at the folds. The right two fifths of the header are
+   part of the word Menu: the sheet is there while the mouse is (js/catalog.js), and a click keeps it. The sign is what a click does. */
+.menu > summary { display: inline-flex; align-items: center; gap: .32rem; min-height: 42px; color: var(--muted); font-weight: 500; line-height: 1.35; white-space: nowrap; cursor: pointer; list-style: none; }
 .menu > summary::-webkit-details-marker { display: none; }
 .menu > summary::after { content: '+'; color: var(--faint); }
-.menu[open] > summary::after { content: '−'; }
-.menu__panel {
-  position: absolute; top: calc(100% + .38rem); right: 0; width: min(23rem, 90vw);
-  max-height: calc(100dvh - var(--header-h) - 1rem); overflow: auto;
-  padding: 1.1rem 1.4rem; border: 1px solid var(--rule-strong); background: var(--paper);
-  box-shadow: 0 .35rem .8rem var(--shadow-soft);
+.menu[open]:not(.is-glance) > summary::after { content: '−'; }
+.menu > summary:hover, .menu[open] > summary { color: var(--ink); }
+@media (hover: hover) and (pointer: fine) { .menu > summary::before { position: absolute; inset: -3px 0 -1px 60%; content: ""; } }
+html:has(.menu[open]) { overflow: hidden; }
+.menu__panel { position: fixed; inset: var(--header-h) 0 0 var(--strip); overflow: auto; padding: 2.6rem; background: var(--bg); }
+.menu__sheet { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); min-height: 100%; }
+.menu__sheet::before {   /* crop marks: the sheet ends here, and a click beside it closes the menu */
+  position: absolute; inset: -1.9rem; pointer-events: none; content: ""; --mark: linear-gradient(var(--ink) 0 0);
+  background: var(--mark) left 1.9rem top 0 / 1px 1.2rem, var(--mark) right 1.9rem top 0 / 1px 1.2rem, var(--mark) left 1.9rem bottom 0 / 1px 1.2rem, var(--mark) right 1.9rem bottom 0 / 1px 1.2rem,
+    var(--mark) left 0 top 1.9rem / 1.2rem 1px, var(--mark) right 0 top 1.9rem / 1.2rem 1px, var(--mark) left 0 bottom 1.9rem / 1.2rem 1px, var(--mark) right 0 bottom 1.9rem / 1.2rem 1px;
+  background-repeat: no-repeat;
 }
-.menu:not([open]) > .menu__panel { display: none; }   /* a closed panel must not widen the page on narrow phones */
-/* Index, Wiki, Contact and CV show what is behind them while a mouse rests on them. A touch goes straight to the page. */
-.peek { position: relative; }
-.peek__panel { visibility: hidden; opacity: 0; transition: visibility 0s 120ms, opacity 0s 120ms; }
-.peek::after { position: absolute; inset: 100% 0 auto; height: 0; content: ""; }   /* bridges the gap to the panel */
-.peek:not(.is-shut):hover::after { height: .5rem; }
-.peek:not(.is-shut):hover > .peek__panel { visibility: visible; opacity: 1; }
-@media not all and (hover: hover) and (pointer: fine) { .peek__panel { display: none; } }
-.map--list { display: grid; gap: .1rem; }
-.map__cat > p { margin: 0; padding-inline-start: .95rem; color: var(--muted); }
-.menu__panel a { display: inline-block; padding-block: .08rem; text-decoration: none; }
-.menu__panel a:is(:hover, :focus-visible) { color: var(--bg); background: var(--ink); }
-.map, .map ul, .map__site, .map__social { list-style: none; margin: 0; padding: 0; }
-.map__cat + .map__cat { margin-top: .8rem; }
-.map__head { font-weight: 600; }
-.map__cat ul { padding-inline-start: .95rem; border-inline-start: 1px solid var(--rule); }
-.map__site, .map__social { display: flex; flex-wrap: wrap; gap: .2rem .8rem; padding-top: .6rem; margin-top: .6rem; border-top: 1px solid var(--rule); }
+.menu__part { display: flex; flex-direction: column; padding: 2rem clamp(1rem, 1.7vw, 2.2rem); border-top: 6px solid var(--edge, var(--fill)); }
+.menu__part + .menu__part { border-inline-start: 1px dashed var(--rule-strong); }
+.menu__part[data-cat="PROJECTS"] { --fill: var(--projects-fill); --on-fill: var(--on-projects); --name: var(--emblem-projects); }
+.menu__part[data-cat="ESSAYS"] { --fill: var(--essays-fill); --on-fill: var(--on-essays); --name: var(--emblem-essays); }
+.menu__part[data-cat="MISC"] { --fill: var(--misc-fill); --on-fill: var(--on-misc); --name: var(--misc-ink); --edge: var(--misc-mark); }
+.menu__part[data-cat="HQ"] { --fill: var(--ink); --on-fill: var(--bg); --name: var(--ink); }
+.menu__part ul { margin: 0; padding: 0; list-style: none; }
+.menu__part a { color: var(--ink); text-decoration: none; }
+.menu__part a[aria-current] { text-decoration: underline; text-decoration-color: currentColor; text-underline-offset: .3em; }
+.menu__name { margin: 0 0 1.6rem; }
+.menu__name a { color: var(--name); }
+:is(.menu__name, .menu__works, .menu__more) a:is(:hover, :focus-visible) { background: var(--fill); color: var(--on-fill); box-shadow: 0 0 0 .2rem var(--fill); outline: 0; }
+.menu__works li + li { margin-top: .85rem; }
+.menu__part .menu__more { display: flex; gap: 1.25rem; margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--rule-strong); }
+.menu__plates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.5rem, 1.3vw, 2rem) .6rem; }
+.menu__plates + .menu__works { margin-top: 1.6rem; }
+.menu__works:not(:last-child) { margin-bottom: 1.6rem; }
+.menu__plates a { display: grid; gap: .4rem; padding: .35rem; }
+.menu__plates .drawing { color: var(--name); --sheet: var(--bg); }
+.menu__plates a:is(:hover, :focus-visible) { background: var(--fill); color: var(--on-fill); outline: 0; }
+.menu__plates a:is(:hover, :focus-visible) .drawing { color: var(--on-fill); --sheet: var(--fill); }
+:is(:root[data-theme="dark"] .menu, .menu__plates a:is(:hover, :focus-visible)) .plate--bach { --print: url("../images/plate-bach-dark.webp"); }   /* light ink on a dark ground */
+:is(:root[data-theme="dark"] .menu, .menu__plates a:is(:hover, :focus-visible)) .plate--maths { --print: url("../images/plate-maths-dark.webp"); }
+@media (min-width: 70.01rem) and (max-width: 100rem) { .menu__sheet { grid-template-columns: 1.6fr 1.05fr .8fr .9fr; } }   /* the drawings need the room, so that the sheet fits the window */
+@media (max-width: 70rem) { .menu__sheet { grid-template-columns: repeat(2, minmax(0, 1fr)); } .menu__part:nth-of-type(3) { border-inline-start: 0; } }
+@media (max-width: 45rem) {
+  .menu__panel { padding: 1.4rem 1.1rem 3rem; }
+  .menu__sheet { grid-template-columns: minmax(0, 1fr); }
+  .menu__sheet::before { content: none; }
+  .menu__part { padding: 1.1rem 0 2rem; }
+  .menu__part + .menu__part { border-inline-start: 0; }
+  .menu__name { margin-bottom: 1rem; }
+}
+@media (min-width: 45.01rem) and (prefers-reduced-motion: no-preference) { .menu[open] .menu__sheet { animation: unfold .28s ease-out; } }
+@keyframes unfold { from { clip-path: inset(-2rem -2rem -2rem 75%); } to { clip-path: inset(-2rem); } }
 
 /* Common page and document rhythm */
 .page { max-width: var(--frame); min-height: 45vh; margin: auto; padding: clamp(2.8rem, 7vw, 5.6rem) var(--gutter) clamp(3.5rem, 7vw, 6rem); }
@@ -593,17 +611,9 @@ pre { max-width: 100%; overflow: auto; padding: .6rem .8rem; background: var(--s
   .foot__col[data-cat] h2 { margin-top: 0; }
 }
 
-@media (max-width: 51rem) {
-  .nav { gap: .55rem; }
-}
-
 @media (max-width: 45rem) {
   .site-header { padding-block-start: .3rem; }
-  .header-actions { display: contents; }
-  .nav { grid-column: 1/-1; grid-row: 2; flex-wrap: wrap; gap: 0 1rem; }
-  .nav > a, .peek > a, .nav summary { min-height: 38px; }
   .site-header > .logo { font-size: min(1.24rem, 5vw); letter-spacing: min(.14em, .5vw); }
-  .menu__panel { position: fixed; top: var(--header-h); left: var(--gutter); right: var(--gutter); width: auto; }
 }
 
 @media (max-width: 39rem) {
@@ -710,7 +720,7 @@ pre { max-width: 100%; overflow: auto; padding: .6rem .8rem; background: var(--s
    tokens at the top). Any other rule may set weight or line height, never the type itself. ===== */
 
 /* 3 · body: Helvetica 400, as written. Weight may vary (700 for a section heading or an entry's name, 600 for a menu head). */
-body, h1, h2, h3, h4, .menu__panel, .map__head, .page h3, .lede,
+body, h1, h2, h3, h4, .menu__panel, .page h3, .lede,
 .work-abstract, .folio-intro, .folio-description, .folio-contents ol, .entry-scope, .subject li,
 .tree__topictitle, .tree__empty, .row__title, .row__title small, .termcard, .cvbtn,
 .work__body, .foot, .foot__col h2, .page h2, .rules-states__panel, .rules-drawing text {
@@ -731,9 +741,14 @@ body, h1, h2, h3, h4, .menu__panel, .map__head, .page h3, .lede,
   letter-spacing: 0; text-transform: none; overflow-wrap: break-word;
 }
 
+/* The sheet of the menu is as wide as the window, and its names and works grow with it. */
+.menu__name { font-size: clamp(1.6rem, 2.9vw, 3.75rem); font-weight: 700; line-height: 1.05; letter-spacing: -.01em; }
+.menu__works { font-size: clamp(1.05rem, 1.25vw, 1.6rem); font-weight: 700; line-height: 1.25; }
+.menu__plates { font-size: var(--fs-detail); line-height: 1.2; }
+
 /* 4 · detail: monospace sans-serif, ALWAYS ALL CAPS, small. Dates, captions, and tags use this unit wherever they appear. */
 time[datetime], figcaption, caption, .notation-tag,
-.nav > a, .peek > a, .nav summary, .kicker, .entry-subject, .entry-date, .work-meta,
+.menu > summary, .kicker, .entry-subject, .entry-date, .work-meta,
 .page .folio-contents h2, .sheet__label, .btn, .section-heading > a, .status, .work-record > summary,
 .search__label, .chip, .tree__subtitle code, .row__id, .row__kind, .row__date,
 .row__ver, .row__status, .row__via, .crumb, .spec dt, .contacts dt,

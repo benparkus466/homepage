@@ -81,7 +81,6 @@ FONTS = {
     'newsreader': 'family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400',
 }
 ID_RE = re.compile(r'^([A-Z0-9]+)-([A-Z0-9]+)-(\d{8})(?:-[1-9][0-9]*)?$')   # CATEGORY-SUBCATEGORY-YYYYMMDD[-N]
-NAV = ('index', 'wiki', 'contact', 'cv')
 LANGS = ('en', 'ko')
 SHAPES = {'PROJECTS': '▲', 'ESSAYS': '●', 'MISC': '■', 'ARCHIVE': '◆'}
 COMPANIES = {'PROJECTS': '1co', 'ESSAYS': '2co', 'MISC': '3co'}
@@ -293,16 +292,16 @@ class Renderer:
     def opens(self, w):   # js/catalog.js opens this page in a new tab while the link itself goes to the work's record
         return ' data-site="%s"' % esc(self.site_href(w)) if w['site'] else ''
 
-    def drawing(self, w):
+    def drawing(self, w, shared=False):
         """The small drawing of an interactive page: the part `crop` of its plate, for a card and for a book cover. A plate that the
-        page itself shows is not written twice."""
+        page itself shows is not written twice, and the menu, which is on every page, takes all of them from images/plates.svg."""
         name, crop = w['print']['plate'], w['print']['crop']
         path = SRC / 'plates' / (name + '.svg')
         if not path.is_file():   # a plate in the sine wave is a mask of 480 x 200 (css/project-prints.css)
             x, y, wide, high = map(float, crop.split())
             return '<span class="drawing plate--%s" aria-hidden="true" style="--size:%.1f%%;--at:%.1f%% %.1f%%"></span>' % (
                 name, 48000 / wide, 100 * x / (480 - wide), 100 * y / (200 - high))
-        inner = '<use href="#plate-%s"/>' % name if name in self.plates else re.search(r'<svg[^>]*>(.*)</svg>', path.read_text(encoding='utf-8'), re.S).group(1).replace('var(--bg)', SHEET).replace('<text ', '<text class="plate__number" ')
+        inner = '<use href="%simages/plates.svg?v=%s#plate-%s"/>' % (self.root, self.M['plates_version'], name) if shared else '<use href="#plate-%s"/>' % name if name in self.plates else re.search(r'<svg[^>]*>(.*)</svg>', path.read_text(encoding='utf-8'), re.S).group(1).replace('var(--bg)', SHEET).replace('<text ', '<text class="plate__number" ')
         return '<svg class="drawing" viewBox="%s" aria-hidden="true" focusable="false">%s</svg>' % (crop, inner)
 
     def row(self, w, via):
@@ -642,40 +641,27 @@ class Renderer:
         names = {'github': 'GitHub', 'linkedin': 'LinkedIn', 'youtube': 'YouTube'}
         return [(names.get(k, k), v) for k, v in self.site.get('social', {}).items() if v]
 
-    def menu_map(self):
-        h = '<ul class="map">'
-        for c in self.map_cats():
-            h += '<li class="map__cat" data-cat="%s"><a class="map__head" href="%s">%s</a><ul>' % (
-                c['code'], self.section_href(c), self.ct(c))
-            for s in c['subs']:
-                h += '<li><a href="%s">%s</a>' % (self.section_href(c, s), esc(s['title']))
-                if s['topics']:
-                    h += '<ul>%s</ul>' % ''.join('<li><a href="%s">%s</a></li>' % (self.section_href(c, s, t), esc(t['title'])) for t in s['topics'])
-                h += '</li>'
-            h += '</ul></li>'
-        h += '</ul><ul class="map__site">%s</ul>' % ''.join(
-            '<li><a href="%s">%s</a></li>' % (u, esc(n))
-            for n, u in [(self.T['headquarters'], self.page('hq/home/index.html'))] + self.site_links())
-        soc = self.social()
-        if soc:
-            h += '<ul class="map__social">%s</ul>' % ''.join(
-                '<li><a href="%s" rel="me noopener">%s <span aria-hidden="true">↗</span></a></li>' % (esc(u), esc(n)) for n, u in soc)
-        return h
+    def menu(self):
+        """The sheet behind Menu: every work of the three companies and the rooms of HQ, a quarter of the sheet for each. A work with
+        a drawing is shown by it, and a company without works shows its subjects."""
+        def link(href, name, attrs=''):
+            return '<li><a href="%s"%s%s>%s</a></li>' % (href, ' aria-current="page"' if href == self.here else '', attrs, name)
 
-    def peeks(self):
-        """The panels that open while a mouse rests on Index, Wiki, Contact and CV in the header."""
-        link = lambda href, name, lang='': '<li><a href="%s"%s>%s</a></li>' % (href, lang, name)
-        index = ''
+        def part(code, href, name, inner):
+            return '<section class="menu__part" data-cat="%s"><p class="menu__name"><a href="%s"%s>%s</a></p>%s</section>' % (
+                code, href, ' aria-current="page"' if href == self.here else '', name, inner)
+        h = ''
         for c in self.map_cats():
-            works = [link(self.url(w['path']), esc(w['title']), ' lang="%s"' % esc(w['lang'])) for w in self.M['works'] if w['cat'] is c]
-            index += '<li class="map__cat"><a class="map__head" href="%s">%s</a>%s</li>' % (
-                self.section_href(c), self.ct(c), '<ul>%s</ul>' % ''.join(works) if works else '<p>%s</p>' % self.T['no_entries'])
-        wiki = ''.join(link(self.page('hq/wiki/index.html') + '#' + esc(e['id']), esc(html.unescape(e.get('data-' + self.lang) or e['data-en'])))
-                       for e in sorted(self.M['wiki'], key=lambda e: html.unescape(e.get('data-' + self.lang) or e['data-en']).casefold()))
-        contact = ''.join(link(esc(href), esc(name)) for name, href in self.M['contacts'])
-        cv = link(self.url('cv/cv.pdf'), 'CV PDF') + link(self.page('hq/cv/index.html') + '#shelf-label', 'Portfolio') + link(self.page('1co/index.html'), 'All projects')
-        return {'peek_index': '<ul class="map">%s</ul>' % index, 'peek_wiki': '<ul class="map map--list">%s</ul>' % wiki,
-                'peek_contact': '<ul class="map map--list">%s</ul>' % contact, 'peek_cv': '<ul class="map map--list">%s</ul>' % cv}
+            works = sorted((w for w in self.M['works'] if w['cat'] is c), key=lambda w: w['date'], reverse=True)
+            attrs = lambda w: self.opens(w) + ('' if w['lang'] == self.lang else ' lang="%s"' % esc(w['lang']))
+            plates = [link(self.url(w['path']), self.drawing(w, shared=True) + '<span>%s</span>' % esc(w['title']), attrs(w)) for w in works if w['print']]
+            names = ([link(self.url(w['path']), esc(w['title']), attrs(w)) for w in works if not w['print']]
+                     or [link(self.section_href(c, s), esc(s['title'])) for s in c['subs'] if not works])
+            h += part(c['code'], self.section_href(c), self.ct(c), ('<ul class="menu__plates">%s</ul>' % ''.join(plates) if plates else '') +
+                      ('<ul class="menu__works">%s</ul>' % ''.join(names) if names else ''))
+        soc = ''.join(link(esc(u), '%s <span aria-hidden="true">↗</span>' % esc(n), ' rel="me noopener"') for n, u in self.social())
+        return h + part('HQ', self.page('hq/home/index.html'), self.T['headquarters'], '<ul class="menu__works">%s</ul>' % ''.join(
+            link(u, esc(n)) for n, u in self.site_links()) + ('<ul class="menu__more">%s</ul>' % soc if soc else ''))
 
     def footer_map(self):
         T = self.T
@@ -810,6 +796,16 @@ def plate(m):   # a drawing of src/plates/draw.py, set into the page so that it 
         errors.append('<svg data-plate="%s">: src/plates/%s.svg does not exist' % (m.group(1), m.group(1)))
         return ''
     return path.read_text(encoding='utf-8').strip().replace('<svg xmlns="http://www.w3.org/2000/svg"', '<svg class="plate" aria-hidden="true"', 1).replace('<g ', '<g id="plate-%s" ' % m.group(1), 1).replace('var(--bg)', SHEET).replace('<text ', '<text class="plate__number" ')
+
+
+def plates_file(works):   # the drawings in the menu, once for all pages; their numbers are too small to read there
+    out = ''
+    for name in sorted({w['print']['plate'] for w in works if w['print']}):
+        path = SRC / 'plates' / (name + '.svg')
+        if path.is_file():
+            inner = re.search(r'<svg[^>]*>(.*)</svg>', path.read_text(encoding='utf-8'), re.S).group(1)
+            out += re.sub(r'<text .*?</text>', '', inner, flags=re.S).replace('<g ', '<g id="plate-%s" ' % name, 1).replace('var(--bg)', SHEET) + '\n'
+    return '<svg xmlns="http://www.w3.org/2000/svg">\n%s</svg>\n' % out
 
 
 def prerender(content, R):
@@ -965,6 +961,7 @@ def build_page(src, M, site, partials, strings, rels):
     absolute = fm.get('absolute') == 'true'
     root = '/' if absolute else '../' * rel.count('/')
     R = Renderer(M, site, root, lang, T)
+    R.here = R.url(rel)   # the menu marks this page
 
     doc_lang = fm.get('lang') or lang   # the language of the page's text; a work keeps its own (catalog lang="…")
     title, desc = fm.get('title', ''), fm.get('description', '')
@@ -1049,17 +1046,11 @@ def build_page(src, M, site, partials, strings, rels):
               'palette_version': '?v=' + hashlib.sha256(notation.palette_css().encode()).hexdigest()[:12],
               'fonts': 'https://fonts.googleapis.com/css2?%s&display=swap' % fonts, 'body_attrs': body,
               'extra_head': '\n'.join(extra), 'ruler_version': '?v=' + hashlib.sha256((OUT / 'css/ruler.css').read_text(encoding='utf-8').encode()).hexdigest()[:12], 'press_version': '?v=' + hashlib.sha256((OUT / 'css/press.css').read_text(encoding='utf-8').encode()).hexdigest()[:12], 'mark': MARK.format(src=rel),
-              'href_home': R.page('hq/index.html'), 'href_index': R.page('hq/index/index.html'),
-              'href_contact': R.page('hq/contact/index.html'), 'href_cv': R.page('hq/cv/index.html'),
-              'href_wiki': R.page('hq/wiki/index.html'), 'href_other_lang': R.url(other), 'other_lang_code': 'ko' if lang == 'en' else 'en',
+              'href_home': R.page('hq/index.html'), 'href_other_lang': R.url(other), 'other_lang_code': 'ko' if lang == 'en' else 'en',
               'ko_on': 'true' if lang == 'ko' else 'false',
-              'menu_map': R.menu_map(), 'footer_map': R.footer_map(), **R.peeks()}
+              'menu': R.menu(), 'footer_map': R.footer_map()}
     for k, v in T.items():
         values['t_' + k] = esc(v)
-    for k in NAV:
-        values['current_' + k] = ' aria-current="page"' if fm.get('current') == k else ''
-    if fm.get('current') and fm['current'] not in NAV:
-        errors.append('%s: current: must be one of %s' % (rel, ', '.join(NAV)))
     values['language_switch'] = fill(partials['language-switch'], values, 'language-switch.html').rstrip('\n')
 
     scripts = []
@@ -1197,10 +1188,8 @@ def main():
         return 1
     check_styles(SRC, OUT, M['notation'].colors, errors)
     M['parts'] = load_parts()
-    # What Wiki and Contact hold, for the panels in the header (Renderer.peeks)
-    M['wiki'] = [a for a in map(attrs_of, re.findall(r'<article\b([^>]*)>', (PAGES / 'hq/wiki/index.html').read_text(encoding='utf-8'))) if 'data-entry' in a]
-    M['contacts'] = [(name, html.unescape(href)) for name, href in
-                     re.findall(r'<dt>([^<]+)</dt><dd><a href="([^"]+)"', (PAGES / 'hq/contact/index.html').read_text(encoding='utf-8'))]
+    M['plates'] = plates_file(M['works'])
+    M['plates_version'] = hashlib.sha256(M['plates'].encode()).hexdigest()[:12]
     built = dict(build_page(p, M, site, partials, strings, rels) for p in sources)
     speak(M, 'en')
     errors.extend('src/parts.xml: %s: no page has %s' % (p['name'], p['class'] or p['id'])
@@ -1209,6 +1198,7 @@ def main():
     check_name()
     check_type_marks(built, M['notation'].types)
     built[PALETTE_PATH] = M['notation'].palette_css()
+    built['images/plates.svg'] = M['plates']
     built['images/hq-wave.svg'] = (SRC / 'hq-editor/wave.svg').read_text(encoding='utf-8')
     built['hq/editor/index.html'] = owner_editor(built[PALETTE_PATH])
     built['intaglio/index.html'] = intaglio_press(built[PALETTE_PATH], M['notation'].colors['bg']['light'])

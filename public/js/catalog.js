@@ -6,7 +6,7 @@
  *   [data-concepts]   the Wiki: #concept-id highlights that entry
  *   a.term            concept link: hover or focus shows a card built from its data-en / data-ko / data-gloss / data-n
  *   [data-copy]       copy-to-clipboard buttons (IDs, citations)
- *   details.menu      the header menu: closes on Escape, on a click outside it, and after a link is chosen
+ *   details.menu      the menu: shown while a mouse is on the right of the header, kept by a click; closes on Escape and on any other click
  *   a[href="#top"]    back to top: scrolls the page to 0 (the sticky header can't be a jump target)
  *   [data-site]       a work that is a web page of its own: one click opens that page in a new tab, and this tab
  *                     goes on to the work's record
@@ -128,31 +128,16 @@
     a.addEventListener('blur', hide);
   });
 
-  /* ---------- header menu ---------- */
+  /* ---------- the menu: a mouse on the word Menu or on the right of the header shows the sheet, and it is gone at once when the mouse leaves; a click keeps it ---------- */
   each(document.querySelectorAll('details.menu'), function (menu) {
-    function close() { if (menu.open) menu.open = false; }
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && menu.open) { close(); menu.querySelector('summary').focus(); }
-    });
-    document.addEventListener('click', function (e) { if (!menu.contains(e.target)) close(); });
-    menu.addEventListener('click', function (e) { if (e.target.closest('.menu__panel a')) close(); });
-  });
-
-  /* ---------- what is behind a header link: css/style.css opens the panel while a mouse rests on the link ---------- */
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') each(document.querySelectorAll('.peek:hover'), function (peek) {
-      peek.classList.add('is-shut');
-      peek.addEventListener('mouseleave', function () { peek.classList.remove('is-shut'); }, { once: true });
-    });
-  });
-  if (matchMedia('(hover: hover) and (pointer: fine)').matches) each(document.querySelectorAll('details.menu'), function (menu) {
-    var timer, rested = false;   // opened by resting on it: the first click then keeps it open
-    menu.addEventListener('mouseenter', function () {
-      clearTimeout(timer);
-      if (!menu.open) timer = setTimeout(function () { menu.open = rested = true; }, 120);
-    });
-    menu.addEventListener('mouseleave', function () { clearTimeout(timer); if (rested) timer = setTimeout(function () { menu.open = rested = false; }, 180); });
-    menu.querySelector('summary').addEventListener('click', function (e) { clearTimeout(timer); if (rested) { e.preventDefault(); rested = false; } });
+    var word = menu.querySelector('summary'), timer, glance = false;   // shown to a mouse that only passes a look at it: the first click then keeps it
+    function set(open, look) { clearTimeout(timer); menu.open = open; glance = !!look; menu.classList.toggle('is-glance', glance); }
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu.open) { set(false); word.focus(); } });
+    document.addEventListener('click', function (e) { if (menu.open && !word.contains(e.target)) set(false); });   // a link, an empty place of the sheet, or the page
+    word.addEventListener('click', function (e) { clearTimeout(timer); if (glance) { e.preventDefault(); set(true); } });
+    if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    word.addEventListener('mouseenter', function () { clearTimeout(timer); if (!menu.open) timer = setTimeout(function () { set(true, true); }, 120); });
+    word.addEventListener('mouseleave', function () { clearTimeout(timer); if (glance) set(false); });
   });
 
   /* ---------- cash value: the highest bids on this work (worker/bids.js) ---------- */

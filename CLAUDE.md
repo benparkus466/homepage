@@ -34,13 +34,13 @@ WIKI       /wiki/      개념 용어집 (예전 concepts.html → _redirects로 
 INDEX      /index/     모든 작품 트리 + 검색 + 카테고리 필터 ("find articles"). 보관본은 빠짐
 ARCHIVES   /archive/   사이트의 예전 버전들 — 푸터 '사이트' 열에만 링크(2026-11-30 사용자 결정. 상단 메뉴·Index에는 없음). noindex(_headers + meta)는 유지
 CONTACT    /contact/   이메일·LinkedIn·GitHub, 문의 양식 Talk to us(worker/letters.js가 받아 저장)
-CV         /recruiters/  상단 바 맨 오른쪽 검은 버튼. 맨 위 "CV PDF" 원클릭 버튼(cv/cv.pdf) + 포트폴리오 책장. /cv/ → /recruiters/ 301
+CV         /recruiters/  맨 위 "CV PDF" 원클릭 버튼(cv/cv.pdf) + 포트폴리오 책장. /cv/ → /recruiters/ 301
 KO         /ko/        한국어판: 대문·색인·위키·연락처·채용 페이지만. 작품은 원문 그대로(번역 안 함).
                        최상위 카테고리만 한국어 이름(2026-11-30 사용자 결정): Projects=실증, Essays=이론, Miscellany=문학
                        (catalog.xml의 title-ko). 하위·topic 이름은 영어. UI: 연락처, 이력서, 갱신일, 대문 쪽지는 data-head/data-sub
 ```
 
-상단 바 = `Index · Contact · KO/EN · [CV] · ☰`. ☰(`<details class="menu">`, JS 없이도 열림)는 사이트 지도 전체(섹션·하위·topic + 사이트 링크 + 소셜).
+상단 바 = `로고 · EN/한 · Menu`. Menu(`<details class="menu">`, JS 없이도 열림)는 전지 한 장: Projects(그림)·Essays·Miscellany·HQ 네 칸(2026-12-27 사용자 결정, 규칙은 AGENTS.md).
 푸터 = 사이트 지도 열(Projects/Essays/Miscellany/사이트/다른 곳) + 맨 아래 줄(로고·↑ 맨 위로, 가운데 정렬). 둘 다 build.py가 catalog.xml에서 만듦.
 푸터 카테고리 이름 뒤에 정삼각형·원·정사각형(선만, 대문 색, 글자 가운데에 작게. build.py `FOOT_SHAPES`). 이름 둘레 약 10px 안에 마우스가 오면
 도형이 색으로 채워지고 그 안의 글자는 흰색(2026-11-30 사용자 결정). 터치는 누를 때(:active), 키보드는 focus. 대문 쪽지 제목(한국어)은 애플 한국어 글꼴 목록(SF Pro KR → 시스템 → 맑은 고딕).
