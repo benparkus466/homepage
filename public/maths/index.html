@@ -4,30 +4,46 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mathematics at Work · parkuslabs</title>
-<meta name="description" content="Which mathematics is used where, from medical scans to elections. A map of 18 fields and 18 theories, with a small working model for every field.">
+<meta name="description" content="How mathematics leaves things out, from medical scans to category theory, how its fields hold each other up, and a small working model for each of 18 uses.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="maths.css">
+<link rel="stylesheet" href="page.css">
 </head>
 <body>
-<a class="back" href="/">Return to parkuslabs</a>
-<a class="back worth" href="/hq/value/?of=PROJECTS-INTERACTIVE-20261224-3">Valuation book</a>
-<header>
-<h1>Mathematics at Work</h1>
-<p><span class="wide">Fields on the left, theories on the right. Point at a name to see what connects them. Click a field to try the mathematics yourself.</span><span class="thin">Eighteen fields and the theories behind them. Tap one to try the mathematics yourself.</span></p>
-</header>
-<section id="map" aria-label="Fields and theories"><div class="col" id="F"></div><svg id="web" aria-hidden="true"></svg><div class="col" id="T"></div></section>
+<nav class="top"><a href="/">Return to parkuslabs</a><a href="/hq/value/?of=PROJECTS-INTERACTIVE-20261224-3">Valuation book</a></nav>
+
+<section id="fields" aria-labelledby="h1">
+<header><h1 id="h1">Mathematics at Work</h1><p class="say"></p></header>
+<select id="which" aria-label="A use of mathematics"></select>
+<svg id="map" role="group" aria-label="Fields of mathematics, from their uses on the left to the most abstract on the right"></svg>
+<div id="way" aria-live="polite" aria-label="The way, step by step"></div>
+</section>
+
+<section id="pull" aria-labelledby="h2">
+<header><h2 id="h2">One pull, six answers</h2><p>Pull a blue corner. Each field lets the plate change only in ways that the field itself does not notice.</p></header>
+<div class="plates"><canvas id="plates" role="img" aria-label="The same square plate with a round hole, pulled at one corner, as six fields of mathematics allow it to change"></canvas><ol id="kept"></ol></div>
+</section>
+
+<section id="web" aria-labelledby="h3">
+<header><h2 id="h3">Give up one belief</h2><p class="say" aria-live="polite"></p></header>
+<div id="beliefs" role="group" aria-label="Beliefs that can be given up"></div>
+<div class="net"><svg id="net" role="group" aria-label="The fields of mathematics as a web. The uses are at the edge, and logic, sets and categories near the middle"></svg></div>
+<ul id="lines" aria-label="What the lines mean"></ul><ul id="signs" aria-label="What the signs of logic mean"></ul>
+</section>
+
 <main id="demo">
+<div id="uses" role="group" aria-label="Uses of mathematics"></div>
 <div class="txt"><p class="where"></p><h2 tabindex="-1"></h2><p class="how"></p><div class="eq"></div><div id="ui"></div><p class="also"></p></div>
 <div class="pic"><canvas id="cv"></canvas><p id="say"></p></div>
-<nav aria-label="Other fields"><button id="prev"></button><button id="next"></button></nav>
 </main>
+
 <footer>
 <h2>About this page</h2>
-<p>Every model runs in your browser while you watch, and none of them is a recording. They are small versions of the real methods. A weather service works with billions of numbers instead of three, and an epidemic model for a ministry also knows ages, journeys and hospitals. The lines on the map show common uses, not all of them.</p>
+<p>Every model runs in your browser while you watch, and none of them is a recording. They are small versions of the real methods. A weather service works with billions of numbers instead of three, and an epidemic model for a ministry also knows ages, journeys and hospitals. The lines show common connections, not all of them, and another author would leave things out in another order.</p>
+<p>The head in the first model is a photograph from the <a href="https://www.nlm.nih.gov/research/visible/visible_human.html" target="_blank" rel="noopener">Visible Human Project</a>, of a man of 72 who gave his body to science. Courtesy of the U.S. National Library of Medicine. The small ball was added here.</p>
 <h2>Where the methods were first described</h2>
 <ul id="refs"></ul>
 </footer>
-<script type="module" src="maths.js"></script>
+<script type="module" src="map.js"></script><script type="module" src="pull.js"></script><script type="module" src="web.js"></script><script type="module" src="models.js"></script>
 </body>
 </html>

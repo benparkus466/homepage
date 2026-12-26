@@ -1,0 +1,2 @@
+import json,os,sys; HERE=os.path.dirname(os.path.abspath(__file__))
+d=json.load(open(os.path.join(HERE,f'web{sys.argv[1]}.json'),encoding='utf-8')); open(os.path.join(HERE,'..','..','public','maths','places.js'),'w',encoding='utf-8',newline='\n').write('// Made by a script: the places in the web, and the theorems that tie two fields\nexport default '+json.dumps({k:d[k] for k in('pos','size','theorems','told','box')},ensure_ascii=False,separators=(',',':'))+';\n')

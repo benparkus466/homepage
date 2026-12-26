@@ -8,33 +8,45 @@ const line = (g, P, c, w = 2) => { g.strokeStyle = c; g.lineWidth = w; g.lineJoi
 const image = (S, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); return { c, x, d: x.createImageData(w, h) }; };
 const put = (S, I, x, y, w, h, smooth = true) => { I.x.putImageData(I.d, 0, 0); S.g.imageSmoothingEnabled = smooth; S.g.drawImage(I.c, x, y, w, h); };
 
-// CT: exact line integrals through ellipses, then filtered back projection
-const HEAD = [[0, 0, .69, .92, 0, 1], [0, -.018, .655, .874, 0, -.62], [.22, .02, .1, .31, -.31, -.2], [-.22, .02, .14, .4, .31, -.2], [0, -.36, .2, .22, 0, .1], [-.08, .62, .05, .03, 0, .14], [.07, .62, .05, .03, 0, .14]];
+// CT: shadows of a photograph of a real head, then filtered back projection, one direction after another as the scanner turns. Both pictures are engraved point by point: a line swells where the slice is dark
+let head; const slice = () => head ||= new Promise((ok, no) => { const i = new Image(); i.onerror = no; i.src = 'head.webp'; i.onload = () => ok(i); });
 const scan = {
-  q: 'How does a scanner look inside the body?', th: 'integral',
-  t: 'An X-ray picture is only a shadow. Every point in it adds up all the tissue along one ray. In 1917 Johann Radon proved that the shadows from all directions together contain the whole slice. Computed tomography turned his formula into a machine in 1971. Tap the left picture to move the tumour.',
+  q: 'How does a scanner look inside the body?', th: 'integral', h: 'min(760px,76vh,66vw)',
+  t: 'An X-ray picture is only a shadow. Every point in it adds up all the tissue along one ray. In 1917 Johann Radon proved that the shadows from all directions together contain the whole slice. Computed tomography turned his formula into a machine in 1971. The slice here is a photograph of a real head, and dark counts as dense. Drag on it to put a small ball inside.',
   e: eq(mi('R'), mo('('), mi('θ'), mo(','), mi('s'), mo(')'), mo('='), sub(mo('∫'), mi('ray')), mi('f'), mo('('), mi('x'), mo(','), mi('y'), mo(')'), mi('dl')),
-  c: [['n', 'Directions', 2, 120, 1, 8]],
-  init(S) { S.tu = [.3, -.42]; S.I = image(S, 150, 150); S.O = image(S, 150, 150); },
+  c: [['n', 'Directions', 2, 360, 1, 180]],
+  init(S) { S.ball = [.2, -.42]; S.calm = matchMedia('(prefers-reduced-motion:reduce)').matches; slice().then(i => { S.pic = i; S.touch(); }); },
+  set(S) { S.calm = true; S.job = null; },
   draw(S, t, dirty) {
-    const N = S.p.n, E = [...HEAD, [S.tu[0], S.tu[1], .085, .085, 0, .34]], Q = 129, ds = 2 / (Q - 1), R = 150, w = min((S.W - 24) / 2, S.H - 60), x2 = S.W - w, y0 = max(28, (S.H - w) / 2);
-    if (dirty) {
-      const O = S.O.d.data, I = S.I.d.data, rec = new Float32Array(R * R);
-      for (let j = 0, k = 0; j < R; j++) for (let i = 0; i < R; i++, k++) { const x = i / R * 2 - 1, y = j / R * 2 - 1; let v = 0; for (const [a, b, c, d, f, z] of E) { const X = (x - a) * cos(f) + (y - b) * sin(f), Y = -(x - a) * sin(f) + (y - b) * cos(f); if (X * X / c / c + Y * Y / d / d <= 1) v += z; } O.set([255 - v * 235, 255 - v * 235, 255 - v * 235, 255], k * 4); }
-      const h = new Float32Array(Q); h[0] = 1 / (4 * ds * ds); for (let k = 1; k < Q; k += 2) h[k] = -1 / (PI * PI * k * k * ds * ds);
-      for (let a = 0; a < N; a++) {
-        const th = a / N * PI, c = cos(th), s = sin(th), p = new Float32Array(Q), q = new Float32Array(Q + 1);
-        for (const [x, y, A, C, f, z] of E) { const u = A * A * cos(th - f) ** 2 + C * C * sin(th - f) ** 2; for (let k = 0; k < Q; k++) { const r = k * ds - 1 - x * c - y * s; if (r * r < u) p[k] += 2 * z * A * C * sqrt(u - r * r) / u; } }
-        for (let k = 0; k < Q; k++) { let v = 0; for (let m = 0; m < Q; m++) v += p[m] * h[abs(k - m)]; q[k] = v * ds; }
-        for (let j = 0, k = 0; j < R; j++) for (let i = 0; i < R; i++, k++) { const r = ((i / R * 2 - 1) * c + (j / R * 2 - 1) * s + 1) / ds; if (r >= 0 && r < Q - 1) { const o = r | 0; rec[k] += (q[o] + (q[o + 1] - q[o]) * (r - o)) * PI / N; } }
-      }
-      for (let k = 0; k < R * R; k++) { const v = 255 - rec[k] * 235; I[k * 4] = I[k * 4 + 1] = I[k * 4 + 2] = v; I[k * 4 + 3] = 255; }
-      S.say(`${N} shadows give <b>${n0(N * Q)}</b> numbers for <b>${n0(R * R)}</b> pixels.`);
+    if (!S.pic) return;
+    const asp = S.pic.width / S.pic.height, h = floor(min(S.H - 34, (S.W - 24) / 2 / asp)), w = h * asp, y0 = 30, x2 = min(S.W - w, w * 1.16), q = min(2, devicePixelRatio || 1), W = round(w * q), H = round(h * q), Q = 401, ds = 2 / (Q - 1), BR = .062, BZ = .55;
+    if (S.W0 !== W) {   // the slice at the points of this screen, and where the lines run
+      S.W0 = W; const read = (a, b) => { const c = document.createElement('canvas'); c.width = a; c.height = b; const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(S.pic, 0, 0, a, b); const d = x.getImageData(0, 0, a, b).data, v = new Float32Array(a * b); for (let i = 0; i < v.length; i++) v[i] = max(0, 1 - d[i * 4] / 255 - .012); return v; };
+      S.L = read(W, H); const a = round(700 * asp), b = 700, v = read(a, b), P = []; for (let j = 0, k = 0; j < b; j++) for (let i = 0; i < a; i++, k++) if (v[k] > .01) P.push(((i + .5) / a * 2 - 1) * asp, (j + .5) / b * 2 - 1, v[k] * 2 / b * 2 / b / ds); S.P = new Float32Array(P);
+      const pitch = S.pitch = max(3, round(2.3 * q)); S.F1 = new Float32Array(W * H); S.F2 = new Float32Array(W * H);
+      const f = u => abs(u - pitch * round(u / pitch)); for (let j = 0, k = 0; j < H; j++) for (let i = 0; i < W; i++, k++) { S.F1[k] = f(j * .94 + i * .34); S.F2[k] = f(j * -.5 + i * .866); }
+      S.R = Array.from({ length: H }, (_, j) => { const y = (j + .5) / H * 2 - 1, x = min(1, sqrt(1 - y * y) * .995 / asp); return [ceil((1 - x) / 2 * W), floor((1 + x) / 2 * W)]; }); S.inside = S.R.reduce((a, [b, c]) => a + c - b, 0);   // what the ring of the scanner surrounds
+      S.A = image(S, W, H); S.B = image(S, W, H); S.V = new Float32Array(W * H); S.job = null; S.ready = false;
     }
-    const g = S.g; put(S, S.O, 0, y0, w, w); put(S, S.I, x2, y0, w, w); txt(g, 'The slice', 0, y0 - 10, M); txt(g, 'What the scanner sees', x2, y0 - 10, M);
-    const a = floor(t * min(N / 6, 8)) % N / N * PI, cx = w / 2, cy = y0 + w / 2; g.save(); g.beginPath(); g.rect(0, y0, w, w); g.clip(); g.globalAlpha = .55; for (let k = -6; k <= 6; k++) { const o = k * w / 13; line(g, [[cx + cos(a) * o - sin(a) * w, cy + sin(a) * o + cos(a) * w], [cx + cos(a) * o + sin(a) * w, cy + sin(a) * o - cos(a) * w]], B, 1); } g.restore(); S.box = [0, y0, w];
+    const cut = (I, V, bx, by) => { const D = I.d.data, p = S.pitch / 2, r = BR * H / 2, cx = bx / asp * W / 2 + W / 2, cy = by * H / 2 + H / 2; for (let j = 0, k = 0; j < H; j++) for (let i = 0; i < W; i++, k++) { let v = V[k]; if (r && (i - cx) * (i - cx) + (j - cy) * (j - cy) < r * r) v += BZ; let c = 0; if (v > .02) { v = v > 1 ? 1 : v; const e = p * min(.97, .06 + v * .86), d = S.F1[k]; c = min(d + .5, e) - max(d - .5, -e); if (c < 0) c = 0; if (v > .52) { const f = p * (v - .52) * 1.5, g = S.F2[k]; let o = min(g + .5, f) - max(g - .5, -f); if (o > 0) c += o * (1 - c); } } D[k * 4] = D[k * 4 + 1] = D[k * 4 + 2] = 17; D[k * 4 + 3] = c * 255; } };
+    const N = S.p.n; if (dirty) { cut(S.A, S.L, ...S.ball); }
+    const key = N + ' ' + S.ball; if (!S.job && S.key !== key) { S.key = key; if (S.N !== N) { S.N = N; S.p0 = []; } S.job = { a: 0, V: new Float32Array(W * H), b: S.ball }; }
+    const J = S.job; if (J) { const step = max(1, ceil(N / 150));
+      const h = S.h ||= (() => { const h = new Float32Array(Q); h[0] = 1 / (4 * ds * ds); for (let k = 1; k < Q; k += 2) h[k] = -1 / (PI * PI * k * k * ds * ds); return h.map((v, k) => v * .5 + (k ? h[k - 1] : h[1]) * .25 + (h[k + 1] || 0) * .25); })(), go = performance.now(), slow = !S.calm;
+      do {
+        const th = J.a / N * PI, c = cos(th), s = sin(th); let p = S.p0[J.a]; if (!p) { p = S.p0[J.a] = new Float32Array(Q + 1); const P = S.P; for (let k = 0; k < P.length; k += 3) { const r = (P[k] * c + P[k + 1] * s + 1) / ds, m = r | 0, f = r - m; if (r < 0 || m >= Q) continue; p[m] += P[k + 2] * (1 - f); p[m + 1] += P[k + 2] * f; } }
+        const o = J.b[0] * c + J.b[1] * s, y = p.slice(); for (let k = max(0, ceil((o - BR + 1) / ds)); k < Q; k++) { const r = k * ds - 1 - o; if (r > BR) break; y[k] += 2 * BZ * sqrt(max(0, BR * BR - r * r)); }
+        const u = new Float32Array(Q + 1); for (let k = 0; k < Q; k++) { let v = y[k] * h[0]; for (let m = 0; m < Q; m++) if (m !== k) v += y[m] * h[abs(k - m)]; u[k] = v * ds * PI / N; }
+        const V = J.V, dx = 2 / H * c / ds; for (let j = 0; j < H; j++) { const Y = (j + .5) / H * 2 - 1; const [i0, i1] = S.R[j]; let r = (((i0 + .5) / W * 2 - 1) * asp * c + Y * s + 1) / ds; for (let k = j * W + i0, e = j * W + i1; k < e; k++, r += dx) { const m = r | 0; V[k] += u[m] + (u[m + 1] - u[m]) * (r - m); } }
+        J.a++;
+      } while (J.a < N && (slow ? J.a % step : performance.now() - go < 13));
+      S.th = (J.a - 1) / N * PI; if (slow || J.a === N) { cut(S.B, J.V, 9, 9); S.shown = J.a; } if (J.a === N) { S.job = null; S.calm = true; }
+      S.say(`${S.shown || J.a} shadows give <b>${n0((S.shown || J.a) * Q)}</b> numbers for <b>${n0(S.inside)}</b> points.`);
+    }
+    const g = S.g; put(S, S.A, 0, y0, w, h); put(S, S.B, x2, y0, w, h); const f = min(15, w / 12.8); txt(g, 'The slice', 0, y0 - 10, M, 'left', f); txt(g, 'What the scanner sees', x2, y0 - 10, M, 'left', f);
+    const a = S.th || 0, cx = w / 2, cy = y0 + h / 2; g.save(); g.beginPath(); g.rect(0, y0, w, h); g.clip(); g.globalAlpha = .5; for (let k = -6; k <= 6; k++) { const o = k * h / 13; line(g, [[cx + cos(a) * o - sin(a) * h, cy + sin(a) * o + cos(a) * h], [cx + cos(a) * o + sin(a) * h, cy + sin(a) * o - cos(a) * h]], B, 1); } g.restore(); S.box = [0, y0, w, h];
   }, live: 1,
-  tap(S, x, y) { const [a, b, w] = S.box, u = (x - a) / w * 2 - 1, v = (y - b) / w * 2 - 1; if (u * u / .3 + v * v / .55 < 1) { S.tu = [u, v]; S.touch(); } }
+  tap(S, x, y) { const [a, b, w, h] = S.box || []; if (!w) return; const u = ((x - a) / w * 2 - 1) * w / h, v = (y - b) / h * 2 - 1; if (u * u / .36 + v * v / .72 < 1) { S.ball = [u, v]; S.calm = true; S.touch(); } }
 };
 // JPEG: 8x8 cosine transform, keep the first k numbers in zigzag order
 const ZZ = [...Array(64).keys()].sort((a, b) => { const A = (a >> 3) + (a & 7), C = (b >> 3) + (b & 7); return A - C || (A & 1 ? (a >> 3) - (b >> 3) : (b >> 3) - (a >> 3)); }), DC = Array.from({ length: 64 }, (_, i) => { const u = i >> 3, x = i & 7; return (u ? .5 : sqrt(1 / 8)) * cos((2 * x + 1) * u * PI / 16); });
