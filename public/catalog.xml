@@ -153,6 +153,16 @@
     <use>For listeners who want to see where they are in a piece without reading a score.</use>
   </work>
 
+  <work id="PROJECTS-INTERACTIVE-20261227" status="issued">
+    <title>The Great Sleep</title>
+    <kind>interactive page</kind>
+    <scope>How good a new AI model must be before research is worth starting, a game against that rule, and what happens when everybody waits.</scope>
+    <site href="sleep/" plate="sleep" crop="96 0 272 200" line="Research now, or wait for a better AI model." line-ko="지금 연구할 것인가, 더 좋은 AI 모델을 기다릴 것인가."/>
+    <question>Is it better to start research today, or to sleep until a better AI model comes out?</question>
+    <answer>If models get better fast enough, sleep. If everybody sleeps, no better model comes out.</answer>
+    <use>For anyone who holds a research budget and wonders whether to spend it now.</use>
+  </work>
+
   <work id="PROJECTS-INTERACTIVE-20261224-8" status="issued">
     <title>FX Spread</title>
     <kind>web tool</kind>

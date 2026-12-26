@@ -1,7 +1,7 @@
 """Draws the plates of the interactive pages on /1co/ in one ink: python src/plates/draw.py
 Every plate is src/plates/<name>.svg, and build.py puts it where a page says <svg data-plate="<name>">. The land and the places of
 the languages come from public/languages/. The letters are outlines of the STIX fonts, which come with matplotlib."""
-import json, math, re, sys
+import json, math, re, subprocess, sys
 from pathlib import Path
 import numpy as np
 import matplotlib
@@ -330,7 +330,32 @@ def dollar():
     p.save()
 
 
+# ---------- The Great Sleep: the least model worth getting up for, the best model out, and what the budget brings after that
+def sleep():
+    p, script = Plate('sleep'), """import {solve, luck, releases, best, wake} from './public/sleep/model.js';
+        let s = 522654; const rule = solve({g: .5, T: 3, r: .2, every: 2}), models = releases(rule, luck(120, () => (s = s * 16807 % 2147483647) / 2147483647));
+        console.log(JSON.stringify({R: [...rule.R], models: [...models], tops: [...best(models)], up: wake(rule.R, best(models))}))"""
+    m = json.loads(subprocess.run(['node', '--input-type=module', '-e', script], cwd=HERE.parents[1], capture_output=True, text=True, check=True).stdout)
+    x0, k, base, up, months = 60, 5, 190, m['up'], 72
+    x, y = (lambda t: x0 + k * t), (lambda v: base - 40 * v)
+    hill = [(x(t + e), y(m['R'][t])) for t in range(up) for e in (0, 1)]
+    p.shape([(x(0), base)] + hill + [(x(up), base)], 1.8)
+    p.hatch(lambda u, v: 1 if x(0) <= u < x(up) and v > y(m['R'][min(int((u - x0) / k), up - 1)]) + 1 else 0, 0, 2.4, (x(0), 20, x(up), base), k / 4)
+    stair = [(x(0), y(1))]
+    for t in range(1, up):
+        if m['tops'][t] != m['tops'][t - 1]:
+            stair += [(x(t + .5), stair[-1][1]), (x(t + .5), y(m['tops'][t]))]
+    p.add('<path stroke="var(--bg)" stroke-width="3" d="%s"/>' % d(stair + [(x(up), stair[-1][1])]))
+    top = y(m['tops'][up])
+    p.shape([(x(up), base), (x(up), top), (x(months), top), (x(months), base)], 1.8)
+    p.hatch(lambda u, v: .1, 0, 4.8, (x(up) + 1, top + 4, x(months) - 1, base - 3), 2)
+    for t in range(up + 1, months):
+        if m['models'][t] > m['tops'][up]:
+            p.line([(x(t + .5), top), (x(t + .5), max(y(m['models'][t]), 6))], 2.4)
+    p.save()
+
+
 if __name__ == '__main__':
-    ALL = {f.__name__: f for f in (globe, beliefs, markov, philosophy, languages, press, dollar)}
+    ALL = {f.__name__: f for f in (globe, beliefs, markov, philosophy, languages, sleep, press, dollar)}
     for name in sys.argv[1:] or ALL:
         ALL[name]()

@@ -97,7 +97,7 @@ RIGHT_TABS = {'service': 'Usage', 'ip': 'Derivative', 'goodwill': 'Brand', 'owne
 SYMBOLS = {   # the short names on the quotation board of hq/value/
     'SITE': 'PRKS', 'BOOK': 'BOOK', 'PROJECTS-INTERACTIVE-20261224-1': 'GLOB', 'PROJECTS-INTERACTIVE-20261224-2': 'BLVS', 'PROJECTS-INTERACTIVE-20261224-3': 'MATH',
     'PROJECTS-INTERACTIVE-20261224-4': 'WALK', 'PROJECTS-INTERACTIVE-20261224-5': 'PHIL', 'PROJECTS-INTERACTIVE-20261224-6': 'LANG',
-    'PROJECTS-INTERACTIVE-20261224-7': 'BACH', 'PROJECTS-INTERACTIVE-20261224-8': 'FXSP', 'PROJECTS-INTERACTIVE-20261213': 'PRSS', 'ESSAYS-PHILOSOPHY-20261130': 'GOOD', 'ESSAYS-PHILOSOPHY-20261220': 'VPMS',
+    'PROJECTS-INTERACTIVE-20261224-7': 'BACH', 'PROJECTS-INTERACTIVE-20261224-8': 'FXSP', 'PROJECTS-INTERACTIVE-20261213': 'PRSS', 'PROJECTS-INTERACTIVE-20261227': 'SLEP', 'ESSAYS-PHILOSOPHY-20261130': 'GOOD', 'ESSAYS-PHILOSOPHY-20261220': 'VPMS',
     'ESSAYS-AIGENERATED-20261210': 'AIEX',
 }
 PRICE_RE = re.compile(r'^USD (\d{1,3}(?:,\d{3})*|\d+)(\.\d\d)?$')   # USD 1,200: asks and bids are in one currency, so they can be compared
@@ -1105,7 +1105,7 @@ NAME_OK = re.compile(r'<a class="logo"[^>]*>PARKUS</a>|<header><b>HQ</b><div><sp
 
 def hand_made():
     """Pages that are written straight into public/, with their scripts and styles."""
-    return [p for d in ('telos', 'ko/telos', 'globe', 'myths', 'maths', 'markov', 'philosophy', 'philosophy/positions', 'philosophy/alliances', 'languages', 'bach', 'lightweight-globe', 'lightweight-globe/*')
+    return [p for d in ('telos', 'ko/telos', 'globe', 'myths', 'maths', 'markov', 'philosophy', 'philosophy/positions', 'philosophy/alliances', 'languages', 'bach', 'sleep', 'lightweight-globe', 'lightweight-globe/*')
             for p in sorted(OUT.glob(d + '/*.*')) if p.suffix in ('.html', '.xml', '.json', '.js', '.css')]
 
 

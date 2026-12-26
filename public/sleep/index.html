@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Great Sleep · parkuslabs</title>
+<meta name="description" content="Research today, or sleep until a better AI model comes out? McCall’s search, played out for the Great Sleep.">
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Besley:ital,wght@0,400;0,500;0,900;1,400&display=swap">
+<link rel="stylesheet" href="sleep.css">
+</head>
+<body>
+<nav><a href="/">Return to parkuslabs</a><a href="/hq/value/?of=PROJECTS-INTERACTIVE-20261227">Valuation book</a></nav>
+<section id="one">
+<h1><b>The Great Sleep.</b> <span class="find"></span></h1>
+<p>You have one budget for research, and it can be spent only once. A model twice as good brings twice as much for it. White lines are AI models you let pass, the black hill is the least worth getting up for, and yellow is what the budget brings. Lines above the yellow are better models that come too late. <span class="more"></span> <button type="button">Draw other models</button></p>
+<div class="plate"></div>
+</section>
+<section id="two">
+<h2><b>Your turn.</b> <span class="find"></span></h2>
+<p><button type="button" class="big">Go to bed</button><span class="score"></span></p>
+<div class="plate"></div>
+</section>
+<section id="three">
+<h2><b>Everybody sleeps.</b> <span class="find"></span></h2>
+<p>Suppose models get better only as fast as there are people awake to work on them. Black is what a budget brings those who sleep, yellow those who get up today.</p>
+<div class="plate"></div>
+</section>
+<footer>
+<h2>How it is worked out</h2>
+<p class="eq"><i>V<sub>t</sub></i>(<i>m</i>) = <i>q</i> E max(<i>m′</i>, <i>V<sub>t</sub></i><sub>+1</sub>(<i>m′</i>))<br><i>V<sub>t</sub></i>(<i>R<sub>t</sub></i>) = <i>R<sub>t</sub></i></p>
+<dl>
+<div><dt><i>m</i></dt><dd>the best model out, counted by what the budget brings with it, 1 for today’s best</dd></div>
+<div><dt><i>m′</i></dt><dd>the best model out a month later</dd></div>
+<div><dt><i>V<sub>t</sub></i>(<i>m</i>)</dt><dd>what it is worth to sleep on in month <i>t</i></dd></div>
+<div><dt><i>R<sub>t</sub></i></dt><dd>the model with which sleeping on and getting up are worth the same, the edge of the black hill</dd></div>
+<div><dt><i>q</i></dt><dd>what is left after a month of waiting</dd></div>
+<div><dt>E</dt><dd>the average over all the models that may come out</dd></div>
+</dl>
+<p>McCall’s worker turns down jobs until one pays enough. Here the offers are AI models. They get better while you wait, and one you let pass can still be used later. How fast they get better, for how long and what waiting costs are guesses, so move the sliders. All this holds for money, which keeps while you sleep. A year of your life does not keep.</p>
+<h2>Where it comes from</h2>
+<ul>
+<li>McCall, 1970. <a href="https://www.rand.org/pubs/research_memoranda/RM5745.html">Economics of Information and Job Search</a></li>
+<li>Balcer and Lippman, 1984. <a href="https://econpapers.repec.org/RePEc:eee:jetheo:v:34:y:1984:i:2:p:292-318">Technological Expectations and Adoption of Improved Technology</a></li>
+<li>Gottbrath and others, 1999. <a href="https://arxiv.org/abs/astro-ph/9912202">The Effects of Moore’s Law and Slacking on Large Computations</a></li>
+</ul>
+</footer>
+<form id="bar" onsubmit="return false">
+<label><span>Models get better by</span><b id="gv"></b><input id="g" type="range" min="0" max="200" step="10" value="50"></label>
+<label><span>and go on for</span><b id="Tv"></b><input id="T" type="range" min="1" max="8" step="1" value="3"></label>
+<label><span>A year of waiting costs</span><b id="rv"></b><input id="r" type="range" min="5" max="60" step="5" value="20"></label>
+<label><span>A model comes out every</span><b id="ev"></b><input id="e" type="range" min="0" max="5" step="1" value="1"></label>
+</form>
+<script type="module" src="sleep.js"></script>
+</body>
+</html>
