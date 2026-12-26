@@ -156,15 +156,22 @@
   });
 
   /* ---------- cash value: the highest bids on this work (worker/bids.js) ---------- */
-  each(document.querySelectorAll('.whats__item--cash [data-bids]'), function (cell) {
+  var cells = document.querySelectorAll('[data-bids]');
+  if (cells.length) fetch('/api/bids').then(function (r) { return r.json(); }).then(function (book) {
     var names = { service: 'Usage License', ip: 'IP License (Derivative)', goodwill: 'Brand &amp; Endorsement', ownership: 'Outright Assignment' };
-    fetch('/api/bids').then(function (r) { return r.json(); }).then(function (book) {
+    var letters = { service: 'U', ip: 'D', goodwill: 'B', ownership: 'A' };
+    each(cells, function (cell) {
       var bids = book.best[cell.getAttribute('data-bids')] || {}, known = Object.keys(names).filter(function (k) { return bids[k]; });
-      if (known.length) cell.innerHTML = known.map(function (k) {
+      if (cell.classList.contains('worth')) {   // the line under a project: the right that has an ask, or else the first with a bid
+        var right = cell.getAttribute('data-right') || known[0], symbol = cell.querySelector('b');
+        if (!bids[right]) return;
+        symbol.textContent = symbol.textContent.slice(0, -1) + letters[right];
+        cell.querySelector('[data-side="bid"]').textContent = (bids[right] / 100).toLocaleString('en-US', { minimumFractionDigits: 2 });
+      } else if (known.length) cell.innerHTML = known.map(function (k) {
         return 'USD ' + (bids[k] / 100).toLocaleString('en-US', { minimumFractionDigits: bids[k] % 100 ? 2 : 0 }) + ' <small>' + names[k] + '</small>';
       }).join(', ');
-    }).catch(function () {});
-  });
+    });
+  }).catch(function () {});
 
   /* ---------- language switch: slide the knob, then go to the other language's page ---------- */
   each(document.querySelectorAll('a.langswitch'), function (sw) {

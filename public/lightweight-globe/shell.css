@@ -19,6 +19,7 @@ main { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 
 #over { pointer-events: none; }
 .side { grid-area: 1 / 2 / 2 / 3; position: relative; z-index: 2; min-height: 100vh; padding: 28px var(--edge) 120px 0; }
 .back { position: absolute; z-index: 6; left: 16px; top: 14px; padding: 8px 12px; font-size: 16px; text-shadow: 0 0 6px #000, 0 0 2px #000; }
+.back.worth { left: 190px; }
 .side::before { content: ""; position: absolute; inset: 0 0 0 -56px; z-index: -1; background: linear-gradient(90deg, transparent, rgb(0 0 0 / .88) 70px); pointer-events: none; }
 .fail { position: absolute; inset: 42% 24px auto; text-align: center; }
 

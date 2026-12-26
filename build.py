@@ -51,6 +51,7 @@ Markup that the build fills in (inside a page's content):
     <pv-note ref="note-id"></pv-note>       a validated note from src/notes/<note-id>.xml
     <b data-meta="updated|count" [data-shelf]></b>
     <pv-parts></pv-parts>                   the names of the parts of the site, from src/parts.xml
+    <pv-worth of="WORK-ID"></pv-worth>   the line under a project that quotes it and leads to the valuation book
     <pv-rights></pv-rights>  <pv-desk></pv-desk>  <pv-schedule></pv-schedule>   the rights, the lines and the assets of the valuation book (hq/value/)
 
 The names in src/parts.xml also go onto the pages: every part gets data-part="NAME" (see that file).
@@ -96,7 +97,7 @@ RIGHT_TABS = {'service': 'Usage', 'ip': 'Derivative', 'goodwill': 'Brand', 'owne
 SYMBOLS = {   # the short names on the quotation board of hq/value/
     'SITE': 'PRKS', 'PROJECTS-INTERACTIVE-20261224-1': 'GLOB', 'PROJECTS-INTERACTIVE-20261224-2': 'BLVS', 'PROJECTS-INTERACTIVE-20261224-3': 'MATH',
     'PROJECTS-INTERACTIVE-20261224-4': 'WALK', 'PROJECTS-INTERACTIVE-20261224-5': 'PHIL', 'PROJECTS-INTERACTIVE-20261224-6': 'LANG',
-    'PROJECTS-INTERACTIVE-20261224-7': 'BACH', 'ESSAYS-PHILOSOPHY-20261130': 'GOOD', 'ESSAYS-PHILOSOPHY-20261220': 'VPMS',
+    'PROJECTS-INTERACTIVE-20261224-7': 'BACH', 'PROJECTS-INTERACTIVE-20261224-8': 'FXSP', 'PROJECTS-INTERACTIVE-20261213': 'PRSS', 'ESSAYS-PHILOSOPHY-20261130': 'GOOD', 'ESSAYS-PHILOSOPHY-20261220': 'VPMS',
     'ESSAYS-AIGENERATED-20261210': 'AIEX',
 }
 PRICE_RE = re.compile(r'^USD (\d{1,3}(?:,\d{3})*|\d+)(\.\d\d)?$')   # USD 1,200: asks and bids are in one currency, so they can be compared
@@ -190,7 +191,7 @@ def load_catalog():
              'title': text(w, 'title'), 'kind': text(w, 'kind'), 'scope': text(w, 'scope'), 'note': text(w, 'note'),
              'question': text(w, 'question'), 'answer': text(w, 'answer'), 'use': text(w, 'use'), 'cash': quotes(w, wid),
              'file': f.get('href') if f is not None else '',
-             'site': site.get('href') if site is not None else '',   # the work is a web page of its own, public/<href>
+             'site': site.get('href') if site is not None else '',   # the work is a web page of its own, public/<href> or a full URL
              'print': dict(site.attrib) if site is not None and site.get('plate') else None,   # its drawing, the part for a small one, and one line
              'uses': [u.get('ref') for u in w.findall('uses')], 'listed': [], 'in': w.get('in', ''), 'pieces': []}
         for l in w.findall('listed'):
@@ -206,7 +207,7 @@ def load_catalog():
             warnings.append('catalog.xml: %s is %s but lacks <question>, <answer> or <use>' % (wid, o['status']))
         if o['file'] and not re.match(r'https?://', o['file']) and not (OUT / o['file']).exists():
             warnings.append('catalog.xml: %s: <file href="%s"> is not in public/' % (wid, o['file']))
-        if o['site'] and not (OUT / o['site'] / 'index.html').exists():
+        if o['site'] and not re.match(r'https?://', o['site']) and not (OUT / o['site'] / 'index.html').exists():
             errors.append('catalog.xml: %s: <site href="%s"> has no index.html in public/' % (wid, o['site']))
         M['works'].append(o)
         M['work'][wid] = o
@@ -282,8 +283,14 @@ class Renderer:
         return base + '#' + self.place_path(c, s, t) if s else base
 
     # ----- Index tree
+    def site_href(self, w):
+        if re.match(r'https?://', w['site']):
+            return w['site']
+        page = w['site'] + 'index.html'
+        return self.page(page) if (SRC / 'pages/ko' / page).is_file() else self.url(page)
+
     def opens(self, w):   # js/catalog.js opens this page in a new tab while the link itself goes to the work's record
-        return ' data-site="%s"' % esc(self.url(w['site'] + 'index.html')) if w['site'] else ''
+        return ' data-site="%s"' % esc(self.site_href(w)) if w['site'] else ''
 
     def drawing(self, w):
         """The small drawing of an interactive page: the part `crop` of its plate, for a card and for a book cover. A plate that the
@@ -431,6 +438,19 @@ class Renderer:
     def quote(self, cash):
         return ', '.join('%s <small>%s</small>' % (esc(q['price']), esc(RIGHTS[right][0])) for right, q in self.asks(cash).items()) or self.T['no_ask']
 
+    def worth(self, wid):
+        """<pv-worth of="WORK-ID">: one line under a project on /1co/, which is also the way to its place in the valuation book. It
+        quotes the first right that has an ask. js/catalog.js writes the bid, and without an ask quotes the first right that has one."""
+        w = self.M['work'].get(wid)
+        if not w or w['in']:
+            errors.append('<pv-worth of="%s">: this ID is not a work in catalog.xml that stands in the valuation book' % wid)
+            return ''
+        asks = self.asks(w['cash'])
+        right = next((r for r in RIGHTS if r in asks), None)
+        return ('<a class="worth" href="%s?of=%s" data-bids="%s"%s><span>%s</span><span><b>%s.%s</b> %s <i data-side="bid">—</i> %s <i data-side="ask">%s</i></span></a>' % (
+            self.url('hq/value/index.html'), wid, wid, ' data-right="%s"' % right if right else '', self.T['value'],
+            SYMBOLS.get(wid, ''), RIGHT_TABS[right or 'service'][0], self.T['bid'], self.T['ask'], format(asks[right]['value'], ',.2f') if right else '—'))
+
     def whats(self, w):
         T = self.T
         items = [(k, esc(w[k])) for k in ('question', 'answer', 'use') if w[k]]
@@ -488,7 +508,7 @@ class Renderer:
                 ('<p class="work-meta">%s</p>' % esc(w['author']) if w['author'] else '') +
                 ('<p class="work-abstract">%s</p>' % esc(w['scope']) if w['scope'] else '') +
                 ('<a class="work-open" href="%s"><span>%s</span><svg viewBox="0 0 64 40" aria-hidden="true"><path d="M2 20h56M42 4l16 16-16 16"/></svg></a>' %
-                 (esc(self.url(w['site'] + 'index.html')), T['open_site']) if w['site'] else '') +
+                 (esc(self.site_href(w)), T['open_site']) if w['site'] else '') +
                 '<p class="work-meta">%s%s<code>%s</code>'
                 '<button type="button" class="btn" data-copy="%s">%s</button></p>' %
                 (work_date, self.badge(w['status']), w['id'], w['id'], T['copy_id']) +
@@ -612,9 +632,9 @@ class Renderer:
 
     def site_links(self):
         T = self.T
-        return [(T[key], self.page('hq/%s/index.html' % path)) for key, path in
-                (('index', 'index'), ('wiki', 'wiki'), ('contact', 'contact'), ('cv', 'cv'),
-                 ('archive', 'archives'), ('rules', 'rules'))] + [(T['design'], self.url('hq/design/index.html'))]
+        return [(T[key], self.page('hq/%s/index.html' % path) if both else self.url('hq/%s/index.html' % path)) for key, path, both in
+                (('index', 'index', 1), ('wiki', 'wiki', 1), ('contact', 'contact', 1), ('cv', 'cv', 1), ('value', 'value', 0),
+                 ('archive', 'archives', 1), ('rules', 'rules', 1), ('design', 'design', 0))]   # 0: a page in English only
 
     def social(self):
         names = {'github': 'GitHub', 'linkedin': 'LinkedIn', 'youtube': 'YouTube'}
@@ -1054,6 +1074,7 @@ def build_page(src, M, site, partials, strings, rels):
         if '<%s>' % tag in content:
             content = content.replace('<%s></%s>' % (tag, tag), table())
     content = re.sub(r'<pv-cards cat="([^"]+)"></pv-cards>', lambda m: R.cards(m.group(1)), content)
+    content = re.sub(r'<pv-worth of="([^"]+)"></pv-worth>', lambda m: R.worth(m.group(1)), content)
     content = notation.render_page(content, R, rel, fm.get('work'), errors)
     content = label_cells(content)
     content, values['ruler_marks'] = ruler_marks(content, doc_lang)
@@ -1144,7 +1165,7 @@ def intaglio_press(palette, theme_color):
         errors.append('src/intaglio/press.js: must not contain "</script" (it is inlined into the page)')
     inline = {'palette': palette.rstrip('\n'), 'theme_color': theme_color,
               'font': base64.b64encode((OUT / 'fonts/parkus-blackboard.woff').read_bytes()).decode('ascii'),
-              'favicon': base64.b64encode((OUT / 'favicon.svg').read_bytes()).decode('ascii')}
+              'favicon': base64.b64encode((OUT / 'favicon.svg').read_bytes().replace(b'\r\n', b'\n')).decode('ascii')}
     for key, value in inline.items():
         template = template.replace('{{%s}}' % key, value)
     return template.replace('{{script}}', script)   # last, so nothing inside the script is ever substituted

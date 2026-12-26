@@ -2,7 +2,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
 a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}a:hover{color:var(--red)}
-.back{display:inline-block;padding:22px 32px;font-size:15px}
+.back{display:inline-block;padding:22px 32px;font-size:15px}.worth{position:absolute;top:0;right:0}
 header,nav,.key,main,#why,footer{max-width:1240px;margin:0 auto;padding-left:32px;padding-right:32px}
 header{padding-top:7vh;padding-bottom:44px}
 h1{font-size:clamp(42px,7.4vw,104px);line-height:.98;letter-spacing:-.045em;margin:0 0 28px;font-weight:700}

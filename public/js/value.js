@@ -1,5 +1,6 @@
 // The valuation book (hq/value/). The asks are ours, from the catalogue; the bids are the visitors', from
-// worker/bids.js. A price that nobody has named is a dash. ?of=WORK-ID in the address chooses the work.
+// worker/bids.js. A price that nobody has named is a dash. ?of=WORK-ID in the address chooses the work, and &in=KRW the currency.
+// The book is kept in US cents. Every price on the page is written by money(), which works it out in the chosen currency or coin.
 (() => {
   const desk = document.querySelector('.desk');
   if (!desk) return;
@@ -7,7 +8,10 @@
   // The tabs carry the four rights, from RIGHTS in build.py: {U: {right: 'service', name, covers, site?}, …}
   const RIGHTS = Object.fromEntries($$('.desk__tabs button').map(tab => [tab.dataset.letter, tab.dataset]));
   const DAY = 864e5, KST = 324e5, lines = $$('.desk__table tbody tr'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const money = cents => (cents / 100).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  // The exchange: {KRW: {unit, name, places, entry}, …}. places = decimals of a price on the page, entry = of one that is typed.
+  const UNITS = Object.fromEntries($$('.desk__exchange button').map(b => [b.dataset.unit, b.dataset])), decimals = (n, places) => n.toLocaleString('en-US', {minimumFractionDigits: places, maximumFractionDigits: places});
+  let unit = 'USD', rates = {USD: {per: 1}};
+  const amount = cents => cents / 100 * rates[unit].per, print = v => decimals(v, +UNITS[unit].places), money = cents => print(amount(cents));
   // Days are Korean days everywhere on this page, as in the book of bids.
   const iso = t => new Date(t + KST).toISOString(), date = t => iso(t).slice(0, 10).replaceAll('-', '.'), clock = (t, seconds) => iso(t).slice(11, seconds ? 19 : 16);
   const letterOf = claim => Object.keys(RIGHTS).find(l => RIGHTS[l].right === claim), lineOf = work => lines.find(l => l.dataset.work === work);
@@ -70,16 +74,16 @@
 
   /* The chart */
   function chart() {
-    const plane = $('.desk__plane'), w = plane.clientWidth, h = plane.clientHeight, end = Date.now(), asksNow = asked(), bidsNow = trail();
+    const plane = $('.desk__plane'), w = plane.clientWidth, h = plane.clientHeight, end = Date.now(), [asksNow, bidsNow] = [asked(), trail()].map(line => line.map(([t, cents]) => [t, amount(cents)]));
     if (!w) return;
-    const midnight = t => Math.floor((t + KST) / DAY) * DAY - KST, prices = [...asksNow, ...bidsNow].map(p => p[1]), most = Math.max(...prices, 1000) * 1.06, least = Math.min(...prices, most) * .9;
+    const midnight = t => Math.floor((t + KST) / DAY) * DAY - KST, prices = [...asksNow, ...bidsNow].map(p => p[1]), most = Math.max(...prices, amount(1000)) * 1.06, least = Math.min(...prices, most) * .9;
     const start = Math.min(midnight(end) - 29 * DAY, ...[...asksNow, ...bidsNow].map(p => midnight(p[0]))), SPAN = Math.round((midnight(end) - start) / DAY) + 1;   // never less than thirty days
     const rough = (most - least) / 5, power = 10 ** Math.floor(Math.log10(rough)), step = [1, 2, 2.5, 5, 10].find(n => n * power >= rough) * power;
     const low = Math.floor(least / step) * step, high = Math.ceil(most / step) * step;
-    const edge = w - Math.max(64, money(high).length * 8.2 + 16), topY = 8, foot = h - 26, bottom = foot - 44;
+    const edge = w - Math.max(64, print(high).length * 8.2 + 16), topY = 8, foot = h - 26, bottom = foot - 44;
     const x = t => +((t - start) / (end - start) * edge).toFixed(1), y = v => +(bottom - (v - low) / (high - low) * (bottom - topY)).toFixed(1);
     let s = '<defs><pattern id="desk-hatch" patternUnits="userSpaceOnUse" width="5" height="5"><path d="M-1 1L1 -1M0 5L5 0M4 6L6 4"/></pattern></defs>';
-    if (prices.length) for (let v = low; v <= high + step / 2; v += step) s += `<path class="grid" d="M0 ${y(v)}H${edge}"/><text class="price" x="${edge + 8}" y="${y(v)}" dy=".35em">${money(v)}</text>`;
+    if (prices.length) for (let v = low; v <= high + step / 2; v += step) s += `<path class="grid" d="M0 ${y(v)}H${edge}"/><text class="price" x="${edge + 8}" y="${y(v)}" dy=".35em">${print(v)}</text>`;
     s += `<path d="M0 ${bottom + .5}H${edge}M0 ${foot + .5}H${edge}M${edge + .5} ${topY}V${foot}"/><text x="${edge + 8}" y="${foot - 6}">Bids</text>`;
     const ticks = Math.max(2, Math.floor(edge / 110));
     for (let i = 0; i < ticks; i++) { const t = start + (i + .5) / ticks * (end - start); s += `<path d="M${x(t)} ${foot}v5"/><path class="grid" d="M${x(t)} ${topY}V${bottom}"/><text x="${x(t)}" y="${h - 4}" text-anchor="middle">${date(t).slice(5)}</text>`; }
@@ -94,9 +98,9 @@
     const flags = [];
     for (const [side, line] of [['ask', asksNow], ['bid', bidsNow]]) if (line.length) { s += `<path class="${side}" d="M${corners(line, line[0][0]).join('L')}"/>`; flags.push([side, line.at(-1)[1], y(line.at(-1)[1])]); }
     if (flags.length === 2 && Math.abs(flags[0][2] - flags[1][2]) < 21) { const mid = (flags[0][2] + flags[1][2]) / 2; flags[0][2] = mid - 10.5; flags[1][2] = mid + 10.5; }
-    for (const [side, price, at] of flags) s += `<path class="flag flag--${side}" d="M${edge} ${at}l6 -10H${w}v20H${edge + 6}z"/><text x="${edge + 8}" y="${at}" dy=".35em">${money(price)}</text>`;
+    for (const [side, price, at] of flags) s += `<path class="flag flag--${side}" d="M${edge} ${at}l6 -10H${w}v20H${edge + 6}z"/><text x="${edge + 8}" y="${at}" dy=".35em">${print(price)}</text>`;
     s += `<g class="cursor" visibility="hidden"><path d="M0 ${topY}V${foot}"/><path class="flag" d="M-24 ${foot + 5}h48v20h-48z"/><text y="${h - 7}" text-anchor="middle"></text></g>`;
-    plane.querySelector('svg').innerHTML = s;
+    const svg = plane.querySelector('svg'); svg.innerHTML = s; svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.setAttribute('preserveAspectRatio', 'xMidYMin');   // on paper the whole chart becomes smaller
     for (const t of plane.querySelectorAll('.price')) if (flags.some(f => Math.abs(f[2] - t.getAttribute('y')) < 18)) t.remove();   // under a flag
     plane.setAttribute('aria-valuemax', SPAN - 1);
     scale = {right: edge, x, end, start, SPAN, days};
@@ -128,11 +132,48 @@
     if (next === work) return;
     work = next;
     book = {...book, trail: {}, levels: {}, days: {}};
-    history.replaceState(null, '', '?of=' + work);
+    address();
     show();
     head();
     load();
   }
+  const address = () => history.replaceState(null, '', '?of=' + work + (unit === 'USD' ? '' : '&in=' + unit));
+
+  /* The exchange: the rates come from the same server as those of FX Spread */
+  function exchange() {
+    for (const b of $$('.desk__exchange button')) {
+      const code = b.dataset.unit, r = rates[code], coin = b.textContent.startsWith(code + '/'), v = r && (coin ? 1 / r.per : r.per);
+      if (code === 'USD') continue;
+      b.disabled = !r;
+      set(b.querySelector('b'), r ? decimals(v, v < 10 ? 4 : 2) : '—');
+      b.title = r ? `${coin ? '1 ' + code : '1 USD'} = ${decimals(v, v < 10 ? 4 : 2)} ${coin ? 'USD' : code}, ${r.source}, ${date(r.time * 1000).slice(5)} ${clock(r.time * 1000)}` : 'No rate at the moment';
+    }
+    for (const b of $$('.desk__exchange button')) b.setAttribute('aria-pressed', String(b.dataset.unit === unit));
+    for (const el of $$('span[data-name]')) el.textContent = UNITS[unit].name;
+    $('#desk-rate').textContent = unit === 'USD' ? '' : $(`.desk__exchange [data-unit="${unit}"]`).title;
+  }
+  async function quote() {
+    try {
+      const answer = await fetch('/api/rates');
+      if (!answer.ok) throw 0;
+      const next = (await answer.json()).rates, wanted = new URLSearchParams(location.search).get('in');
+      if (!next[unit]) return;
+      rates = next;
+      exchange();
+      if (wanted !== unit && UNITS[wanted] && rates[wanted]) turn(wanted); else if (unit !== 'USD') show();
+    } catch { if (!rates.KRW) exchange(); }
+  }
+  function turn(next) {   // to another currency; a price that is being written goes along
+    const dollars = typed() / rates[unit].per, copy = form.classList.contains('is-copy');
+    unit = next;
+    if (dollars > 0 && !copy) field.value = plain(dollars * rates[unit].per);
+    exchange();
+    address();
+    show();
+    head();
+    write();
+  }
+  $('.desk__exchange').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.unit !== unit) turn(b.dataset.unit); });
   $('.desk__table').addEventListener('click', e => { const line = e.target.closest('tbody tr'); if (line) choose(line.dataset.work); });
   $('.desk__table').addEventListener('keydown', e => {
     const move = {ArrowDown: 1, ArrowUp: -1}[e.key], line = move && lines[lines.indexOf(e.target.closest('tr')) + move];
@@ -163,15 +204,16 @@
   let shown = '', crossed = '', signed = '';
   $('.slip__rights').innerHTML = $$('.desk__tabs button').map(tab => `<button type="button" data-letter="${tab.dataset.letter}"><i></i>${tab.textContent}</button>`).join('');
 
-  const typed = () => Number(field.value);
+  const typed = () => Number(field.value), entry = () => +UNITS[unit].entry;
+  const plain = (v, up) => { const p = entry(), s = up ? (Math.ceil(v * 10 ** p - 1e-6) / 10 ** p).toFixed(p) : v.toFixed(p); return p > 2 ? s.replace(/\.?0+$/, '') : s; };
   function write() {   // the price into the boxes; only a figure that was not there before is written, the others are moved
-    const [dollars = '', cents = ''] = field.value.split('.'), n = Math.max(8, dollars.length), dot = field.value.includes('.'), added = field.value.length === shown.length + 1 && field.value.startsWith(shown);
-    comb.style.setProperty('--n', n);
+    const p = entry(), [dollars = '', cents = ''] = field.value.split('.'), n = Math.max(p ? Math.max(3, 10 - p) : 10, dollars.length), dot = field.value.includes('.'), added = field.value.length === shown.length + 1 && field.value.startsWith(shown);
+    comb.style.gridTemplateColumns = `repeat(${n}, minmax(0, 1fr))` + (p ? ` 5px repeat(${p}, minmax(0, 1fr))` : '');
     let i = 0;
     const box = (figure, name) => { i++; return `<i class="${name}">${figure === undefined ? '' : pen(FIGURES[figure], i + +figure, added ? i === last : field.value !== shown)}</i>`; };
     const last = dot ? n + cents.length : n;
     comb.innerHTML = Array.from({length: n}, (_, k) => box(dollars[k - n + dollars.length], (n - k) % 3 === 0 && k ? 'is-thousand' : k === n - 1 && !dot ? 'is-next' : '')).join('')
-      + '<b></b>' + [0, 1].map(k => box(cents[k], dot && k === Math.min(1, cents.length) ? 'is-next' : '')).join('');
+      + (p ? '<b></b>' + Array.from({length: p}, (_, k) => box(cents[k], dot && k === Math.min(p - 1, cents.length) ? 'is-next' : '')).join('') : '');
     shown = field.value;
   }
   function sign(fresh) {   // the email on its line; a letter the pen does not know is printed
@@ -225,30 +267,30 @@
     const at = e.target.closest('button')?.dataset.at;
     if (!at) return;
     if (form.classList.contains('is-copy')) blank();
-    field.value = ((at === 'bid' ? bidOf() : at === 'ask' ? askOf() : Math.round((bidOf() + askOf()) / 2)) / 100).toFixed(2);
+    field.value = plain(amount(at === 'bid' ? bidOf() : at === 'ask' ? askOf() : Math.round((bidOf() + askOf()) / 2)), true);   // never a hair below the price it takes
     write();
     field.focus();
   });
   field.addEventListener('input', () => {
     const [dollars, ...rest] = field.value.replace(/[^\d.]/g, '').split('.');
-    field.value = dollars.replace(/^0+(?=\d)/, '').slice(0, 10) + (rest.length ? '.' + rest.join('').slice(0, 2) : '');
+    field.value = dollars.replace(/^0+(?=\d)/, '').slice(0, 13) + (rest.length && entry() ? '.' + rest.join('').slice(0, entry()) : '');
     write();
   });
-  field.addEventListener('blur', () => { if (typed() > 0) { field.value = typed().toFixed(2); write(); } });
+  field.addEventListener('blur', () => { if (typed() > 0) { field.value = plain(typed()); write(); } });
   form.addEventListener('submit', async e => {
     e.preventDefault();
     if (form.classList.contains('is-copy')) { blank(); field.focus(); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(email.value)) { stub.textContent = 'Write your email first, so that we can answer the bid.'; email.focus(); return; }
-    const price = typed(), cents = Math.round(price * 100), before = bidOf(), ask = askOf(), of = work, side = letter;
+    const price = typed(), before = bidOf(), ask = askOf(), of = work, side = letter;
     if (!(price > 0)) { stub.textContent = 'Write a price in the boxes first.'; field.focus(); return; }
-    field.value = price.toFixed(2);
+    field.value = plain(price);
     write();
     stub.textContent = TERMS;
     hand.disabled = true;
     field.readOnly = email.readOnly = true;
     let taken;
     try {
-      const answer = await fetch('/api/bids', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({work: of, right: RIGHTS[side].right, price, email: email.value})});
+      const answer = await fetch('/api/bids', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({work: of, right: RIGHTS[side].right, price, email: email.value, ...(unit !== 'USD' && {unit, per: rates[unit].per})})});
       taken = await answer.json();
       if (!answer.ok) throw taken;
     } catch (error) {   // no stamp: the ticket stays on the pad as it was written
@@ -256,7 +298,7 @@
       hand.disabled = field.readOnly = email.readOnly = false;
       return;
     }
-    const at = Date.now();
+    const at = Date.now(), {cents} = taken, dollars = unit === 'USD' ? '' : ` Entered in the book as ${decimals(cents / 100, 2)} US dollars.`;
     $('.slip__no b').textContent = String(taken.n).padStart(6, '0');
     $('.slip__stamp').innerHTML = BLANK + `<b><small>Received</small>${date(at)}<span>${clock(at, true)}</span></b>`;
     form.classList.add('is-stamped');
@@ -275,7 +317,7 @@
     form.classList.remove('is-stamped');
     form.classList.add('is-copy');
     $('.slip__sheet').textContent = 'Duplicate';
-    stub.innerHTML = `${ask && cents >= ask ? 'At the asked price' : before === null || cents > before ? 'Highest bid' : cents === before ? 'Joins the highest bid' : 'Below the highest bid'}. We can now write to you about No. ${taken.n}. To have the email deleted, <a href="../contact/">write to us</a> with this number.`;
+    stub.innerHTML = `${ask && cents >= ask ? 'At the asked price' : before === null || cents > before ? 'Highest bid' : cents === before ? 'Joins the highest bid' : 'Below the highest bid'}.${dollars} We can now write to you about No. ${taken.n}. To have the email deleted, <a href="../contact/">write to us</a> with this number.`;
     hand.textContent = 'New ticket';
     hand.disabled = false;
     setTimeout(load, still ? 0 : 650);   // the board changes when the ticket gets there
@@ -308,5 +350,6 @@
   blank();
   head();
   show();
-  Parkus.busy = load();   // the press waits for the numbers
+  Parkus.busy = Promise.all([load(), quote()]);   // the press waits for the numbers
+  setInterval(() => { if (!document.hidden) quote(); }, 12e4);
 })();

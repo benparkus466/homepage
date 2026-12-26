@@ -12,11 +12,11 @@ onmessage = async ({data}) => {
     return;
   }
   const {p, w, h, id} = data, m = .22, C = 2, x0 = -w * m, y0 = -h * m, nx = Math.ceil(w * (1 + 2 * m) / C), ny = Math.ceil(h * (1 + 2 * m) / C);
-  const n = Math.sin(p.lat * RAD), cot = 1 / Math.tan(p.lat * RAD), s = Math.sign(n);
-  const inv = (x, y) => { const X = (x - p.x) / p.k, Y = cot - (p.y - y) / p.k; return [p.lon + Math.atan2(s * X, s * Y) / n / RAD, (cot + p.lat * RAD - s * Math.hypot(X, Y)) / RAD]; };
+  const n = Math.sin(p.phi * RAD), cot = 1 / Math.tan(p.phi * RAD), base = cot + (p.phi - p.lat) * RAD, s = Math.sign(n);
+  const inv = (x, y) => { const X = (x - p.x) / p.k, Y = base - (p.y - y) / p.k; return [p.lon + Math.atan2(s * X, s * Y) / n / RAD, (cot + p.phi * RAD - s * Math.hypot(X, Y)) / RAD]; };
   let F = new Float32Array(nx * ny);
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
-    const [lo, la] = inv(x0 + i * C, y0 + j * C); if (la > 89 || la < -89) continue;
+    const [lo, la] = inv(x0 + i * C, y0 + j * C); if (la > 89.9 || la < -89.9) { F[j * nx + i] = la > 0 ? 0 : H[(HH - 1) * HW]; continue; }
     const u = ((lo + 540) % 360) / 360 * HW - .5, v = (90 - la) / 180 * HH - .5, a = Math.floor(u), b = Math.floor(v), fu = u - a, fv = v - b, a0 = (a + HW) % HW, a1 = (a + 1) % HW, b1 = Math.min(b + 1, HH - 1) * HW, b0 = b * HW;
     F[j * nx + i] = (H[b0 + a0] * (1 - fu) + H[b0 + a1] * fu) * (1 - fv) + (H[b1 + a0] * (1 - fu) + H[b1 + a1] * fu) * fv;
   }

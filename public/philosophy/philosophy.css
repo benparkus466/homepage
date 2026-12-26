@@ -4,7 +4,7 @@ body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 "Helvetica Neue",He
 a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}a:hover{color:var(--b)}
 button,select{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
 :focus-visible{outline:2px solid var(--b);outline-offset:3px}
-.back{display:inline-block;padding:22px 32px;font-size:15px}
+.back{display:inline-block;padding:22px 32px;font-size:15px}.worth{position:absolute;top:0;right:0}
 header,#routes,.bar,main,footer{max-width:1640px;margin:0 auto;padding-left:32px;padding-right:32px}
 header{padding-top:3vh;padding-bottom:36px}
 h1{font-size:clamp(42px,6.6vw,104px);line-height:.98;letter-spacing:-.045em;margin:0 0 24px}

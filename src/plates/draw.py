@@ -1,7 +1,7 @@
 """Draws the plates of the interactive pages on /1co/ in one ink: python src/plates/draw.py
 Every plate is src/plates/<name>.svg, and build.py puts it where a page says <svg data-plate="<name>">. The land and the places of
 the languages come from public/languages/. The letters are outlines of the STIX fonts, which come with matplotlib."""
-import json, math, sys
+import json, math, re, sys
 from pathlib import Path
 import numpy as np
 import matplotlib
@@ -287,7 +287,50 @@ def languages():
     p.save()
 
 
+# ---------- Intaglio Press and FX Spread: the middle of the prints that js/project-prints.js draws on /1co/, for a card and a cover
+def press():
+    p, exp = Plate('press', 480, 136), math.exp
+    for y in range(4, 110, 3):
+        p.line([(190, y), (400, y)], .65)
+    p.disc(323, 44, 33, 1.5)
+    for i in range(-26, 31, 3):
+        half = math.sqrt(940 - i * i)
+        p.line([(323 - half, 44 + i), (323 + half, 44 + i)], round(.4 + (i + 26) * .024, 1))
+    ridges = (lambda x: 85 - 55 * exp(-(x - 159) ** 2 / 5100) - 30 * exp(-(x - 380) ** 2 / 4700) + 4 * sin(x * .11) + 2 * sin(x * .24) + sin(x * .83),
+              lambda x: 85 + 21 * sin(x * .019 - 1.6) + 9 * sin(x * .04) + 3 * sin(x * .1) + sin(x * .85),
+              lambda x: 120 - 58 * exp(-(x - 475) ** 2 / 13900) - 33 * exp(-x * x / 8300) + 2 * sin(x * .13) + sin(x * .67))
+    for j, ridge in enumerate(ridges):
+        p.shape([(x, ridge(x)) for x in range(190, 401, 2)] + [(400, 144), (190, 144)], 1.6)
+        slope = .88 if j == 1 else -.74
+        for k in range(221):
+            i = -80 + 2.9 * k
+            cut = [(i + slope * t * 110 + 3 * sin(t * 7 + i / 30) - 3 * sin(i / 30), ridge(i) + t * 116) for t in (n / 11 for n in range(12))]
+            cut = [(x, y) for x, y in cut if 190 <= x <= 400 and y <= 142]
+            if len(cut) > 1:
+                p.line(cut, round(.87 + .36 * j + .32 * sin(i * .24), 1))
+    p.save()
+
+
+def dollar():
+    p = Plate('dollar', 480, 136)
+    for j in range(26):
+        a = 2 * pi * j / 26
+        p.line([(x, 68 + (11 + 24 * (.5 + .5 * cos(8 * pi * x / 480))) * sin(a + 1.5 * sin(6 * pi * x / 480)) + 9 * sin(3 * a + 12 * pi * x / 480)) for x in range(140, 342, 3)], .67)
+    p.add('<ellipse cx="240" cy="68" rx="74" ry="61" fill="%s" stroke-width="1.6"/>' % PAPER)
+    for i in range(10):
+        p.line([(240 + (65 + i * .68 + 2.2 * cos(32 * a + i * .47)) * cos(a), 68 + (51 + i * .66 + 2.2 * cos(32 * a + i * .47)) * sin(a)) for a in (2 * pi * n / 200 for n in range(201))], .68)
+    # The pillars and the S are the same outlines as in js/project-prints.js.
+    script = (HERE.parents[1] / 'public/js/project-prints.js').read_text(encoding='utf-8')
+    script = script[script.index('function dollar()'):script.index('function engraving()')].replace("'+paper+'", PAPER)
+    pillar = ''.join(re.findall(r"'([^'\n]*)'", script[script.index("const pillar"):script.index("art += '<ellipse")]))
+    s = re.findall(r'<path (?:stroke-width="1.9" )?d="[^"]*"(?: stroke-width="2")?/>', script[script.index("scale(-1 1)"):])
+    curl = re.search(r'<path d="([^"]*)" transform', script).group(1)
+    p.add('<g transform="translate(175 1)">%s</g><g transform="translate(305 1) scale(-1 1)">%s</g>%s' % (pillar, pillar, ''.join(s)))
+    p.add(''.join('<path d="%s" transform="translate(0 %d)" stroke-width=".94"/>' % (curl, dy) for dy in (-2, 0, 2)))
+    p.save()
+
+
 if __name__ == '__main__':
-    ALL = {f.__name__: f for f in (globe, beliefs, markov, philosophy, languages)}
+    ALL = {f.__name__: f for f in (globe, beliefs, markov, philosophy, languages, press, dollar)}
     for name in sys.argv[1:] or ALL:
         ALL[name]()

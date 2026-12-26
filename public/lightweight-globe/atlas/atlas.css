@@ -10,6 +10,13 @@ a:focus-visible, input:focus-visible { outline: 1.5px solid var(--blue); outline
 .running a { margin-left: 14px; font-weight: 400; font-style: italic; font-size: 14px; letter-spacing: 0; text-transform: none; text-decoration: underline; text-decoration-thickness: .7px; text-underline-offset: 3px; }
 .running a:hover { text-decoration-thickness: 1.6px; }
 
+/* Two other ways to print the sheet. */
+.views { position: fixed; top: 12px; left: calc(var(--m) + 486px); display: flex; gap: 12px; }
+.views button { padding: 3px 5px; border: 0; background: none; color: inherit; font: italic 400 14px/1 var(--serif); text-decoration: underline; text-decoration-thickness: .7px; text-underline-offset: 3px; white-space: nowrap; cursor: pointer; }
+.views button:hover { text-decoration-thickness: 1.6px; }
+.views button[aria-pressed=true] { background: var(--ink); color: var(--paper); text-decoration: none; }
+.views button:focus-visible { outline: 1.5px solid var(--blue); outline-offset: 2px; }
+
 .index { position: fixed; top: 9px; right: var(--m); width: 312px; font-size: 14px; }
 .index label { position: absolute; left: 0; top: 5px; font-style: italic; }
 .index input { width: 100%; height: 25px; padding: 0 0 0 46px; border: 0; border-bottom: 1px solid var(--ink); border-radius: 0; background: none; color: inherit; font: inherit; outline: none; }
@@ -33,24 +40,59 @@ a:focus-visible, input:focus-visible { outline: 1.5px solid var(--blue); outline
 .cartouche h2 { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; margin-top: 9px; padding-top: 8px; position: relative; }
 .cartouche h2::before { content: ''; position: absolute; top: 0; left: 50%; width: 76px; margin-left: -38px; border-top: 1px solid var(--ink); }
 .natural { font-weight: 700; font-size: 12.5px; white-space: nowrap; }
+.past { margin-top: 5px; font-size: 12px; font-style: italic; }
+.past[hidden] { display: none; }
+.past a { text-decoration: underline; text-decoration-thickness: .7px; }
+.measure { margin-top: 6px; font-size: 13px; white-space: nowrap; }
+.measure input { pointer-events: auto; padding: 0; border: 0; border-bottom: 1px solid var(--ink); border-radius: 0; background: none; color: inherit; font: 700 15px/1.2 var(--serif); text-align: center; outline: none; }
+.measure input:focus { border-bottom-width: 2px; }
+.length { height: 9px; line-height: 0; }
+.length svg { display: inline-block; }
+.length path { stroke: var(--ink); stroke-width: 1; fill: none; }
+.scales { margin-top: 7px; }
 .scales svg { display: block; width: 100%; height: auto; overflow: visible; }
 .scales text { font: 7px var(--serif); text-anchor: middle; fill: var(--ink); }
 .scales .u { font-weight: 700; font-size: 8.6px; }
 .scales path { stroke: var(--ink); stroke-width: .6; fill: none; }
 .scales .k { stroke-width: 1.7; }
 
+/* The years: a scale of its own, read like the others. */
+.years { position: fixed; bottom: 2px; left: 50%; width: min(700px, calc(100vw - 2 * var(--m) - 500px)); height: 28px; transform: translateX(-50%); }
+.years svg { display: block; width: 100%; height: 28px; overflow: visible; pointer-events: none; }
+.years text { font: 10.5px var(--serif); text-anchor: middle; fill: var(--ink); }
+.years .on { font-weight: 700; font-size: 12px; }
+.years path { stroke: var(--ink); stroke-width: .7; fill: none; }
+.years .k { stroke-width: 2.4; }
+.years .now { fill: #c22f45; stroke: none; }
+.years input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.years:has(:focus-visible) { outline: 1.5px solid var(--blue); outline-offset: 1px; }
+
 .imprint { position: fixed; left: var(--m); right: var(--m); bottom: 11px; display: flex; justify-content: space-between; font: 10px/1 'GFS Didot', serif; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; pointer-events: none; }
 
-@media (max-width: 760px) {
+@media (max-width: 1180px) {
+  .running { font-size: 13px; }
+  .views { left: calc(var(--m) + 392px); gap: 4px; }
+  .index { width: 190px; }
+}
+@media (max-width: 960px) {
   :root { --m: 10px; }
   .running { font-size: 11px; letter-spacing: .05em; top: 7px; }
   .running a { display: block; margin: 5px 0 0; font-size: 13px; }
-  .index { width: 148px; font-size: 16px; }
+  .index { width: min(148px, 40vw); font-size: 16px; }
   .index ol { width: min(320px, calc(100vw - 20px)); left: auto; font-size: 15px; }
   .cartouche { width: 236px; padding: 2px; box-shadow: 0 0 10px 9px var(--paper); }
   .from { font-size: 10px; margin-top: 4px; }
   .cartouche h2 { font-size: 8.5px; margin-top: 5px; padding-top: 5px; }
   .natural { font-size: 9.6px; }
-  .imprint { font-size: 8px; bottom: 9px; }
+  .past { font-size: 10.5px; margin-top: 3px; }
+  .measure { font-size: 12px; margin-top: 2px; }
+  .measure input { font-size: 16px; }
+  .measure i { display: none; }
+  .scales { margin-top: 3px; }
+  .views { top: auto; bottom: 51px; left: var(--m); right: var(--m); justify-content: space-between; }
+  .years { left: 0; right: 0; bottom: 20px; width: 100%; transform: none; }
+  .years text { font-size: 9.5px; }
+  .years .on { font-size: 10.5px; }
+  .imprint { font-size: 8px; bottom: 7px; }
 }
 @media (prefers-reduced-motion: reduce) { .cartouche { transition: none; } }

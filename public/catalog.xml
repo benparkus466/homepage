@@ -41,7 +41,7 @@
                                      A <cash> directly inside <catalog> holds the asks for the whole site
       <file href="files/….pdf"/>      optional: the work as a file (path inside public/, or a full URL)
       <listed in="CAT.SUB[.TOPIC]"/> also list the work in another place; it links back to its own page (repeatable)
-      <site href="…/"/>              optional: the work is a web page of its own, at public/…/. A link to the work then
+      <site href="…/"/>              optional: the work is a web page of its own, at public/…/ or at a full URL. A link to the work then
                                      opens that page in a new tab, and the record gets a large button to it
       <uses ref="concept-id"/>       concepts the work relies on (repeatable)
 
@@ -150,6 +150,26 @@
     <question>Where does a piece by Bach go, and what does it come back to?</question>
     <answer>It moves among eight to twenty chords and keeps returning to its home chord. In most of the pieces whole passages come back too.</answer>
     <use>For listeners who want to see where they are in a piece without reading a score.</use>
+  </work>
+
+  <work id="PROJECTS-INTERACTIVE-20261224-8" status="issued">
+    <title>FX Spread</title>
+    <kind>web tool</kind>
+    <scope>Bid and ask for thirty-six currencies from several sources, the cost of sending money as a coin, and the reference rates of the last three months.</scope>
+    <site href="1co/fx/" plate="dollar" crop="147.5 0 185 136" line="Find arbitrage opportunities." line-ko="현금 환전과 가상화폐 송금 환전을 비교합니다."/>
+    <question>Does any currency sell for more in one place than it costs in another?</question>
+    <answer>The page asks several sources, takes off the costs, and marks what is left.</answer>
+    <use>For anyone who changes money or sends it abroad.</use>
+  </work>
+
+  <work id="PROJECTS-INTERACTIVE-20261213" status="issued">
+    <title>Intaglio Press</title>
+    <kind>web tool</kind>
+    <scope>Engraving, halftone and dithering of any picture, and the Munker–White illusion.</scope>
+    <site href="https://intaglio.parkuslabs.com/" plate="press" crop="205 0 185 136" line="Turn an image into an engraving." line-ko="이미지를 판화로 바꿉니다."/>
+    <question>How does a picture become lines of one ink?</question>
+    <answer>Each line swells where the picture is dark and thins where it is light.</answer>
+    <use>For anyone who needs a picture that prints in one colour. The picture stays in the browser.</use>
   </work>
 
   <work id="ESSAYS-PHILOSOPHY-20261130" status="draft">

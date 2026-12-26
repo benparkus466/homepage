@@ -4,7 +4,7 @@ body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 "Helvetica Neue",He
 a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}a:hover{color:var(--b)}
 button,select,input{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
 :focus-visible{outline:2px solid var(--b);outline-offset:3px}
-.back{display:inline-block;padding:22px 32px;font-size:15px}
+.back{display:inline-block;padding:22px 32px;font-size:15px}.worth{position:absolute;top:0;right:0}
 header{padding:3vh 32px 34px}h1{font-size:clamp(42px,6.6vw,104px);line-height:.98;letter-spacing:-.045em;margin:0 0 24px}header p{max-width:680px;margin:0;font-size:20px}
 body:not([data-way]) .in,body[data-way] .out{display:none!important}
 #ways{display:grid;grid-template-columns:1fr 1fr;min-height:60vh;border-top:1px solid var(--ink)}#ways a{display:flex;flex-direction:column;justify-content:space-between;gap:48px;padding:30px 32px 36px;text-decoration:none}#ways a:last-child{background:var(--ink);color:#fff}#ways a:hover{background:var(--b);color:#fff}#ways b{font-size:clamp(38px,5.6vw,92px);line-height:1;letter-spacing:-.045em}#ways span{font-size:20px;max-width:460px}

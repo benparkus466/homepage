@@ -8,6 +8,7 @@ a { color: inherit; text-underline-offset: .26em; text-decoration-thickness: 1px
 button, input { font: inherit; color: inherit; }
 :is(a, button, input, summary):focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
 header { position: absolute; z-index: 4; left: var(--edge); top: 22px; font-size: 17px; }
+header a + a { margin-left: 24px; }
 
 .top { position: relative; height: 100vh; height: 100svh; min-height: 680px; overflow: hidden; }
 .top h1 { position: absolute; z-index: 2; left: calc(var(--edge) - .05em); top: 76px; width: min-content; font-size: clamp(60px, 8.5vw, 168px); line-height: .86; letter-spacing: -.055em; font-weight: 700; pointer-events: none; }

@@ -15,6 +15,7 @@
 }
 .fx-heading svg { color: var(--company-color); width: min(42%, 24rem); overflow: hidden; }
 .fx .fx-back { color: var(--company-color); }
+.fx-back + .fx-back { margin-inline-start: 1.5rem; }
 .fx h1 { margin-top: .6rem; white-space: nowrap; }
 .fx-byline { margin: 1.1rem 0 .85rem; flex-wrap: wrap; line-height: 1.4; }
 .fx-byline .fx-label { white-space: nowrap; }

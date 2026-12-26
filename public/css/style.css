@@ -258,6 +258,13 @@ body[data-cat] .catalogue-page > .bar { height: 3px; background: var(--company-c
 .quotes:is(:hover, :focus-visible) > span { text-decoration-color: var(--ink); }
 .page .quotes__source { margin: .1rem 0 0; font: 400 var(--fs-detail)/1.45 var(--font-text); }
 .quotes__source a { color: var(--muted); }
+/* The line under a project that quotes it and leads to its place in the valuation book. */
+.worth { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1.5rem; padding-block: .4rem; border-block-start: 1px solid var(--rule-strong); color: var(--ink); text-decoration: none; }
+.worth span + span { color: var(--muted); }
+.worth :is(b, i) { font-style: normal; font-weight: 500; }
+.worth i { color: var(--ink); }
+.worth i + i, .worth b { margin-inline-end: .5rem; }
+.worth:is(:hover, :focus-visible) span:first-child { text-decoration: underline; text-underline-offset: .25em; }
 @media (max-width: 30rem) { .quotes { grid-template-columns: minmax(0, 1fr); } }
 /* The names of the parts, shown with ?names (js/names.js). */
 .names { position: absolute; inset: 0 0 auto; z-index: 60; overflow: clip; pointer-events: none; }
@@ -730,7 +737,7 @@ time[datetime], figcaption, caption, .notation-tag,
 .page .folio-contents h2, .sheet__label, .btn, .section-heading > a, .status, .work-record > summary,
 .search__label, .chip, .tree__subtitle code, .row__id, .row__kind, .row__date,
 .row__ver, .row__status, .row__via, .crumb, .spec dt, .contacts dt,
-.whats dt, .quotes b, .cite, .termcard__foot, .cvbtn__fmt, .book__id, .book__by, .book__kind, .book__meta,
+.whats dt, .quotes b, .worth, .cite, .termcard__foot, .cvbtn__fmt, .book__id, .book__by, .book__kind, .book__meta,
 .page .fontlab__list h2, .notation-syntax, .notation-lines dd small, .foot__bar,
 .rules-states__state, .rules-tags__cell, .rules-tags__note, .rules-tags__key, .rules-scale__label, .rules-drawing .rules-drawing__scale,
 .page tbody [data-label]::before, .essay-chapter {

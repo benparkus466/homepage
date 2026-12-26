@@ -50,6 +50,7 @@ button, input, select, textarea { color: inherit; font: inherit; }
 .lede { margin: 0; color: var(--muted); }
 .top__nav { display: flex; align-items: center; gap: .5rem; align-self: center; }
 .logo { color: var(--ink); text-decoration: none; }
+.worth { margin-inline-end: .75rem; color: var(--ink); text-underline-offset: .25em; }
 .theme-toggle { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
 
 .press { display: grid; grid-template-columns: minmax(0, 1fr) 23rem; min-height: 0; }
@@ -118,8 +119,9 @@ textarea { display: block; width: 100%; height: 6rem; margin-top: .5rem; padding
 }
 @media (max-width: 40rem) {
   .top h1 { grid-column: 1 / -1; }
-  .lede { grid-column: 1; }
-  .top__nav { grid-row: 2; grid-column: 2; }
+  .lede { grid-column: 1 / -1; }
+  .top__nav { grid-row: 3; grid-column: 1 / -1; justify-self: stretch; }
+  .top__nav .worth { margin-inline-end: auto; }
 }
 @media (max-width: 54rem) {
   .shell { display: block; height: auto; min-height: 0; }
@@ -180,6 +182,7 @@ textarea { font-family: var(--mono); font-size: var(--fs-detail); text-transform
     <h1>Intaglio Press</h1>
     <p class="lede">Print studies in your browser</p>
     <nav class="top__nav" aria-label="Parkus">
+      <a class="worth" href="https://parkuslabs.com/hq/value/?of=PROJECTS-INTERACTIVE-20261213">Valuation book</a>
       <a class="logo" href="https://parkuslabs.com/">Parkus</a>
       <button class="theme-toggle" id="themeBtn" type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true">◐</span></button>
     </nav>
