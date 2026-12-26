@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="../../css/palette.css?v=f8d17202f506">
 <link rel="stylesheet" href="../../css/style.css?v=c9a734ff8aa9">
 <link rel="stylesheet" href="../../css/language-switch.css">
-<link rel="stylesheet" href="../../css/value.css?v=6ea6ee5afe5b">
+<link rel="stylesheet" href="../../css/value.css?v=5909d812a006">
 <link rel="stylesheet" href="../../css/ruler.css?v=3b14bfd076e5">
 <link rel="stylesheet" href="../../css/press.css?v=4c7a6893f32b">
 <script>try{(function(v){var c=localStorage.getItem('parkus-inks');if(c&&c.indexOf(v)===0){var s=document.createElement('style');s.id='inks';s.textContent=c.slice(v.length);document.head.append(s)}})('?v=f8d17202f506')}catch(e){}</script>
@@ -75,7 +75,7 @@
 </nav>
 <main id="main-content" class="page desk" data-part="SITE.SHEET">
   <header class="desk__head">
-    <p class="desk__line"><span>As of <time id="desk-time"></time></span><span id="desk-rate"></span><span>Bid and asked · <span data-name>US dollars</span></span></p>
+    <p class="desk__line"><span>As of <time id="desk-time"></time></span><span>Bid and asked · US dollars</span></p>
     <div class="desk__plate" data-part="VALUE.HEAD">
       <svg class="desk__engraving" viewBox="0 0 1200 132" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"></svg>
       <h1 id="valuation-book">Valuation book</h1>
@@ -83,20 +83,6 @@
     <p class="desk__line"><span>Indicative quotations</span><span>Bids are shown without names and not verified</span><span><a href="../contact/">Settlement by written agreement</a></span></p>
   </header>
   <div class="desk__tape" role="marquee" aria-label="The last bids" tabindex="0" data-part="VALUE.TAPE"><p></p></div>
-  <div class="desk__exchange" role="group" aria-label="Currency of the prices" data-part="VALUE.EXCHANGE">
-    <button type="button" data-unit="USD" data-name="US dollars" data-places="2" data-entry="2" aria-pressed="true"><span>USD</span><b>1</b></button>
-    <button type="button" data-unit="KRW" data-name="South Korean won" data-places="0" data-entry="0" aria-pressed="false" disabled><span>USD/KRW</span><b>—</b></button>
-    <button type="button" data-unit="EUR" data-name="euros" data-places="2" data-entry="2" aria-pressed="false" disabled><span>USD/EUR</span><b>—</b></button>
-    <button type="button" data-unit="JPY" data-name="Japanese yen" data-places="0" data-entry="0" aria-pressed="false" disabled><span>USD/JPY</span><b>—</b></button>
-    <button type="button" data-unit="GBP" data-name="pounds sterling" data-places="2" data-entry="2" aria-pressed="false" disabled><span>USD/GBP</span><b>—</b></button>
-    <button type="button" data-unit="CNY" data-name="Chinese yuan" data-places="2" data-entry="2" aria-pressed="false" disabled><span>USD/CNY</span><b>—</b></button>
-    <button type="button" data-unit="CHF" data-name="Swiss francs" data-places="2" data-entry="2" aria-pressed="false" disabled><span>USD/CHF</span><b>—</b></button>
-    <button type="button" data-unit="BTC" data-name="bitcoin" data-places="6" data-entry="8" aria-pressed="false" disabled><span>BTC/USD</span><b>—</b></button>
-    <button type="button" data-unit="ETH" data-name="ether" data-places="5" data-entry="6" aria-pressed="false" disabled><span>ETH/USD</span><b>—</b></button>
-    <button type="button" data-unit="USDT" data-name="Tether USDT" data-places="2" data-entry="2" aria-pressed="false" disabled><span>USDT/USD</span><b>—</b></button>
-    <button type="button" data-unit="USDC" data-name="USD Coin" data-places="2" data-entry="2" aria-pressed="false" disabled><span>USDC/USD</span><b>—</b></button>
-    <a href="../../1co/fx/"><span>Rates</span><b>FX Spread</b></a>
-  </div>
 
   <div class="desk__floor" data-press="with-title">
     <section class="desk__board" aria-labelledby="board-title" data-part="VALUE.BOARD">
@@ -128,8 +114,8 @@
         <p class="slip__kind"><strong>Bid</strong><span class="slip__sheet">Original</span></p>
         <dl class="slip__lines"><div><dt>Work</dt><dd data-slip="work"></dd></div><div><dt><label for="desk-email">Email</label></dt><dd class="slip__email" data-part="VALUE.TICKET.SLIP.EMAIL"><span aria-hidden="true"></span><input id="desk-email" name="email" type="text" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" pattern="[^\s@]+@[^\s@]+\.[^\s@.]{2,}" required></dd></div></dl>
         <div class="slip__rights" role="group" aria-label="Right" data-part="VALUE.TICKET.SLIP.RIGHTS"></div>
-        <label for="desk-price">Limit price, <span data-name>US dollars</span></label>
-        <div class="slip__figures" data-part="VALUE.TICKET.SLIP.FIGURES"><span class="slip__comb" aria-hidden="true"></span><input id="desk-price" name="price" type="text" inputmode="decimal" maxlength="20"></div>
+        <label for="desk-price">Limit price, US dollars</label>
+        <div class="slip__figures" data-part="VALUE.TICKET.SLIP.FIGURES"><span class="slip__comb" aria-hidden="true"></span><input id="desk-price" name="price" type="text" inputmode="decimal" maxlength="16"></div>
         <div class="slip__foot"><p class="slip__stamp" aria-hidden="true" data-part="VALUE.TICKET.SLIP.STAMP"><span>Time received</span></p><button type="submit">Bid</button></div>
         <p class="desk__stub" role="status" data-part="VALUE.TICKET.SLIP.STUB"></p>
       </form>
@@ -143,7 +129,7 @@
   </section>
 
   <div class="desk__notes">
-    <p>Asked is the price we want. Bid is the highest price a visitor has typed. The book is kept in US dollars. Prices in another currency or coin are worked out at the rate in the strip, and move with it. To take a bid further, <a href="../contact/">write to us</a> and give its number. Nothing is sold until both sides have agreed in writing. Maps, data and recordings from others keep their own licence and are not for sale here.</p>
+    <p>Asked is the price we want. Bid is the highest price a visitor has typed. To take a bid further, <a href="../contact/">write to us</a> and give its number. Nothing is sold until both sides have agreed in writing. Maps, data and recordings from others keep their own licence and are not for sale here.</p>
     <p id="james">The phrase “cash value” is from William James, <a href="https://www.gutenberg.org/files/5116/5116-h/5116-h.htm#link2H_4_0008">《Pragmatism》</a> 〈1907〉. <a href="../design/#cash-value">Why it is here</a>.</p>
   </div>
 </main>
@@ -156,7 +142,7 @@
 </footer>
 <script src="../../js/inks.js?v=4c35e72794e7"></script>
 <script src="../../js/catalog.js?v=1b8873e00abd"></script>
-<script src="../../js/value.js?v=3e614df1b1a3"></script>
+<script src="../../js/value.js?v=28559f386b7e"></script>
 <script src="../../js/switches.js?v=785699ff4446"></script>
 <script src="../../js/ruler.js?v=30b529f5fa51"></script>
 <script src="../../js/press.js?v=1a532de1728e"></script>

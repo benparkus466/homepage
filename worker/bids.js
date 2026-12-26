@@ -5,9 +5,7 @@
 //        second, the highest bid before it or null), and for that work "trail" (each time the highest bid went up: second, cents),
 //        "levels" (the five highest prices of a right: cents, bids, second of the last) and "days" (bids a day in Korean time: days
 //        since 1970, bids). Every second is rounded down to the minute.
-//   POST /api/bids   {"work": "SITE" or a work ID, "right": "service", "price": 1200, "email": "a@b.com"}   → {"n": 4, "cents": 120000, "total": 4, "best": …}
-//        With "unit": "KRW" and "per": 1333.36 the price is in that currency, at the rate the visitor saw (units for one US dollar). The rate is
-//        taken when it is within one per cent of our own (/api/rates). The book is kept in US dollars; the price as typed stands beside it.
+//   POST /api/bids   {"work": "SITE" or a work ID, "right": "service", "price": 1200, "email": "a@b.com"}   → {"n": 4, "total": 4, "best": …}
 import {DurableObject} from 'cloudflare:workers';
 
 const RIGHTS = ['service', 'ip', 'goodwill', 'ownership'];
@@ -21,8 +19,6 @@ export class Bids extends DurableObject {
     this.sql.exec('CREATE TABLE IF NOT EXISTS bids (n INTEGER PRIMARY KEY AUTOINCREMENT, work TEXT NOT NULL, claim TEXT NOT NULL, cents INTEGER NOT NULL, at INTEGER NOT NULL, email TEXT)');
     // The bids before 26 December 2026 have no email.
     if (![...this.sql.exec('PRAGMA table_info(bids)')].some(c => c.name === 'email')) this.sql.exec('ALTER TABLE bids ADD COLUMN email TEXT');
-    // From 27 December 2026 also the price as it was typed, such as "60000 KRW", when it was not in US dollars.
-    if (![...this.sql.exec('PRAGMA table_info(bids)')].some(c => c.name === 'typed')) this.sql.exec('ALTER TABLE bids ADD COLUMN typed TEXT');
     this.recent = new Map();   // address → times of its bids in the last hour; only in memory, to stop a machine from filling the book
   }
   book(of) {
@@ -59,23 +55,23 @@ export class Bids extends DurableObject {
     }
     return {total, best, trails};
   }
-  add(address, work, claim, cents, email, typed) {
+  add(address, work, claim, cents, email) {
     const now = Date.now();
     for (const [a, times] of this.recent) if (now - times.at(-1) > HOUR) this.recent.delete(a);
     const times = (this.recent.get(address) ?? []).filter(t => now - t < HOUR);
     if (times.length >= 30 || now - (times.at(-1) ?? 0) < 1000) return {error: 'slow'};
     if (this.sql.exec('SELECT COUNT(*) AS n FROM bids WHERE at > ?', now - 24 * HOUR).one().n >= 3000) return {error: 'full'};
     this.recent.set(address, [...times, now]);
-    const {n} = this.sql.exec('INSERT INTO bids (work, claim, cents, at, email, typed) VALUES (?, ?, ?, ?, ?, ?) RETURNING n', work, claim, cents, now, email, typed).one();
+    const {n} = this.sql.exec('INSERT INTO bids (work, claim, cents, at, email) VALUES (?, ?, ?, ?, ?) RETURNING n', work, claim, cents, now, email).one();
     this.kept = null;
-    return {n, cents, ...this.book()};
+    return {n, ...this.book()};
   }
 }
 
 const HEADERS = {'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex'};
 const say = (error, status) => Response.json({error}, {status, headers: HEADERS});
 
-export async function bids(request, env, rates) {
+export async function bids(request, env) {
   const url = new URL(request.url), book = env.BIDS.get(env.BIDS.idFromName('book'));
   if (request.method === 'GET' || request.method === 'HEAD') {
     const of = url.searchParams.get('of') ?? '';
@@ -91,15 +87,8 @@ export async function bids(request, env, rates) {
     const text = await request.text();
     if (text.length < 800) bid = JSON.parse(text);
   } catch {}
-  const {work, right, price, email, unit = 'USD', per} = bid ?? {};
-  let rate = 1;
-  if (unit !== 'USD') {
-    const {rates: ours} = await rates();
-    if (typeof unit !== 'string' || !Object.hasOwn(ours, unit)) return say('There is no rate for this currency at the moment. Bid in US dollars.', 503);
-    rate = Math.abs(per / ours[unit].per - 1) < .01 ? per : ours[unit].per;
-  }
-  const dollars = price / rate, cents = Math.round(dollars * 100);
-  if (typeof price !== 'number' || !(cents >= 1) || dollars > MOST) return say('Type a price between 0.01 and 1,000,000,000 US dollars.', 400);
+  const {work, right, price, email} = bid ?? {}, cents = Math.round(price * 100);
+  if (typeof price !== 'number' || !(cents >= 1) || price > MOST) return say('Type a price between 0.01 and 1,000,000,000 US dollars.', 400);
   if (typeof email !== 'string' || email.length > 254 || !EMAIL.test(email)) return say('Write an email that we can answer.', 400);
   if (!RIGHTS.includes(right) || typeof work !== 'string' || !WORK.test(work)) return say('Choose a work and a right.', 400);
   if (work !== 'SITE') {
@@ -107,7 +96,7 @@ export async function bids(request, env, rates) {
     const line = catalog.match(new RegExp(`<work id="${work}"[^>]*>`))?.[0];
     if (!line || line.includes(' in="')) return say('This work is not in the catalogue.', 400);   // a piece is not sold by itself
   }
-  const answer = await book.add(request.headers.get('CF-Connecting-IP') ?? 'local', work, right, cents, email, unit === 'USD' ? null : `${price} ${unit}`);
+  const answer = await book.add(request.headers.get('CF-Connecting-IP') ?? 'local', work, right, cents, email);
   if (answer.error) return say(answer.error === 'slow' ? 'That was quick. Wait a moment and bid again.' : 'The book is full for today. Bid again tomorrow.', 429);
   return Response.json(answer, {status: 201, headers: HEADERS});
 }

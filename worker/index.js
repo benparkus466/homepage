@@ -1,5 +1,4 @@
-// The price relay for /1co/fx/ and /ko/1co/fx/, and the bids of /hq/value/ (bids.js), which quotes the book in other currencies at the
-// same rates (/api/rates). Every other address is a static file in public/.
+// The price relay for /1co/fx/ and /ko/1co/fx/, and the bids of /hq/value/ (bids.js). Every other address is a static file in public/.
 import {bids} from './bids.js';
 export {Bids} from './bids.js';
 // Readers never reach the sources: each answer is kept for a set time and shared by everyone.
@@ -182,15 +181,6 @@ async function kraken(symbol) {
   if (data.error?.length || !book) throw new Error('Kraken book unavailable');
   return twoSides(book.asks, book.bids, seconds());
 }
-async function coins() {   // US dollars for one coin, halfway between Kraken's best bid and ask
-  const {result = {}} = await json('https://api.kraken.com/0/public/Ticker?pair=' + Object.values(ASSETS).map(s => s + 'USD').join()), out = {};
-  for (const [pair, r] of Object.entries(result)) {
-    const code = Object.keys(ASSETS).find(c => pair.includes(ASSETS[c])), bid = num(r.b[0]), ask = num(r.a[0]);
-    if (code && bid && ask && bid <= ask) out[code] = {price: (bid + ask) / 2, time: seconds(), source: 'Kraken'};
-  }
-  if (!Object.keys(out).length) throw new Error('No coin prices');
-  return out;
-}
 // Coinbase turns away some requests that come from shared addresses such as Cloudflare's.
 // It has two public doors, so knock on both, twice, before giving up.
 async function coinbase(code) {
@@ -363,16 +353,7 @@ async function dollarHistory() {
   return {checked: seconds(), rates: r.rates};
 }
 
-// For the valuation book: how much of each currency or coin one US dollar is.
-export async function rates(o) {
-  const {fx, coin} = await settle({fx: ANSWERS['/api/usd'](o), coin: o.kept('coins', MINUTE, coins)}), per = {USD: {per: 1}};
-  for (const {code, market: m} of fx?.rows ?? []) if (m && seconds() - m.time < 5 * DAY) per[code] = {per: m.price, time: m.time, source: m.source};
-  for (const [code, c] of Object.entries(coin ?? {})) per[code] = {per: 1 / c.price, time: c.time, source: c.source};
-  return {checked: seconds(), rates: per};
-}
-
 const ANSWERS = {
-  '/api/rates': rates,
   '/api/fx': o => o.kept('answer-fx', MINUTE, () => won(o), {keep: 600}),
   '/api/usd': o => o.kept('answer-usd', MINUTE, () => dollar(o), {keep: 600}),
   '/api/transfers': o => o.kept('answer-transfers', 25, () => { const all = upbit(); return books('krw', async c => (await all)[c] ?? Promise.reject(new Error(c))); }, {keep: 600}),
@@ -385,7 +366,7 @@ export default {
   async fetch(request, env, ctx) {
     const {pathname} = new URL(request.url);
     if (pathname === '/api/bids') {
-      try { return await bids(request, env, () => rates({request, env, kept: keeper(request, ctx)})); }
+      try { return await bids(request, env); }
       catch (e) { console.error(pathname, e.message); return Response.json({error: 'The book cannot be reached for the moment.'}, {status: 503, headers: {'Cache-Control': 'no-store'}}); }
     }
     const answer = Object.hasOwn(ANSWERS, pathname) && ANSWERS[pathname];

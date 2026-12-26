@@ -96,3 +96,7 @@ a:focus-visible, input:focus-visible { outline: 1.5px solid var(--blue); outline
   .imprint { font-size: 8px; bottom: 7px; }
 }
 @media (prefers-reduced-motion: reduce) { .cartouche { transition: none; } }
+@media print {
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .views, .index, .running a { display: none; }
+}

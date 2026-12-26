@@ -5,7 +5,7 @@
 //   the hills   strokes down the slope (hills.js)
 //   the title   named after what is on the sheet, and put where the sheet is emptiest
 //   the names   in English, or each in the language of its own country (own.json)
-//   the years   the borders of twelve years of the past in place of today's (years/)
+//   the years   the borders of a day in the past in place of today's (years/)
 const RAD = Math.PI / 180, INK = '#2a2520', BLUE = '#28549a', PAPER = '#f3ead6', WASH = ['#dd5580', '#dba22c', '#5e9c68', '#4a86bb', '#d8743c', '#9670b4', '#a8963a'];
 const SERIF = '"Old Standard TT", "Times New Roman", serif', OPEN = 'italic 700 %px "Libre Bodoni", "Old Standard TT", serif';
 const FACE = {ko: 'Noto Serif KR', ja: 'Noto Serif JP', zh: 'Noto Serif SC', zht: 'Noto Serif TC', ar: 'Noto Naskh Arabic', fa: 'Noto Naskh Arabic', ur: 'Noto Naskh Arabic', he: 'Noto Serif Hebrew', hi: 'Noto Serif Devanagari', ne: 'Noto Serif Devanagari', bn: 'Noto Serif Bengali', th: 'Noto Serif Thai', lo: 'Noto Serif Lao', km: 'Noto Serif Khmer', my: 'Noto Serif Myanmar', ka: 'Noto Serif Georgian', hy: 'Noto Serif Armenian', am: 'Noto Serif Ethiopic', ti: 'Noto Serif Ethiopic', si: 'Noto Serif Sinhala', dz: 'Noto Serif Tibetan', dv: 'Noto Sans Thaana', el: 'GFS Didot'};
@@ -277,8 +277,9 @@ function compose() {
   }
   if (era) { const wet = shut.slice(); for (let i = 0; i < wet.length; i++) if (!land.m[i]) wet[i] = 1;
     for (const s of era.states) { s.show = s.rings.filter(seen); if (s.show.reduce((a, r) => a + r.half * 2 * Math.cos((r.low + r.high) / 2 * RAD) * (r.high - r.low), 0) * (near / C) ** 2 < 14) continue;
-      const r = region(k => s.show.forEach(q => { run(k, q); k.closePath(); }), wet, 'nonzero'), folk = /[a-z] (hunter|farmer|tribe|people|culture|kingdom|state|khanate)|gatherers|fishing/.test(s.name); if (r.count < 14) continue;
-      const [text, lang] = own && past[s.name] || [s.name, 'en']; folk ? label(r, text, lang, `italic 400 %px ${SERIF}`, true) : label(r, caps(text, lang), lang, `700 %px ${face(lang)}`); } }
+      const r = region(k => s.show.forEach(q => { run(k, q); k.closePath(); }), wet, 'nonzero'); if (r.count < 14) continue;
+      const [text, lang] = own && past[s.name] || [s.name, 'en']; label(r, caps(text, lang), lang, `700 %px ${face(lang)}`); }
+    for (const s of era.peoples) if (seen(s)) { const r = region(k => { run(k, s); k.closePath(); }, wet); if (r.count > 6) label(r, s.name, 'en', `italic 400 %px ${SERIF}`, true); } }   // a people without a state has its name, and no border
   // the name of the sheet
   tally.sort((a, b) => b[0] - a[0]); const sum = tally.reduce((a, t) => a + t[0], 0), [much, first] = tally[0] ?? [0], east = P.lon > 55 || P.lon < -30;
   const share = key => { const o = {}; for (const [v, c] of tally) { const k = c.name === 'Russia' && east ? {continent: 'Asia', region: 'Northern Asia'}[key] : c[key]; o[k] = (o[k] ?? 0) + v; } return Object.entries(o).sort((a, b) => b[1] - a[1])[0]; };
@@ -406,21 +407,23 @@ async function speak(on) { tongue.ariaPressed = String(on); if (on) await tongue
 tongue.onclick = () => speak(!own);
 
 // ----- the borders of the past: a rule of years under the map
-const YEARS = [1279, 1500, 1530, 1600, 1650, 1700, 1783, 1815, 1880, 1900, 1914, 1920, 'Today'], year = $('#year'), book = new Map(); year.max = year.value = YEARS.length - 1;
+const YEARS = [1279, 1500, 1530, 1600, 1650, 1700, 1783, 1815, 1880, 1900, 1914, 1923, 1939, 1945, 1949, 1953, 1960, 1975, 1991, 'Today'], year = $('#year'), book = new Map(); year.max = year.value = YEARS.length - 1;
 function ruler() {
   const w = $('.years').clientWidth, a = 18, u = (w - 2 * a) / (YEARS.length - 1), on = +year.value, few = u < 34 ? 2 : 1; let s = '';
   YEARS.forEach((y, i) => { const x = a + u * i; s += `<path d="M${x} 7V14"/>`; if (i === on || !((YEARS.length - 1 - i) % few) && !(few > 1 && Math.abs(i - on) === 1)) s += `<text x="${x}" y="25"${i === on ? ' class="on"' : ''}>${y}</text>`; if (i % 2 === 0 && i < YEARS.length - 1) s += `<path class="k" d="M${x} 10.5H${x + u}"/>`; });
   const x = a + u * on; $('.years svg').innerHTML = `<path d="M${a} 9H${w - a}M${a} 12H${w - a}"/>${s}<path class="now" d="M${x} 8L${x - 4} 1H${x + 4}Z"/>`; year.ariaValueText = String(YEARS[on]);
 }
-function sheet(y, d) {   // the states of one year, each with the coasts and the borders that lie about it
-  const lines = d.lines.map(a => { const pts = pack(a, 1); return {known: Math.max(1, Math.min(3, a[0])), pts, ...bounds([pts])}; }), all = [...arcs.filter(a => !a.land), ...lines];
-  const states = d.states.map(([name, ink, list]) => { const rings = list.map(p => { const pts = pack(p); return {pts, ...bounds([pts])}; }); return {name, ink, rings, edge: all.filter(a => rings.some(r => a.low < r.high && a.high > r.low && Math.abs(wrap(a.lon - r.lon)) < a.half + r.half))}; });
-  return {year: y, states, lines};
+function sheet(y, d) {   // the states of one day, each with the coasts and the borders that lie about it. Two neighbours share the line between them
+  const all = d.arcs.map(a => { const pts = pack(a, 1); return {known: a[0], pts, ...bounds([pts])}; }), shores = arcs.filter(a => !a.land), touches = (a, r) => a.low < r.high && a.high > r.low && Math.abs(wrap(a.lon - r.lon)) < a.half + r.half;
+  const round = refs => { const o = []; for (const i of refs) { const p = all[Math.abs(i) - 1].pts, by = i > 0 ? 2 : -2; for (let k = i > 0 ? 0 : p.length - 2; k >= 0 && k < p.length; k += by) o.push(p[k], p[k + 1]); } return {pts: Float32Array.from(o), ...bounds([o])}; };
+  const states = d.states.map(([name, ink, list]) => { const rings = list.map(round); return {name, ink, rings, edge: [...shores.filter(a => rings.some(r => touches(a, r))), ...new Set(list.flat().map(i => all[Math.abs(i) - 1]).filter(a => a.known))]}; });
+  const peoples = d.peoples.map(([name, ...v]) => { const [lon, lat, w, h] = v.map(x => x / 100), pts = new Float32Array(48); for (let i = 0; i < 24; i++) { pts[2 * i] = lon + w * Math.cos(i / 12 * Math.PI); pts[2 * i + 1] = lat + h * Math.sin(i / 12 * Math.PI); } return {name, pts, ...bounds([pts])}; });
+  return {year: y, states, peoples, lines: all.filter(a => a.known)};
 }
 async function turnTo(y) {
   const i = YEARS.indexOf(y); if (i < 0) return; year.value = i; ruler();
   if (y !== 'Today' && !book.has(y)) book.set(y, sheet(y, await (await fetch(`years/${y}.json`)).json())); if (+year.value !== i) return;
-  era = book.get(y) ?? null; $('.past').hidden = !era; settle(0);
+  era = book.get(y) ?? null; $('.past').hidden = !era; $('.past span').textContent = {1914: 'of July 1914', 1939: 'of August 1939'}[y] ?? `at the end of ${y}`; settle(0);
 }
 year.oninput = () => turnTo(YEARS[year.value]);
 
@@ -432,4 +435,8 @@ await Promise.all([`700 20px ${SERIF}`, `400 20px ${SERIF}`, `italic 400 20px ${
 { const more = location.hash.slice(1).split(',').slice(3); size(true); if (more.includes('own')) { tongue.ariaPressed = 'true'; await tongues(); own = true; } const y = more.map(Number).find(v => YEARS.includes(v)); if (y) await turnTo(y); }
 touch(); title('Europe'); scales(); compose(); draw(); hills(); if (own) letterpress();
 addEventListener('resize', () => { size(); stand = ''; ask(); settle(80); });
+// on paper the sheet keeps the size and the arrangement it has on screen
+const paper = document.head.appendChild(document.createElement('style')), widths = [...$('link[href="atlas.css"]').sheet.cssRules].filter(r => r.media?.mediaText.includes('max-width')).map(r => [r.media, r.media.mediaText]);
+addEventListener('beforeprint', () => { paper.textContent = `@page { size: ${innerWidth}px ${innerHeight}px; margin: 0; }`; for (const [m, was] of widths) m.mediaText = matchMedia(was).matches ? 'all' : 'not all'; });
+addEventListener('afterprint', () => { for (const [m, was] of widths) m.mediaText = was; });
 window.atlas = {P, draw, compose, fly, get names() { return names; }, get era() { return era; }, get V() { return V; }, turnTo, speak, hold, get strokes() { return strokes.length / 7; }, get ready() { return strokes.length > 0; }};

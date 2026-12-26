@@ -101,7 +101,6 @@
     <part id="SUBJECTS" class="subject-grid" say="주제 색인">Every subject, by company.</part>
   </page>
   <page id="VALUE" title="Valuation book" say="가격 페이지">
-    <part id="EXCHANGE" class="desk__exchange" say="환율 띠">The strip of rates. A click shows every price in that currency or coin.</part>
     <part id="HEAD" class="desk__plate" say="증권 머리">The title on engraved lines.</part>
     <part id="TAPE" class="desk__tape" say="체결 띠">The last bids, running.</part>
     <part id="BOARD" class="desk__board" say="호가판">The bid and the ask of every work.
