@@ -201,7 +201,7 @@ const FULL_V = HEAD + `uniform vec2 uHalf; out vec2 px; void main() { vec2 p = v
 const FULL_F = HEAD + `
 in vec2 px; out vec4 o;
 uniform vec3 uC, uR, uU, uB, uSun; uniform vec2 uOff; uniform float uF, uSkyF, uSky, uLit, uLights, uClouds, uDayW, uCloudW, uBump, uFade, uSpec, uMix, uSeaLevel; uniform mat3 uCel; uniform int uMode, uSel, uKind;
-uniform vec4 uBox, uMaskCol; uniform vec3 uBase;` + FLOE + `
+uniform vec4 uBox, uMaskCol, uHole; uniform vec3 uBase;` + FLOE + `
 uniform sampler2D uDay, uNight, uHeight, uCloud, uIds, uTint, uPatch, uMilky, uMaskA, uMaskB, uShelf, uNear; uniform vec4 uBoxB;
 float grain(vec2 p) { vec2 i = floor(p), f = p - i; f *= f * (3. - 2. * f); vec4 h = fract(sin(vec4(dot(i, vec2(127.1, 311.7)), dot(i + vec2(1., 0.), vec2(127.1, 311.7)), dot(i + vec2(0., 1.), vec2(127.1, 311.7)), dot(i + 1., vec2(127.1, 311.7)))) * 43758.5453); return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y); }
 float hash(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }
@@ -219,7 +219,7 @@ void main() {
       col = col * (1. - .8 * exp(-h * 160.)) + uFade * s * (vec3(.30, .56, 1.) * exp(-h * 62.) * .95 + vec3(.16, .32, .85) * exp(-h * 17.) * .22); }
   }
   if (edge > 0.) {
-    float t = -b - sqrt(max(disc, 0.)); vec3 P = normalize(uC + t * d); float mu = max(-dot(P, d), 0.);
+    float t = -b - sqrt(max(disc, 0.)); vec3 P = normalize(uC + t * d); if (dot(P, uHole.xyz) > uHole.w) { o = vec4(0., 0., 0., 1.); return; } float mu = max(-dot(P, d), 0.);
     float cl = sqrt(max(1. - P.z * P.z, 1e-6)); vec3 E = vec3(-P.y, P.x, 0.) / cl, N = vec3(-P.z * P.x, -P.z * P.y, cl * cl) / cl;
     vec2 uv = vec2(atan(P.y, P.x) / (2. * PI) + .5, acos(clamp(P.z, -1., 1.)) / PI); float foot = t / uF / max(mu, .22), lod = log2(foot * uDayW / (2. * PI));
     vec2 e = vec2(1. / 2048., 1. / 1024.) * max(1., foot * 2048. / (2. * PI)); float h = textureLod(uHeight, uv, 0.).r, hx = textureLod(uHeight, uv + vec2(e.x, 0.), 0.).r - textureLod(uHeight, uv - vec2(e.x, 0.), 0.).r, hy = textureLod(uHeight, uv - vec2(0., e.y), 0.).r - textureLod(uHeight, uv + vec2(0., e.y), 0.).r;
@@ -252,6 +252,8 @@ void main() {
   }
   o = vec4(col + (hash(gl_FragCoord.xy) - .5) / 255., 1.);
 }`;
+
+const LAY_F = HEAD + `uniform sampler2D uKept; uniform vec2 uHalf, uBy; in vec2 px; out vec4 o; void main() { o = vec4(textureLod(uKept, (px - uBy + uHalf) / (2. * uHalf), 0.).rgb, 1.); }`;
 
 const MOON_V = HEAD + `uniform vec2 uHalf; uniform vec3 uAt; out vec2 q; void main() { q = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.; gl_Position = vec4((uAt.xy + q * (uAt.z + 1.5)) / uHalf, 0., 1.); q *= 1. + 1.5 / uAt.z; }`;
 const MOON_F = HEAD + `in vec2 q; out vec4 o; uniform sampler2D uMoon; uniform vec3 uLight, uAt, uC, uR, uU, uB; uniform vec2 uOff; uniform float uF, uBack; void main() { float r = length(q), a = clamp((1. - r) * uAt.z + .5, 0., 1.); if (uBack > 0.) { vec2 s = uAt.xy + q * uAt.z - uOff; vec3 d = normalize(uR * s.x + uU * s.y - uB * uF); float b = dot(uC, d), m = sqrt(max(dot(uC, uC) - b * b, 0.)); if (b < 0.) a *= clamp((m - 1.) * uF / -b, 0., 1.) * (1. - .75 * exp(-max(m - 1., 0.) * 60.)); } if (a <= 0.) discard; vec3 n = vec3(q, sqrt(max(1. - r * r, 0.))); vec2 uv = vec2(atan(n.x, n.z) / (2. * PI) + .5, acos(clamp(n.y, -1., 1.)) / PI);
@@ -295,16 +297,22 @@ export class Globe {
     this.view = { lo: 127, la: 24, range: 3, yaw: 0, tilt: 0 }; this.mode = 0; this.year = 15; this.sel = 0; this.sunAt = [1, 0, 0]; this.sid = 0;
     this.clouds = 0; this.lights = 1; this.lit = 1; this.exag = .012; this.off = [0, 0]; this.bytes = 0; this.stats = {};
     this.log = (u, n) => { this.bytes += n; };
-    this.p = {}; this.seg = new Float32Array(4 * 16384); this.segBuf = gl.createBuffer(); this.vao = {};
+    this.p = {}; this.q = {}; this.par = gl.getExtension('KHR_parallel_shader_compile'); this.seg = new Float32Array(4 * 16384); this.segBuf = gl.createBuffer(); this.vao = {};
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     this.tex = {}; for (const n of TEX) this.texture(n, new Uint8Array([0, 0, 0, 255]), 1, 1);
     this.vect = {}; this.lineVao = this.attr(this.segBuf, [[0, 4, gl.FLOAT, false, 16, 0]], 1); this.none = gl.createVertexArray();
     this.resize();
   }
+  // A program can be handed to the driver long before it is needed. start() returns at once, ready() asks without waiting, program() waits if it must.
+  start(n, v, f) {
+    if (this.p[n] || this.q[n]) return; const gl = this.gl, p = gl.createProgram();
+    const s = [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].map(([t, c]) => { const h = gl.createShader(t); gl.shaderSource(h, c); gl.compileShader(h); gl.attachShader(p, h); return h; });
+    gl.linkProgram(p); this.q[n] = { p, s };
+  }
+  ready(n) { const q = this.q[n]; return q ? !this.par || !!this.gl.getProgramParameter(q.p, this.par.COMPLETION_STATUS_KHR) : !!this.p[n]; }
   program(n, v, f) {
-    if (this.p[n]) return this.p[n]; const gl = this.gl, p = gl.createProgram();
-    for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw Error(n + ': ' + gl.getShaderInfoLog(h)); gl.attachShader(p, h); }
-    gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(n + ': ' + gl.getProgramInfoLog(p));
+    if (this.p[n]) return this.p[n]; this.start(n, v, f); const gl = this.gl, { p, s } = this.q[n]; delete this.q[n];
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(n + ': ' + (s.map(h => gl.getShaderInfoLog(h)).find(Boolean) || gl.getProgramInfoLog(p)));
     const u = {}; for (let i = 0, c = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < c; i++) { const a = gl.getActiveUniform(p, i); u[a.name] = [gl.getUniformLocation(p, a.name), a.type]; }
     return this.p[n] = { p, u };
   }
@@ -338,7 +346,7 @@ export class Globe {
     const f = new Float32Array(this.starN * 2), v = new DataView(u.buffer, u.byteOffset, u.length); for (let i = 0; i < this.starN; i++) { f[2 * i] = v.getUint16(6 * i, true) / 65535; f[2 * i + 1] = v.getInt16(6 * i + 2, true) / 32767; }
     const c = this.buffer(f); gl.bindVertexArray(this.stars); gl.bindBuffer(gl.ARRAY_BUFFER, c); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 8, 0); gl.bindVertexArray(null); }
   setIcons(f) { const gl = this.gl; if (!this.iconBuf) { this.iconBuf = gl.createBuffer(); this.icons = this.attr(this.iconBuf, [[0, 4, gl.FLOAT, false, 16, 0]]); } gl.bindBuffer(gl.ARRAY_BUFFER, this.iconBuf); gl.bufferData(gl.ARRAY_BUFFER, f, gl.DYNAMIC_DRAW); this.iconN = f.length / 4; }
-  resize() { const c = this.canvas, d = this.dpr = this.o.dpr || min(devicePixelRatio || 1, this.o.maxDpr || 2), w = round((this.o.width || c.clientWidth) * d) || 1, h = round((this.o.height || c.clientHeight) * d) || 1; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } this.W = w; this.H = h; }
+  resize() { const c = this.canvas, d = this.dpr = (this.o.dpr || min(devicePixelRatio || 1, this.o.maxDpr || 2)) * (this.scale || 1), w = round((this.o.width || c.clientWidth) * d) || 1, h = round((this.o.height || c.clientHeight) * d) || 1; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } this.W = w; this.H = h; }
   focal() { return this.o.focal ? this.o.focal * min(this.W, this.H) : 1.55 * min(this.H, this.W * 1.25); }
 
   camera() {
@@ -430,8 +438,18 @@ export class Globe {
   celestial() { if (this.cel) return this.cel; const a = this.sid * RAD, c = cos(a), s = sin(a); return [c, s, 0, -s, c, 0, 0, 0, 1]; }
   paint(o = {}) {
     const gl = this.gl, c = this.cam; this.stats.scale = c.F / (c.D - 1); gl.disable(gl.BLEND);
-    this.use(this.program('full', FULL_V, FULL_F), { uSkyF: this.skyF(), uSky: 1, uCel: this.celestial(), uDayW: this.dayW || 1024, uCloudW: this.cloudW || 1024, uBump: 3.2, uFade: 1, uSpec: 1, uMix: 0, uSeaLevel: 0, uKind: 0, uBox: [0, 0, 0, 0], uMaskCol: [1, 1, 1, 1], uBase: [.10, .17, .26], ...this.look, ...o });
+    this.use(this.program('full', FULL_V, FULL_F), { uSkyF: this.skyF(), uSky: 1, uCel: this.celestial(), uDayW: this.dayW || 1024, uCloudW: this.cloudW || 1024, uBump: 3.2, uFade: 1, uSpec: 1, uMix: 0, uSeaLevel: 0, uKind: 0, uBox: [0, 0, 0, 0], uHole: [0, 0, 0, 2], uMaskCol: [1, 1, 1, 1], uBase: [.10, .17, .26], ...this.look, ...o });
     gl.bindVertexArray(this.none); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.BLEND); this.draws++;
+  }
+  // keep() stores what has been drawn so far, lay() puts it down again, moved by as much as the picture has been shaken since
+  keep() {
+    const gl = this.gl, k = this.kept ||= { t: gl.createTexture() }; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, k.t); k.off = this.cam.off;
+    if (k.w === this.W && k.h === this.H) return gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, k.w, k.h);
+    gl.copyTexImage2D(gl.TEXTURE_2D, 0, gl.RGB, 0, 0, k.w = this.W, k.h = this.H, 0); for (const [n, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, n, v);
+  }
+  lay() {
+    const gl = this.gl, k = this.kept, { p, u } = this.program('lay', FULL_V, LAY_F), o = this.cam.off; gl.useProgram(p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, k.t); gl.uniform1i(u.uKept[0], 0); gl.uniform2f(u.uHalf[0], this.W / 2, this.H / 2); gl.uniform2f(u.uBy[0], o[0] - k.off[0], o[1] - k.off[1]);
+    gl.disable(gl.BLEND); gl.bindVertexArray(this.none); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.BLEND); this.draws++; this.stats.scale = this.cam.F / (this.cam.D - 1);
   }
   skyF() { return this.cam.F * (this.skyK || .55); }
   // a body at a fixed place beside the Earth: it turns, grows and hides behind the globe with the view

@@ -26,10 +26,12 @@ export async function shell(o = {}) {
   const S = { mode: 'satellite', borders: true, names: true, cities: false, rivers: false, stars: true, moon: false, live: false, clouds: false, day: true, lights: true, lines: false, t: Date.now(), sel: 0, ...o.set };
   const X = { G, S, C: [], P: [], Z: [], EV: {}, pen, stage, busy: {}, look: {}, frames: 0, spent: 0 }; let dirty = true, wake = false, last = 0, go = null, spin = null, near = null, tiles = new Map(), still = {};
   // ---- drawing, only when something changed
-  const ask = X.ask = () => { dirty = true; if (!wake) { wake = true; last = performance.now(); requestAnimationFrame(tick); } };
+  let stale = true, kept = {}; const ask = X.ask = same => { dirty = true; if (same !== true) stale = true; if (!wake) { wake = true; tick.fresh = true; last = performance.now(); requestAnimationFrame(tick); } };
   function tick(now) {
-    if (X.fps && now - last < 1000 / X.fps - 3) return requestAnimationFrame(tick);   // a slower tick, chosen by the reader
-    const dt = Math.min(X.fps ? 1.5 / X.fps : .05, (now - last) / 1000); X.gap = now - last; last = now; let on = false;
+    if (o.adapt) { const d = now - (tick.p || 0); tick.p = now; beat = clamp(d > 3 ? Math.min(beat * 1.02, d) : beat, 4, 40); }
+    // a slower tick, chosen by the reader. It takes every second or third picture of the screen, never less than the reader asked for by much, and no picture is left out under the hand.
+    if (X.fps && now - last < 1000 / X.fps - 3 && !(o.adapt && (++skip >= Math.floor(1000 / X.fps / beat + .35) || (X.fps >= 60 && (go || spin || pts.size))))) return requestAnimationFrame(tick);
+    const dt = Math.min(o.adapt ? .25 : X.fps ? 1.5 / X.fps : .05, Math.max(0, now - last) / 1000); X.gap = now - last; last = now; skip = 0; let on = false; if (o.adapt) govern(X.gap);
     if (go) { const u = Math.min(1, (now - go.t) / go.ms), e = u < .5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2, g = go; g.step(e); if (u === 1 && go === g) { go = null; g.done?.(); } on = dirty = true; }
     else if (spin) { turn(spin.x * dt, spin.y * dt); const k = Math.exp(-2.6 * dt); spin.x *= k; spin.y *= k; if (Math.hypot(spin.x, spin.y) < 6) spin = null; on = dirty = true; }
     if (X.every?.(dt)) on = dirty = true;
@@ -37,6 +39,17 @@ export async function shell(o = {}) {
     if (dirty) draw(); if (on || dirty) requestAnimationFrame(tick); else { wake = false; clearTimeout(tick.t); tick.t = setTimeout(rest, 220); }
   }
   X.draw = () => draw();
+  // ---- the work follows what this computer can do. When pictures come late the globe is drawn with fewer pixels and stretched; words and lines of the flat layer stay sharp.
+  const SIZE = [1, .82, .66, .52, .40, .30, .22]; let beat = 16.7, skip = 0, gaps = [], rest_ = 0, good = 0, trust = 5000, moved_ = 0, rose = false; X.level = 0;
+  { const e = G.gl.getExtension('WEBGL_debug_renderer_info'), n = String(G.gl.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : G.gl.RENDERER)); X.soft = /swiftshader|basic render|llvmpipe|softpipe|software/i.test(n); if (o.adapt && X.soft) { X.level = 4; G.scale = SIZE[4]; } }
+  function level(n) { n = clamp(n, 0, SIZE.length - 1); if (n === X.level) return; rose = n < X.level; X.level = n; G.scale = SIZE[n]; gaps = []; good = 0; rest_ = 2; moved_ = performance.now(); dirty = true; X.onlevel?.(n); }
+  function govern(gap) {
+    if (document.hidden || tick.fresh) { tick.fresh = false; gaps = []; return; } if (rest_ > 0) return void rest_--;
+    const want = Math.max(1000 / 60, X.fps ? 1000 / X.fps : 0); gaps.push(gap); if (gaps.length > 7) gaps.shift(); if (gaps.length < 3) return; const s = [...gaps].sort((a, b) => a - b), mid = s[s.length >> 1];
+    // two or three very late pictures are enough to act on, small delays need seven; one long pause alone (a file arriving) is not a slow computer
+    if (mid > want * 1.55 && (gaps.length > 6 || mid > want * 4)) { const k = want / mid; let n = X.level + 1; while (n < SIZE.length - 1 && (SIZE[n] / SIZE[X.level]) ** 2 > k * 1.3) n++; if (rose && performance.now() - moved_ < 4000) trust = Math.min(trust * 2, 6e4); level(n); }
+    else if (X.level && mid < want * 1.3) { good += gap; if (good > trust) level(X.level - 1); } else good = 0;
+  }
   function draw() {
     dirty = false; const t0 = performance.now(), v = G.view; G.resize(); const w = G.W / G.dpr, h = G.H / G.dpr; X.w = w; X.h = h; G.off = o.shift ? o.shift(w, h) : phone() ? [0, 0] : [-(X.side ?? 440) / 2, 0];
     G.mode = MODES[S.mode] ?? S.mode; G.lit = S.day ? S.day === 'fixed' ? 1 : clamp((v.range - .015) / .09, 0, 1) : 0; G.lights = S.lights ? 1 : 0; G.clouds = S.clouds && X.busy.clouds === 2 ? (.35 + .65 * clamp((v.range - .06) / .5, 0, 1)) * clamp((v.range - .008) / .04, 0, 1) : 0; G.sel = S.plain ? 0 : S.sel; if (S.day !== 'fixed') G.setSun(S.t);
@@ -44,13 +57,15 @@ export async function shell(o = {}) {
     G.begin(); if (S.day === 'fixed') { const c = G.cam, k = [-.52, .42, .74]; G.sunAt = [0, 1, 2].map(i => k[0] * c.R[i] + k[1] * c.U[i] + k[2] * c.B[i]); }
     if (o.sky) { const c = G.cam, s = o.sky, y = v.lo * RAD * .22, cy = Math.cos(y), sy = Math.sin(y), f = s.f.map((k, i) => cy * k + sy * s.r[i]), r = s.r.map((k, i) => cy * k - sy * s.f[i]), m = []; for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) m.push(r[i] * c.R[j] + s.u[i] * c.U[j] - f[i] * c.B[j]); G.cel = m; }
     G.look = { uSky: S.stars ? 1 : 0, uClouds: G.clouds, uBox: X.patch || [0, 0, 0, 0], uBoxB: X.boxB || [0, 0, 0, 0], uSpec: S.day === 'fixed' ? 0 : 1, ...X.look };
-    X.before?.(); if (S.lines) { if (S.stars) G.sky(); G.engrave(); } else { G.paint(); if (S.stars) G.sky(); }
+    // While the view stands still only the disaster changes: the globe behind it is drawn once, kept as a picture and laid down again. ask(true) says that the globe itself is as it was.
+    X.before?.(); const key = o.adapt && !S.lines && !S.moon ? [v.lo, v.la, v.range, v.tilt, v.yaw, G.W, G.H, S.mode, S.borders, S.day, S.lights, S.day === 'fixed' || S.t, G.look.uHole].join() : '', under = key && (phone() || X.level > 0), hold = key && key === kept.k && !stale; stale = false;
+    if (hold && kept.on) G.lay(); else { if (S.lines) { if (S.stars) G.sky(); G.engrave(); } else { G.paint(); if (S.stars) G.sky(); } if (under) map(); if (hold) G.keep(); kept = { k: key, on: hold }; }
     if (S.moon) { const m = typeof S.moon === 'function' ? S.moon() : S.moon; if (m) G.body(m.at, m.r); }
-    X.under?.(); map(); pen.setTransform(1, 0, 0, 1, 0, 0); over.width !== G.W || over.height !== G.H ? (over.width = G.W, over.height = G.H) : pen.clearRect(0, 0, G.W, G.H); pen.scale(G.dpr, G.dpr);
+    X.under?.(); if (!under) map(); const od = G.dpr / (G.scale || 1), ow = G.scale ? Math.round(w * od) : G.W, oh = G.scale ? Math.round(h * od) : G.H; pen.setTransform(1, 0, 0, 1, 0, 0); over.width !== ow || over.height !== oh ? (over.width = ow, over.height = oh) : pen.clearRect(0, 0, ow, oh); pen.scale(od, od);
     let box = []; if (S.names && X.C.length) box = G.drawNames({ hot: S.sel, ...o.names }); if (S.lines) G.air(); X.over?.(); if (S.cities && X.P.length) cities(box); X.note?.(pen, w, h); X.spent = performance.now() - t0; X.frames++; X.meter?.();
   }
   function map() {
-    const r = G.view.range; if (!S.borders) return; const set = r < .95 && tiles.size && shown.length ? null : near ? 'near' : 'far', k = (S.mode === 'satellite' ? 1 : .85) * clamp(7 / r, .12, 1) * clamp((r - .004) / .03, 0, 1), W = Math.max(.9, Math.min(1.5, .8 + .25 / r));
+    const r = G.view.range; if (!S.borders) return; const set = r < .95 && tiles.size && shown.length ? null : near && X.level < 4 ? 'near' : 'far', k = (S.mode === 'satellite' ? 1 : .85) * clamp(7 / r, .12, 1) * clamp((r - .004) / .03, 0, 1), W = Math.max(.9, Math.min(1.5, .8 + .25 / r));
     const put = (n) => { if (S.coasts !== false) G.strokes(n, 0, [.80, .92, 1, (set ? .42 : .62) * k], W); if (S.states !== false) G.strokes(n, 1, [1, 1, 1, (set ? .52 : .80) * k], W * 1.05); G.strokes(n, 2, [.62, .82, 1, .45 * k], .8); if (S.rivers !== false && (r < .5 || S.rivers)) G.strokes(n, 3, [.42, .72, 1, .75], S.rivers ? 1.3 : .9); };
     if (set) { if (set === 'near') cull(); put(set); } else shown.forEach(t => put('t' + t));
   }
@@ -62,8 +77,8 @@ export async function shell(o = {}) {
   X.window = window_; function rest() { // the view has come to rest: fetch what it can use
     o.rest?.(); X.rest?.(); const r = G.view.range; if (r < .95 && S.borders) { const want = new Set(window_().map(([lo, la]) => Math.min(5, Math.floor((la + 90) / 30)) * 12 + Math.min(11, Math.floor((lo + 180) / 30)))); shown = [...want].filter(t => tiles.get(t) === 2); let n = 0;
       for (const t of want) if (!tiles.has(t)) { tiles.set(t, 1); n++; bytes(D + `t/${t}.dat`, G.log).then(u => { G.addFine('t' + t, fine(u, t)); tiles.set(t, 2); }, () => tiles.set(t, 3)).finally(() => { if (!--n) { shown = [...want].filter(t => tiles.get(t) === 2); ask(); } }); } if (shown.key !== [...want].join()) { shown.key = [...want].join(); if (!n) ask(); } }
-    if (r < 1.5 && !X.busy.day4 && !o.plain) { X.busy.day4 = 1; Promise.all([G.image('uDay', D + 'day-4k.webp', { mip: true }), G.image('uHeight', D + 'height-4k.webp', { one: true })]).then(ask, () => X.busy.day4 = 0); }
-    if (r < 1.5 && S.mode === 'satellite' && !S.lines && !o.plain) ground();
+    if (r < 1.5 && !X.busy.day4 && !o.plain && !(o.adapt && (phone() || X.soft))) { X.busy.day4 = 1; Promise.all([G.image('uDay', D + 'day-4k.webp', { mip: true }), G.image('uHeight', D + 'height-4k.webp', { one: true })]).then(ask, () => X.busy.day4 = 0); }
+    if (r < 1.5 && S.mode === 'satellite' && !S.lines && !o.plain && !X.covered?.()) ground();
   }
   // A closer piece of the ground, of the clouds and of the city lights for whatever the view rests on, so that all three sharpen together.
   const gibs = (layer, box, w, h) => `https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&SRS=EPSG:4326&STYLES=&FORMAT=image/jpeg&LAYERS=${layer}&WIDTH=${w}&HEIGHT=${h}&BBOX=${box}`, infra = (box, w, h) => `https://nowcoast.noaa.gov/geoserver/satellite/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&SRS=EPSG:4326&STYLES=&FORMAT=image/jpeg&LAYERS=global_longwave_imagery_mosaic&WIDTH=${w}&HEIGHT=${h}&BBOX=${box}`;
@@ -71,7 +86,7 @@ export async function shell(o = {}) {
   let want = ''; async function ground() {
     const w = window_(), c = G.view.lo, x = w.map(k => c + wrap(k[0] - c)), y = w.map(k => k[1]); let a = Math.max(-180, Math.min(...x)), b = Math.min(180, Math.max(...x)), p = Math.max(-90, Math.min(...y)), q = Math.min(90, Math.max(...y)); if (b - a > 100 || q - p > 64) return; if (b - a < .04) { const m = (a + b) / 2, n = (p + q) / 2; a = m - .02; b = m + .02; p = n - .02; q = n + .02; } const fine_ = Math.max(b - a, q - p) < 5 && Math.abs(p + q) < 160;   // 10 m ground from Sentinel-2 close by, 500 m ground further out
     const m = X.box; if (m && a / 360 + .5 >= m[0] && b / 360 + .5 <= m[0] + m[2] && .5 - q / 180 >= m[1] && .5 - p / 180 <= m[1] + m[3] && (b - a) / 360 > m[2] * .4) return; const u = (b - a) * .15, v = (q - p) * .15; a = Math.max(-180, a - u); b = Math.min(180, b + u); p = Math.max(-90, p - v); q = Math.min(90, q + v);
-    const k = phone() ? 1280 : 2048, W = Math.round(Math.min(k, (b - a) / (fine_ ? .00009 : .0045))), H = Math.round(clamp(W * (q - p) / (b - a), 64, k)), key = [a, p, b, q].map(n => n.toFixed(fine_ ? 5 : 3)).join(); if (key === want) return; want = key; const box = [a / 360 + .5, .5 - q / 180, (b - a) / 360, (q - p) / 180];
+    const k = phone() ? 1280 : X.level > 2 ? 1024 : 2048, W = Math.round(Math.min(k, (b - a) / (fine_ ? .00009 : .0045))), H = Math.round(clamp(W * (q - p) / (b - a), 64, k)), key = [a, p, b, q].map(n => n.toFixed(fine_ ? 5 : 3)).join(); if (key === want) return; want = key; const box = [a / 360 + .5, .5 - q / 180, (b - a) / 360, (q - p) / 180];
     const day = (fine_ ? tiled([a, p, b, q], W, G.log, 'brightness(1.32) saturate(1.12)').then(im => im || photo(gibs('BlueMarble_ShadedRelief_Bathymetry', key, W, H), 'ground')) : photo(gibs('BlueMarble_ShadedRelief_Bathymetry', key, W, H), 'ground')).then(im => { if (!im || want !== key) return; G.texture('uPatch', im, 0, 0, {}); X.patch = X.box = box; ask(); });
     const w2 = Math.min(W, 1536), h2 = Math.round(w2 * H / W), veil = S.clouds && base, glow = S.lights && S.day; if (!veil && !glow) return day.catch(() => { want = ''; });
     const both = Promise.all([veil && photo(infra(key, Math.round(w2 / 2), Math.round(h2 / 2)), 'clouds'), glow && photo(gibs('VIIRS_Black_Marble', key, w2, h2) + '&TIME=2016-01-01', 'lights')]).then(([cl, li]) => { if (want !== key || (veil && !cl) || (glow && !li)) return; const o = new Uint8Array(w2 * h2 * 2); if (cl) { const k = veiled(read(cl, w2, h2), w2, h2, a, p, b, q); for (let i = 0; i < k.length; i++) o[2 * i] = k[i]; } if (li) { const d = read(li, w2, h2); for (let i = 0; i < w2 * h2; i++) o[2 * i + 1] = clamp((d[4 * i] - 34) * 1.18, 0, 255); } G.texture('uNear', o, w2, h2, { two: true }); X.boxB = box; ask(); });
@@ -134,6 +149,6 @@ export async function shell(o = {}) {
   if (S.stars) { G.image('uMilky', D + 'milky-way.webp', {}).then(ask); bytes(D + 'stars.dat', G.log).then(u => { G.addStars(u); ask(); }); } if (S.moon) G.image('uMoon', D + 'moon.webp', {}).then(ask); if (S.lights && S.day) G.image('uNight', D + 'night-2k.webp', { mip: true, one: true }).then(ask); if (S.clouds) X.ready.then(X.clouds);
   if (S.borders) lines(D + 'lines-far.dat', G.log).then(k => { G.addLines('far', k); ask(); if (!phone() || o.view?.range < 2) lines(D + 'lines-near.dat', G.log).then(k => { near = cells(k); ask(); }); });
   // a day texture of the final size for large screens, once the first picture stands
-  X.ready.then(() => { if (!phone() && !o.plain && !X.busy.day4) { X.busy.day4 = 1; Promise.all([G.image('uDay', D + 'day-4k.webp', { mip: true }), G.image('uHeight', D + 'height-4k.webp', { one: true })]).then(ask); } });
+  X.ready.then(() => { if (!phone() && !o.plain && !X.busy.day4 && !(o.adapt && X.soft)) { X.busy.day4 = 1; Promise.all([G.image('uDay', D + 'day-4k.webp', { mip: true }), G.image('uHeight', D + 'height-4k.webp', { one: true })]).then(ask); } });
   window.globe = X; return X;
 }
