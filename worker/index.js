@@ -157,6 +157,24 @@ async function swissquote() {
   if (!Object.keys(quotes).length) throw new Error('Missing Swissquote prices');
   return quotes;
 }
+// Indicative prices for the pairs that neither desk quotes. AwesomeAPI answers for all of them at once.
+const AWESOME = ['KRW', 'CNY', 'TWD', 'THB', 'INR', 'IDR', 'VND', 'MYR', 'PHP', 'BRL', 'CLP', 'COP', 'ISK', 'RUB'];
+async function awesome() {
+  const quotes = {};
+  for (const r of Object.values(await json('https://economia.awesomeapi.com.br/json/last/' + AWESOME.map(c => 'USD-' + c).join()))) {
+    const bid = num(r.bid), ask = num(r.ask);
+    if (r.code === 'USD' && bid && ask && bid <= ask) try { quotes[r.codein] = {bid, ask, time: stamp(Number(r.timestamp))}; } catch {}
+  }
+  if (!Object.keys(quotes).length) throw new Error('Missing AwesomeAPI prices');
+  return quotes;
+}
+// The China Foreign Exchange Trade System prints the yuan's own market, in Beijing time.
+async function cfets() {
+  const {data, records} = await json('https://www.chinamoney.com.cn/r/cms/www/chinamoney/data/fx/rfx-sp-quot.json');
+  const r = records.find(r => r.ccyPair === 'USD/CNY'), bid = num(r?.bidPrc), ask = num(r?.askPrc);
+  if (!bid || !ask || bid > ask) throw new Error('Missing CFETS price');
+  return {CNY: {bid, ask, time: stamp(Date.parse(data.showDateCN.replace(' ', 'T') + '+08:00') / 1000)}};
+}
 // A pair that hardly trades there has a price nobody would deal at, so it needs some volume in the last 24 hours.
 const THIN = 100000;
 async function krakenFx() {
@@ -318,31 +336,36 @@ async function won(o) {
   return {checked: seconds(), rows, desks, failed};
 }
 
-const FRESH = 180, OUTLIER = .01;
+// Seconds in which a price may be compared, and in which it still counts as the market. Wider or farther than 1% is a mistake.
+const FRESH = 180, CURRENT = 600, OUTLIER = .01;
+const SOURCES = {swissquote: 'Swissquote', cfets: 'CFETS', awesome: 'AwesomeAPI', book: 'Live-Rates'};
 async function dollar(o) {
   const failed = [], onFail = k => failed.push(k), ask = (k, ttl, get, more) => o.kept(k, ttl, get, {onFail, ...more});
   const parts = await settle({
     swissquote: ask('swissquote', MINUTE, swissquote), kraken: ask('kraken', MINUTE, krakenFx),
+    cfets: ask('cfets', MINUTE, cfets), awesome: ask('awesome', MINUTE, awesome),
     book: ask('book', 1260, liveRates, {quota: true}).then(dollarBook),
     usd0: ask('usd0', MINUTE, () => spark(USD_CODES.slice(0, 18))), usd18: ask('usd18', MINUTE, () => spark(USD_CODES.slice(18))),
   });
-  // Live-Rates may be asked only every 21 minutes: it fills the gaps and is never compared.
-  const desks = {swissquote: {quotes: {}, status: 'posted'}, kraken: {quotes: {}, status: 'posted'}, book: {quotes: {}, status: 'snapshot'}};
+  // Nobody deals at the last three. Each fills a gap that those before it leave, and is never compared.
+  const desks = Object.fromEntries(['swissquote', 'kraken', 'cfets', 'awesome', 'book'].map((k, i) => [k, {quotes: {}, status: i < 2 ? 'posted' : 'snapshot'}]));
   const refs = {...parts.usd0, ...parts.usd18};
   const rows = USD_CODES.map(code => {
     let ref = refs[code] ?? null;
     const live = [];
+    let book = null, source = null;
     for (const k in desks) {
       const b = parts[k]?.[code];
-      if (!b || ref && Math.abs((b.bid + b.ask) / 2 / ref.price - 1) > OUTLIER) continue;
+      const snapshot = desks[k].status === 'snapshot';
+      if (!b || snapshot && source || b.ask / b.bid - 1 > OUTLIER || seconds() - b.time > 4 * DAY) continue;
+      if (ref && Math.abs((b.bid + b.ask) / 2 / ref.price - 1) > OUTLIER) continue;
       desks[k].quotes[code] = {buy: b.ask, sell: b.bid, time: b.time};
-      if (k !== 'book' && !failed.includes(k) && seconds() - b.time <= FRESH) live.push(b);
+      if (!source && k !== 'kraken') [book, source] = [b, SOURCES[k]];
+      if (!snapshot && !failed.includes(k) && seconds() - b.time <= FRESH) live.push(b);
     }
-    const has = k => desks[k].quotes[code], source = has('swissquote') ? 'Swissquote' : has('book') ? 'Live-Rates' : null;
-    const book = source && (source === 'Swissquote' ? parts.swissquote : parts.book)[code];
     // The market is the middle of the best ask and the best bid, so it always lies between the two that are printed.
     if (live.length) ref = {price: (Math.min(...live.map(b => b.ask)) + Math.max(...live.map(b => b.bid))) / 2, time: Math.min(...live.map(b => b.time)), source: 'Best quotes'};
-    else if (book && (!ref || book.time - ref.time > FRESH)) ref = {price: (book.bid + book.ask) / 2, time: book.time, source};
+    else if (book && (!ref || book.time >= Math.min(ref.time, seconds() - CURRENT))) ref = {price: (book.bid + book.ask) / 2, time: book.time, source};
     return {code, countries: (COUNTRIES[code] ?? 'KR').split(' '), oecd: code in OECD || code === 'KRW', unit: 1, market: ref, book, source};
   });
   if (!rows.some(r => r.market)) throw new Error('No prices');

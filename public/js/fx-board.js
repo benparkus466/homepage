@@ -7,7 +7,7 @@
   const countryName = new Intl.DisplayNames([ko ? 'ko' : 'en'], {type:'region'});
   const detail=ko?'korea':'quotes';
   const names = {
-    book:'Live-Rates', swissquote:'Swissquote', kraken:'Kraken',
+    book:'Live-Rates', swissquote:'Swissquote', kraken:'Kraken', cfets:'CFETS', awesome:'AwesomeAPI',
     'myeongdong-main':t('MoneyBox Myeongdong','머니박스 명동'),
     hongdae:t('MoneyBox Hongdae','머니박스 홍대'),
     bank:t('Woori Bank','우리은행')
@@ -25,6 +25,8 @@
   const ageOk = time => time > 0 && Math.abs(now()-time) <= 180;
   // A time is printed only when it differs from the one in the corner of the board.
   const older = time => time && now()-time > 600 ? clock(time) : '';
+  // In a narrow place, a time of today goes without its date.
+  const hour = time => { const [day,at]=clock(time).split(' '); return clock(now()).startsWith(day) ? at : day+' '+at; };
   const flap = (key,text) => '<b data-flap="'+key+'">'+text+'</b>';
   const pair = r => ko ? unit(r)+' / KRW' : 'USD / '+r.code;
   const focusCodes = ko?['USD','EUR','JPY','CNY']:['EUR','JPY','GBP','CHF'];
@@ -72,7 +74,7 @@
     const diff=r.mid ? signed(pct(n,r.mid))+'%' : '—';
     const amount=detail && r.mid ? signed(n-r.mid,digits(r.mid))+' · ' : '';
     // The board names the source of each price, and an old price says its time instead of its distance.
-    const from=detail?'':short[q.key]+' ', note=!detail&&(q.status==='snapshot'?clock(q.time):!q.eligible&&older(q.time))||amount+diff;
+    const from=detail?'':short[q.key]+' ', note=!detail&&(q.status==='snapshot'?hour(q.time):!q.eligible&&older(q.time))||amount+diff;
     return '<span>'+flap(key,price(n,digits(r.mid??n)))+'<small>'+from+note+'</small></span>';
   }
 
@@ -161,7 +163,8 @@
     $('world-tools').hidden=view!=='overview';
     $('korea-tools').hidden=view!==detail;
     $('choose-currency').value=chosen;
-    const warnings=data.failed.filter(key=>view==='overview'||key in names||
+    // In dollars Live-Rates only stands by for a few pairs, so it is missed only where a pair has no quote without it.
+    const warnings=data.failed.filter(key=>!ko&&key==='book'?view===detail&&!row.desks.length:view==='overview'||key in names||
       (transfers?key==='USD':key==='book'||key===chosen||(key.startsWith('batch')&&!['USD','EUR','JPY','GBP','CNY'].includes(chosen))));
     const providers=[...new Set(warnings.map(k=>names[k]||(k==='book'?'Live-Rates':k.startsWith('batch')?'Yahoo Finance':'Wise')))];
     $('live-state').hidden=!failed&&!providers.length;
