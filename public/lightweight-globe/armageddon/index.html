@@ -3,15 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Armageddon</title>
+<title>Armageddon — Parkus</title>
 <meta name="description" content="Drop asteroids, bombs, the Moon or the Empire State Building on the Earth and see what physics says will happen.">
 <meta name="theme-color" content="#000000">
 <link rel="canonical" href="https://parkuslabs.com/lightweight-globe/armageddon/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/css/palette.css">
 <link rel="stylesheet" href="../shell.css">
 <link rel="stylesheet" href="armageddon.css">
+<link rel="stylesheet" href="game.css">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Parkus">
 <meta property="og:title" content="Armageddon">
@@ -27,24 +29,35 @@
 <main>
   <div id="stage" tabindex="0" role="application" aria-label="Globe. Arrow keys turn it, plus and minus zoom."><canvas id="globe"></canvas><canvas id="over" aria-hidden="true"></canvas></div>
   <div class="side">
-    <a class="other" href="../">All explorations</a>
-    <h1>Armageddon</h1>
-    <p class="lead">Choose something and drop it on the Earth. Every number is worked out from laws that have been checked against real events.</p>
-    <div id="arms" role="group" aria-label="What to drop"></div>
+    <div class="top"><h1>Armageddon</h1><a class="other" href="../">All explorations</a></div>
+    <div class="tabs main" id="mode" role="group" aria-label="How to play"><button type="button">Campaign</button><button type="button">Free mode</button></div>
+    <h2 class="camp" id="name">Anti-Humanity Institute Bond</h2>
+    <p class="lead camp" id="story">The Institute owes 100 and is at war with buildings, not with people. The Anti-Humanity Institution Defensive Act is dropping the Moon on the Earth, so that the Institute has no work left. Every strike brings the Moon closer, and every death brings it faster and costs money. Interest on the debt is due at every fourth strike. Earn enough to stop the Moon.</p>
+    <p class="lead free">Choose something and drop it on the Earth.</p>
+    <div id="hud" class="camp" role="group" aria-label="Anti-Humanity Institute Bond"></div>
+    <div id="book" class="camp"></div>
+    <div id="tree" class="camp" role="group" aria-label="Rocks and parts"></div>
+    <div id="arms" class="free" role="group" aria-label="What to drop"></div>
     <div id="set"></div>
     <div id="res" aria-live="polite"></div>
-    <p><button type="button" class="other" id="clear">Repair the Earth</button></p>
-    <h2>Achievements <span class="mono" id="score"></span></h2>
-    <div class="bar" id="bar"><i></i></div>
-    <ol class="log plain" id="next" aria-label="Things to try"></ol>
-    <p><button type="button" class="act quiet" id="all">See all 100</button></p>
-    <h2>Sound</h2>
-    <div class="tabs" id="sound" role="group" aria-label="Sound"><button type="button">On</button><button type="button">Off</button></div>
-    <h2>Load on your device</h2>
-    <div class="dial two"><span>Frames per second</span><output id="load"></output></div>
-    <div class="tabs" id="fps" role="group" aria-label="Frames per second"></div>
-    <div class="dial two"><span>Detail</span></div>
-    <div class="tabs" id="detail" role="group" aria-label="Detail"></div>
+    <p class="free"><button type="button" class="act quiet" id="clear">Repair the Earth</button></p>
+    <div id="plan" class="camp"></div>
+    <div class="box">
+      <h2>Achievements <span id="score"></span></h2>
+      <div class="bar" id="bar"><i></i></div>
+      <ol class="log plain free" id="next" aria-label="Things to try"></ol>
+      <button type="button" class="act" id="all">See all 100</button>
+    </div>
+    <details class="box">
+      <summary>Settings</summary>
+      <h3>Sound</h3>
+      <div class="tabs" id="sound" role="group" aria-label="Sound"><button type="button">On</button><button type="button">Off</button></div>
+      <h3>Frames per second</h3>
+      <p id="load"></p>
+      <div class="tabs" id="fps" role="group" aria-label="Frames per second"></div>
+      <h3>Detail</h3>
+      <div class="tabs" id="detail" role="group" aria-label="Detail"></div>
+    </details>
   </div>
 </main>
 <section class="proof" aria-labelledby="proof">
@@ -59,6 +72,18 @@
   <p class="formula">E = ½ m v²</p>
   <p>On its way down the air presses on the body with the force ρv². Once that is more than the stone can bear, it breaks up and spreads like a pancake. A small one bursts high in the air, as at Chelyabinsk. A large or an iron one reaches the ground and digs a crater. Its width follows from size L, speed v, angle θ and density ρ, a law found by firing pellets into sand and rock:</p>
   <p class="formula">D = 1.161 (ρ<sub>body</sub> / ρ<sub>ground</sub>)<sup>1/3</sup> L<sup>0.78</sup> v<sup>0.44</sup> g<sup>−0.22</sup> sin<sup>1/3</sup>θ</p>
+  <h3>The parts of the campaign</h3>
+  <p>Each part changes a quantity in these formulas. Most of what it gains in one place it loses in another, so every place has a best combination of its own.</p>
+  <p>Speed. A stone arrives at about 18 km/s and a comet from far away at about 50. The pull of the Earth gives 11.2 km/s to anything that falls, and the rest is the body’s own speed. An engine has to change that part, and by the rocket equation the fuel multiplies with every km/s:</p>
+  <p class="formula">v<sub>own</sub> = √(v² − 11.2²)</p>
+  <p class="formula">m<sub>fuel</sub> / m<sub>rock</sub> = e<sup>Δv / u</sup> − 1</p>
+  <p>Here u is the speed at which the engine throws out its fuel. A reactor that heats hydrogen reaches 8.1 km/s, twice as much as the best flame. An ion engine reaches 30 km/s.</p>
+  <p>Angle. A flat path through the air is longer, so the rock breaks up higher. A blast from the right height knocks down houses further away than the same blast on the ground.</p>
+  <p>Material. Ice is weak and bursts in the air. Iron is strong and comes through. Houses fall at a pressure of 0.35 bar, concrete at 0.7, so a crowded centre asks for another rock than a suburb.</p>
+  <p>Notice. The ATLAS telescopes were planned to see a stone of 45 m a week before it hits and one of 140 m three weeks before. Both come to 240,000 km for every metre of its size. The core of a comet is as dark as coal. It sends back 4% of the light, a stone about 25%, so it is seen at two fifths of the distance.</p>
+  <p>Leaving. In two days before hurricane Rita in 2005 about 2.5 million people left Houston and the coast. The page takes that as what the roads out of a circle of 50 km can carry. Two in ten stay whatever they are told, as in New Orleans in the same year. A Swiss shelter withstands 1 bar.</p>
+  <p>Dust. A stone of 1.5 km could starve a quarter of mankind, because its dust hides the Sun. A rock that bursts in the air raises no dust, but the heated air turns into nitric oxide, which eats the ozone.</p>
+  <p>Luck. Rocks of the same size are not equally strong. Those that were seen to break up in the air bore between 0.1 and 10 megapascals. The chances on the card come from sixty falls of the same rock, each with another strength.</p>
   <h3>Bombs</h3>
   <p>A blast fills a volume, so its reach grows only with the cube root of the energy. Tsar Bomba had 3,300 times the energy of the Hiroshima bomb and wrecked houses about 15 times as far away. This rule was checked in more than 500 tests in the open air. Every bomb here goes off at the height at which its blast reaches furthest, so it leaves no crater.</p>
   <p>These are distances on a map. In Hiroshima and Nagasaki between 110,000 and 210,000 people had died by the end of 1945.</p>
@@ -84,6 +109,8 @@
       <tr><td>Forest and towns</td><td>Trees fall and houses burn inside the distances worked out above. Which spots are forest or town is guessed from the colour of the satellite picture.</td></tr>
       <tr><td>Asteroids</td><td>Crater widths are good to about a third, blast to a factor of two or three. The ground is always taken as rock. At sea there would be a tsunami, which is not worked out.</td></tr>
       <tr><td>Bombs</td><td>Good to about a quarter over flat ground. Radioactive fallout depends on the wind and is not shown.</td></tr>
+      <tr><td>Buildings and people in the campaign</td><td>Nobody has counted them place by place here. The 2.75 billion buildings of the world are shared out by the lights seen at night, and the people of every country over its cities and its lit land. The page assumes that six in ten die where houses fall. How fast the Moon comes closer is a rule of the game.</td></tr>
+      <tr><td>Parts of the campaign</td><td>Assumed and not measured: how much of a light is concrete, that nine in ten of those who stay find room in a shelter, that a burst in the air harms the harvest half as much as dust, that the weather carries a blast a tenth further or less far, and what a rock costs. No engine has ever pushed anything as heavy as these rocks.</td></tr>
       <tr><td>The Moon</td><td>The orbit is exact. Whether it would break fully in one pass is not certain.</td></tr>
       <tr><td>Solar corona</td><td>Good to about a fifth for storms that were measured. The largest storms lie outside that range.</td></tr>
       <tr><td>Falling buildings</td><td>They are taken as rigid. A real one would break up on the way, spread out and arrive more slowly.</td></tr>
@@ -100,6 +127,12 @@
     <li>Solar storms: O’Brien and McPherron, <a href="https://doi.org/10.1029/1998JA000437">An empirical phase space analysis of ring current dynamics</a>, 2000. Shue and others, <a href="https://doi.org/10.1029/98JA01103">Magnetopause location under extreme solar wind conditions</a>, 1998. May 2024: <a href="https://arxiv.org/abs/2411.12490">First observations of a geomagnetic superstorm with a sub-L1 monitor</a>.</li>
     <li>Heights: <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>, Mapzen and Amazon Web Services, from SRTM, GMTED2010, ETOPO1 and <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">national surveys</a>.</li>
     <li>Ground seen from close by: <a href="https://s2maps.eu">Sentinel-2 cloudless</a> by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016 and 2017), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
+    <li>Number of buildings: Zhu and others, <a href="https://arxiv.org/abs/2506.04106">GlobalBuildingAtlas</a>, 2025.</li>
+    <li>Comets and stones: Yeomans and Chamberlin, <a href="https://ntrs.nasa.gov/citations/20150006990">Comparing the Earth impact flux from comets and near-Earth asteroids</a>, 2011. Brightness: Knight and others, <a href="https://arxiv.org/abs/2304.09309">comet nuclei</a>, 2023, and Mainzer and others, <a href="https://doi.org/10.1088/0004-637X/741/2/68">asteroids</a>, 2011. Strength: Popova and others, <a href="https://ui.adsabs.harvard.edu/abs/2011M%26PS...46.1525P">Very low strengths of interplanetary meteoroids and small asteroids</a>, 2011.</li>
+    <li>Engines: Schroeder, <a href="https://ntrs.nasa.gov/citations/19680011933">NERVA program status</a>, NASA 1968, and <a href="https://science.nasa.gov/mission/dawn/technology/ion-propulsion/">the ion engine of the Dawn mission</a>, NASA.</li>
+    <li>Notice: Tonry, <a href="https://arxiv.org/abs/1011.1028">An early warning system for asteroid impact</a>, 2011, and <a href="https://www.fallingstar.com/press_room/2013_APR_03_Na_Kilo_Hoku_ATLAS_Project_Funded_by_NASA.pdf">ATLAS project funded by NASA</a>, 2013.</li>
+    <li>People: <a href="https://apps.texastribune.org/road-from-rita/">Road from Rita</a>, Texas Tribune. New Orleans: <a href="https://hazards.colorado.edu/uploads/basicpage/zamore.pdf">Natural Hazards Center</a>. <a href="https://www.babs.admin.ch/en/shelters-for-the-population">Shelters for the population</a>, Swiss Federal Office for Civil Protection.</li>
+    <li>Hunger: Chapman and Morrison, <a href="https://doi.org/10.1038/367033a0">Impacts on the Earth by asteroids and comets: assessing the hazard</a>, Nature 1994.</li>
     <li>Skylab: <a href="https://www.nasa.gov/history/45-years-ago-skylab-reenters-earths-atmosphere/">Skylab reenters Earth’s atmosphere</a>, NASA.</li>
     <li>Empire State Building: <a href="https://www.esbnyc.com/about/facts-figures">facts and figures</a>.</li>
     <li>The globe itself: <a href="../#sources">sources on the start page</a>.</li>
