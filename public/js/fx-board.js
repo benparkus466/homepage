@@ -14,7 +14,7 @@
   };
   const short = {...names, hongdae:t('Hongdae','홍대'), 'myeongdong-main':t('Myeongdong','명동')};
   const endpoint = ko?'/api/fx':'/api/usd';
-  let data, view, busy=false, failed=false, chosen=ko?'USD':'EUR', mode='all', sort='code', reverse=false;
+  let relay, data, view, busy=false, failed=false, chosen=ko?'USD':'EUR', mode='all', sort='code', reverse=false;
   const now = () => Date.now()/1000;
   const clock = window.fxClock;
   const signed = (n,places=2) => (n>0?'+':n<0?'−':'') + Math.abs(n).toFixed(places);
@@ -32,6 +32,46 @@
   const focusCodes = ko?['USD','EUR','JPY','CNY']:['EUR','JPY','GBP','CHF'];
   // The bank's discount is a part of the distance between its posted rate and its base rate.
   const discount=()=>{ const off=$('bank-discount')?.valueAsNumber; return off>0&&off<=100?off/100:0; };
+  // The relay leaves these pairs open. AwesomeAPI turns it away, so the reader's own browser asks, without cookies or a referrer.
+  const WIDE=ko?[]:['KRW','CNY','TWD','THB','INR','IDR','VND','MYR','PHP','BRL','CLP','COP','ISK','RUB'];
+  let wide=null, again=true;
+  async function askWide() {
+    try {
+      const r=await fetch('https://economia.awesomeapi.com.br/json/last/'+WIDE.map(c=>'USD-'+c).join(),
+        {credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(9000)});
+      if(!r.ok)throw new Error(r.status);
+      const quotes={};
+      for(const {code,codein,...q} of Object.values(await r.json())) {
+        const bid=Number(q.bid), ask=Number(q.ask), time=Number(q.timestamp);
+        if(code==='USD'&&bid>0&&ask>=bid&&ask/bid<=1.01&&time>0)quotes[codein]={bid,ask,time};
+      }
+      if(!Object.keys(quotes).length)throw new Error('Missing prices');
+      wide={quotes,failed:false};
+      // After a quiet spell it hands out its last answer, hours old, and only then looks for a new one. Ask once more for that.
+      if(again&&now()-Math.max(...Object.values(quotes).map(q=>q.time))>600)setTimeout(askWide,4000);
+      again=false;
+    } catch { wide={quotes:wide?.quotes??{},failed:true}; }
+    if(data) { fill(); paint(); }
+  }
+  // Same rules as the relay: nothing older than four days or farther than 1% from the market, and a price of the last ten minutes is the market.
+  // It starts from the relay's own answer each time, so a price that is dropped leaves nothing behind.
+  function fill() {
+    data=structuredClone(relay);
+    if(!wide)return;
+    const quotes={}, others=Object.entries(data.desks).filter(([key])=>key!=='awesome'&&key!=='book');
+    for(const row of data.rows) {
+      const q=WIDE.includes(row.code)&&wide.quotes[row.code], ref=row.market;
+      if(!q||now()-q.time>4*86400||others.some(([,d])=>d.quotes[row.code]))continue;
+      const mid=(q.bid+q.ask)/2;
+      if(ref&&Math.abs(mid/ref.price-1)>.01)continue;
+      quotes[row.code]={buy:q.ask,sell:q.bid,time:q.time};
+      delete data.desks.book?.quotes[row.code];
+      Object.assign(row,{book:q,source:'AwesomeAPI'});
+      if(!ref||q.time>=Math.min(ref.time,now()-600))row.market={price:mid,time:q.time,source:'AwesomeAPI'};
+    }
+    data.desks.awesome={quotes,status:'snapshot'};
+    data.failed=data.failed.filter(key=>key!=='awesome').concat(wide.failed?'awesome':[]);
+  }
   function analyse(row) {
     const desks=[], off=discount();
     for(const [key,d] of Object.entries(data.desks)) {
@@ -163,8 +203,10 @@
     $('world-tools').hidden=view!=='overview';
     $('korea-tools').hidden=view!==detail;
     $('choose-currency').value=chosen;
-    // In dollars Live-Rates only stands by for a few pairs, so it is missed only where a pair has no quote without it.
-    const warnings=data.failed.filter(key=>!ko&&key==='book'?view===detail&&!row.desks.length:view==='overview'||key in names||
+    // In dollars, a source that only fills gaps is missed only where its pairs are. Live-Rates stands by for the last few of them.
+    const gap=!ko&&{book:view===detail&&!row.desks.length,cfets:view==='overview'||view===detail&&chosen==='CNY',
+      awesome:view==='overview'||view===detail&&WIDE.includes(chosen)};
+    const warnings=data.failed.filter(key=>gap&&key in gap?gap[key]:view==='overview'||key in names||
       (transfers?key==='USD':key==='book'||key===chosen||(key.startsWith('batch')&&!['USD','EUR','JPY','GBP','CNY'].includes(chosen))));
     const providers=[...new Set(warnings.map(k=>names[k]||(k==='book'?'Live-Rates':k.startsWith('batch')?'Yahoo Finance':'Wise')))];
     $('live-state').hidden=!failed&&!providers.length;
@@ -187,12 +229,14 @@
     clearTimeout(refreshTimer);
     busy=true;
     $('refresh').disabled=true;
+    if(WIDE.length)askWide();
     try {
       const response=await fetch(endpoint,{cache:'no-store',signal:AbortSignal.timeout(26000)});
       if(!response.ok)throw new Error(response.status);
       const fresh=await response.json();
       if(!fresh.rows?.some(r=>r.market))throw new Error('Missing prices');
-      data=fresh;
+      relay=fresh;
+      fill();
       failed=false;
       if(!$('choose-currency').options.length) {
         for(const r of data.rows) $('choose-currency').add(new Option(unit(r),r.code));

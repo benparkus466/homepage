@@ -3,6 +3,7 @@ import {bids} from './bids.js';
 import {letters} from './letters.js';
 export {Bids} from './bids.js';
 // Readers never reach the sources: each answer is kept for a set time and shared by everyone.
+// AwesomeAPI is the exception. It turns this relay away, so fx-board.js asks it from the reader's browser.
 const MINUTE = 55, DAY = 86400;
 const OECD = {USD:'US', EUR:'AT BE EE FI FR DE GR IE IT LV LT LU NL PT SK SI ES', JPY:'JP', GBP:'GB', CHF:'CH', CAD:'CA',
   AUD:'AU', NZD:'NZ', SEK:'SE', NOK:'NO', DKK:'DK', MXN:'MX', PLN:'PL', CZK:'CZ', HUF:'HU', TRY:'TR', ILS:'IL', ISK:'IS',
@@ -155,17 +156,6 @@ async function swissquote() {
     } catch (e) { console.warn('Swissquote', pair, e.message); }
   }));
   if (!Object.keys(quotes).length) throw new Error('Missing Swissquote prices');
-  return quotes;
-}
-// Indicative prices for the pairs that neither desk quotes. AwesomeAPI answers for all of them at once.
-const AWESOME = ['KRW', 'CNY', 'TWD', 'THB', 'INR', 'IDR', 'VND', 'MYR', 'PHP', 'BRL', 'CLP', 'COP', 'ISK', 'RUB'];
-async function awesome() {
-  const quotes = {};
-  for (const r of Object.values(await json('https://economia.awesomeapi.com.br/json/last/' + AWESOME.map(c => 'USD-' + c).join()))) {
-    const bid = num(r.bid), ask = num(r.ask);
-    if (r.code === 'USD' && bid && ask && bid <= ask) try { quotes[r.codein] = {bid, ask, time: stamp(Number(r.timestamp))}; } catch {}
-  }
-  if (!Object.keys(quotes).length) throw new Error('Missing AwesomeAPI prices');
   return quotes;
 }
 // The China Foreign Exchange Trade System prints the yuan's own market, in Beijing time.
@@ -338,17 +328,17 @@ async function won(o) {
 
 // Seconds in which a price may be compared, and in which it still counts as the market. Wider or farther than 1% is a mistake.
 const FRESH = 180, CURRENT = 600, OUTLIER = .01;
-const SOURCES = {swissquote: 'Swissquote', cfets: 'CFETS', awesome: 'AwesomeAPI', book: 'Live-Rates'};
+const SOURCES = {swissquote: 'Swissquote', cfets: 'CFETS', book: 'Live-Rates'};
 async function dollar(o) {
   const failed = [], onFail = k => failed.push(k), ask = (k, ttl, get, more) => o.kept(k, ttl, get, {onFail, ...more});
   const parts = await settle({
     swissquote: ask('swissquote', MINUTE, swissquote), kraken: ask('kraken', MINUTE, krakenFx),
-    cfets: ask('cfets', MINUTE, cfets), awesome: ask('awesome', MINUTE, awesome),
+    cfets: ask('cfets', MINUTE, cfets),
     book: ask('book', 1260, liveRates, {quota: true}).then(dollarBook),
     usd0: ask('usd0', MINUTE, () => spark(USD_CODES.slice(0, 18))), usd18: ask('usd18', MINUTE, () => spark(USD_CODES.slice(18))),
   });
-  // Nobody deals at the last three. Each fills a gap that those before it leave, and is never compared.
-  const desks = Object.fromEntries(['swissquote', 'kraken', 'cfets', 'awesome', 'book'].map((k, i) => [k, {quotes: {}, status: i < 2 ? 'posted' : 'snapshot'}]));
+  // Nobody deals at the last two. Each fills a gap that those before it leave, and is never compared.
+  const desks = Object.fromEntries(['swissquote', 'kraken', 'cfets', 'book'].map((k, i) => [k, {quotes: {}, status: i < 2 ? 'posted' : 'snapshot'}]));
   const refs = {...parts.usd0, ...parts.usd18};
   const rows = USD_CODES.map(code => {
     let ref = refs[code] ?? null;
