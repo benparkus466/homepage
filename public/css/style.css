@@ -280,7 +280,7 @@ body[data-cat] .catalogue-page > .bar { height: 3px; background: var(--company-c
 .worth { display: flex; flex-wrap: wrap; gap: 0 2.5rem; padding-block: .4rem; border-block-start: 1px solid var(--rule-strong); color: var(--muted); text-decoration: none; }
 .worth i { margin-inline-start: .5rem; font-style: normal; font-weight: 500; color: var(--ink); }
 .worth:is(:hover, :focus-visible) i { text-decoration: underline; text-underline-offset: .25em; }
-@media (max-width: 30rem) { .quotes { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 30rem) { .quotes, .contacts > div { grid-template-columns: minmax(0, 1fr); } .contacts > div { row-gap: 0; } }
 /* The names of the parts, shown with ?names (js/names.js). */
 .names { position: absolute; inset: 0 0 auto; z-index: 60; overflow: clip; pointer-events: none; }
 .names > div { position: absolute; outline: 1px solid var(--alert); }

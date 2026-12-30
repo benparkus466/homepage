@@ -63,7 +63,7 @@ async function open(v, play = true) {
   if (scrollY < innerHeight) scrollTo(0, 0); X.ease({ ...birth(v), tilt: 0, yaw: 0 }, 1500, () => { if (play) setTimeout(() => { if (now === v && !free && !T.on) T.play(); }, 900); });
   if (v.plague) await getPlague(); if (v.covid) await Promise.all([getCovid(), X.facts]); if (now !== v) return; if (v.years || v.covid) chart(); T.set(T.value);
 }
-function close() { T?.stop(); if (covid) X.tint(() => 0); if (T) T.el.hidden = true; now = null; S.mode = 3; S.states = false; S.sel = 0; document.title = 'Pandemic Historical View'; history.replaceState(null, '', location.pathname); side.innerHTML = home; list(); X.ease({ lo: 20, la: 22, range: X.fit(), tilt: 0, yaw: 0 }, 1200); }
+function close() { T?.stop(); if (covid) X.tint(() => 0); if (T) T.el.hidden = true; now = null; S.mode = 3; S.states = false; S.sel = 0; document.title = 'Pandemic Historical View — Parkus'; history.replaceState(null, '', location.pathname); side.innerHTML = home; list(); X.ease({ lo: 20, la: 22, range: X.fit(), tilt: 0, yaw: 0 }, 1200); }
 function list() { $('.pick', side).innerHTML = V.map((v, i) => `<li><button type="button" data-i="${i}"><b>${v.n}</b><span>${v.y}</span></button></li>`).join(''); $('.pick', side).onclick = e => { const b = e.target.closest('button'); if (b) open(V[+b.dataset.i]); }; }
 list(); const byHash = () => V.find(v => '#' + v.id === location.hash); if (byHash()) open(byHash()); addEventListener('hashchange', () => { const v = byHash(); if (v && v !== now) open(v); });
 X.key = e => { if (e.key === 'Escape' && now) close(); else if (e.key === ' ' && T && document.activeElement.tagName !== 'BUTTON') { T.el.querySelector('.play').click(); e.preventDefault(); } };

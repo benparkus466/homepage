@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>상식 검증 — Parkus</title>
+<meta name="description" content="영양제와 심리에 관한 널리 퍼진 믿음 32가지를 큰 연구들이 시험한 결과. 먼저 맞혀 보고, 숫자와 논문을 확인하세요.">
+<link rel="canonical" href="https://parkuslabs.com/ko/myths/">
+<link rel="alternate" hreflang="en" href="https://parkuslabs.com/myths/">
+<link rel="alternate" hreflang="ko" href="https://parkuslabs.com/ko/myths/">
+<link rel="alternate" hreflang="x-default" href="https://parkuslabs.com/myths/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Parkus">
+<meta property="og:title" content="상식 검증">
+<meta property="og:description" content="영양제와 심리에 관한 널리 퍼진 믿음 32가지를 큰 연구들이 시험한 결과. 먼저 맞혀 보고, 숫자와 논문을 확인하세요.">
+<meta property="og:url" content="https://parkuslabs.com/ko/myths/">
+<meta property="og:image" content="https://parkuslabs.com/images/share/beliefs.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/myths/myths.css">
+</head>
+<body>
+<a class="back" href="/ko/">parkuslabs로 돌아가기</a>
+<a class="back tongue" href="/myths/" hreflang="en" lang="en">English</a>
+<a class="back by" href="/ko/hq/cv/">만든 사람 Parkus</a>
+<header>
+<h1>상식 검증</h1>
+<p>비타민과 마음에 대해 누구나 아는 이야기 가운데 많은 것이 작거나 약한 연구에서 나왔습니다. 뒤에 나온 연구는 더 크고 엄격했습니다. 문장을 하나 골라 결과를 맞혀 보고, 실제로 무엇이 나왔는지 확인하세요.</p>
+</header>
+<nav aria-label="주제"><button data-t="s" aria-pressed="true">영양제와 음식</button><button data-t="p" aria-pressed="false">심리학</button><button id="all">모든 결과 보기</button></nav>
+<p class="key"><span><i class="m0">줄 그음</i> 사실이 아니었다</span><span><i class="m1">반만 줄 그음</i> 믿는 것보다 훨씬 작다</span><span><i class="m2">점선</i> 아직 논쟁 중이다</span></p>
+<main id="list"></main>
+<section id="why">
+<h2>잘못된 발견이 만들어지는 과정</h2>
+<div class="two">
+<div>
+<p>점 하나가 같은 질문을 다룬 연구 하나입니다. 모두 정직한 연구입니다. 어떤 연구는 운 좋게 큰 효과를 찾고, 어떤 연구는 아무것도 찾지 못합니다. 학술지는 결과가 뚜렷한 연구를 좋아하므로 빨간 점만 발표됩니다.</p>
+<p>진짜 효과를 0으로 두고 발표된 연구의 평균을 보세요. 그다음에 연구마다 사람을 늘려 보세요.</p>
+<label>진짜 효과 <output id="o-d"></output><input id="i-d" type="range" min="0" max="0.8" step="0.05" value="0"></label>
+<label>집단마다 사람 수 <output id="o-n"></output><input id="i-n" type="range" min="10" max="500" step="10" value="20"></label>
+<button id="again">새 연구 400개 돌리기</button>
+</div>
+<div><canvas id="sim" role="img" aria-label="모의 연구"></canvas><p id="simt" aria-live="polite"></p></div>
+</div>
+<div class="three">
+<div><h3>건강한 사람이 비타민을 먹는다</h3><p>그런 사람은 담배를 덜 피우고, 더 많이 움직이고, 돈도 더 법니다. 이들을 나머지 사람과 비교하는 조사는 그 공을 알약에 돌립니다. 누가 먹을지를 우연으로 정하는 시험만이 둘을 구별할 수 있습니다.</p></div>
+<div><h3>저절로 낫는 것이 많다</h3><p>감기는 끝나고, 무릎은 나은 주가 오고, 쥐는 사라집니다. 그 직전에 먹은 것이 이유처럼 보입니다. 그래서 시험에는 가짜 약을 먹는 집단이 필요합니다.</p></div>
+<div><h3>좋은 이야기는 더 빨리 퍼진다</h3><p>2015년에 큰 연구팀이 심리학의 주요 학술지 세 곳에 실린 연구 100개를 되풀이했습니다. 원래 연구는 97%가 통계적으로 유의한 결과를 냈습니다. 되풀이한 연구는 36%였습니다. <a href="https://doi.org/10.1126/science.aac4716" lang="en">Open Science Collaboration, 2015</a></p></div>
+</div>
+</section>
+<footer>
+<h2>숫자에 대해</h2>
+<p>모든 숫자는 함께 적은 논문에서, 대개 초록에서 가져왔습니다. 시험이 병에 걸린 사람의 수를 보고하면 집단마다 1,000명 기준으로 바꾸었습니다. 상대 위험만 보고한 연구는 비교 집단 100명당 수로 나타냈습니다. 점을 지나는 가는 선은 95% 신뢰구간이고, 비타민 E만 99% 구간입니다. 선이 100을 지나면 우연만으로도 그 차이를 설명할 수 있습니다.</p>
+<p>심리학자는 효과를 표준편차로 잽니다. 이 페이지는 그것을 떠올리기 쉬운 질문으로 바꿉니다. 두 집단에서 한 명씩 아무나 골랐을 때, 처치를 받은 사람이 앞설 확률은 얼마인가? 효과가 전혀 없으면 답은 50%입니다.</p>
+<p>이 페이지는 일반적인 정보이며 의학적 조언이 아닙니다. 평균은 한 사람에 대해 많은 것을 말해 주지 않습니다. 결핍, 임신, 질병, 처방약은 의사와 상의할 문제입니다.</p>
+<p>연구는 2026년 12월에 찾아보았습니다.</p>
+</footer>
+<script type="module" src="/myths/myths.js"></script>
+</body>
+</html>

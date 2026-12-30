@@ -36,7 +36,8 @@ Front-matter keys (all optional):
     styles                 extra stylesheets, space-separated names in public/css/, loaded after style.css
                            (a work with its own design, e.g. "propositions")
     fonts                  extra font families, space-separated keys of FONTS below (e.g. "newsreader")
-    robots                 e.g. "noindex" (also drops the canonical URL)
+    robots                 e.g. "noindex" (also drops the canonical URL, and the page from sitemap.xml)
+    share                  a name in public/images/share/ for og:image (default: the work's plate, or the company's shape)
     absolute               "true" → links start at the site root (/css/…), for pages served at any depth (404)
 
 Markup that the build fills in (inside a page's content):
@@ -287,7 +288,10 @@ class Renderer:
         if re.match(r'https?://', w['site']):
             return w['site']
         page = w['site'] + 'index.html'
-        return self.page(page) if (SRC / 'pages/ko' / page).is_file() else self.url(page)
+        return self.page(page) if (SRC / 'pages/ko' / page).is_file() or (OUT / 'ko' / page).is_file() else self.url(page)
+
+    def name_of(self, w):   # a page that also exists in Korean has its Korean name (title-ko) on the Korean cards and covers
+        return (w['print'] or {}).get('title-' + self.lang, w['title'])
 
     def opens(self, w):   # js/catalog.js opens this page in a new tab while the link itself goes to the work's record
         return ' data-site="%s"' % esc(self.site_href(w)) if w['site'] else ''
@@ -552,12 +556,13 @@ class Renderer:
                 '<span class="book__gloss"></span></span>'
                 '<span class="book__caption"><span class="book__name">%s</span><span class="book__meta">%s · %s · %s</span></span>'
                 '</a></li>' % (
-                    w['cat']['code'], self.url(w['path']), self.opens(w), w['id'].replace('-', '-<wbr>'),   # the call number breaks only at its hyphens
+                    w['cat']['code'], *((self.url(w['path']), self.opens(w)) if category or not w['site'] else (esc(self.site_href(w)), '')),   # the portfolio leads straight to the work
+                    w['id'].replace('-', '-<wbr>'),   # the call number breaks only at its hyphens
                     self.drawing(w) if w['print']
                     else FOOT_SHAPES[w['cat']['code']].replace('foot__shape', 'book__shape') if w['cat']['code'] in FOOT_SHAPES
                     else '<span class="book__shape">%s</span>' % SHAPES.get(w['cat']['code'], '■'),
                     '' if w['lang'] == self.lang else ' lang="%s"' % esc(w['lang']),   # its own language's line breaks
-                    esc(w['title']), esc(by), esc(w['title']), esc(by), esc(w['kind']), w['date'][:4]))
+                    esc(self.name_of(w)), esc(by), esc(self.name_of(w)), esc(by), esc(w['kind']), w['date'][:4]))
         return '<ul class="shelf__row">%s</ul>' % ''.join(out)
 
     def cards(self, category):
@@ -576,8 +581,8 @@ class Renderer:
             out.append('<div class="front__card" data-n="%s-%d"><a class="front__card-link" href="%s">%s</a>%s</div>' % (company[0], n, home, esc(c['title']), paper))
         for w in works:
             if w['print']:
-                card('<a class="front__print" href="%s"%s>%s<strong>%s</strong><span>%s</span></a>' % (
-                    self.url(w['path']), self.opens(w), self.drawing(w), esc(w['title']), esc(w['print'].get('line-' + self.lang, w['print']['line']))))
+                card('<a class="front__print" href="%s">%s<strong>%s</strong><span>%s</span></a>' % (   # straight to the work, in this tab
+                    esc(self.site_href(w)), self.drawing(w), esc(self.name_of(w)), esc(w['print'].get('line-' + self.lang, w['print']['line']))))
                 continue
             shape = {'PROJECTS': 'front__print', 'ESSAYS': 'front__stamp front__stamp--work'}.get(category, 'front__manuscript front__manuscript--work')
             card('<a class="%s" href="%s"%s><span class="front__face"><strong%s>%s</strong><em>%s</em>%s</span></a>' % (
@@ -949,6 +954,32 @@ def speak(M, lang):
             w.update(w['korean' if lang == 'ko' else 'english'])
 
 
+def share_picture(rel, fm, M, lang):
+    """The picture that a messenger shows with a link to this page: the plate of the work, the title of an essay, or the shape of the
+    company. src/plates/share.py draws them all. A front-matter line `share: name` chooses another one."""
+    w = M['work'].get(fm.get('work'))
+    name = fm.get('share') or (w['print']['plate'] if w and w['print'] else w['id'] + ('-ko' if w['lang'] == lang == 'ko' and w['korean'] else '') if w else
+                               {'1co': 'projects', '2co': 'essays', '3co': 'misc'}.get(rel.removeprefix('ko/').split('/')[0], 'hq'))
+    return 'images/share/%s.png' % name
+
+
+def site_map(M, site):
+    """sitemap.xml: every page that search engines may list, the built ones and those written straight into public/."""
+    urls = list(M['indexed'])
+    for p in hand_made():
+        if p.suffix != '.html':
+            continue
+        page, rel = p.read_text(encoding='utf-8'), p.relative_to(OUT).as_posix()
+        if 'content="noindex' in page:
+            continue
+        urls.append(canonical(site, rel))
+        for part in ('<link rel="canonical" href="%s">' % urls[-1], '<meta property="og:image" ', '<meta property="og:site_name" content="%s">' % site['name']):
+            if part not in page:
+                errors.append('public/%s: the head lacks %s' % (rel, part))
+    return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n%s</urlset>\n' % ''.join(
+        '<url><loc>%s</loc></url>\n' % esc(u) for u in sorted(set(urls)))
+
+
 def build_page(src, M, site, partials, strings, rels):
     rel = src.relative_to(PAGES).as_posix()
     fm, content = read_page(src)
@@ -973,7 +1004,7 @@ def build_page(src, M, site, partials, strings, rels):
         else:
             if w['path'] != rel:
                 warnings.append('%s: work %s belongs at public/%s' % (rel, w['id'], w['path']))
-            title = title or '%s — %s' % (w['title'], w['id'])
+            title = title or ('About %s — %s' if w['site'] else '%s — %s') % (w['title'], site['name'])   # the page itself has the plain title
             desc = desc or w['answer'] or w['scope']
             og_title, og_desc, og_type = og_title or w['title'], og_desc or w['answer'] or w['scope'], 'article'
             cat = cat or w['cat']['code']
@@ -1005,7 +1036,12 @@ def build_page(src, M, site, partials, strings, rels):
              '<meta property="og:description" content="%s">' % esc(og_desc or desc)]
     if not robots:
         meta.append('<meta property="og:url" content="%s">' % esc(url))
-    meta.append('<meta name="twitter:card" content="summary">')
+        M['indexed'].append(url)
+    picture = share_picture(rel, fm, M, lang)
+    if not (OUT / picture).is_file():
+        errors.append('%s: public/%s does not exist (python src/plates/share.py draws the preview pictures)' % (rel, picture))
+    meta += ['<meta property="og:image" content="%s/%s">' % (site['base_url'], picture), '<meta property="og:image:width" content="1200">',
+             '<meta property="og:image:height" content="630">', '<meta name="twitter:card" content="summary_large_image">']
 
     fonts = FONT_BASE + ''.join('&' + FONTS[f] for f in fm.get('fonts', '').split() if f in FONTS)
     for f in fm.get('fonts', '').split():
@@ -1105,7 +1141,7 @@ NAME_OK = re.compile(r'<a class="logo"[^>]*>PARKUS</a>|<header><b>HQ</b><div><sp
 
 def hand_made():
     """Pages that are written straight into public/, with their scripts and styles."""
-    return [p for d in ('telos', 'ko/telos', 'globe', 'myths', 'maths', 'markov', 'philosophy', 'philosophy/positions', 'philosophy/alliances', 'languages', 'bach', 'sleep', 'lightweight-globe', 'lightweight-globe/*')
+    return [p for d in ('telos', 'ko/telos', 'ko/sleep', 'ko/markov', 'ko/myths', 'globe', 'myths', 'maths', 'markov', 'philosophy', 'philosophy/positions', 'philosophy/alliances', 'languages', 'bach', 'sleep', 'lightweight-globe', 'lightweight-globe/*')
             for p in sorted(OUT.glob(d + '/*.*')) if p.suffix in ('.html', '.xml', '.json', '.js', '.css')]
 
 
@@ -1189,6 +1225,7 @@ def main():
     check_styles(SRC, OUT, M['notation'].colors, errors)
     M['parts'] = load_parts()
     M['plates'] = plates_file(M['works'])
+    M['indexed'] = []   # the public addresses of the built pages, for sitemap.xml
     M['plates_version'] = hashlib.sha256(M['plates'].encode()).hexdigest()[:12]
     built = dict(build_page(p, M, site, partials, strings, rels) for p in sources)
     speak(M, 'en')
@@ -1199,6 +1236,7 @@ def main():
     check_type_marks(built, M['notation'].types)
     built[PALETTE_PATH] = M['notation'].palette_css()
     built['images/plates.svg'] = M['plates']
+    built['sitemap.xml'] = site_map(M, site)
     built['images/hq-wave.svg'] = (SRC / 'hq-editor/wave.svg').read_text(encoding='utf-8')
     built['hq/editor/index.html'] = owner_editor(built[PALETTE_PATH])
     built['intaglio/index.html'] = intaglio_press(built[PALETTE_PATH], M['notation'].colors['bg']['light'])

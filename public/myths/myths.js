@@ -1,5 +1,6 @@
-import { S, P } from './data.js?v=1';
-const R = await (await fetch('refs.json')).json(), $ = (s, e = document) => e.querySelector(s), list = $('#list'), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const ko = document.documentElement.lang === 'ko', say = (en, kr) => ko ? kr : en;   // both languages stand side by side here; /ko/myths/ is the Korean page
+const { S, P } = await import(ko ? './data-ko.js?v=1' : './data.js?v=1');
+const R = await (await fetch(new URL('refs.json', import.meta.url))).json(), $ = (s, e = document) => e.querySelector(s), list = $('#list'), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const erf = x => { const t = 1 / (1 + .3275911 * Math.abs(x)), y = 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - .284496736) * t + .254829592) * t * Math.exp(-x * x); return x < 0 ? -y : y; };
 const ahead = d => 50 * (1 + erf(d / 2));                       // chance that a random treated person beats a random untreated one: Φ(d/√2)
 const num = x => Math.abs(x) >= 1 || x === 0 ? Math.round(x).toLocaleString('en') : String(+x.toFixed(2)), minus = s => String(s).replace('-', '−');
@@ -23,25 +24,26 @@ const bell = (d, w = 220, h = 74) => {
 };
 const seen = new IntersectionObserver(E => E.forEach(e => { if (e.isIntersecting) { seen.unobserve(e.target); dots(e.target, +e.target.dataset.n, +e.target.dataset.k); } }), { threshold: .3 });
 const V = {
-  dots: v => `<div class="groups${v.b === undefined ? ' one' : ''}">${[[v.la, v.a], [v.lb, v.b]].filter(x => x[1] !== undefined).map(([l, k]) => `<div><b>${k}<small>of ${v.n.toLocaleString('en')}</small></b><p>${l}<span>${v.w}</span></p><canvas data-n="${v.n}" data-k="${k}" role="img" aria-label="${k} of ${v.n}"></canvas></div>`).join('')}</div>`,
-  bars: v => v.rows.map(([l, x, hi]) => `<div class="row"><p><span>${l}</span><b>${v.unit === '%' ? num(x) + '%' : num(x) + (v.unit ? ' ' + v.unit.split(' ')[0] : '')}</b></p><div class="bar${hi || v.rows.length === 1 ? ' hi' : ''}"><i style="width:${x / v.max * 100}%"></i></div></div>`).join(''),
+  dots: v => `<div class="groups${v.b === undefined ? ' one' : ''}">${[[v.la, v.a], [v.lb, v.b]].filter(x => x[1] !== undefined).map(([l, k]) => `<div><b>${k}<small>${say(`of ${v.n.toLocaleString('en')}`, `${v.of || '명'} / ${v.n.toLocaleString('en')}${v.of || '명'}`)}</small></b><p>${l}<span>${v.w}</span></p><canvas data-n="${v.n}" data-k="${k}" role="img" aria-label="${say(`${k} of ${v.n}`, `${v.n} 중 ${k}`)}"></canvas></div>`).join('')}</div>`,
+  bars: v => v.rows.map(([l, x, hi]) => `<div class="row"><p><span>${l}</span><b>${v.unit === '%' ? num(x) + '%' : num(x) + (v.unit ? (/^[가-힣]/.test(v.unit) ? '' : ' ') + v.unit.split(' ')[0] : '')}</b></p><div class="bar${hi || v.rows.length === 1 ? ' hi' : ''}"><i style="width:${x / v.max * 100}%"></i></div></div>`).join(''),
   ratio: v => {
     const W = 560, x = q => (q - 30) / 140 * W, h = 74, H = v.rows.length * h + 46;
-    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cases for every 100 in the comparison group"><text x="${x(100)}" y="13" text-anchor="middle" font-size="14" class="s">${v.base} = 100</text><path d="M${x(100)} 22V${H}" stroke="#111"/>`;
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${say('Cases for every 100 in the comparison group', '비교 집단 100명당 수')}"><text x="${x(100)}" y="13" text-anchor="middle" font-size="14" class="s">${v.base} = 100</text><path d="M${x(100)} 22V${H}" stroke="#111"/>`;
     v.rows.forEach(([l, m, a, b], i) => { const y = 62 + i * h; s += `<text x="0" y="${y - 16}" font-size="15" style="paint-order:stroke;stroke:#fff;stroke-width:6">${l}</text><path d="M0 ${y + 6}H${W}" stroke="#eee"/>${a ? `<path d="M${x(a)} ${y + 6}H${x(b)}" stroke="#d22f27" stroke-width="2"/>` : ''}<circle cx="${x(m)}" cy="${y + 6}" r="7" fill="#d22f27" stroke="#fff" stroke-width="2"/><text x="${W}" y="${y - 16}" text-anchor="end" class="m" font-size="18" font-weight="500">${m}</text>`; });
     return s + '</svg>';
   },
-  curve: v => v.rows.map(([y, t, d, a, b]) => `<div class="pair"><div><p>${y}<span>${t}</span></p><b>${Math.round(ahead(d))}%</b><em>${a === undefined ? '' : `between ${Math.round(ahead(a))} and ${Math.round(ahead(b))}%, `}effect ${minus(d)}</em></div>${bell(d)}</div>`).join('') + '<p class="note">The number says how often the person with the treatment is ahead when two people are picked at random. A coin gives 50%. Grey is the group without the treatment, red the group with it.</p>',
+  curve: v => v.rows.map(([y, t, d, a, b]) => `<div class="pair"><div><p>${y}<span>${t}</span></p><b>${Math.round(ahead(d))}%</b><em>${a === undefined ? '' : say(`between ${Math.round(ahead(a))} and ${Math.round(ahead(b))}%, `, `${Math.round(ahead(a))}~${Math.round(ahead(b))}%, `)}${say('effect', '효과 크기')} ${minus(d)}</em></div>${bell(d)}</div>`).join('') + `<p class="note">${say('The number says how often the person with the treatment is ahead when two people are picked at random. A coin gives 50%. Grey is the group without the treatment, red the group with it.', '아무나 두 사람을 골랐을 때 처치를 받은 쪽이 앞설 확률입니다. 동전 던지기는 50%입니다. 회색은 처치를 받지 않은 집단, 빨간색은 받은 집단입니다.')}</p>`,
   table: v => `<table><thead><tr>${v.head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${v.rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`
 };
 const ref = k => { const [a, y, t, j, d] = R[k]; return `<li>${a}, ${y}. <a href="https://doi.org/${d}" target="_blank" rel="noopener">${t}</a>. ${j}</li>`; };
-const quest = m => m.q ? `<p>${m.q.t}</p><div class="num"><span>${(m.q.max + m.q.min) / 2 % 1 && m.q.step === 1 ? Math.round((m.q.max + m.q.min) / 2) : num2((m.q.max + m.q.min) / 2, m.q)}</span><small>${m.q.unit}</small></div><input type="range" aria-label="Your guess" min="${m.q.min}" max="${m.q.max}" step="${m.q.step}" value="${(m.q.max + m.q.min) / 2}"><button class="go">Show the result</button>`
-  : '<p>Do you think this is true?</p><button class="go" data-a="yes">Yes</button><button class="go" data-a="no">No</button><button class="go" data-a="unsure">Not sure</button>';
+const quest = m => m.q ? `<p>${m.q.t}</p><div class="num"><span>${(m.q.max + m.q.min) / 2 % 1 && m.q.step === 1 ? Math.round((m.q.max + m.q.min) / 2) : num2((m.q.max + m.q.min) / 2, m.q)}</span><small>${m.q.unit}</small></div><input type="range" aria-label="${say('Your guess', '내 추측')}" min="${m.q.min}" max="${m.q.max}" step="${m.q.step}" value="${(m.q.max + m.q.min) / 2}"><button class="go">${say('Show the result', '결과 보기')}</button>`
+  : `<p>${say('Do you think this is true?', '이 말이 맞다고 생각하세요?')}</p><button class="go" data-a="yes">${say('Yes', '네')}</button><button class="go" data-a="no">${say('No', '아니요')}</button><button class="go" data-a="unsure">${say('Not sure', '모르겠어요')}</button>`;
 function num2(x, q) { return minus(q.step < 1 ? (+x).toFixed(q.step < .1 ? 2 : 1) : String(Math.round(x))); }
 function said(m, g) {
   if (g === undefined) return '';
-  if (!m.q) return { yes: 'You said yes. ', no: 'You said no. ', unsure: 'You were not sure. ' }[g] + ['The studies say no.', 'The studies say only a little.', 'Researchers still argue about it.'][m.v];
-  const q = m.q, u = q.unit === '%' ? '%' : '', lo = q.lo ?? q.ans, off = g < lo ? lo - g : g > q.ans ? g - q.ans : 0, near = off <= (q.max - q.min) * .05, range = q.lo ? `${q.lo} to ${q.ans}` : num2(q.ans, q) + u;
+  if (!m.q) return say({ yes: 'You said yes. ', no: 'You said no. ', unsure: 'You were not sure. ' }, { yes: '맞다고 답했습니다. ', no: '아니라고 답했습니다. ', unsure: '모르겠다고 답했습니다. ' })[g] + say(['The studies say no.', 'The studies say only a little.', 'Researchers still argue about it.'], ['연구 결과는 아니라고 합니다.', '연구 결과는 조금만 맞다고 합니다.', '연구자들은 아직 논쟁하고 있습니다.'])[m.v];
+  const q = m.q, u = q.unit === '%' ? '%' : '', lo = q.lo ?? q.ans, off = g < lo ? lo - g : g > q.ans ? g - q.ans : 0, near = off <= (q.max - q.min) * .05, range = q.lo ? say(`${q.lo} to ${q.ans}`, `${q.lo}~${q.ans}`) : num2(q.ans, q) + u;
+  if (ko) return `추측은 <b>${num2(g, q)}${q.u}</b>, 답은 <b>${q.lo ? range : num2(q.ans, q)}${q.u}</b>입니다.${near ? ' 거의 맞혔습니다.' : ''}`;
   return `You said <b>${num2(g, q)}${u}</b>. The answer is <b>${range}</b>${q.unit && !u && !/^(of|per) /.test(q.unit) ? ' ' + q.unit : ''}.${near ? ' That was close.' : ''}`;
 }
 let tab = 's', all = false; const state = {};
@@ -58,7 +60,7 @@ function fill(m) {
     b.querySelectorAll('.go').forEach(x => x.onclick = () => { state[m.id] = { g: i ? +i.value : x.dataset.a }; fill(m); $('h2 button', el).focus({ preventScroll: true }); }); return;
   }
   const s = said(m, g.g);
-  b.innerHTML = `<div class="res"><div class="vis">${s ? `<p class="said">${s}</p>` : ''}${V[m.vis.k](m.vis)}${m.vis.note ? `<p class="note">${m.vis.note}</p>` : ''}</div><div class="txt"><h3>What was found</h3><p>${m.f}</p><h3>Why so many believe it</h3><p>${m.y}</p>${m.h ? `<h3>What is true</h3><p>${m.h}</p>` : ''}<ul class="refs">${m.r.map(ref).join('')}</ul></div></div>`;
+  b.innerHTML = `<div class="res"><div class="vis">${s ? `<p class="said">${s}</p>` : ''}${V[m.vis.k](m.vis)}${m.vis.note ? `<p class="note">${m.vis.note}</p>` : ''}</div><div class="txt"><h3>${say('What was found', '연구 결과')}</h3><p>${m.f}</p><h3>${say('Why so many believe it', '많은 사람이 믿는 이유')}</h3><p>${m.y}</p>${m.h ? `<h3>${say('What is true', '맞는 부분')}</h3><p>${m.h}</p>` : ''}<ul class="refs">${m.r.map(ref).join('')}</ul></div></div>`;
   requestAnimationFrame(() => { el.classList.add('done'); b.querySelectorAll('canvas').forEach(c => { c.style.aspectRatio = c.dataset.n === '100' ? '1' : '1.6'; seen.observe(c); }); });
 }
 function open(m, on, move) {
@@ -86,8 +88,8 @@ function sim(fresh) {
   g.strokeStyle = '#999'; g.beginPath(); g.moveTo(0, base + .5); g.lineTo(W, base + .5); g.stroke(); g.fillStyle = '#666'; g.textAlign = 'center';
   for (const v of [-1, -.5, 0, .5, 1, 1.5, 2]) g.fillText(minus(v), X(v), H - 12);
   const line = (v, t, c, y) => { g.strokeStyle = g.fillStyle = c; g.lineWidth = 2; g.beginPath(); g.moveTo(X(v), y + 6); g.lineTo(X(v), base); g.stroke(); g.textAlign = v > 1.2 ? 'right' : 'left'; g.fillText(t, X(v) + (v > 1.2 ? -4 : 0), y); };
-  line(d, 'truth', '#111', 12); const avg = red.reduce((a, b) => a + b, 0) / red.length;
-  if (red.length) line(avg, 'printed', '#d22f27', avg - d < .35 ? 30 : 12);
-  $('#simt').innerHTML = red.length ? `<b>${red.length}</b> of 400 studies get printed. Their average is <b>${avg.toFixed(2)}</b>, the truth is <b>${d.toFixed(2)}</b>.` : 'None of the 400 studies gets printed this time.';
+  line(d, say('truth', '진짜'), '#111', 12); const avg = red.reduce((a, b) => a + b, 0) / red.length;
+  if (red.length) line(avg, say('printed', '발표'), '#d22f27', avg - d < .35 ? 30 : 12);
+  $('#simt').innerHTML = red.length ? say(`<b>${red.length}</b> of 400 studies get printed. Their average is <b>${avg.toFixed(2)}</b>, the truth is <b>${d.toFixed(2)}</b>.`, `연구 400개 중 <b>${red.length}</b>개가 발표됩니다. 발표된 연구의 평균은 <b>${avg.toFixed(2)}</b>, 진짜 효과는 <b>${d.toFixed(2)}</b>입니다.`) : say('None of the 400 studies gets printed this time.', '이번에는 연구 400개 중 하나도 발표되지 않습니다.');
 }
 iD.oninput = iN.oninput = () => sim(false); $('#again').onclick = () => sim(true); sim(true);

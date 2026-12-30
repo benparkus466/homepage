@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>기억 없는 걸음 — Parkus</title>
+<meta name="description" content="손으로 만져 보는 마르코프 연쇄. 점 천 개가 우연에 따라 움직입니다. 확률을 직접 바꾸고 어디에서 가라앉는지 보세요.">
+<link rel="canonical" href="https://parkuslabs.com/ko/markov/">
+<link rel="alternate" hreflang="en" href="https://parkuslabs.com/markov/">
+<link rel="alternate" hreflang="ko" href="https://parkuslabs.com/ko/markov/">
+<link rel="alternate" hreflang="x-default" href="https://parkuslabs.com/markov/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Parkus">
+<meta property="og:title" content="기억 없는 걸음">
+<meta property="og:description" content="손으로 만져 보는 마르코프 연쇄. 점 천 개가 우연에 따라 움직입니다. 확률을 직접 바꾸고 어디에서 가라앉는지 보세요.">
+<meta property="og:url" content="https://parkuslabs.com/ko/markov/">
+<meta property="og:image" content="https://parkuslabs.com/images/share/markov.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/markov/markov.css">
+</head>
+<body>
+<a class="back" href="/ko/">parkuslabs로 돌아가기</a>
+<a class="back tongue" href="/markov/" hreflang="en" lang="en">English</a>
+<a class="back by" href="/ko/hq/cv/">만든 사람 Parkus</a>
+<header>
+<h1>기억 없는 걸음</h1>
+<p>마르코프 연쇄에서 다음 걸음은 지금 있는 곳에만 달려 있고, 어떻게 왔는지는 상관이 없습니다. 이 점들의 절반은 한곳에서, 나머지 절반은 다른 곳에서 출발합니다. 시간이 지나도 그 차이가 남는지 보세요.</p>
+</header>
+
+<main>
+<div class="tabs" id="tabs" role="group" aria-label="예"></div>
+<section class="stage" aria-label="마르코프 연쇄">
+<div class="pic"><canvas id="cv" role="img"></canvas><p class="tip">퍼센트를 좌우로 끌면 값이 바뀝니다.</p></div>
+<div class="side">
+<p id="what"></p>
+<div class="run"><button id="play" class="big">시작</button><button id="one">한 걸음</button><button id="again">처음부터</button></div>
+<p class="n">걸음 <b id="n">0</b></p>
+<div id="bars"></div>
+<svg id="gap" viewBox="0 0 380 120" role="img" aria-label="걸음마다 두 절반의 차이"></svg>
+<p class="cap">두 절반이 얼마나 다른지 보여 줍니다. 선은 계산, 점은 실제로 걸은 결과입니다.</p>
+<p id="say" aria-live="polite"></p>
+</div>
+</section>
+<details class="mx"><summary>모든 확률을 표로 보기</summary><div id="table"></div><p>각 행의 합은 100%입니다. 숫자 하나를 바꾸면 같은 행의 나머지가 자리를 내줍니다. 기호로 쓰면, 긴 시간 뒤의 비율은 한 걸음을 더 가도 그대로인 행 <i>π</i>입니다. <math><mi>π</mi><mi>P</mi><mo>=</mo><mi>π</mi></math></p></details>
+</main>
+
+<section class="part" id="onegin">
+<div class="txt">
+<h2>시 한 편에서 시작되었다</h2>
+<p>1913년 안드레이 마르코프는 푸시킨의 《예브게니 오네긴》에서 첫 20,000글자를 손으로 셌습니다. 글자마다 모음인지 자음인지 표시하고, 하나 다음에 다른 하나가 얼마나 자주 오는지 물었습니다.</p>
+<p>맞수였던 파벨 네크라소프는 사건들이 서로 독립일 때에만 평균이 안정된다고 주장했습니다. 그런데 글자는 서로 독립이 아닙니다. 모음 다음에 모음이 오는 일은 드뭅니다. 마르코프는 그래도 평균이 안정된다는 것을 보였습니다.</p>
+<div class="run"><button id="read" class="big">글자 세기</button></div>
+</div>
+<div class="count">
+<div id="poem" lang="ru" aria-hidden="true"></div>
+<svg id="share" viewBox="0 0 640 170" role="img" aria-label="지금까지 센 글자 가운데 모음의 비율"></svg>
+<table><thead><tr><th></th><th>손으로, 1913년</th><th>이 페이지</th></tr></thead><tbody>
+<tr><td>글자</td><td>20,000</td><td id="c0">0</td></tr>
+<tr><td>모음</td><td>8,638</td><td id="c1">0</td></tr>
+<tr><td>모음 다음의 모음</td><td>1,104</td><td id="c2">0</td></tr>
+<tr><td>모음 다음에 모음이 올 확률</td><td>12.8%</td><td id="c3"></td></tr>
+<tr><td>자음 다음에 모음이 올 확률</td><td>66.3%</td><td id="c4"></td></tr>
+</tbody></table>
+</div>
+</section>
+
+<section class="part" id="write">
+<div class="txt">
+<h2>글을 쓰는 사슬</h2>
+<p>책 한 권과 몇 글자의 기억을 준비합니다. 그 글자들이 나오는 자리를 책에서 모두 찾아 바로 다음에 무엇이 오는지 보고, 그중 하나를 우연히 고릅니다. 그리고 되풀이합니다.</p>
+<label for="mem">기억<output id="memo"></output></label><input type="range" id="mem" min="0" max="8" value="3">
+<div class="run"><button id="go" class="big">쓰기</button><button id="wipe">지우기</button></div>
+<p id="copy"></p>
+<details><summary>다른 글 쓰기</summary><textarea id="own" rows="5" placeholder="어떤 언어든 몇 쪽을 붙여 넣으세요. 글은 이 기기를 떠나지 않습니다."></textarea></details>
+</div>
+<div class="paper">
+<p id="out" lang="en" aria-live="off"></p>
+<div id="next"></div>
+</div>
+</section>
+
+<footer>
+<h2>이 페이지에 대해</h2>
+<p>모든 계산은 브라우저 안에서 이루어집니다. 날씨의 확률은 지어낸 값이고, 글자의 확률은 시에서 나왔으며, 웹 페이지는 구글이 1998년에 발표한 규칙을 따르며 무작위 이동이 15%입니다. 5%보다 작은 화살표는 그림에서 빼고 표에만 두었습니다. 마르코프가 센 모음의 수는 러시아 글자 й를 모음으로 쳐야만 나오므로 이 페이지도 그렇게 셉니다. 남은 작은 차이는 현대 철자법 때문입니다.</p>
+<h2>출처</h2>
+<ul lang="en">
+<li>Markov, 1913, in English 2006. <a href="https://doi.org/10.1017/S0269889706001074">An Example of Statistical Investigation of the Text Eugene Onegin Concerning the Connection of Samples in Chains</a></li>
+<li>Hayes, 2013. <a href="https://www.americanscientist.org/article/first-links-in-the-markov-chain">First Links in the Markov Chain</a></li>
+<li>Brin and Page, 1998. <a href="https://doi.org/10.1016/S0169-7552(98)00110-X">The anatomy of a large-scale hypertextual Web search engine</a></li>
+<li>Shannon, 1948. <a href="https://doi.org/10.1002/j.1538-7305.1948.tb01338.x">A Mathematical Theory of Communication</a></li>
+<li>Pushkin, Eugene Onegin, <a href="https://ru.wikisource.org/wiki/Евгений_Онегин_(Пушкин)">Wikisource</a>. Carroll, Alice’s Adventures in Wonderland, <a href="https://www.gutenberg.org/ebooks/11">Project Gutenberg</a></li>
+</ul>
+</footer>
+<script type="module" src="/markov/markov.js"></script>
+</body>
+</html>

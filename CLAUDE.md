@@ -35,7 +35,7 @@ INDEX      /index/     모든 작품 트리 + 검색 + 카테고리 필터 ("fin
 ARCHIVES   /archive/   사이트의 예전 버전들 — 푸터 '사이트' 열에만 링크(2026-11-30 사용자 결정. 상단 메뉴·Index에는 없음). noindex(_headers + meta)는 유지
 CONTACT    /contact/   이메일·LinkedIn·GitHub, 문의 양식 Talk to us(worker/letters.js가 받아 저장)
 CV         /recruiters/  맨 위 "CV PDF" 원클릭 버튼(cv/cv.pdf) + 포트폴리오 책장. /cv/ → /recruiters/ 301
-KO         /ko/        한국어판: 대문·색인·위키·연락처·채용 페이지만. 작품은 원문 그대로(번역 안 함).
+KO         /ko/        한국어판: 대문·색인·위키·연락처·채용 페이지. 작품은 원문 그대로 두되 FX Spread, The Great Sleep, A Walk Without Memory, Common Beliefs만 번역판이 있음(2026-12-31).
                        최상위 카테고리만 한국어 이름(2026-11-30 사용자 결정): Projects=실증, Essays=이론, Miscellany=문학
                        (catalog.xml의 title-ko). 하위·topic 이름은 영어. UI: 연락처, 이력서, 갱신일, 대문 쪽지는 data-head/data-sub
 ```
@@ -223,12 +223,12 @@ examples/markup.html    태그 사용 예시(noindex)
       2026-12-01 본문을 사용자의 16명제 새 판(오타·문법만 교정)으로 교체, 구분선 "— —"·"—TELOS—" 포함. 이전 14명제 판은 git 기록에. <question>/<answer>/<use>는
       사용자가 쓸 것(빌드 경고). ID 날짜는 임시로 배포일 → issued 전에 실제 날짜로). 나머지 분류는 비어 있음("No entries yet.").
 - [ ] CV는 "Resume demo" 판: "[Month Year] – Present" 자리표시자가 남음 → 확정본으로 교체 후 배포. 개념은 `semiotic-density` 하나, 정의 미작성.
-- [ ] 채용 책장(portfolio="yes")은 비어 있음 — The XVI Manifesto 삭제(2026-12-01)로 데모 표지가 빠짐.
+- [ ] 문의 양식(Talk to us)은 글이 와도 알림이 없음. Cloudflare 대시보드에서만 보임. 양식은 내리지 말 것(2026-12-31 사용자 결정) → 메일 알림을 붙일 것.
 - [ ] 한국어 글꼴: 사용자가 `examples/fonts-ko.html`에서 고른 뒤 `src/site.json` → `fonts_ko`(sans=고딕, serif=명조·바탕)에 적고 빌드. 비어 있으면 시스템 글꼴.
 - [ ] YouTube 링크 없음(site.json의 youtube가 비어 있으면 안 보임).
 - [ ] Phase 5 뉴스레터(Buttondown + feed.xml) 보류 — build.py에 feed 함수만 추가하면 됨.
 - [x] 목록·스펙 시트를 JS로 그리던 문제 → build.py가 정적 HTML로 미리 그림(2026-11-30). JS가 꺼지면 검색·필터·hover 카드만 안 됨.
-- [ ] og:image 없음(공유 미리보기에 그림 없음). 필요하면 작품별 표지 이미지 규칙을 정할 것.
+- [x] 공유 미리보기 그림: `src/plates/share.py`가 `public/images/share/`에 만듦. 손으로 만든 페이지에 canonical·og:image·og:site_name이 없으면 빌드가 실패함(2026-12-31). `public/sitemap.xml`도 빌드가 씀.
 - 폰트: Google Fonts CDN은 IBM Plex Mono(디테일). 헤더와 로고의 Parkus Blackboard는 `public/fonts/`에서 직접 제공한다.
 
 ## 현재 대문 (2026-11-29 사용자 확정)

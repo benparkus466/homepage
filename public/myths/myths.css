@@ -2,7 +2,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
 a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}a:hover{color:var(--red)}
-.back{display:inline-block;padding:22px 32px;font-size:15px}.worth{position:absolute;top:0;right:0}
+.back{display:inline-block;padding:22px 32px;font-size:15px}.by{position:absolute;top:0;right:0}.tongue{padding-inline:0}:lang(ko){word-break:keep-all}h1:lang(ko),h2:lang(ko){line-height:1.16;letter-spacing:-.03em}
 header,nav,.key,main,#why,footer{max-width:1240px;margin:0 auto;padding-left:32px;padding-right:32px}
 header{padding-top:7vh;padding-bottom:44px}
 h1{font-size:clamp(42px,7.4vw,104px);line-height:.98;letter-spacing:-.045em;margin:0 0 28px;font-weight:700}
@@ -65,7 +65,7 @@ td{border-top:1px solid var(--line);padding:12px 16px 12px 0;vertical-align:top}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-top:70px}.three h3{font-size:20px;line-height:1.25;letter-spacing:-.01em;margin:0 0 8px}.three p{margin:0;font-size:16px}
 footer{padding-top:100px;padding-bottom:90px}footer h2{font-size:20px;margin:0 0 10px}footer p{max-width:740px;font-size:15px;color:#444;margin:0 0 12px}
 @media(max-width:820px){
-.back{padding:18px 20px}header,nav,.key,main,#why,footer{padding-left:20px;padding-right:20px}
+.back{padding:18px 20px;font-size:14px}.back.by{padding-left:0}.back.tongue{padding-inline:0}header,nav,.key,main,#why,footer{padding-left:20px;padding-right:20px}
 header{padding-top:28px;padding-bottom:30px}header p{font-size:18px}nav{gap:20px}#all{margin-left:0}
 article h2 button{padding:16px 0 17px}.tag{margin-top:-10px;font-size:16px}
 .res,.two,.three{grid-template-columns:minmax(0,1fr)}.ask p,.said{font-size:18px}.groups{gap:20px}.groups b{font-size:34px}.groups b small{display:block;margin:4px 0 0}

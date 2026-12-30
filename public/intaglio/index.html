@@ -5,7 +5,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Intaglio Press · Parkus</title>
+<title>Intaglio Press — Parkus</title>
 <meta name="description" content="Engrave and screen images in your browser. Explore colour dithering and the Munker–White illusion.">
 <link rel="canonical" href="https://intaglio.parkuslabs.com/">
 <meta property="og:type" content="website">
@@ -13,6 +13,9 @@
 <meta property="og:title" content="Intaglio Press">
 <meta property="og:description" content="Engrave and screen images in your browser. Explore colour dithering and the Munker–White illusion.">
 <meta property="og:url" content="https://intaglio.parkuslabs.com/">
+<meta property="og:image" content="https://parkuslabs.com/images/share/press.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FAFAFA">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+CiAgPHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNyIgZmlsbD0iI2U2ZTZlOCIvPgogIDxyZWN0IHg9IjMiIHk9IjMiIHdpZHRoPSIyNiIgaGVpZ2h0PSI4IiByeD0iMyIgZmlsbD0iIzE0MTQxNiIvPgogIDxyZWN0IHg9IjMiIHk9IjEyIiB3aWR0aD0iMjYiIGhlaWdodD0iOCIgcng9IjMiIGZpbGw9IiNmYmZiZmMiLz4KICA8cmVjdCB4PSIzIiB5PSIyMSIgd2lkdGg9IjI2IiBoZWlnaHQ9IjgiIHJ4PSIzIiBmaWxsPSIjYTFhMWE2Ii8+CiAgPHJlY3QgeD0iMjEiIHk9IjMiIHdpZHRoPSIyIiBoZWlnaHQ9IjgiIGZpbGw9IiNmNGY0ZjUiLz4KICA8cmVjdCB4PSIyMSIgeT0iMTIiIHdpZHRoPSIyIiBoZWlnaHQ9IjE3IiBmaWxsPSIjMGEwYTBhIi8+Cjwvc3ZnPgo=">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -119,7 +122,7 @@ button, input, select, textarea { color: inherit; font: inherit; }
 .lede { margin: 0; color: var(--muted); }
 .top__nav { display: flex; align-items: center; gap: .5rem; align-self: center; }
 .logo { color: var(--ink); text-decoration: none; }
-.worth { margin-inline-end: .75rem; color: var(--ink); text-underline-offset: .25em; }
+.by { margin-inline-end: .75rem; color: var(--ink); text-underline-offset: .25em; }
 .theme-toggle { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
 
 .press { display: grid; grid-template-columns: minmax(0, 1fr) 23rem; min-height: 0; }
@@ -190,7 +193,7 @@ textarea { display: block; width: 100%; height: 6rem; margin-top: .5rem; padding
   .top h1 { grid-column: 1 / -1; }
   .lede { grid-column: 1 / -1; }
   .top__nav { grid-row: 3; grid-column: 1 / -1; justify-self: stretch; }
-  .top__nav .worth { margin-inline-end: auto; }
+  .top__nav .by { margin-inline-end: auto; }
 }
 @media (max-width: 54rem) {
   .shell { display: block; height: auto; min-height: 0; }
@@ -251,7 +254,7 @@ textarea { font-family: var(--mono); font-size: var(--fs-detail); text-transform
     <h1>Intaglio Press</h1>
     <p class="lede">Print studies in your browser</p>
     <nav class="top__nav" aria-label="Parkus">
-      <a class="worth" href="https://parkuslabs.com/hq/value/?of=PROJECTS-INTERACTIVE-20261213">Valuation book</a>
+      <a class="by" href="https://parkuslabs.com/hq/cv/">Made by Parkus</a>
       <a class="logo" href="https://parkuslabs.com/">Parkus</a>
       <button class="theme-toggle" id="themeBtn" type="button" aria-label="Dark mode" aria-pressed="false"><span aria-hidden="true">◐</span></button>
     </nav>
