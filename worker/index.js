@@ -103,7 +103,7 @@ async function posting() {
       quotes[r[0]] = {buy, sell, base, send: num(r[2]), receive: num(r[3])};
   }
   if (!quotes.USD) throw new Error('Missing bank prices');
-  return {time: stamp(Date.parse(at) / 1000), asOf: at, quotes, status: 'posted'};
+  return {time: stamp(Date.parse(at) / 1000), read: seconds(), asOf: at, quotes, status: 'posted'};
 }
 
 function objectAt(s, from) {
@@ -142,24 +142,28 @@ async function shop(code) {
 }
 
 const perDollar = (pair, bid, ask) => pair.endsWith('USD') ? {bid: 1 / ask, ask: 1 / bid} : {bid, ask};
-async function fxcm() {
-  const xml = await text('https://rates.fxcm.com/RatesXML'), today = new Date().toISOString().slice(0, 10), quotes = {};
-  for (const [, pair, row] of xml.matchAll(/<Rate Symbol="(\w{6})">([\s\S]*?)<\/Rate>/g)) {
-    const field = name => row.match(`<${name}>([^<]*)</${name}>`)?.[1], code = pair.replace('USD', '');
-    const bid = num(field('Bid')), ask = num(field('Ask'));
-    let at = Date.parse(today + 'T' + field('Last') + 'Z') / 1000;
-    if (!pair.includes('USD') || !USD_CODES.includes(code) || !bid || !ask || bid > ask || !at) continue;
-    if (at > Date.now() / 1000 + 120) at -= DAY;
-    quotes[code] = {...perDollar(pair, bid, ask), time: stamp(at)};
-  }
-  if (!Object.keys(quotes).length) throw new Error('Missing FXCM prices');
+// What a customer of the entry tier pays at Swissquote. Each pair is an address of its own.
+const SWISSQUOTE = ['EUR/USD', 'GBP/USD', 'AUD/USD', 'NZD/USD', ...['JPY', 'CHF', 'CAD', 'SEK', 'NOK', 'DKK', 'MXN', 'PLN', 'CZK', 'HUF', 'TRY', 'ILS', 'HKD', 'SGD', 'ZAR'].map(c => 'USD/' + c)];
+async function swissquote() {
+  const quotes = {};
+  await Promise.all(SWISSQUOTE.map(async pair => {
+    try {
+      const found = (await json('https://forex-data-feed.swissquote.com/public-quotes/bboquotes/instrument/' + pair))
+        .map(s => ({...s.spreadProfilePrices.find(p => p.spreadProfile === 'standard'), ts: s.ts})).filter(p => num(p.bid) && num(p.ask) && p.bid <= p.ask);
+      const last = found.sort((a, b) => b.ts - a.ts)[0];
+      quotes[pair.replace(/USD|\//g, '')] = {...perDollar(pair, last.bid, last.ask), time: stamp(last.ts / 1000)};
+    } catch (e) { console.warn('Swissquote', pair, e.message); }
+  }));
+  if (!Object.keys(quotes).length) throw new Error('Missing Swissquote prices');
   return quotes;
 }
+// A pair that hardly trades there has a price nobody would deal at, so it needs some volume in the last 24 hours.
+const THIN = 100000;
 async function krakenFx() {
   const {result = {}} = await json('https://api.kraken.com/0/public/Ticker?pair=EURUSD,GBPUSD,AUDUSD,USDCAD,USDCHF,USDJPY'), quotes = {};
   for (const [pair, r] of Object.entries(result)) {
     const code = ['EUR', 'GBP', 'AUD', 'CAD', 'CHF', 'JPY'].find(c => pair.includes(c)), bid = num(r.b[0]), ask = num(r.a[0]);
-    if (code && bid && ask && bid <= ask) quotes[code] = {...perDollar(pair, bid, ask), time: seconds()};
+    if (code && bid && ask && bid <= ask && Number(r.v[1]) >= THIN) quotes[code] = {...perDollar(pair, bid, ask), time: seconds()};
   }
   if (!Object.keys(quotes).length) throw new Error('Missing Kraken prices');
   return quotes;
@@ -248,7 +252,7 @@ function bankRow(day, cells) {   // hundredths of a won per unit, per 100 for th
   return [day, base, buy, sell, send, receive];
 }
 // The saved file, plus the bank's monthly tables from its last day on, plus today's posting.
-const lastPosting = (o, onFail) => o.kept('posting', 300, async old => await posting() ?? old ?? null, {keep: 7 * DAY, onFail}).catch(() => null);
+const lastPosting = (o, onFail) => o.kept('posting', MINUTE, async old => await posting() ?? old ?? null, {keep: 7 * DAY, onFail}).catch(() => null);
 async function bankHistory(o) {
   const {env, request} = o;
   const saved = await (await env.ASSETS.fetch(new URL('/1co/fx/rates.json', request.url))).json();
@@ -280,7 +284,7 @@ const history = o => o.kept('bank-history', 3 * 3600, () => bankHistory(o), {kee
 // Today's posting, or before the first one of the day the latest that is known.
 async function bank(o, onFail) {
   const now = await lastPosting(o, onFail), today = seoul().slice(0, 10);
-  if (now?.asOf.startsWith(today)) return now;
+  if (now?.asOf.startsWith(today)) return {...now, seen: now.read};   // a posted price holds until the next one
   const {series, asOf} = await history(o), day = asOf.slice(0, 10);
   if (now && now.asOf.slice(0, 10) > day) return now;
   if (Date.now() - Date.parse(day) > 10 * DAY * 1e3) throw new Error('Bank prices too old');
@@ -314,25 +318,31 @@ async function won(o) {
   return {checked: seconds(), rows, desks, failed};
 }
 
+const FRESH = 180, OUTLIER = .01;
 async function dollar(o) {
   const failed = [], onFail = k => failed.push(k), ask = (k, ttl, get, more) => o.kept(k, ttl, get, {onFail, ...more});
   const parts = await settle({
-    fxcm: ask('fxcm', MINUTE, fxcm), kraken: ask('kraken', MINUTE, krakenFx),
+    swissquote: ask('swissquote', MINUTE, swissquote), kraken: ask('kraken', MINUTE, krakenFx),
     book: ask('book', 1260, liveRates, {quota: true}).then(dollarBook),
     usd0: ask('usd0', MINUTE, () => spark(USD_CODES.slice(0, 18))), usd18: ask('usd18', MINUTE, () => spark(USD_CODES.slice(18))),
   });
-  const refs = {...parts.usd0, ...parts.usd18}, desks = Object.fromEntries(['fxcm', 'kraken', 'book'].map(k => [k, {quotes: {}, status: 'posted'}]));
+  // Live-Rates may be asked only every 21 minutes: it fills the gaps and is never compared.
+  const desks = {swissquote: {quotes: {}, status: 'posted'}, kraken: {quotes: {}, status: 'posted'}, book: {quotes: {}, status: 'snapshot'}};
+  const refs = {...parts.usd0, ...parts.usd18};
   const rows = USD_CODES.map(code => {
-    const prices = [];
+    let ref = refs[code] ?? null;
+    const live = [];
     for (const k in desks) {
       const b = parts[k]?.[code];
-      if (!b) continue;
+      if (!b || ref && Math.abs((b.bid + b.ask) / 2 / ref.price - 1) > OUTLIER) continue;
       desks[k].quotes[code] = {buy: b.ask, sell: b.bid, time: b.time};
-      if (k !== 'kraken') prices.push([b, k === 'fxcm' ? 'FXCM' : 'Live-Rates']);
+      if (k !== 'book' && !failed.includes(k) && seconds() - b.time <= FRESH) live.push(b);
     }
-    const [book, source] = prices.sort((a, b) => b[0].time - a[0].time)[0] ?? [null, null];
-    let ref = refs[code] ?? null;
-    if (book && (!ref || book.time >= ref.time - 30)) ref = {price: (book.bid + book.ask) / 2, time: book.time, source};
+    const has = k => desks[k].quotes[code], source = has('swissquote') ? 'Swissquote' : has('book') ? 'Live-Rates' : null;
+    const book = source && (source === 'Swissquote' ? parts.swissquote : parts.book)[code];
+    // The market is the middle of the best ask and the best bid, so it always lies between the two that are printed.
+    if (live.length) ref = {price: (Math.min(...live.map(b => b.ask)) + Math.max(...live.map(b => b.bid))) / 2, time: Math.min(...live.map(b => b.time)), source: 'Best quotes'};
+    else if (book && (!ref || book.time - ref.time > FRESH)) ref = {price: (book.bid + book.ask) / 2, time: book.time, source};
     return {code, countries: (COUNTRIES[code] ?? 'KR').split(' '), oecd: code in OECD || code === 'KRW', unit: 1, market: ref, book, source};
   });
   if (!rows.some(r => r.market)) throw new Error('No prices');

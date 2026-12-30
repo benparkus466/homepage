@@ -12,6 +12,12 @@
     const d=Object.fromEntries(format.formatToParts(new Date(time*1000)).map(p=>[p.type,p.value]));
     return d.month+'.'+d.day+' '+d.hour+':'+d.minute+(seconds?':'+d.second:'');
   };
+  // The currency market is open from Sunday 17:00 to Friday 17:00 in New York.
+  const newYork=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'2-digit',hourCycle:'h23'});
+  window.fxOpen=()=>{
+    const {weekday,hour}=Object.fromEntries(newYork.formatToParts(new Date()).map(p=>[p.type,p.value]));
+    return weekday==='Sun'?hour>=17:weekday==='Fri'?hour<17:weekday!=='Sat';
+  };
   if(!selector){ setZone(local); return; }
   const zones=['UTC',local,'America/New_York','America/Chicago','America/Los_Angeles','Europe/London','Europe/Paris',
     'Asia/Tokyo','Asia/Singapore','Asia/Seoul','Australia/Sydney',...(Intl.supportedValuesOf?.('timeZone')||[])];

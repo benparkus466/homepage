@@ -24,7 +24,7 @@
 #market-tools label { display: flex; align-items: center; gap: .45rem; }
 #market-tools :is(input,select) { background: var(--bg); color: var(--ink); width: 7.5rem; border-radius: 0; border: none; border-bottom: 1px solid var(--ink); padding: .3rem; height: 2.1rem; }
 #market-tools input[type=search] { width: 13.5rem; text-transform: none; }
-#market-tools #cost { width: 4.7rem; text-align: right; }
+#market-tools :is(#cost,#bank-discount) { width: 4.7rem; text-align: right; }
 #market-tools #cash-amount { width: 8.5rem; }
 #market-tools input::placeholder { text-transform: uppercase; }
 #market-tools #region button { padding-inline: .6rem; white-space: nowrap; }
@@ -104,6 +104,7 @@
   #ticker a > span, #live-board .book-line { font-size: .72rem; }
   #market-tools #world-tools, #market-tools #korea-tools { width: 100%; flex-wrap: wrap; gap: .4rem; }
   #market-tools #region { width: 100%; }
+  #market-tools :is(#cost,#bank-discount) { width: 3.4rem; }
   #market-tools #region button { flex: 1; padding: .4rem .28rem; }
   #market-tools input[type=search] { width: 100%; }
   #market-tools #cash-amount, #market-tools #choose-currency { width: 5.8rem; }

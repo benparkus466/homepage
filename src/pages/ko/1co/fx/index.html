@@ -51,6 +51,7 @@ scripts: catalog project-prints fx-time fx-flap fx fx-transfers fx-stocks fx-boa
             <label class="fx-label">통화 <select id="choose-currency"></select></label>
             <label class="fx-label">금액 <input id="cash-amount" type="number" value="1000" min="0.01" max="1000000000" step="any"></label>
           </div>
+          <label class="fx-label">우리은행 우대 <input id="bank-discount" type="number" min="0" max="100" step="1" value="0">%</label>
           <label class="fx-label cost-label">총비용 <input id="cost" type="number" min="0" max="99" step="0.05" value="0.50">%</label>
         </div>
         <div id="quotes"></div>
@@ -123,11 +124,11 @@ scripts: catalog project-prints fx-time fx-flap fx fx-transfers fx-stocks fx-boa
   </div>
   <details class="fx-notes" id="transfer-notes" hidden>
     <summary>출처</summary>
-    <p>호가는 <a href="https://docs.upbit.com/kr/reference/list-orderbooks">업비트</a>와 <a href="https://docs.kraken.com/api/docs/rest-api/get-order-book/">크라켄</a>, 수수료는 <a href="https://www.kraken.com/pro/fees">크라켄 기본 등급</a>과 <a href="https://support.kraken.com/articles/360000767986-cryptocurrency-withdrawal-fees-and-minimums">출금 수수료표</a>입니다. 송금 중에 시세가 바뀔 수 있고, 입출금 한도와 외국환 신고 의무는 따로 확인해야 합니다.</p>
+    <p>호가는 <a href="https://docs.upbit.com/kr/reference/list-orderbooks">업비트</a>와 <a href="https://docs.kraken.com/api/docs/rest-api/get-order-book/">크라켄</a>, 수수료는 <a href="https://www.kraken.com/pro/fees">크라켄 기본 등급</a>과 <a href="https://support.kraken.com/articles/360000767986-cryptocurrency-withdrawal-fees-and-minimums">출금 수수료표</a>입니다. 왕복은 반대 방향을 우리은행 송금으로 바꿨을 때의 손익입니다. 송금 중에 시세가 바뀔 수 있고, 입출금 한도와 외국환 신고 의무는 따로 확인해야 합니다.</p>
   </details>
   <details class="fx-notes" id="market-notes">
     <summary>무위험차익거래 기준</summary>
-    <p>한 곳에서 사서 다른 곳에 팔 때, 총비용을 빼고 0.10% 이상 남으면 붉게 표시합니다. 3분 안에 확인한 가격만 씁니다.</p>
+    <p>한 곳에서 사서 다른 곳에 팔 때, 총비용을 빼고 0.10% 이상 남으면 붉게 표시합니다. 3분 안에 확인한 가격만 쓰고, 버튼의 숫자는 지금 비교할 수 있는 통화 중 차익이 난 수입니다.</p>
     <p>출처: <a href="https://m-box.com/branch/myeongdong-main">머니박스 명동</a> · <a href="https://m-box.com/branch/hongdae">홍대</a>, <a href="https://spib.wooribank.com/pib/Dream?withyou=CMCOM0295">우리은행</a>, <a href="https://wise.com/gb/currency-converter/usd-to-krw-rate">Wise</a>, <a href="https://finance.yahoo.com/quote/KRW%3DX/">Yahoo Finance</a>, <a href="https://www.live-rates.com/">Live-Rates</a>. 엔·루피아·동은 100단위입니다.</p>
   </details>
   <details class="fx-notes" id="history-notes" hidden>

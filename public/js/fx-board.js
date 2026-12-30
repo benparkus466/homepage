@@ -7,12 +7,12 @@
   const countryName = new Intl.DisplayNames([ko ? 'ko' : 'en'], {type:'region'});
   const detail=ko?'korea':'quotes';
   const names = {
-    book:'Live-Rates', fxcm:'FXCM', kraken:'Kraken',
+    book:'Live-Rates', swissquote:'Swissquote', kraken:'Kraken',
     'myeongdong-main':t('MoneyBox Myeongdong','머니박스 명동'),
     hongdae:t('MoneyBox Hongdae','머니박스 홍대'),
-    bank:t('Woori Bank','우리은행'), fx:t('FX market','외환시장')
+    bank:t('Woori Bank','우리은행')
   };
-  const short = {book:'Live-Rates',fxcm:'FXCM',kraken:'Kraken',bank:names.bank, hongdae:t('Hongdae','홍대'), 'myeongdong-main':t('Myeongdong','명동'), fx:names.fx};
+  const short = {...names, hongdae:t('Hongdae','홍대'), 'myeongdong-main':t('Myeongdong','명동')};
   const endpoint = ko?'/api/fx':'/api/usd';
   let data, view, busy=false, failed=false, chosen=ko?'USD':'EUR', mode='all', sort='code', reverse=false;
   const now = () => Date.now()/1000;
@@ -28,13 +28,16 @@
   const flap = (key,text) => '<b data-flap="'+key+'">'+text+'</b>';
   const pair = r => ko ? unit(r)+' / KRW' : 'USD / '+r.code;
   const focusCodes = ko?['USD','EUR','JPY','CNY']:['EUR','JPY','GBP','CHF'];
+  // The bank's discount is a part of the distance between its posted rate and its base rate.
+  const discount=()=>{ const off=$('bank-discount')?.valueAsNumber; return off>0&&off<=100?off/100:0; };
   function analyse(row) {
-    const desks=[];
+    const desks=[], off=discount();
     for(const [key,d] of Object.entries(data.desks)) {
-      const q=d.quotes[row.code];
+      let q=d.quotes[row.code];
       if (!q) continue;
+      if (key==='bank'&&off) q={...q,buy:q.base+(q.buy-q.base)*(1-off),sell:q.base-(q.base-q.sell)*(1-off)};
       const stamp=q.time??d.time;
-      const eligible = ageOk(stamp) && !data.failed.includes(key) &&
+      const eligible = ageOk(q.time??d.seen??d.time) && !data.failed.includes(key) &&
         (d.status==='open'||d.status==='posted') && q.available!==false;
       desks.push({...q,key,status:d.status,time:stamp,eligible});
     }
@@ -44,9 +47,6 @@
     const best=side=>shown.reduce((v,q)=> !v || (side==='buy'?q.buy<v.buy:q.sell>v.sell) ? q : v,null);
     const book=row.book, buy=best('buy'), sell=best('sell');
     const width=book?20000*(book.ask-book.bid)/(book.ask+book.bid):null;
-    if(ko && book && ageOk(book.time) && !data.failed.includes('book')) {
-      legs.push({key:'fx',buy:book.ask,sell:book.bid});
-    }
     let cross=null;
     const cost=$('cost').valueAsNumber;
     if(!failed && ageOk(data.checked) && cost>=0 && cost<=99) {
@@ -71,7 +71,9 @@
     const n=q[side];
     const diff=r.mid ? signed(pct(n,r.mid))+'%' : '—';
     const amount=detail && r.mid ? signed(n-r.mid,digits(r.mid))+' · ' : '';
-    return '<span>'+flap(key,price(n,digits(r.mid??n)))+'<small>'+amount+diff+'</small></span>';
+    // The board names the source of each price, and an old price says its time instead of its distance.
+    const from=detail?'':short[q.key]+' ', note=!detail&&(q.status==='snapshot'?clock(q.time):!q.eligible&&older(q.time))||amount+diff;
+    return '<span>'+flap(key,price(n,digits(r.mid??n)))+'<small>'+from+note+'</small></span>';
   }
 
   function ticker(rows) {
@@ -88,7 +90,9 @@
   function overview(rows) {
     const q=$('find-currency').value.trim().toLowerCase();
     const alerts=rows.filter(r=>r.alert).length;
-    $('alert-filter').textContent=t('Arbitrage ','무위험차익 ')+alerts;
+    // Only a pair with two fresh prices can be compared. Without one, zero would be a false answer.
+    const compared=rows.filter(r=>r.cross).length;
+    $('alert-filter').textContent=t('Arbitrage ','무위험차익 ')+(compared?alerts+'/'+compared:t('n/a','비교 불가'));
     $('alert-filter').classList.toggle('has-alerts',!!alerts);
     const list=rows.filter(r=>{
       const terms=[r.code,currencyName.of(r.code),...r.countries,...r.countries.map(c=>countryName.of(c))];
@@ -106,7 +110,7 @@
     } else list.sort((a,b)=>Number(b.alert)-Number(a.alert));
     let html='<div class="world-grid market-head">'+columns.map(([key,name])=>'<button type="button" data-sort="'+key+'">'+
       name+(sort===key&&key!=='code'?(reverse?' ↓':' ↑'):'')+'</button>').join('')+'</div>';
-    if(!list.length) html+='<p class="board-empty">'+(mode==='alert'?t('No arbitrage right now.','지금은 무위험차익이 없습니다.'):t('No matching currencies.','검색 결과가 없습니다.'))+'</p>';
+    if(!list.length) html+='<p class="board-empty">'+(mode==='alert'?!compared?t('No pair has two fresh prices to compare.','비교할 수 있는 가격이 두 곳 이상 없습니다.'):t('No arbitrage right now.','지금은 무위험차익이 없습니다.'):t('No matching currencies.','검색 결과가 없습니다.'))+'</p>';
     for(const r of list) {
       const cross=r.cross;
       html+='<a class="world-grid market-row'+(r.alert?' signal':'')+'" href="#'+detail+'/'+r.code+'">'+
@@ -128,12 +132,12 @@
       '</span><span>'+t('Bid','팔 때')+'</span><span>'+t('Buy USD','살 때 총액')+'</span><span>'+t('Sell USD','팔 때 총액')+'</span></div>';
     let html='<div class="market-focus"><div><h2>'+pair(r)+'</h2><small>'+older(r.market?.time)+
       '</small></div><strong class="tiles" data-flap="focus:'+r.code+'">'+price(r.mid)+'</strong></div>';
-    if(r.book) html+='<div class="book-line"><span>'+t('Bid / ask','매수 / 매도')+' <b>'+
+    if(r.book) html+='<div class="book-line"><span>'+(r.source||'Live-Rates')+' '+(older(r.book.time)&&older(r.book.time)+' ')+t('bid / ask','매수 / 매도')+' <b>'+
       price(r.book.bid,digits(r.book.bid)+1)+' / '+price(r.book.ask,digits(r.book.bid)+1)+'</b></span><span>'+
       price(r.width,1)+' bp</span></div>';
     html+=header;
     for(const d of r.desks) {
-      html+='<div class="cash-grid cash-row"><span><strong>'+names[d.key]+'</strong><small>'+(d.day?d.day.slice(5).replace('-','.'):older(d.time))+'</small></span>'+
+      html+='<div class="cash-grid cash-row"><span><strong>'+names[d.key]+'</strong><small>'+(d.day?d.day.slice(5).replace('-','.'):d.status==='snapshot'?clock(d.time):older(d.time))+'</small></span>'+
         sellBuy(d,'buy',r,true)+sellBuy(d,'sell',r,true)+
         '<span><small>'+t('Buy USD','살 때 총액')+'</small>'+total(d.buy)+'</span><span><small>'+t('Sell USD','팔 때 총액')+'</small>'+total(d.sell)+'</span></div>';
     }
@@ -234,7 +238,7 @@
   });
   $('refresh').onclick=refresh;
   $('choose-currency').onchange=e=>location.hash=detail+'/'+e.target.value;
-  for(const id of ['cost','find-currency','cash-amount'])$(id).addEventListener('input',paint);
+  for(const id of ['cost','bank-discount','find-currency','cash-amount'])$(id)?.addEventListener('input',paint);
   $('region').addEventListener('click',e=>{
     const b=e.target.closest('button');
     if(!b)return;

@@ -1,10 +1,13 @@
-/* Send a fixed amount through two exchanges and see what arrives, beside the bank, cash and the market rate. */
+/* Send a fixed amount through two exchanges and see what arrives, beside the bank, cash and the market rate.
+   What arrives is one half of the trip. The round trip brings the money back by the ordinary route,
+   a wire through Woori Bank or EUR/USD on Kraken, and only a gain on the whole of it is marked. */
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
   const ko = document.documentElement.lang === 'ko';
   const t = (en,kr) => ko ? kr : en;
-  const assets=['USDT','USDC','ETH','BTC'];
+  // Residents of the EEA, where most euros are held, cannot trade USDT at Kraken or Coinbase.
+  const assets=ko?['USDT','USDC','ETH','BTC']:['USDC','ETH','BTC','USDT'], limited=a=>!ko&&a==='USDT';
   // home → away is the first direction. Each side is [currency, exchange, key in the order books, decimals].
   const HOME=ko?['KRW','Upbit','krw',0]:['USD','Kraken','usd',2];
   const AWAY=ko?['USD','Kraken','usd',2]:['EUR','Coinbase','eur',2];
@@ -30,9 +33,10 @@
     '<div id="tx-comparison"></div>'+
     '<details id="tx-settings"><summary>'+t('Fees','수수료')+'</summary>'+
     '<div class="tx-fields">'+field('other',other+' %',TAKER[other],99)+field('spot','Kraken BTC · ETH %',TAKER.Kraken,99)+
-    field('stable','Kraken USDT · USDC %',KRAKEN_STABLE,99)+'</div>'+
+    field('stable','Kraken USDT · USDC'+(ko?'':' · EUR/USD')+' %',KRAKEN_STABLE,99)+'</div>'+
     '<div class="tx-fields tx-assets">'+assets.map(a=>field(a,t('Withdraw ','출금 ')+a)).join('')+'</div>'+
-    '<div class="tx-fields">'+(ko?field('bank','<span id="tx-bank-label"></span>'):'')+field('payout','<span id="tx-payout-label"></span>')+'</div></details>';
+    '<div class="tx-fields">'+field('payout','<span id="tx-payout-label"></span>')+(ko?field('bank','<span id="tx-bank-label"></span>')+
+    field('back','왕복 은행 수수료 KRW')+field('wire','우리은행 송금 우대 %','0',100)+field('cash','우리은행 현찰 우대 %','0',100):'')+'</div></details>';
   const value=id=>{
     const el=$('tx-'+id);
     return !el?0:el.validity.valid?Number(el.value):NaN;
@@ -78,39 +82,57 @@
     const received=gross*(1-taker(to[1],symbol))-payout(out);
     if(!(received>0))return missing(t('Below the fees','수수료 미달'));
     const priced=withdrawal(symbol,out)!=='';
-    return {name:symbol,received,crypto:true,priced,
-      kind:from[1]+' → '+to[1]+(priced?'':t(' · before withdrawal fee',' · 출금 수수료 전'))};
+    return {name:symbol,received,crypto:true,priced,limited:limited(symbol),
+      kind:from[1]+' → '+to[1]+(priced?'':t(' · before withdrawal fee',' · 출금 수수료 전'))+(limited(symbol)?' · not in the EEA':'')};
+  }
+
+  // A discount is a part of the distance between the bank's posted rate and its base rate.
+  const cut=(q,side,off)=>q?.[side]>0?q.base+(q[side]-q.base)*(1-off/100):NaN;
+  const wire=out=>cut(market.desks.bank?.quotes.USD,out?'send':'receive',value('wire'));
+  // The gain, in per cent, once the money is back where it started. No market rate takes part in it.
+  function around(received,size,out){
+    if(!(received>0))return NaN;
+    if(ko) return 100*((out?received*wire(false)-value('back'):received)/(out?size:size*wire(true)+value('back'))-1);
+    const q=market.desks.kraken?.quotes.EUR, kept=1-value('stable')/100;
+    return q?100*((out?received/q.buy:received*q.sell)*kept/size-1):NaN;
+  }
+  // Mark a gain only when every fee is known and the way back has a price of this moment.
+  function signal(r){
+    const key=ko?'bank':'kraken', desk=market.desks[key], time=ko?desk?.seen:desk?.quotes.EUR?.time;
+    return !!r.crypto&&r.priced&&!r.limited&&r.round>=.10-1e-9&&(!ko||$('tx-back').value!=='')&&
+      window.fxOpen()&&!market.failed.includes(key)&&Math.abs(Date.now()/1000-time)<=180;
   }
 
   function paint(quiet){
     if(!market)return;
     const out=outward(), [from,to]=out?[HOME,AWAY]:[AWAY,HOME];
     const size=budget();
-    const mid=market.rows.find(r=>r.code===(ko?'USD':'EUR'))?.market?.price;
+    const {price:mid,time:at}=market.rows.find(r=>r.code===(ko?'USD':'EUR'))?.market??{};
+    // A market that is closed, or a price that is old, is nothing to compare with.
+    const live=window.fxOpen()&&Date.now()/1000-at<=600;
     const turn=(amount,rate,out)=>amount>0&&rate>0?((ko===out)?amount/rate:amount*rate):null;
     const convert=(amount,rate)=>turn(amount,rate,out);
     const fair=convert(size,mid);
     const rate=v=>v>0?((ko===out)?size/v:v/size):NaN;
-    const gain=v=>v>0&&fair?100*(v/fair-1):NaN;
+    const gain=v=>v>0&&fair&&live?100*(v/fair-1):NaN;
+    const percent=v=>Number.isFinite(v)?sign(v)+'%':'—';
     const valid=size>0&&size<=1e12&&panel.querySelectorAll('input:invalid').length===0;
-    const crypto=assets.map(a=>valid?simulate(a,size,out):{name:a,crypto:true});
+    const crypto=assets.map(a=>{ const r=valid?simulate(a,size,out):{name:a,crypto:true}; return {...r,round:around(r.received,size,out)}; });
     $('tx-unit').textContent=t('Send ','보낼 금액 ')+from[0];
     if(ko)$('tx-bank-label').textContent='은행 송금 '+from[0];
     $('tx-payout-label').textContent=to[1]+t(' cash-out ',' 현금 출금 ')+to[0];
-    const signal=r=>r.crypto&&r.priced&&gain(r.received)>=.10-1e-9;
-    $('transfer-line').hidden=visible;
+    $('transfer-line').hidden=visible||!live;
     if(!visible){
       const ways=[true,false].map(way=>{
         const start=way===out&&valid?size:Number((way?START.out:START.back).replaceAll(',','')), par=turn(start,mid,way);
-        const list=assets.map(a=>{ const r=simulate(a,start,way); return {...r,gain:r.received&&par?100*(r.received/par-1):NaN}; });
-        return {way,start,list,best:Math.max(-1e9,...list.map(r=>r.gain).filter(Number.isFinite))};
+        const list=assets.map(a=>{ const r=simulate(a,start,way); return {...r,round:around(r.received,start,way),gain:r.received&&par?100*(r.received/par-1):NaN}; });
+        return {way,start,list,best:Math.max(-1e9,...list.filter(r=>!r.limited).map(r=>r.gain).filter(Number.isFinite))};
       });
       const show=ways[1].best>ways[0].best?ways[1]:ways[0], [a,b]=show.way?[HOME,AWAY]:[AWAY,HOME];
       better=show.way;
-      $('transfer-line').innerHTML='<strong>'+t('Crypto transfer','가상화폐 송금')+' →<small>'+num(show.start,0)+' '+a[0]+' → '+b[0]+'</small></strong>'+
+      $('transfer-line').innerHTML='<strong>'+t('Crypto transfer','가상화폐 송금')+' →<small>'+num(show.start,0)+' '+a[0]+' → '+b[0]+(show.way?'':t(' · if you hold euros',' · 달러가 이미 있을 때'))+'</small></strong>'+
         show.list.map(r=>{
-          const hit=r.priced&&r.gain>=.10-1e-9;
-          return '<span'+(hit?' class="signal"':'')+'>'+r.name+' <b data-flap="line:'+show.way+r.name+'">'+(Number.isFinite(r.gain)?sign(r.gain)+'%':'—')+'</b></span>';
+          return '<span'+(signal(r)?' class="signal"':'')+'>'+r.name+' <b data-flap="line:'+show.way+r.name+'">'+percent(r.gain)+'</b></span>';
         }).join('');
       window.fxFlap($('transfer-line'),quiet);
       return;
@@ -121,21 +143,24 @@
     }
     const rows=[...crypto];
     if(ko) {
-      const bank=market.desks.bank?.quotes.USD;
-      rows.push({name:'우리은행',kind:'송금',received:convert(size-value('bank'),out?bank?.send:bank?.receive)});
+      const off=id=>value(id)?' · 우대 '+value(id)+'%':'', sent=convert(size-value('bank'),wire(out));
+      rows.push({name:'우리은행',kind:'송금'+off('wire'),received:sent,round:around(sent,size,out)});
       for(const [key,name] of [['myeongdong-main','머니박스 명동'],['hongdae','머니박스 홍대'],['bank','우리은행']]) {
         const q=market.desks[key]?.quotes.USD;
-        if(q)rows.push({name,kind:'현찰',received:convert(size,out?q.buy:q.sell)});
+        const side=out?'buy':'sell';
+        if(q)rows.push({name,cash:true,kind:'현찰'+(key==='bank'?off('cash'):''),received:convert(size,key==='bank'?cut(q,side,value('cash')):q[side])});
       }
     }
-    rows.sort((a,b)=>(b.received||0)-(a.received||0));
-    const labels=[t('Route','방식'),t('USD / EUR','USD / KRW'),t('You receive','수령액'),t('vs market','시장가 대비')];
-    const line=(r,i)=>'<div class="tx-row'+(r.fair?' tx-base':'')+(signal(r)?' signal':'')+'"><span><b>'+r.name+'</b><small>'+(r.kind??'')+'</small></span>'+
+    rows.sort((a,b)=>!!a.limited-!!b.limited||(b.received||0)-(a.received||0));
+    const labels=[t('Route','방식'),t('USD / EUR','USD / KRW'),t('You receive','수령액'),t('vs market','시장가 대비'),
+      t('Round trip','왕복')+(ko&&$('tx-back').value===''?' · 은행 수수료 전':'')];
+    const line=(r,i)=>'<div class="tx-row'+(r.fair?' tx-base':r.cash?' tx-cash':'')+(signal(r)?' signal':'')+'"><span><b>'+r.name+'</b><small>'+(r.kind??'')+'</small></span>'+
       '<span><small>'+labels[1]+'</small>'+num(rate(r.received),ko?2:4)+'</span>'+
-      '<span><small>'+labels[2]+'</small><b data-flap="tx:'+from[0]+':'+r.name+(r.kind==='현찰'?':cash':'')+'">'+num(r.received,to[3])+'</b> '+to[0]+'</span>'+
-      '<span class="net"><small>'+labels[3]+'</small><b>'+(r.fair?'0.00%':(signal(r)?'▲ ':'')+(r.received?sign(gain(r.received))+'%':'—'))+'</b></span></div>';
+      '<span><small>'+labels[2]+'</small><b data-flap="tx:'+from[0]+':'+r.name+(r.cash?':cash':'')+'">'+num(r.received,to[3])+'</b> '+to[0]+'</span>'+
+      '<span><small>'+labels[3]+'</small><b>'+percent(gain(r.received))+'</b></span>'+
+      '<span class="net"><small>'+labels[4]+'</small><b>'+(signal(r)?'▲ ':'')+percent(r.round)+'</b></span></div>';
     $('tx-comparison').innerHTML='<div class="tx-head tx-row">'+labels.map(v=>'<span>'+v+'</span>').join('')+'</div>'+
-      line({name:t('Market rate','시장가'),fair:true,received:fair})+rows.map(line).join('');
+      line({name:t('Market rate','시장가'),kind:!live&&at?window.fxClock(at):'',fair:true,received:fair})+rows.map(line).join('');
     window.fxFlap($('tx-comparison'),quiet);
   }
   async function fetchOrders(){
@@ -175,11 +200,14 @@
   $('transfer-line').addEventListener('click',()=>changeDirection(better));
   $('tx-budget').onfocus=e=>{e.target.value=e.target.value.replaceAll(',','');e.target.select();};
   $('tx-budget').onblur=e=>{if(budget()>0)e.target.value=budget().toLocaleString('en-US',{maximumFractionDigits:2});};
+  // The cash discount is one number, on this page and on the board.
+  $('tx-cash')?.addEventListener('input',e=>{$('bank-discount').value=e.target.value;});
   panel.addEventListener('input',()=>paint(true));
   $('refresh').addEventListener('click',fetchOrders);
   document.addEventListener('fx-data',e=>{
     market=e.detail.data;
     visible=e.detail.view==='transfers';
+    if(ko&&document.activeElement!==$('tx-cash'))$('tx-cash').value=$('bank-discount').value;
     paint();
     if(!books||Date.now()/1000-books.checked>=30)fetchOrders();
   });

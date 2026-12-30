@@ -7,7 +7,7 @@
 .fl__top, .fl__flap { clip-path: inset(0 0 50% 0); }
 .fl__low, .fl__flap.is-low { clip-path: inset(50% 0 0 0); }
 .signal .fl { --flap: var(--alert); }
-.market-row.signal > :not(.net) .fl { --flap: var(--bg); }
+:is(.market-row,.tx-row).signal > :not(.net) .fl { --flap: var(--bg); }
 .market-row:is(:hover,:focus-visible) .fl { --flap: var(--shade); }
 .tiles { display: inline-flex; gap: .055em; letter-spacing: 0 !important; color: var(--bg) !important; font-variant-numeric: tabular-nums; }
 .tiles .fl { --flap: var(--ink); --on-flap: var(--bg); min-width: .72em; padding: .06em 0; text-align: center; background: var(--ink); }
@@ -26,9 +26,9 @@
 .fx .tx-toolbar { align-items: end; padding-block: 1.6rem 1.3rem; }
 .fx .tx-toolbar .tx-send { display: grid; gap: .3rem; flex: 1 1 24rem; justify-content: start; font: 700 1.5rem/1.2 var(--font-text); color: var(--ink); text-transform: none; }
 #transfer-view .tx-send #tx-budget { width: min(100%, 9.5em); text-align: left; font: 700 clamp(2.5rem,5.4vw,4.3rem)/1.05 var(--font-text); letter-spacing: -.035em; border-bottom-width: 3px; padding: 0 0 .06em; }
-.fx .tx-row { grid-template-columns: 1.7fr .9fr 1.35fr 1fr; padding-block: .85rem; }
+.fx .tx-row { grid-template-columns: 1.7fr .9fr 1.35fr .85fr .95fr; padding-block: .85rem; }
 .tx-row > span:nth-child(3) b { font-size: 1.4rem; letter-spacing: -.02em; }
-.fx .tx-row span:nth-child(4) b { font-size: 1rem; color: inherit; }
+.fx .tx-row span:nth-child(n+4) b { font-size: 1rem; color: inherit; }
 .tx-row > span:nth-child(3) { color: var(--muted); }
 .tx-row > span:nth-child(3) b { color: var(--ink); }
 .fx .tx-row.tx-base { border-bottom: 2px solid var(--ink); }
@@ -81,8 +81,12 @@
   .fx .tx-row > span:first-child { grid-column: 1; display: block; }
   .fx .tx-row > span:nth-child(2) { display: none; }
   .fx .tx-row > span:nth-child(3) { text-align: right; }
-  .fx .tx-row > span:nth-child(4) { grid-column: 1/-1; text-align: right; font-size: .92rem; }
+  .fx .tx-row > span:nth-child(n+4) { font-size: .92rem; justify-self: start; }
+  .fx .tx-row > span:nth-child(5) { justify-self: end; text-align: right; }
+  .fx .tx-row:is(.tx-base,.tx-cash) > span:nth-child(5) { display: none; }
   .fx #live-board .tx-row > span:not(:first-child) small { display: none; }
+  .fx #live-board .tx-row > span:nth-child(n+4) :is(small,b) { display: inline; }
+  .fx #live-board .tx-row > span:nth-child(n+4) small { margin-right: .4rem; }
 }
 @media (max-width: 640px) {
   .fx-heading svg[data-print] { width: 31%; height: 4.6rem; }
